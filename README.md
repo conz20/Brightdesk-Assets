@@ -165,3 +165,8 @@ Use Node.js **24.22.2**. No runtime dependencies are required.
 npm test
 npm run validate
 ```
+
+
+## GitHub-only validation
+
+The asset governance quality workflow runs on GitHub-hosted Ubuntu. It validates asset manifests, SVG safety and provenance records without requiring a personal computer or self-hosted runner.
