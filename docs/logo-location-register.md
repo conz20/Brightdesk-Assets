@@ -124,6 +124,10 @@ The same filename is therefore used for two different SVG designs in the monorep
 
 Brightdesk-Wiki is the separate customer Help website, not an eleventh customer application. Its favicon is a website identity asset; the ten icons remain product identifiers. Keep Help website artwork and application packaging responsibilities distinct.
 
+### Help favicon source comparison
+
+The live Help layout uses `docs/favicon.svg` both as the browser SVG favicon and as the small brand mark beside “Brightdesk Help”. Its blob is `4cc02df2b7e73ee3ced723321545c21cf2d45e7b`. Removing only SVG title/description and accessibility-label metadata for comparison shows its visible SVG artwork is identical to the Suite native mark source `src/assets/brand/brightdesk-suite-mark.svg` (blob `76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd`). The Help file changes the accessible title/description to “Brightdesk” and the Help-specific description. It is not byte-identical to the shared standalone mark blob `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5`, whose geometry is a distinct approved variant. No favicon artwork replacement is indicated by this comparison.
+
 ### Separate 128 × 128 Help-guide illustration set
 
 The Help/Wiki repository maintains a second, separate set of ten product illustrations:
