@@ -244,6 +244,33 @@ The old inner-sidebar regression test checks the matching grid/sidebars and the 
 
 The five older navigation PRs must not be merged as-is. They replace GitHub-hosted workflows with private self-hosted macOS runners. The To Do branch also duplicates the embedded-sidebar CSS rules. The safe route is to work from each current product-icon PR branch and port only verified UI and test changes, never workflow edits or runner configuration.
 
+### Nine-product launch-path compatibility check
+
+A further review checked the current exact PR heads for Sheets (#23), Decks (#21), Notes (#47), Database (#21), Forms (#21), Lists (#31), Planner (#29), To Do (#27) and Workspace (#31).
+
+All nine already have the product-launch plumbing required by the Pages pattern:
+
+- Each `src/main.js` passes its configured standalone product ID to the renderer as `--brightdesk-app=<product-id>`.
+- Each `src/preload.js` parses that argument and exposes the validated `launchAppId` through `window.brightdesk`.
+- Each `src/app.js` reads `window.brightdesk.launchAppId`, selects the correct product workspace and restricts the available app navigation in standalone mode.
+- Each `src/index.html` loads `styles.css`, `design-system.css` and `motion.css` in that order.
+
+None of these nine current PR heads has a local `src/product-window.css`, a link to that stylesheet, a `sidebar-toggle` control, an `id="sidebar-nav"` target, or the `is-product-window` / `is-compact` renderer state. This is the shared shell integration gap; the existing Electron launch argument, preload bridge and product-selection guard should be preserved.
+
+**Pages reference:** its current main branch already loads `product-window.css` after `motion.css`, gives the sidebar the `sidebar-nav` ID, adds an accessible `sidebar-toggle` button, sets `is-product-window` only when `launchAppId` exists, and synchronises the compact state on resize. The exact integration test is `tests/product-window-shell.test.js`; the product's `node --test` command discovers it automatically. The test checks the product launch class, stylesheet and workspace layout; 232/76 widths; accessible compact labels; no mobile-navigation implementation; and isolation of the separate 192 px non-product-window shell.
+
+The Design System canonical stylesheet is blob `bfb2750b8266e99a5d3119a4b304fca1c07fadf3`. Pages' local copy on main is blob `78709db69d1fbfb30413c04db3aab9f5f0889bdc`; a line-by-line comparison found one difference: Pages uses plain `ease` for the sidebar transition, while the canonical file uses `var(--bd-motion-ease-standard, ease)`. New product copies should use the exact canonical blob, and Pages' local copy should be aligned with it when its private branch can be safely updated.
+
+**Safe per-product integration:** preserve each product's existing Electron `--brightdesk-app` argument, preload allow-list and app-selection logic. Add `id="sidebar-nav"` to the existing `aside.sidebar`; add the labelled toggle button from the Pages shell; load the byte-identical shared CSS after `motion.css`; add the `is-product-window` class only for a validated `launchAppId`; and port the accessible toggle/resize runtime. Add a product-specific shell regression test and correct the README in the same product PR. Do not copy Pages' entire `app.js`, `main.js` or preload implementation.
+
+The Design System's own `tests/product-window-shell.test.mjs` also checks compact labels remain screen-reader-accessible, rejects mobile navigation/overlay selectors and verifies reduced-motion support. The Pages integration test should be used as the per-product structural reference; both tests are complementary.
+
+### Suite navigation documentation conflict
+
+The standalone-product design system README says the Suite uses a fixed **192 px labelled rail**, while the current Suite README, Home artwork and runtime class `body.suite-navigation` describe and apply a **76 px Home / Apps / Files rail**. The Suite stylesheet applies the 76 px rule when `suite-navigation` is active. This is a documentation/contract mismatch between the Design System and the live Suite source. Do not treat the Design System sentence or old Suite PR #97 as approval to change the current Suite rail; reconcile the shared documentation with the live Suite design before changing either.
+
+The Pages source has a separate 192 px non-product-window shell rule for its product-manager mode, while individual product windows use the 232/76 product-window shell. Do not conflate that manager shell with the main Suite Home rail.
+
 ### Pages PR #122 base-advance review
 
 Pages PR #122's original base `824309bd498c70f8d0a1f11da4c8aa867146ae80` is five commits behind current `main`. The five intervening commits are archive-credential diagnostic work: `d15c66e`, `c8cd45f`, `f763f07`, `cb42c01` and `438e3da`. Their aggregate file comparison contains only the new archive diagnostic workflow, its maintainer diagnostic script, the archive sync regression test and `README.md`; it does not include `src/app.js` or `src/styles.css`. The README is changed on both sides, so it needs a deliberate factual reconciliation. Do not blindly merge or overwrite current `main` README content.
