@@ -195,42 +195,60 @@ The four mark/favicon renderer fixes are included in the same product-icon PRs l
 
 
 
-## Navigation sidebar consolidation review — 29 November 2026
+## Product navigation layout review — 29 November 2026
 
-The five older “Keep <product> navigation slim and fully labelled” PRs were rechecked against each repository's current `main`. All five are diverged, and all five replace the existing GitHub-hosted `ubuntu-latest` jobs with the private self-hosted macOS label `[self-hosted, macOS, ARM64, brightdesk-product-ci]`. Their useful 192 px desktop-rail design work must be separated from those runner changes.
+The current shared navigation contract is defined in `Brightdesk-Design-System/css/product-window.css` and its README. It specifies **232 px expanded navigation** at 1008 px and wider, and a **76 px compact icon rail** between 641 px and 1007 px inside standalone desktop product windows. The stylesheet uses `html.is-product-window .sidebar` and `.sidebar.is-compact`, so a generic `.sidebar{width:192px}` rule is not the correct substitute. Compact labels remain available to assistive technology. Brightdesk remains desktop-only; no mobile app or mobile navigation mode is supported.
 
-| Product | Older navigation PR | Current comparison with `main` | CI change in older PR | Current icon/brand PR | 192 px layout in current PR |
-| --- | --- | --- | --- | --- | --- |
-| Pages | [PR #50](https://github.com/conz20/Brightdesk-Pages/pull/50) | 12 ahead / 52 behind; diverged | Installer and README workflows switch from `ubuntu-latest` to self-hosted macOS | [PR #122](https://github.com/conz20/Brightdesk-Pages/pull/122) | **Missing from CSS and regression tests.** README claims 192 px, but the current diff adds icon sizing only; no `tests/sidebar-layout.test.js` is included. The PR is also 20 ahead / 5 behind current `main`. |
-| Lists | [PR #10](https://github.com/conz20/Brightdesk-Lists/pull/10) | 12 ahead / 8 behind; diverged | Quality and README workflows switch to self-hosted macOS | [PR #31](https://github.com/conz20/Brightdesk-Lists/pull/31) | **Missing.** Current PR does not include the 192 px rail CSS or sidebar-layout regression test. |
-| Planner | [PR #11](https://github.com/conz20/Brightdesk-Planner/pull/11) | 12 ahead / 16 behind; diverged | Quality and README workflows switch to self-hosted macOS | [PR #29](https://github.com/conz20/Brightdesk-Planner/pull/29) | **Missing.** Current PR does not include the 192 px rail CSS or sidebar-layout regression test. |
-| To Do | [PR #10](https://github.com/conz20/Brightdesk-To-Do/pull/10) | 15 ahead / 16 behind; diverged | Quality and README workflows switch to self-hosted macOS | [PR #27](https://github.com/conz20/Brightdesk-To-Do/pull/27) | **Missing.** Current PR does not include the 192 px rail CSS or sidebar-layout regression test. |
-| Workspace | [PR #10](https://github.com/conz20/Brightdesk-Workspace/pull/10) | 12 ahead / 18 behind; diverged | Quality and README workflows switch to self-hosted macOS | [PR #31](https://github.com/conz20/Brightdesk-Workspace/pull/31) | **Missing.** Current PR does not include the 192 px rail CSS or sidebar-layout regression test. |
+The Suite Home navigation is a separate **76 px** rail. The Suite's product-workspace navigation and the six domain-specific sidebars inside product workspaces are separate layout contexts; do not confuse them with the standalone product-window shell.
 
-**Pages PR #122 base-advance review:** its original base `824309bd498c70f8d0a1f11da4c8aa867146ae80` is now five commits behind current `main`. The five intervening commits are archive-credential diagnostic work: `d15c66e`, `c8cd45f`, `f763f07`, `cb42c01` and `438e3da`. Their aggregate file comparison contains only the new archive diagnostic workflow, its maintainer diagnostic script, the archive sync regression test and `README.md`; it does not include `src/app.js` or `src/styles.css`. The README is changed on both sides, so it needs a deliberate factual reconciliation. Do not blindly merge or overwrite current `main` README content, and do not update the private PR branch while hosted Actions capacity is exhausted.
+### Verified integration status
 
-The other five current icon/brand PRs do include the 192 px desktop rail, visible text labels/captions, matching embedded workspace widths and a sidebar regression test: [Sheets #23](https://github.com/conz20/Brightdesk-Sheets/pull/23), [Decks #21](https://github.com/conz20/Brightdesk-Decks/pull/21), [Notes #47](https://github.com/conz20/Brightdesk-Notes/pull/47), [Database #21](https://github.com/conz20/Brightdesk-Database/pull/21) and [Forms #21](https://github.com/conz20/Brightdesk-Forms/pull/21). Notes #47 remains blocked before job steps by hosted-runner allocation, as recorded above.
+[Brightdesk-Pages](https://github.com/conz20/Brightdesk-Pages) is the only standalone product in this ten-PR review that currently integrates the product-window shell. Its current PR #122 branch:
+- loads `styles.css`, `design-system.css`, `motion.css` and `product-window.css` in that order;
+- includes an accessible `sidebar-toggle` button in the sidebar;
+- adds `is-product-window` when launched as a standalone product;
+- toggles `is-compact` and the control's accessible name/expanded state; and
+- initializes compact mode at viewport widths up to 1007 px.
 
-**Consolidation rule:** keep each current icon/brand PR as the destination branch. Port only the safe 192 px CSS, embedded-sidebar CSS, matching regression tests and accurate README wording from the five older branches. Do not copy their workflow edits, runner labels, runner setup instructions or scripts. Retain GitHub-hosted runners. The older PRs must not be merged as-is.
+Pages' local `src/product-window.css` blob is `78709db69d1fbfb30413c04db3aab9f5f0889bdc`. It matches the 215-line shared Design System stylesheet except for one transition-easing token declaration; the shared source blob is `bfb2750b8266e99a5d3119a4b304fca1c07fadf3`.
 
-### Safe sidebar port packet
+The other nine current product-icon PR heads were checked. None loads `product-window.css`, none sets `is-product-window` or `is-compact`, and none has the sidebar toggle runtime. The direct `src/product-window.css` path is absent on their current default branches. Therefore their legacy 192 px rules do not implement the shared 232/76 product-window contract.
 
-The five legacy PRs each change only five files: `.github/workflows/quality.yml`, `.github/workflows/readme-freshness.yml`, `README.md`, `src/styles.css` and `tests/sidebar-layout.test.js`. The workflow changes are unsafe for this project and must be left behind. The safe UI/test portion is:
+| Product | Current product-icon PR | Current navigation finding | Older sidebar PR |
+| --- | --- | --- | --- |
+| Pages | [#122](https://github.com/conz20/Brightdesk-Pages/pull/122) | **Product-window shell integrated** (232/76). README still contains a conflicting 192 px statement that must be corrected. Branch is 20 ahead / 5 behind current `main`; its README overlaps five newer main-branch commits and needs deliberate reconciliation. | [#50](https://github.com/conz20/Brightdesk-Pages/pull/50), diverged 12 ahead / 52 behind; adds legacy 192 px styles and unsafe self-hosted runner changes. |
+| Sheets | [#23](https://github.com/conz20/Brightdesk-Sheets/pull/23) | Legacy 192 px global sidebar CSS is present; canonical product-window integration is absent. | Same PR #23 (title “Keep Sheets navigation slim and fully labelled”); contains unsafe runner changes. |
+| Decks | [#21](https://github.com/conz20/Brightdesk-Decks/pull/21) | Legacy 192 px global sidebar CSS is present; canonical product-window integration is absent. | Same PR #21; contains unsafe runner changes. |
+| Notes | [#47](https://github.com/conz20/Brightdesk-Notes/pull/47) | Product-icon replacement branch does not include the legacy 192 px CSS or canonical product-window integration. | Old #21 is closed as superseded; it contained legacy 192 px styles and unsafe runner changes. |
+| Database | [#21](https://github.com/conz20/Brightdesk-Database/pull/21) | Legacy 192 px global sidebar CSS is present; canonical product-window integration is absent. | Same PR #21; contains unsafe runner changes. |
+| Forms | [#21](https://github.com/conz20/Brightdesk-Forms/pull/21) | Legacy 192 px global sidebar CSS is present; canonical product-window integration is absent. | Same PR #21; contains unsafe runner changes. |
+| Lists | [#31](https://github.com/conz20/Brightdesk-Lists/pull/31) | No 192 px global sidebar CSS; canonical product-window integration is absent. | [#10](https://github.com/conz20/Brightdesk-Lists/pull/10), diverged 12 ahead / 8 behind; legacy 192 px styles and unsafe self-hosted runner changes. |
+| Planner | [#29](https://github.com/conz20/Brightdesk-Planner/pull/29) | No 192 px global sidebar CSS; canonical product-window integration is absent. | [#11](https://github.com/conz20/Brightdesk-Planner/pull/11), diverged 12 ahead / 16 behind; legacy 192 px styles and unsafe self-hosted runner changes. |
+| To Do | [#27](https://github.com/conz20/Brightdesk-To-Do/pull/27) | No 192 px global sidebar CSS; canonical product-window integration is absent. | [#10](https://github.com/conz20/Brightdesk-To-Do/pull/10), diverged 15 ahead / 16 behind; duplicates the six legacy inner-sidebar rules and contains unsafe self-hosted runner changes. |
+| Workspace | [#31](https://github.com/conz20/Brightdesk-Workspace/pull/31) | No 192 px global sidebar CSS; canonical product-window integration is absent. | [#10](https://github.com/conz20/Brightdesk-Workspace/pull/10), diverged 12 ahead / 18 behind; legacy 192 px styles and unsafe self-hosted runner changes. |
 
-1. In `src/styles.css`, append one canonical desktop rule for `.sidebar` at 192 px with 192 px minimum width, compact padding, and visible, wrapping `.nav small` captions.
-2. Set the six embedded product workspaces (To Do, Lists, Forms, Planner, Database and Workspace) to `grid-template-columns: 192px minmax(0,1fr)`, with matching 192 px `*-sidebar` widths.
-3. Keep the To Do sidebar heading visible with `.todo-sidebar h2{display:block}`.
-4. Add `tests/sidebar-layout.test.js` to check the 192 px primary rail, visible/wrapping captions, all six embedded workspace grid/sidebars and the visible To Do heading.
-5. Add accurate root README wording for the 192 px desktop rail, labels and captions.
+### Separate inner workspace sidebars
 
-The current `src/app.js` in all five replacement PR heads already creates each navigation item's icon, bold product name and `small` subtitle from the product catalog. No navigation-JavaScript rewrite is needed for this sidebar port. The CSS change makes the existing subtitle visible and allows it to wrap.
+The legacy sidebar PRs also set six domain-specific workspace columns (To Do, Lists, Forms, Planner, Database and Workspace) to 192 px. These are inner task-navigation sidebars, not the outer product-window navigation rail. The shared product-window stylesheet expands the containing `*-app` area but does not define the exact width of those six inner sidebars. The current user preference for matching widths is recorded; keep the 192 px value as a separate inner-workspace requirement for visual review rather than reusing it for the outer product window.
 
-The older To Do PR #10 adds the six embedded-sidebar CSS rules twice. The port must include each rule only once; do not copy the duplicate block. The four other legacy branches share the same CSS blob, while To Do has a separate CSS blob because of the duplicate insertion.
+The old inner-sidebar regression test checks the matching grid/sidebars and the visible To Do heading. It does not verify the outer 232/76 responsive shell, runtime toggle, keyboard interaction or compact accessibility state. It should be extended or replaced as part of the shared integration test set.
 
-**Replacement branch destinations:** Pages #122, Lists #31, Planner #29, To Do #27 and Workspace #31. These branches currently do not contain the 192 px CSS or `tests/sidebar-layout.test.js`. Pages #122's README already claims the 192 px layout even though its current CSS and tests do not implement it; either port and verify the layout or correct that claim before merge. Pages #122 is also 20 commits ahead / 5 behind current `main`, and its README has an overlap with the five newer main-branch commits, so reconcile that README deliberately.
+### Safe integration plan
 
-**Port gate:** wait for private Actions capacity to reset or for the account's paid Actions configuration to be explicitly confirmed; then port the safe CSS/test/README changes to the five replacement branches, verify each exact head with the existing GitHub-hosted workflows, and keep every PR draft until visual review and installer checks are complete. Do not cherry-pick the old PRs wholesale, merge them as-is, or use a self-hosted or personal-device runner.
+1. Use the current shared `Brightdesk-Design-System/css/product-window.css` as the source for the nine missing product repositories, keeping a local copy so installed products remain offline-capable.
+2. Add the stylesheet after `motion.css` in each product's `src/index.html`, matching Pages' loading order.
+3. Add the accessible sidebar toggle markup and the `is-product-window` / `is-compact` runtime behaviour from the Pages implementation, adapting to each product's existing IDs and startup code instead of copying the entire Pages renderer.
+4. Keep outer product navigation at 232 px expanded / 76 px compact. Do not append an unconditional 192 px `.sidebar` rule.
+5. Review the six inner product-workspace sidebars separately and keep their 192 px widths aligned only after desktop visual verification.
+6. Add tests for the stylesheet inclusion, 232/76 widths, compact toggle labels and state, accessible labels, keyboard operation, all six inner workspace widths, and no mobile-navigation mode. Update each root README to state the actual implemented contract.
 
+The five older navigation PRs must not be merged as-is. They replace GitHub-hosted workflows with private self-hosted macOS runners. The To Do branch also duplicates the embedded-sidebar CSS rules. The safe route is to work from each current product-icon PR branch and port only verified UI and test changes, never workflow edits or runner configuration.
+
+### Pages PR #122 base-advance review
+
+Pages PR #122's original base `824309bd498c70f8d0a1f11da4c8aa867146ae80` is five commits behind current `main`. The five intervening commits are archive-credential diagnostic work: `d15c66e`, `c8cd45f`, `f763f07`, `cb42c01` and `438e3da`. Their aggregate file comparison contains only the new archive diagnostic workflow, its maintainer diagnostic script, the archive sync regression test and `README.md`; it does not include `src/app.js` or `src/styles.css`. The README is changed on both sides, so it needs a deliberate factual reconciliation. Do not blindly merge or overwrite current `main` README content.
+
+**Private CI gate:** do not push to these nine private repositories until included Actions capacity resets or paid Actions configuration is explicitly confirmed. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. Do not use self-hosted or personal-device runners.
 
 **CI timing:** the owner's billing screenshot showed the private GitHub Actions included compute and storage allowance exhausted on 29 November 2026, with the included allowance scheduled to reset in two days and US$0 billable usage after discounts. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. The affected private PR jobs have failed before any steps ran. Defer private-branch pushes that would request new Actions jobs until included capacity resets or billing configuration is explicitly confirmed. Do not use self-hosted runners or a personal computer.
 
