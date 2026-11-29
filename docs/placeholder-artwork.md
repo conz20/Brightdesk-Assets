@@ -1,6 +1,6 @@
 # Brightdesk placeholder artwork
 
-Status: original artwork candidates for review; not yet approved for customer installer distribution.
+Status: original Brightdesk artwork; approved for local bundling in Brightdesk Suite and all ten products (2026-11-29).
 
 ## Purpose
 
