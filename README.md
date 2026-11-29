@@ -140,7 +140,7 @@ The following 16 SVGs are original help, workflow and governance diagrams. They 
 - `assets/manifest.json` is intentionally empty.
 - Mirroring artwork from the product repositories does **not** automatically approve it for redistribution or inclusion in customer installers.
 - Every distributable asset still needs a stable ID and path, purpose, alt text, product assignment, source/creator details, rights evidence, explicit redistribution approval, explicit bundling permission and SHA-256 integrity record.
-- Keep unapproved artwork out of customer builds. Do not infer rights or licence permission from a file's presence in GitHub.
+- Keep unreviewed artwork out of customer builds. Do not treat a file's presence in GitHub as approval for customer release.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
 
@@ -148,7 +148,7 @@ Read [asset governance](docs/asset-governance.md) and the [asset manifest schema
 
 - **Brightdesk-Assets:** shared visual files, source/provenance records, approved manifest and asset validation.
 - **Brightdesk-Design-System:** design tokens, reusable UI components and design contracts.
-- **Brightdesk-Fonts:** font binaries, provenance, licensing and redistribution/embedding permissions.
+- **Brightdesk-Fonts:** font-family metadata, source records, font assets and catalogue integrity.
 - **Brightdesk-Type-Preview:** local font-preview contracts and generation.
 
 ## Offline and branding requirements
@@ -165,8 +165,3 @@ Use Node.js **24.22.2**. No runtime dependencies are required.
 npm test
 npm run validate
 ```
-
-
-## GitHub-only validation
-
-The asset governance quality workflow runs on GitHub-hosted Ubuntu. It validates asset manifests, SVG safety and provenance records without requiring a personal computer or self-hosted runner.
