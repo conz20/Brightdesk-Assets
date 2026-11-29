@@ -171,6 +171,34 @@ The other five current icon/brand PRs do include the 192 px desktop rail, visibl
 
 **CI timing:** the owner's billing screenshot showed the private GitHub Actions included compute and storage allowance exhausted on 29 November 2026, with the included allowance scheduled to reset in two days and US$0 billable usage after discounts. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. The affected private PR jobs have failed before any steps ran. Defer private-branch pushes that would request new Actions jobs until included capacity resets or billing configuration is explicitly confirmed. Do not use self-hosted runners or a personal computer.
 
+## Exact asset blob recheck — 29 November 2026
+
+A fresh Git blob comparison was run against the canonical files on Brightdesk-Assets `main` and the corresponding files at the exact open product-PR heads. All ten local product SVGs match their canonical source blobs byte-for-byte:
+
+| Product | Canonical and copied Git blob SHA |
+| --- | --- |
+| Pages | `8e4cb35ea5918f62d2102775b1f5608eb59d64f8` |
+| Sheets | `3765d1a63bcf205fec4af0ea69940ac07c2bb6db` |
+| Decks | `49e17f01dd97e0d2e300166c82b60d5ff097edd5` |
+| Notes | `3a9332cef159babab6a5bd4642fec0d9e13e7e5f` |
+| Database | `3dfc2df71ddde40e16f501f1d36f83ad91d52c57` |
+| Forms | `71b9c017ac89c6b2a86b52c9f0c168d38da65fb4` |
+| Lists | `10034aab944ffc94b6027b600b06beb5cce465b6` |
+| Planner | `c5781db09487556b62a38e935afa05a9789be890` |
+| To Do | `8856d1365bdc600780f99e8baa3d359e8e78fd0f` |
+| Workspace | `79ef8dceb5f0d9a43cb2cfbc8d7a0d2a4dce96ef` |
+
+The four corporate-mark copies also match their existing source variants exactly:
+
+| Product | Verified local mark Git blob SHA | Source variant |
+| --- | --- | --- |
+| Lists | `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5` | Shared gradient variant |
+| Planner | `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5` | Shared gradient variant |
+| To Do | `3e84734f191fab9858541d53060211d4359aa107` | Flat-colour square-corner variant |
+| Workspace | `3e84734f191fab9858541d53060211d4359aa107` | Flat-colour square-corner variant |
+
+The current `assets/manifest.json` on Assets `main` remains `{"schemaVersion":1,"assets":[]}`. Hash identity verifies that the product PRs use the existing artwork unchanged; it does not establish third-party rights, grant redistribution permission or approve inclusion in customer installers. Keep both existing mark variants unchanged and keep the approval manifest empty until the separate rights and bundling gates are satisfied.
+
 ## Follow-up work identified by this audit
 
 1. Preserve the documented Pages/Sheets standalone-product wordmark as a separate lockup from the full Brightdesk Office Suite wordmark. Do not reuse it for Suite identity or replace either source file without a separate brand decision.
