@@ -24,7 +24,9 @@ concurrency:
 jobs:
   quality:
     name: Verify governed asset records
-    runs-on: [self-hosted, macOS, ARM64]
+    # This job validates portable JSON/SVG metadata with Node.js; it has no macOS-only dependency.
+    # Brightdesk-Assets is public, so standard GitHub-hosted Ubuntu usage is free.
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out Brightdesk Assets
