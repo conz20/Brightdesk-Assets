@@ -36,16 +36,24 @@ The ten standalone products have their own local application files. Their paths 
 
 | Product repository | Brand mark file on `main` | Product icon file on `main` | Observed standalone renderer use |
 | --- | --- | --- | --- |
-| Brightdesk-Pages | `src/assets/brand/brightdesk-mark.svg` | `src/assets/icons/pages.svg` | Loads the mark as favicon and sidebar brand; loads Pages icon in product navigation |
-| Brightdesk-Sheets | `src/assets/brand/brightdesk-mark.svg` | `src/assets/icons/sheets.svg` | Loads the mark as favicon and sidebar brand; loads Sheets icon in product navigation |
-| Brightdesk-Decks | `src/branding/mark.svg` | `src/branding/icons/decks.svg` | Loads the mark as favicon and sidebar brand; loads Decks icon in product navigation |
-| Brightdesk-Notes | `src/branding/mark.svg` | `src/branding/icons/notes.svg` | Loads the mark as favicon and sidebar brand; loads Notes icon in product navigation |
-| Brightdesk-Database | `src/branding/mark.svg` | `src/branding/icons/database.svg` | Loads the mark as favicon and sidebar brand; loads Database icon in product navigation |
-| Brightdesk-Forms | `src/branding/mark.svg` | `src/branding/icons/forms.svg` | Loads the mark as favicon and sidebar brand; loads Forms icon in product navigation |
-| Brightdesk-Lists | `assets/branding/mark.svg` | `assets/branding/icons/lists.svg` | The current `src/index.html` uses a text `B` placeholder. The listed root-level assets are outside the `src/**/*` package file rule and are not the renderer's active logo. |
-| Brightdesk-Planner | `assets/branding/mark.svg` | `assets/branding/icons/planner.svg` | The current `src/index.html` uses a text `B` placeholder. The listed root-level assets are outside the `src/**/*` package file rule and are not the renderer's active logo. |
-| Brightdesk-To-Do | `assets/branding/mark.svg` | `assets/branding/icons/to-do.svg` | The current `src/index.html` uses a text `B` placeholder. The listed root-level assets are outside the `src/**/*` package file rule and are not the renderer's active logo. |
-| Brightdesk-Workspace | `assets/branding/mark.svg` | `assets/branding/icons/workspace.svg` | The current `src/index.html` uses a text `B` placeholder. The listed root-level assets are outside the `src/**/*` package file rule and are not the renderer's active logo. |
+| Brightdesk-Pages | `src/assets/brand/brightdesk-mark.svg` | `src/assets/icons/pages.svg` | Loads the mark as favicon/sidebar brand. The Pages SVG appears in its own App Centre card and product-title icon. Cross-product switch navigation still uses text glyphs. |
+| Brightdesk-Sheets | `src/assets/brand/brightdesk-mark.svg` | `src/assets/icons/sheets.svg` | Loads the mark as favicon/sidebar brand and the Sheets SVG in its own App Centre card. Cross-product switch navigation still uses text glyphs. |
+| Brightdesk-Decks | `src/branding/mark.svg` | `src/branding/icons/decks.svg` | Loads the mark as favicon/sidebar brand and the Decks SVG in its own App Centre card. Cross-product switch navigation still uses text glyphs. |
+| Brightdesk-Notes | `src/branding/mark.svg` | `src/branding/icons/notes.svg` | Loads the mark as favicon/sidebar brand and the Notes SVG in its own App Centre card. Cross-product switch navigation still uses text glyphs. |
+| Brightdesk-Database | `src/branding/mark.svg` | `src/branding/icons/database.svg` | Loads the mark as favicon/sidebar brand and the Database SVG in its own App Centre card. Cross-product switch navigation still uses text glyphs. |
+| Brightdesk-Forms | `src/branding/mark.svg` | `src/branding/icons/forms.svg` | Loads the mark as favicon/sidebar brand and the Forms SVG in its own App Centre card. Cross-product switch navigation still uses text glyphs. |
+| Brightdesk-Lists | `assets/branding/mark.svg` | `assets/branding/icons/lists.svg` | On `main`, the sidebar uses a text `B` placeholder; both SVGs are outside the `src/**/*` package rule. The App Centre and cross-product switch navigation also use text glyphs, not these product SVGs. |
+| Brightdesk-Planner | `assets/branding/mark.svg` | `assets/branding/icons/planner.svg` | On `main`, the sidebar uses a text `B` placeholder; both SVGs are outside the `src/**/*` package rule. The App Centre and cross-product switch navigation also use text glyphs, not these product SVGs. |
+| Brightdesk-To-Do | `assets/branding/mark.svg` | `assets/branding/icons/to-do.svg` | On `main`, the sidebar uses a text `B` placeholder; both SVGs are outside the `src/**/*` package rule. The App Centre and cross-product switch navigation also use text glyphs, not these product SVGs. |
+| Brightdesk-Workspace | `assets/branding/mark.svg` | `assets/branding/icons/workspace.svg` | On `main`, the sidebar uses a text `B` placeholder; both SVGs are outside the `src/**/*` package rule. The App Centre and cross-product switch navigation also use text glyphs, not these product SVGs. |
+
+### Product-icon coverage and cross-product navigation
+
+The renderer's product-icon handling is not uniform. In Pages, Sheets, Decks, Notes, Database and Forms, the current product's own SVG is loaded in its App Centre product card. Pages also adds its SVG beside the product title. That does **not** mean the cross-product navigation uses the original product icons.
+
+All ten standalone `src/app.js` renderers currently build cross-product switch-navigation icons as text-bearing `span.app-icon` elements using `item.icon`. The switch navigation therefore uses initials or text glyphs instead of the ten product SVGs. Lists, Planner, To Do and Workspace also use text glyphs in their App Centre cards; their dedicated product icon SVGs remain at root-level paths outside the `src/**/*` package rule. The larger `src/assets/apps/<product>.svg` files are App Centre preview artwork, not replacements for product icons.
+
+This conflicts with the shared visual standard, which requires original product icon artwork and prohibits initials or text glyphs as application icons. Track it as a separate ten-product icon-navigation follow-up: package each product's exact SVG locally in every standalone app, use the SVGs in the switch navigation and App Centre cards, and add regression tests. Do not mistake the four corporate-mark fixes listed below for completion of this product-icon work. These are source-level findings, not proof of visuals in packaged installers.
 
 ### Wordmark variation that must remain explicit
 
@@ -127,9 +135,10 @@ The two current logo artwork variants are intentionally preserved: Lists and Pla
 
 1. Preserve the documented Pages/Sheets standalone-product wordmark as a separate lockup from the full Brightdesk Office Suite wordmark. Do not reuse it for Suite identity or replace either source file without a separate brand decision.
 2. Complete and review the four standalone renderer branding fixes. The proposed changes are recorded in the separate pull requests listed in the implementation follow-up section below; keep them unmerged until owner review and exact-head verification are complete.
-3. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it. The product-specific icon source locations remain separately listed above.
-4. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; do not replace either artwork before the Pages/Sheets lockup decision is made.
-5. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
+3. Complete the separate ten-product product-icon navigation follow-up described above. The existing App Centre and switch-navigation glyphs do not satisfy the shared visual standard; use each product's original local SVG instead of letters or text glyphs.
+4. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it.
+5. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; do not replace either artwork before the Pages/Sheets lockup decision is made.
+6. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
 
 ## Audit method and evidence boundary
 
