@@ -107,13 +107,19 @@ Each embedded product has:
 - `assets/branding/brightdesk-suite-mark.svg` for its packaging/documented native application identity; and
 - `src/assets/brand/brightdesk-suite-mark.svg` for renderer use.
 
-The ten embedded `src/index.html` files currently reference `assets/brand/brightdesk-suite-mark.svg` in their brand header. This monorepo state is not identical to the separately maintained product repositories; do not assume a file or UI change in one copy automatically updates the other.
+The ten embedded `src/index.html` files currently reference `assets/brand/brightdesk-suite-mark.svg` in their brand header. All 20 embedded package/renderer mark files currently share the same Git blob `338f922d29f7d5e333993ed4ee9d4bbf792ec3ea`. This monorepo state is not identical to the separately maintained product repositories; do not assume a file or UI change in one copy automatically updates the other.
+
+The Suite also has ten product icons in each of `assets/icons/` and `src/assets/icons/`. All 20 files were checked against the ten canonical `Brightdesk-Assets/assets/product-icons/` SVGs: every matching product file is byte-for-byte identical. The Suite's `tests/app-icons.test.js` covers its ten-product catalogue/icon mapping, renderer navigation, and native icon preparation. These shared Suite copies are aligned with the canonical product artwork; the standalone product repositories still require their separate PR review and merge gates.
 
 ## Brightdesk Help / Wiki
 
-`Brightdesk-Wiki/docs/favicon.svg` is the Help website favicon. The site also stores the ten product icons under `Brightdesk-Wiki/assets/icons/` and article-ready copies under its documentation asset directories.
+`Brightdesk-Wiki/docs/favicon.svg` is the Help website favicon and the 36 × 36 mark shown in the shared Help-site header. Its Git blob is `4cc02df2b7e73ee3ced723321545c21cf2d45e7b`; it is a Help-site identity asset, not the Suite's native mark or the standalone product mark. Preserve it as a separate website asset unless a deliberate Help-brand decision changes it.
 
-Brightdesk-Wiki is the separate customer Help website, not an eleventh customer application. Its favicon is a website identity asset; the ten icons remain product identifiers. Keep Help website artwork and application packaging responsibilities distinct.
+The Wiki maintains a separate 128 × 128 documentation icon pack under `Brightdesk-Wiki/assets/icons/`. Its ten public guide copies under `docs/assets/images/product-icons/` are byte-for-byte identical to their matching source SVGs. The Help homepage and product-guide content use these documentation illustrations. The Wiki's own `assets/icons/README.md` defines their 128 × 128 use, accessible labels and publication rules.
+
+All ten Wiki icon files are different Git blobs from the current 256 × 256 canonical product icons in `Brightdesk-Assets/assets/product-icons/`. This is a separate Help illustration set, not a missing or corrupt copy: do not silently replace it with installed-app artwork. Keep the Help documentation visuals and the ten desktop application icons as separate asset roles unless the owner deliberately approves a website redesign or icon migration.
+
+Brightdesk-Wiki is the separate customer Help website, not an eleventh customer application. Its favicon and 128 × 128 guide icons belong to the website; they are not installer assets and do not change the fixed ten-product scope.
 
 ## Repositories with no matching logo or icon paths
 
@@ -167,7 +173,8 @@ The four mark/favicon renderer fixes are included in the same product-icon PRs l
 4. Complete owner review and remaining verification for the ten-product icon PRs. All 100 local SVG copies across the ten current PR heads match the canonical Brightdesk-Assets product-icon files by Git blob SHA. Eight products have successful current-head product-quality and README checks. Pages' current-head product tests, README freshness and archive-sync checks all passed. Lists and Notes have failed workflows with no executed steps or retrievable logs, so their source-test results remain unverified. The current branch heads and run records are listed in the ten-product status table above. The original Notes PR #21 is closed as superseded and replaced by PR #47. The ten open PRs also contain broader sidebar/window-layout work, which must be reviewed rather than treated as part of artwork-only changes. Installer jobs were skipped or absent, no installers were produced, and desktop visual review remains outstanding. The shared approval manifest is still empty; do not approve bundling or merge these drafts until verification, visual review and explicit rights/redistribution/installer-bundling approval are complete.
 5. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it.
 6. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; preserve them as separate lockups.
-7. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
+7. Preserve the Help website's distinct favicon and its 128 × 128 documentation icon pack as website-only assets. They are not the canonical desktop application icons; do not overwrite or package them as application artwork without a separate owner decision.
+8. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
 
 ## Audit method and evidence boundary
 
