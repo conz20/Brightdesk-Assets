@@ -26,7 +26,7 @@ This is a location and source-reference register. It is not a trademark opinion,
 | Suite secondary mark source | `Brightdesk-suite/src/assets/brand/brightdesk-mark.svg` | Git blob `77e44ebf54fdfae670952bec2a389a647bf58ce7` |
 | Product icon source collection | `Brightdesk-Assets/assets/product-icons/` | Ten product-specific SVG files |
 
-The Suite full wordmark and the shared-library wordmark are byte-for-byte identical. The Suite's native installer icon uses the separate `brightdesk-suite-mark.svg` source through `scripts/prepare-platform-icons.js`; it does not use the full wordmark as its native application icon.
+The Suite full wordmark and the shared-library wordmark are byte-for-byte identical. The Suite's native installer icon uses the separate `brightdesk-suite-mark.svg` source through `scripts/prepare-platform-icons.js`; it does not use the full wordmark as its native application icon. The same preparation script maps the ten native product icon inputs to their matching `src/assets/icons/` SVGs; all ten files were rechecked against `Brightdesk-Assets/assets/product-icons/` and each Git blob matched exactly.
 
 The Suite Home renderer deliberately does not display the Suite mark as a repeated Home-navigation logo. The mark is used for native application identity. This separation is covered by the Suite app-icon regression test. The Suite shell applies its separate 76 px desktop navigation rail with `body.suite-navigation` and the matching CSS rule; this is not the 192 px sidebar used inside standalone product workspaces.
 
