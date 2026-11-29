@@ -108,10 +108,25 @@ This means no matching paths were found in their current repository trees. It do
 - Brightdesk-suite PR #146, “brand: restore exact original Brightdesk wordmark SVG”, was closed as a no-op. Its review confirmed that the exact original full wordmark already existed on `main` with Git blob `912e04ca6b06c48269138e0831a7aa1b49175312`. No second restoration is needed.
 - The Assets repository's open PR #12 is contributor-documentation work, not a logo-location change.
 
+## Implementation follow-up — 29 November 2026
+
+The four standalone renderer gaps identified above now have dedicated, separate draft pull requests. Each proposed change copies that repository's existing mark into `src/assets/brand/brightdesk-mark.svg`, uses the local SVG in the sidebar and as the favicon, adds a focused regression test, and documents the renderer asset in the root README. The copy remains inside the current `src/**/*` packaging rule. The existing mark artwork and the product preview icons in `src/assets/apps/` are unchanged.
+
+| Product | Pull request | Current verification |
+| --- | --- | --- |
+| Brightdesk Lists | [PR #31](https://github.com/conz20/Brightdesk-Lists/pull/31) | Draft; GitHub Actions failed twice before a runner was allocated (`runner_id: 0`, no job steps). This is an infrastructure-start failure, not a reported test assertion failure. Full product checks remain unverified. |
+| Brightdesk Planner | [PR #29](https://github.com/conz20/Brightdesk-Planner/pull/29) | Draft; app quality checks and README freshness check passed. |
+| Brightdesk To Do | [PR #27](https://github.com/conz20/Brightdesk-To-Do/pull/27) | Draft; app quality checks and README freshness check passed. |
+| Brightdesk Workspace | [PR #31](https://github.com/conz20/Brightdesk-Workspace/pull/31) | Draft; app quality checks and README freshness check passed. |
+
+All four product pull requests were reported mergeable when checked. They remain drafts and have not been merged. Source-level regression tests and CI do not prove that the logo is visually correct in a packaged installer; platform build/installer verification remains separate.
+
+The two current logo artwork variants are intentionally preserved: Lists and Planner use mark blob `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5`, while To Do and Workspace use mark blob `3e84734f191fab9858541d53060211d4359aa107`. This work does not decide whether those two variations should eventually be unified.
+
 ## Follow-up work identified by this audit
 
 1. Decide whether the Pages/Sheets capitalised wordmark is an intentional secondary lockup or a legacy duplicate.
-2. Align the four standalone products Lists, Planner, To Do and Workspace so their active renderer uses the approved local Brightdesk mark and product icon, with the files inside their packaged `src/` tree. Add regression checks for visible brand and favicon references.
+2. Complete and review the four standalone renderer branding fixes. The proposed changes are recorded in the separate pull requests listed in the implementation follow-up section below; keep them unmerged until owner review and exact-head verification are complete.
 3. Standardise the mark and product-icon directory convention across all ten stand-alone products, or document a deliberate exception where a migration would add unnecessary risk.
 4. Reconcile `docs/source-asset-catalog.md`: its Brightdesk Pages wordmark source row still records the older `912e04...` blob, while the current Pages root wordmark is `8a89d2...`. Preserve both source identities until the Pages/Sheets lockup decision is made.
 5. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
