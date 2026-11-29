@@ -63,6 +63,8 @@ The four standalone mark/favicon fixes are included in the same PRs for Lists, P
 
 The current PR branches are broader than an artwork-only change. Their changed files also include desktop window/sidebar layout work, such as `src/product-window.css`, sidebar sizing/labels, and related regression tests. Review those changes as part of each product PR; do not treat these as logo-only PRs.
 
+A package file-scope check on all ten current PR heads found that every product's `package.json` build `files` list includes `src/**/*`. The ten canonical SVGs and the four added renderer brand marks are therefore within each product's configured package file set. This confirms configuration coverage only; it does not prove that an installer was built or that the artwork was present in a verified installed application.
+
 All ten PRs remain open drafts. The exact current branch heads and latest available checks are below. Eight products have successful product-quality and README checks. Lists and Notes have failed workflow records with no executed steps or retrievable job logs, so their source tests remain unverified. Pages' branch was reconciled with current main at merge commit d99069ff574bc61ff0b08ca3ea1b01d97166520a; its current-head product test, README freshness and archive-sync checks all passed. Older-head checks do not count as current-head evidence.
 
 | Product | Pull request | Exact current head | Latest current-head verification |
@@ -123,6 +125,8 @@ Brightdesk-Wiki is the separate customer Help website, not an eleventh customer 
 
 ## Repositories with no matching logo or icon paths
 
+The 29 November 2026 live recheck enumerated each of these repositories' complete, non-truncated `main` trees and again found zero paths matching the logo/brand/favicon/icon audit terms in all 15 repositories.
+
 The recursive default-branch path audit found no matching logo, brand, favicon or icon-file paths in these 15 supporting repositories at the audit date:
 
 - Brightdesk-AI
@@ -178,6 +182,6 @@ The four mark/favicon renderer fixes are included in the same product-icon PRs l
 
 ## Audit method and evidence boundary
 
-The audit enumerated recursive Git trees for all 28 repositories on their default `main` branches, then inspected the relevant wordmark, mark, HTML renderer, package `files` rules, native icon preparation references and existing logo PR history. The 29 November live recheck also inspected all ten current product-icon PR heads, compared all 100 local product SVG blob SHAs against the canonical ten Assets files, compared the four copied product mark files against their original sources, and checked the exact-head workflow/status records. Paths and blob SHAs are repository evidence; renderer references and source-level checks do not establish successful visual rendering in a packaged installer.
+The audit enumerated recursive Git trees for all 28 repositories on their default `main` branches, then inspected the relevant wordmark, mark, HTML renderer, package `files` rules, native icon preparation references and existing logo PR history. The 29 November live recheck also inspected all ten current product-icon PR heads, compared all 100 local product SVG blob SHAs against the canonical ten Assets files, compared the four copied product mark files against their original sources, and checked the exact-head workflow/status records. It also checked the `build.files` package allowlists in all ten product PR heads and re-enumerated the 15 supporting repository trees. Paths and blob SHAs are repository evidence; renderer references and source-level checks do not establish successful visual rendering in a packaged installer.
 
 No source artwork, application behaviour, manifest approval, native icon output or installer was changed by this register. Recheck the live paths and hashes before a later artwork migration.
