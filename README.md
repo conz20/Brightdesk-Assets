@@ -2,7 +2,7 @@
 
 <p align="center"><img src="assets/branding/brightdesk-logo.svg" alt="Original Brightdesk Office Suite wordmark" width="360"></p>
 
-**The shared, offline-first library for Brightdesk identity, product artwork, help diagrams and verified release imagery.**
+**The shared, offline-first library for Brightdesk identity, product artwork, help diagrams and release imagery candidates.**
 
 This repository supports Brightdesk Suite and its ten approved customer products. It is engineering infrastructure, not a customer product, runtime asset server or CDN. Product builds must bundle approved files locally.
 
