@@ -124,6 +124,18 @@ The same filename is therefore used for two different SVG designs in the monorep
 
 Brightdesk-Wiki is the separate customer Help website, not an eleventh customer application. Its favicon is a website identity asset; the ten icons remain product identifiers. Keep Help website artwork and application packaging responsibilities distinct.
 
+### Separate 128 × 128 Help-guide illustration set
+
+The Help/Wiki repository maintains a second, separate set of ten product illustrations:
+
+- `Brightdesk-Wiki/assets/icons/` contains one SVG for each of the ten customer products. Its README describes a consistent 128 × 128 view box and calls this an original Brightdesk product icon pack.
+- The ten files are mirrored byte-for-byte in `docs/assets/images/product-icons/`; Git blob SHAs for each matching pair are identical.
+- All ten product guide pages in `docs/products/` use the matching file from `docs/assets/images/product-icons/` at the top of the guide.
+- These are not byte-for-byte copies or format conversions of the canonical 256 × 256 application icons in `Brightdesk-Assets/assets/product-icons/`. For example, the Help Pages icon is a pale document-page illustration; the application Pages icon is a blue glass-style icon. The Help To Do icon is a daily checklist illustration; the application To Do icon is a different green application symbol.
+
+The Help files are used as supporting guide artwork, not as application-shell icons or installer assets. Keep them recorded as a separate documentation illustration set. The existing README's accessibility guidance (use next to visible product text and avoid duplicate alt text) remains relevant. No artwork has been replaced or approved for redistribution by this audit. Any future decision to unify the guide and application icon families should be made explicitly and then applied across all ten guide pages together.
+
+
 ## Repositories with no matching logo or icon paths
 
 The recursive default-branch path audit found no matching logo, brand, favicon or icon-file paths in these 15 supporting repositories at the audit date:
