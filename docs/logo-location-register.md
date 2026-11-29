@@ -246,6 +246,33 @@ Before the shell integration, the nine separately maintained product PR heads we
 
 The seven public product branches (Sheets, Decks, Database, Forms, Planner, To Do and Workspace) now add the canonical shell without replacing their launch logic. The two private branches (Notes and Lists) still need the same UI integration after private Actions capacity is available. Pages remains the reference integration.
 
+### Integration progress update — 29 November 2026
+
+**This update supersedes the earlier integration-status table and safe-integration plan above.** The public product branches have now received the shared product-window integration. The private Notes and Lists branches remain pending.
+
+The canonical stylesheet now includes one additional visibility safeguard: `html:not(.is-product-window) .sidebar-toggle` is hidden, while `html.is-product-window .sidebar-toggle` is displayed. This prevents the collapse control from appearing in Suite/manager mode. The updated canonical stylesheet blob is `bb50717f63e8e58143c70b8ee674dc6dc3f40a9d`.
+
+Design System PR [#18](https://github.com/conz20/Brightdesk-Design-System/pull/18) adds that rule and a regression test. It also corrects the Design System README's Suite description: the live Suite Home, Apps and Files rail is 76 px; Suite product-management/workspace navigation is a separate layout. PR #18 is an open draft. The previous quality run passed before the README correction; the amended exact-head check is still running, so this amended PR is not yet fully verified.
+
+The exact canonical stylesheet blob `bb50717f63e8e58143c70b8ee674dc6dc3f40a9d` was copied to the following eight public product PR branches. Each branch now loads it after `motion.css`, adds the sidebar target and accessible collapse/expand button, activates `is-product-window` only when the validated standalone `launchAppId` exists, and synchronises the compact state at the 1007 px breakpoint. Each contains `tests/product-window-shell.test.js` for the shared shell and toggle isolation.
+
+| Product | PR | Exact current head | Product test / README evidence | State |
+| --- | --- | --- | --- | --- |
+| Pages | [#122](https://github.com/conz20/Brightdesk-Pages/pull/122) | `b4edd621ce5d26885a3256f6e99bd0094f0c6f13` | No fresh PR-triggered product workflow result recorded on this exact head. The latest push-triggered maintenance workflow failed with zero jobs; it did not execute product tests. | Draft; mergeable=false due to base divergence |
+| Sheets | [#23](https://github.com/conz20/Brightdesk-Sheets/pull/23) | `66ab2f9fa75ae0680a41f51bd692ab19750efad3` | Product test run #46256073582 passed; README run #46256073605 passed. | Draft; mergeable |
+| Decks | [#21](https://github.com/conz20/Brightdesk-Decks/pull/21) | `a6b0b1f1e8c1ba47f6dff0bc11258689e3c89743` | Product test run #46256078395 passed; README run #46256078420 passed. | Draft; mergeable |
+| Database | [#21](https://github.com/conz20/Brightdesk-Database/pull/21) | `ee216378593dfa4435524c57cf0b622cb1347a72` | Product test run #46256083890 passed; README run #46256083895 passed. | Draft; mergeable |
+| Forms | [#21](https://github.com/conz20/Brightdesk-Forms/pull/21) | `176fc3f2a0ffff9cfba4d8949e73873048c8fffe` | Product test run #46255960550 passed; README run #46255960588 passed. | Draft; mergeable |
+| Planner | [#29](https://github.com/conz20/Brightdesk-Planner/pull/29) | `c6cb5823b6ce1ff63457f8c145529624320e2f87` | App/Rust quality run #46255968612 passed; README run #46255968584 passed. | Draft; mergeable |
+| To Do | [#27](https://github.com/conz20/Brightdesk-To-Do/pull/27) | `f601269d28eea3427a94fd87b91001d5382267b7` | App/Rust quality run #46255976439 passed; README run #46255976462 passed. | Draft; mergeable |
+| Workspace | [#31](https://github.com/conz20/Brightdesk-Workspace/pull/31) | `d4f54b8efaa1a5ca487196cd8885de58f1d796fe` | App/Rust quality run #46255992874 passed; README run #46255992908 passed. | Draft; mergeable |
+
+For Sheets, Decks, Database and Forms, the desktop installer matrix and release jobs were skipped. No installer artifact or platform installation was verified by this work. Planner, To Do and Workspace passed source-level tests only; that is not installer verification. Pages has no fresh product test result for the latest head. Do not treat any of these checks as desktop visual sign-off or installer acceptance.
+
+The private [Notes PR #47](https://github.com/conz20/Brightdesk-Notes/pull/47) and [Lists PR #31](https://github.com/conz20/Brightdesk-Lists/pull/31) remain unchanged and have not received the product-window shell. Their earlier private Actions attempts failed before any job steps ran. Do not push to either private branch until included hosted Actions capacity resets or valid account-level paid Actions configuration is confirmed. Do not use personal or self-hosted runners.
+
+The six domain-specific inner-workspace sidebars remain a separate visual-review item. This integration does not force them to 192 px, and it does not alter the Suite Home 76 px rail. The outer individual-product shell alone uses 232 px expanded / 76 px compact. No artwork, asset approval, manifest, or installer-bundling decision was changed.
+
 ### Suite navigation documentation conflict
 
 The standalone-product design system README says the Suite uses a fixed **192 px labelled rail**, while the current Suite README, Home artwork and runtime class `body.suite-navigation` describe and apply a **76 px Home / Apps / Files rail**. The Suite stylesheet applies the 76 px rule when `suite-navigation` is active. This is a documentation/contract mismatch between the Design System and the live Suite source. Do not treat the Design System sentence or old Suite PR #97 as approval to change the current Suite rail; reconcile the shared documentation with the live Suite design before changing either.
@@ -271,7 +298,7 @@ Pages PR #122's original base `824309bd498c70f8d0a1f11da4c8aa867146ae80` is five
 
 **Private CI gate:** only Notes (#47) and Lists (#31) among the ten product-icon PRs are private. Do not push to either private branch until included Actions capacity resets or paid Actions configuration is explicitly confirmed. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. Do not use self-hosted or personal-device runners.
 
-**CI timing:** the owner's billing screenshot showed the private GitHub Actions included compute and storage allowance exhausted on 29 November 2026, with the included allowance scheduled to reset in two days and US$0 billable usage after discounts. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. The affected private PR jobs have failed before any steps ran. Defer private-branch pushes that would request new Actions jobs until included capacity resets or billing configuration is explicitly confirmed. Do not use self-hosted runners or a personal computer.
+**CI timing:** the owner's billing screenshot showed the private GitHub Actions included compute and storage allowance exhausted on 29 November 2026, with the included allowance scheduled to reset in two days and US$0 billable usage after discounts. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. The Notes and Lists PR jobs failed before any steps ran. Defer pushes to those two private branches until included capacity resets or billing configuration is explicitly confirmed. Do not use self-hosted runners or a personal computer.
 
 ## Exact asset blob recheck — 29 November 2026
 
