@@ -139,10 +139,10 @@ The following 16 SVGs are original help, workflow and governance diagrams. They 
 
 ## Current approval status
 
-- `assets/manifest.json` is intentionally empty.
-- Mirroring artwork from the product repositories does **not** automatically approve it for redistribution or inclusion in customer installers.
-- Every distributable asset still needs a stable ID and path, purpose, alt text, product assignment, source/creator details, rights evidence, explicit redistribution approval, explicit bundling permission and SHA-256 integrity record.
-- Keep unreviewed artwork out of customer builds. Do not treat a file's presence in GitHub as approval for customer release.
+- `assets/manifest.json` is the distribution approval registry. Eight original Brightdesk placeholder illustrations are now registered with stable IDs, SHA-256 values, provenance, rights evidence and explicit bundling approval.
+- These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
+- Other artwork still requires its own provenance, rights evidence, explicit redistribution approval, bundling permission and SHA-256 record before inclusion in customer builds.
+- Placeholder illustrations are not verified product screenshots or evidence of implemented functionality.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
 
