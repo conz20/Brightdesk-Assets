@@ -124,6 +124,17 @@ The same filename is therefore used for two different SVG designs in the monorep
 
 Brightdesk-Wiki is the separate customer Help website, not an eleventh customer application. Its favicon is a website identity asset; the ten icons remain product identifiers. Keep Help website artwork and application packaging responsibilities distinct.
 
+### Open Brightdesk Help redesign PR #8 review — 29 November 2026
+
+[Brightdesk-Wiki PR #8](https://github.com/conz20/Brightdesk-Wiki/pull/8) changes the Help social preview artwork and its description but does not change `docs/favicon.svg` or the `/favicon.svg` reference used by the browser and Help header. The new social SVG (blob `58cd4e66b2b21f452b1e59869ea16b35fe5a8e78`) uses the existing four-panel Brightdesk visual language; the live favicon remains blob `4cc02df2b7e73ee3ced723321545c21cf2d45e7b`.
+
+The PR's exact head `520998c74762b9bfcf438f39e057db73229613c2` passed [Help quality workflow #581](https://github.com/conz20/Brightdesk-Wiki/actions/runs/46072849631). Its job ran the source tests, Markdown-link check and Jekyll build; its generated-output audit reported **12 approved customer pages and 37 static files**, including exactly ten guide icons. This is a successful static-output check, not a live deployment or a visual review of running products.
+
+The PR remains open and draft, and its branch is **48 commits ahead / 5 behind** current `main`. It removes Everyday Help and Technical Documentation from the public navigation/output, limiting the live customer site to the home page, Suite guide and ten product guides. That conflicts with the owner's established Help structure, which calls for Everyday Help and Technical Documentation as two separate, connected sections. Do not merge this PR as-is; reconcile the content scope and navigation before further visual sign-off.
+
+The PR README also says all 27 Brightdesk repositories must remain private. That statement is stale: the current portfolio inventory is 28 repositories, with 13 public and 15 private. Correct the README's portfolio statement before relying on it as current policy evidence. No Wiki source, favicon, hosting setting or deployment was changed by this audit.
+
+
 ### Help favicon source comparison
 
 The live Help layout uses `docs/favicon.svg` both as the browser SVG favicon and as the small brand mark beside “Brightdesk Help”. Its blob is `4cc02df2b7e73ee3ced723321545c21cf2d45e7b`. Removing only SVG title/description and accessibility-label metadata for comparison shows its visible SVG artwork is identical to the Suite native mark source `src/assets/brand/brightdesk-suite-mark.svg` (blob `76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd`). The Help file changes the accessible title/description to “Brightdesk” and the Help-specific description. It is not byte-identical to the shared standalone mark blob `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5`, whose geometry is a distinct approved variant. No favicon artwork replacement is indicated by this comparison.
