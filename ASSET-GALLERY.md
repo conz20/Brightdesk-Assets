@@ -107,3 +107,19 @@ These are helpful illustrations for asset governance, screenshots and product he
 - [Approved asset manifest](assets/manifest.json) remains the only distribution approval registry.
 
 **Screenshot status:** There are still no verified screenshots captured from the actual running Suite or products. Genuine screenshots must be captured from a tested build and linked to its exact version, commit and successful workflow evidence. Workspace previews above must not be substituted for those captures.
+
+
+## Placeholder artwork candidates
+
+These original SVG artwork candidates are not verified product screenshots and are not yet approved for customer installer distribution. See the [placeholder artwork register](docs/placeholder-artwork.md) for previews and rights status.
+
+| Placeholder | Artwork |
+| --- | --- |
+| Image | ![Image placeholder](assets/placeholders/image.svg) |
+| Document | ![Document placeholder](assets/placeholders/document.svg) |
+| Spreadsheet | ![Spreadsheet placeholder](assets/placeholders/spreadsheet.svg) |
+| Presentation | ![Presentation placeholder](assets/placeholders/presentation.svg) |
+| Avatar | ![Avatar placeholder](assets/placeholders/avatar.svg) |
+| Video | ![Video placeholder](assets/placeholders/video.svg) |
+| Audio | ![Audio placeholder](assets/placeholders/audio.svg) |
+| Generic file | ![File placeholder](assets/placeholders/file.svg) |
