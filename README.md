@@ -169,10 +169,8 @@ npm run validate
 ```
 
 
-## Placeholder artwork candidates
+## Approved placeholder artwork
 
-Eight original, Brightdesk-specific SVG placeholder illustrations have been added for image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews.
+Eight original, Brightdesk-specific SVG illustrations cover image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews. They are registered and approved for local bundling across Brightdesk Suite and its ten products. They are not verified product screenshots.
 
-They are artwork candidates only. They are not verified product screenshots, and they are not yet approved for customer installer distribution. The approved asset manifest remains intentionally unchanged until rights review and explicit owner approval are complete.
-
-See the [placeholder artwork register](docs/placeholder-artwork.md) for the gallery, intended uses and delivery rules. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.
+See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights record](docs/rights/placeholder-artwork-rights.md) for intended use, provenance and approval details. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.
