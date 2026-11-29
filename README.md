@@ -139,10 +139,10 @@ The following 16 SVGs are original help, workflow and governance diagrams. They 
 
 ## Current approval status
 
-- `assets/manifest.json` is intentionally empty.
-- Mirroring artwork from the product repositories does **not** automatically approve it for redistribution or inclusion in customer installers.
-- Every distributable asset still needs a stable ID and path, purpose, alt text, product assignment, source/creator details, rights evidence, explicit redistribution approval, explicit bundling permission and SHA-256 integrity record.
-- Keep unreviewed artwork out of customer builds. Do not treat a file's presence in GitHub as approval for customer release.
+- `assets/manifest.json` is the distribution approval registry. Eight original Brightdesk placeholder illustrations are now registered with stable IDs, SHA-256 values, provenance, rights evidence and explicit bundling approval.
+- These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
+- Other artwork still requires its own provenance, rights evidence, explicit redistribution approval, bundling permission and SHA-256 record before inclusion in customer builds.
+- Placeholder illustrations are not verified product screenshots or evidence of implemented functionality.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
 
@@ -169,10 +169,8 @@ npm run validate
 ```
 
 
-## Placeholder artwork candidates
+## Approved placeholder artwork
 
-Eight original, Brightdesk-specific SVG placeholder illustrations have been added for image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews.
+Eight original, Brightdesk-specific SVG illustrations cover image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews. They are registered and approved for local bundling across Brightdesk Suite and its ten products. They are not verified product screenshots.
 
-They are artwork candidates only. They are not verified product screenshots, and they are not yet approved for customer installer distribution. The approved asset manifest remains intentionally unchanged until rights review and explicit owner approval are complete.
-
-See the [placeholder artwork register](docs/placeholder-artwork.md) for the gallery, intended uses and delivery rules. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.
+See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights record](docs/rights/placeholder-artwork-rights.md) for intended use, provenance and approval details. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.

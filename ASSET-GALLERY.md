@@ -109,9 +109,9 @@ These are helpful illustrations for asset governance, screenshots and product he
 **Screenshot status:** There are still no verified screenshots captured from the actual running Suite or products. Genuine screenshots must be captured from a tested build and linked to its exact version, commit and successful workflow evidence. Workspace previews above must not be substituted for those captures.
 
 
-## Placeholder artwork candidates
+## Approved placeholder artwork
 
-These original SVG artwork candidates are not verified product screenshots and are not yet approved for customer installer distribution. See the [placeholder artwork register](docs/placeholder-artwork.md) for previews and rights status.
+These eight original SVG illustrations are approved for local bundling in Brightdesk Suite and all ten products. They are preview fallbacks, not verified product screenshots. See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights record](docs/rights/placeholder-artwork-rights.md).
 
 | Placeholder | Artwork |
 | --- | --- |

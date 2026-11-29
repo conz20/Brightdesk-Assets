@@ -1,6 +1,6 @@
 # Brightdesk placeholder artwork
 
-Status: original artwork candidates for review; not yet approved for customer installer distribution.
+Status: original Brightdesk artwork; approved for local bundling in Brightdesk Suite and all ten products (2026-11-29).
 
 ## Purpose
 
@@ -23,13 +23,13 @@ The artwork is original, hand-authored SVG source created for Brightdesk on 29 N
 
 ## Rights and release status
 
-These files are Brightdesk-specific original SVG artwork candidates. No external image, font, icon package, model endpoint or remote asset is used. The artwork has not been independently rights-reviewed, signed off by the owner, or added to assets/manifest.json.
+These files are original Brightdesk SVG artwork. No external image, font, icon package, model endpoint or remote asset is used. Their source, the current OpenAI Output-ownership terms basis, owner approval scope and limitations are recorded in [the rights record](rights/placeholder-artwork-rights.md).
 
-The manifest intentionally remains unchanged. Do not bundle these candidate files into customer installers or treat their presence in GitHub as approval. Before release, complete the Brightdesk asset-governance review, record the exact file SHA-256 values and rights evidence, add approved entries to the manifest, and run npm test plus npm run validate.
+The eight assets are recorded in `assets/manifest.json` with individual SHA-256 values and the shared rights-evidence digest. The asset governance validator verifies file integrity and approval fields. Run `npm test` and `npm run validate` before changing or packaging these files.
 
 ## Delivery rules
 
-- Keep the SVGs local and bundle only after the normal asset-approval process.
+- Keep the SVGs local; use the manifest-approved versions and preserve their SHA-256 records when bundling.
 - Do not load placeholder artwork from a CDN, external URL or Brightdesk-Services.
 - Do not use an illustration as a genuine product screenshot or evidence of implemented functionality.
 - The shared component implementation belongs in Brightdesk-Design-System; this repository owns the canonical artwork source.
