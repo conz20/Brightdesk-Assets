@@ -1,4 +1,285 @@
 {
   "schemaVersion": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "placeholder-image",
+      "path": "assets/placeholders/image.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Image preview placeholder",
+      "altText": "Illustrated image placeholder for unavailable or empty image previews.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/image.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "f6180e4b473dae980b52babbd11fca1b4ddf7fd23b7155aec7de01fc3c636b50"
+    },
+    {
+      "id": "placeholder-document",
+      "path": "assets/placeholders/document.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Document preview placeholder",
+      "altText": "Illustrated document page placeholder for a document preview.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/document.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "f011bf6dc1ab3901bbf4695106f16242a8fdc80e104d1470c9b3cb260f0f8872"
+    },
+    {
+      "id": "placeholder-spreadsheet",
+      "path": "assets/placeholders/spreadsheet.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Spreadsheet preview placeholder",
+      "altText": "Illustrated spreadsheet grid placeholder for a workbook preview.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/spreadsheet.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "d775256f1afa1b705b745babe952cee6044fec25fd0c41d9d8f9aa3e4cc6ad35"
+    },
+    {
+      "id": "placeholder-presentation",
+      "path": "assets/placeholders/presentation.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Presentation preview placeholder",
+      "altText": "Illustrated slide placeholder for a presentation preview.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/presentation.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "7f2914772cc10fafd1f1bdd30a51855a28656afa8f364a7d22e69952848ea5b1"
+    },
+    {
+      "id": "placeholder-avatar",
+      "path": "assets/placeholders/avatar.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Avatar placeholder",
+      "altText": "Neutral generic avatar placeholder for an unavailable profile image.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/avatar.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "6bc6cfefcadc20c63460aca990214b43f670aa788f04ec1b8668c63a6a534e7b"
+    },
+    {
+      "id": "placeholder-video",
+      "path": "assets/placeholders/video.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Video preview placeholder",
+      "altText": "Illustrated video frame placeholder for an unavailable video preview.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/video.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "d2546e63ce80ba815741f6478a5e4a61da66bca3798baaa8c91586a454d96726"
+    },
+    {
+      "id": "placeholder-audio",
+      "path": "assets/placeholders/audio.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "Audio preview placeholder",
+      "altText": "Illustrated sound-wave placeholder for an audio item.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/audio.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "270e0dbd6a30487fb857eccb35db6120645674dd4e9ff56448be1a1e41d68013"
+    },
+    {
+      "id": "placeholder-file",
+      "path": "assets/placeholders/file.svg",
+      "kind": "illustration",
+      "classification": "artwork",
+      "description": "File preview placeholder",
+      "altText": "Illustrated generic file placeholder for an unavailable attachment preview.",
+      "products": [
+        "suite",
+        "pages",
+        "sheets",
+        "decks",
+        "notes",
+        "database",
+        "forms",
+        "lists",
+        "planner",
+        "todo",
+        "workspace"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "OpenAI ChatGPT - original SVG artwork authored for Brightdesk",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/main/assets/placeholders/file.svg"
+      },
+      "rights": {
+        "name": "OpenAI Terms of Use (effective 2026-01-01) and Brightdesk project-owner approval",
+        "evidencePath": "docs/rights/placeholder-artwork-rights.md",
+        "evidenceSha256": "c8f85afdfcbb99e585564d430bf68fee23946231f5499d3818863f271b9381ea",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "ea0d88c40c1706e609e89aebb4dab73713b775ddcaf91f6b94ba54503916ed1c"
+    }
+  ]
 }
