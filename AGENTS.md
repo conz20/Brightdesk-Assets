@@ -1,0 +1,82 @@
+# Brightdesk Assets — contributor and agent instructions
+
+## Repository purpose
+
+Brightdesk-Assets is the shared, offline-first library for original Brightdesk identity artwork, product artwork, Help diagrams and release-image candidates. It is engineering and provenance infrastructure, not a customer product, runtime asset server, CDN or external dependency.
+
+The customer portfolio contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk Office Suite brings those products together; it is not an eleventh product. Brightdesk-Wiki is the separate customer Help website. Brightdesk-AI is private internal engineering tooling, not a customer product.
+
+Do not create extra customer products or introduce Outlook, OneDrive, Teams or other unapproved product names as Brightdesk products.
+
+## Preserve existing artwork
+
+- Preserve the original artwork and its source history. Do not redraw, recolour, reshape, normalize, replace or silently substitute a mark or wordmark.
+- Keep the full Brightdesk Office Suite wordmark distinct from the standalone Pages/Sheets product wordmark.
+- Keep the two existing standalone mark variants distinct: the shared/Pages/Sheets/Lists/Planner version and the To Do/Workspace version.
+- Do not change approved artwork based on visual preference alone. A visual change requires an explicit owner decision.
+- Do not assume that similar-looking files are duplicates. Compare exact file contents and repository history before proposing consolidation.
+- Never delete an existing asset, source copy, provenance record, notice or historical reference merely because another copy appears newer.
+
+## Asset rights and customer packaging
+
+The presence of an asset in GitHub, a product repository or this library does not grant redistribution or installer-bundling permission.
+
+Before an asset is approved for customer packaging, record and verify:
+- its stable asset ID and exact repository path;
+- its intended purpose, product assignment and useful alternative text;
+- the creator, publisher, original source and source version;
+- the applicable licence and evidence of permitted modification, redistribution, commercial use and embedding;
+- required attribution, notices, reserved-name restrictions and other licence conditions;
+- the exact file's SHA-256 digest; and
+- explicit owner approval for redistribution and customer-installer bundling.
+
+Free access or a free download is not proof of redistribution permission. Do not guess licence terms or describe an asset as cleared when evidence is incomplete. Quarantine uncertain third-party assets and preserve the evidence needed to review them.
+
+Keep `assets/manifest.json` unchanged and empty until each entry has complete rights evidence and explicit approval. Do not use a documentation change, passing test or matching Git blob SHA as a substitute for that approval.
+
+Customer applications must bundle approved assets locally. Do not add a CDN, runtime asset server, remote image host or network dependency for artwork.
+
+## Brand, copyright and third-party boundaries
+
+Use original Brightdesk names, artwork and product identity. Microsoft may be used as a product-quality and workflow reference, but do not copy Microsoft code, logos, proprietary artwork or distinctive trade dress. Adobe is a capability reference only: do not install, bundle, depend on, integrate with or require Adobe applications or services.
+
+Preserve third-party notices and licence texts exactly as required. The repository's code licence does not automatically relicense every image, font, icon or other asset stored here. Keep each third-party asset's terms separate from Brightdesk-owned code and artwork.
+
+## Portfolio privacy and customer commitments
+
+Brightdesk is free forever. Do not introduce subscriptions, trials, paid tiers, billing, customer accounts, sign-in, passwords, profiles, activation codes or licence servers.
+
+Do not add telemetry, analytics, advertising, crash reporting, customer-content uploads, cloud storage, cloud synchronisation, hosted collaboration or remote processing of customer documents or text. Customer product internet access is restricted to official Brightdesk updates and Brightdesk-controlled language-resource discovery, download and update. Do not add third-party runtime dictionary downloads.
+
+Do not change repository visibility, access permissions, branch protection, secrets, tokens, release settings or billing/Actions spending settings as part of an asset change.
+
+## Toolchains and dependencies
+
+Use the portfolio's exact approved versions only where a tool is actually needed:
+- Node.js 24.22.2;
+- Rust 1.99.1;
+- Electron 45.2.1; and
+- electron-builder 26.18.0.
+
+Do not add Electron, electron-builder, Rust or another toolchain to this asset-only repository merely to match another repository. Do not downgrade versions or introduce workarounds that conflict with approved pins. Keep dependencies minimal and prefer the existing validation scripts.
+
+## Documentation and evidence
+
+- Read the root README, asset governance guide, manifest schema and source asset catalog before changing assets or their metadata.
+- Keep the README, asset catalog, gallery, location register, manifest and schema consistent.
+- Distinguish source artwork, proposed concepts and mock-ups from screenshots of running software. Never call a preview or illustration a verified screenshot.
+- A source path or Git blob SHA confirms file identity at that revision; it does not prove visual rendering in a packaged app.
+- A passing test confirms only what that test actually checks. Record exact commit and workflow evidence for validation claims.
+- Update the relevant documentation in the same pull request whenever asset contents, status, provenance, approval or validation evidence changes.
+
+## Safe change and review process
+
+1. Start from the current `main` branch and use a dedicated feature branch.
+2. Inspect the target files and their history before editing. Identify every source copy and consumer that could be affected.
+3. Prefer additive changes. Do not remove or replace existing files unless the change is explicitly required, reviewed and proven safe.
+4. Make the smallest change that solves the stated task. Keep unrelated artwork, manifests, source files, permissions and workflows untouched.
+5. Add or update focused validation for schema, paths, hashes, local/offline references and required provenance fields.
+6. Run the repository's documented checks on the exact proposed commit. Do not weaken tests or claim checks that did not run.
+7. Keep work in a pull request for review. Do not publish a release, approve an asset, or merge artwork into customer packaging without explicit owner approval.
+
+Never expose tokens, private keys, signing credentials, recovery codes or private reports in files, commits, screenshots, issues or logs. Do not request secret values in chat.
