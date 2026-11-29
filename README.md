@@ -167,3 +167,12 @@ Use Node.js **24.22.2**. No runtime dependencies are required.
 npm test
 npm run validate
 ```
+
+
+## Placeholder artwork candidates
+
+Eight original, Brightdesk-specific SVG placeholder illustrations have been added for image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews.
+
+They are artwork candidates only. They are not verified product screenshots, and they are not yet approved for customer installer distribution. The approved asset manifest remains intentionally unchanged until rights review and explicit owner approval are complete.
+
+See the [placeholder artwork register](docs/placeholder-artwork.md) for the gallery, intended uses and delivery rules. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.
