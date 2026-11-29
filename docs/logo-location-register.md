@@ -252,6 +252,19 @@ The standalone-product design system README says the Suite uses a fixed **192 px
 
 The Pages source has a separate 192 px non-product-window shell rule for its product-manager mode, while individual product windows use the 232/76 product-window shell. Do not conflate that manager shell with the main Suite Home rail.
 
+### Design System navigation contract correction — 29 November 2026
+
+The stale Design System README sentence claiming a 192 px Suite rail has been corrected in [Brightdesk-Design-System PR #17](https://github.com/conz20/Brightdesk-Design-System/pull/17). It now distinguishes:
+
+- Suite Home, Apps and Files: a fixed 76 px rail.
+- Standalone product windows: 232 px expanded / 76 px compact.
+- Six task-navigation panes inside product workspaces: a separate 192 px desktop column, stacking above content at narrow widths.
+
+The PR adds `tests/navigation-width-contract.test.mjs` to prevent the Suite 192 px claim from returning. Its exact-head design-system quality workflow [#55](https://github.com/conz20/Brightdesk-Design-System/actions/runs/46254992595) passed on head `7afc542857b24a94cb5a0245e24843b212bd6479`. PR #17 remains open and draft; the documentation change is not merged yet.
+
+The live Suite source confirms the 76 px Home/Apps/Files rail. Its six embedded contextual workspace sidebars still have different source widths on `main` (To Do 205 px, Lists 230 px, Forms 220 px, Planner 220 px, Database 225 px, Workspace 245 px). The eight public standalone product PR branches have now aligned their corresponding inner sidebars to 192 px and added regression coverage. A separate Suite-monorepo implementation is still required to bring the embedded Suite copies into that same 192 px contract. Do not claim the Suite's embedded inner sidebars are already aligned.
+
+
 ### Pages PR #122 base-advance review
 
 Pages PR #122's original base `824309bd498c70f8d0a1f11da4c8aa867146ae80` is five commits behind current `main`. The five intervening commits are archive-credential diagnostic work: `d15c66e`, `c8cd45f`, `f763f07`, `cb42c01` and `438e3da`. Their aggregate file comparison contains only the new archive diagnostic workflow, its maintainer diagnostic script, the archive sync regression test and `README.md`; it does not include `src/app.js` or `src/styles.css`. The README is changed on both sides, so it needs a deliberate factual reconciliation. Do not blindly merge or overwrite current `main` README content.
