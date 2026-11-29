@@ -23,7 +23,7 @@ The artwork is original, hand-authored SVG source created for Brightdesk on 29 N
 
 ## Rights and release status
 
-These files are Brightdesk-specific original SVG artwork candidates. No external image, font, icon package, model endpoint or remote asset is used. The artwork has not been independently rights-reviewed, signed off by the owner, or added to assets/manifest.json.
+These files are original Brightdesk SVG artwork. No external image, font, icon package, model endpoint or remote asset is used. Their source, the current OpenAI Output-ownership terms basis, owner approval scope and limitations are recorded in [the rights record](rights/placeholder-artwork-rights.md).
 
 The manifest intentionally remains unchanged. Do not bundle these candidate files into customer installers or treat their presence in GitHub as approval. Before release, complete the Brightdesk asset-governance review, record the exact file SHA-256 values and rights evidence, add approved entries to the manifest, and run npm test plus npm run validate.
 
