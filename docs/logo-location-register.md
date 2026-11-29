@@ -213,6 +213,25 @@ The other five current icon/brand PRs do include the 192 px desktop rail, visibl
 
 **Consolidation rule:** keep each current icon/brand PR as the destination branch. Port only the safe 192 px CSS, embedded-sidebar CSS, matching regression tests and accurate README wording from the five older branches. Do not copy their workflow edits, runner labels, runner setup instructions or scripts. Retain GitHub-hosted runners. The older PRs must not be merged as-is.
 
+### Safe sidebar port packet
+
+The five legacy PRs each change only five files: `.github/workflows/quality.yml`, `.github/workflows/readme-freshness.yml`, `README.md`, `src/styles.css` and `tests/sidebar-layout.test.js`. The workflow changes are unsafe for this project and must be left behind. The safe UI/test portion is:
+
+1. In `src/styles.css`, append one canonical desktop rule for `.sidebar` at 192 px with 192 px minimum width, compact padding, and visible, wrapping `.nav small` captions.
+2. Set the six embedded product workspaces (To Do, Lists, Forms, Planner, Database and Workspace) to `grid-template-columns: 192px minmax(0,1fr)`, with matching 192 px `*-sidebar` widths.
+3. Keep the To Do sidebar heading visible with `.todo-sidebar h2{display:block}`.
+4. Add `tests/sidebar-layout.test.js` to check the 192 px primary rail, visible/wrapping captions, all six embedded workspace grid/sidebars and the visible To Do heading.
+5. Add accurate root README wording for the 192 px desktop rail, labels and captions.
+
+The current `src/app.js` in all five replacement PR heads already creates each navigation item's icon, bold product name and `small` subtitle from the product catalog. No navigation-JavaScript rewrite is needed for this sidebar port. The CSS change makes the existing subtitle visible and allows it to wrap.
+
+The older To Do PR #10 adds the six embedded-sidebar CSS rules twice. The port must include each rule only once; do not copy the duplicate block. The four other legacy branches share the same CSS blob, while To Do has a separate CSS blob because of the duplicate insertion.
+
+**Replacement branch destinations:** Pages #122, Lists #31, Planner #29, To Do #27 and Workspace #31. These branches currently do not contain the 192 px CSS or `tests/sidebar-layout.test.js`. Pages #122's README already claims the 192 px layout even though its current CSS and tests do not implement it; either port and verify the layout or correct that claim before merge. Pages #122 is also 20 commits ahead / 5 behind current `main`, and its README has an overlap with the five newer main-branch commits, so reconcile that README deliberately.
+
+**Port gate:** wait for private Actions capacity to reset or for the account's paid Actions configuration to be explicitly confirmed; then port the safe CSS/test/README changes to the five replacement branches, verify each exact head with the existing GitHub-hosted workflows, and keep every PR draft until visual review and installer checks are complete. Do not cherry-pick the old PRs wholesale, merge them as-is, or use a self-hosted or personal-device runner.
+
+
 **CI timing:** the owner's billing screenshot showed the private GitHub Actions included compute and storage allowance exhausted on 29 November 2026, with the included allowance scheduled to reset in two days and US$0 billable usage after discounts. The owner authorised paid overage in chat, but no paid usage or billing-setting change has been enabled. The affected private PR jobs have failed before any steps ran. Defer private-branch pushes that would request new Actions jobs until included capacity resets or billing configuration is explicitly confirmed. Do not use self-hosted runners or a personal computer.
 
 ## Exact asset blob recheck — 29 November 2026
