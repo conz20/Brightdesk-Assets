@@ -29,7 +29,7 @@ The eight assets are recorded in `assets/manifest.json` with individual SHA-256 
 
 ## Delivery rules
 
-- Keep the SVGs local and bundle only after the normal asset-approval process.
+- Keep the SVGs local; use the manifest-approved versions and preserve their SHA-256 records when bundling.
 - Do not load placeholder artwork from a CDN, external URL or Brightdesk-Services.
 - Do not use an illustration as a genuine product screenshot or evidence of implemented functionality.
 - The shared component implementation belongs in Brightdesk-Design-System; this repository owns the canonical artwork source.
