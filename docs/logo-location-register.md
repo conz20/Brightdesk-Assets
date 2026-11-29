@@ -129,16 +129,23 @@ The four standalone renderer gaps identified above now have dedicated, separate 
 
 All four product pull requests were reported mergeable when checked. They remain drafts and have not been merged. Source-level regression tests and CI do not prove that the logo is visually correct in a packaged installer; platform build/installer verification remains separate.
 
-The two current logo artwork variants are intentionally preserved: Lists and Planner use mark blob `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5`, while To Do and Workspace use mark blob `3e84734f191fab9858541d53060211d4359aa107`. This work does not decide whether those two variations should eventually be unified.
+### Mark source variation still needs review
+
+Lists and Planner use mark blob `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5`, which is also the shared-library standalone mark and the mark used by Pages/Sheets. To Do and Workspace use a visibly different flat-colour mark, blob `3e84734f191fab9858541d53060211d4359aa107`. The four original mark files were added on 4 November 2026 in separate commits all titled “Add Brightdesk brand mark”; those commit messages do not explain why To Do and Workspace use a different version. Brightdesk-suite also has a secondary gradient mark (blob `77e44ebf54fdfae670952bec2a389a647bf58ce7`) and a separate native Suite mark (blob `76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd`).
+
+The four renderer PRs copy each product's existing local artwork without altering it. That preserves source provenance but does not approve the flat-colour variant or settle whether all ten standalone products should use one mark. Keep both versions unchanged until the owner confirms the intended product mark.
+
+
 
 ## Follow-up work identified by this audit
 
 1. Preserve the documented Pages/Sheets standalone-product wordmark as a separate lockup from the full Brightdesk Office Suite wordmark. Do not reuse it for Suite identity or replace either source file without a separate brand decision.
-2. Complete and review the four standalone renderer branding fixes. The proposed changes are recorded in the separate pull requests listed in the implementation follow-up section below; keep them unmerged until owner review and exact-head verification are complete.
-3. Complete the separate ten-product product-icon navigation follow-up described above. The existing App Centre and switch-navigation glyphs do not satisfy the shared visual standard; use each product's original local SVG instead of letters or text glyphs.
-4. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it.
-5. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; do not replace either artwork before the Pages/Sheets lockup decision is made.
-6. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
+2. Review the mark artwork difference between Lists/Planner and To Do/Workspace. Confirm whether the flat-colour To Do/Workspace SVG is intentional or should be replaced with the approved shared mark. Do not alter the artwork until that decision is made.
+3. Complete and review the four standalone renderer branding fixes. The proposed changes are recorded in the separate pull requests listed in the implementation follow-up section above; keep them unmerged until owner review, asset approval and exact-head verification are complete.
+4. Complete the separate ten-product product-icon navigation follow-up described above. The existing App Centre and switch-navigation glyphs do not satisfy the shared visual standard; use each product's original local SVG instead of letters or text glyphs.
+5. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it.
+6. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; preserve them as separate lockups.
+7. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
 
 ## Audit method and evidence boundary
 
