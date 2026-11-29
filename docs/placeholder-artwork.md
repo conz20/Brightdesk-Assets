@@ -25,7 +25,7 @@ The artwork is original, hand-authored SVG source created for Brightdesk on 29 N
 
 These files are original Brightdesk SVG artwork. No external image, font, icon package, model endpoint or remote asset is used. Their source, the current OpenAI Output-ownership terms basis, owner approval scope and limitations are recorded in [the rights record](rights/placeholder-artwork-rights.md).
 
-The manifest intentionally remains unchanged. Do not bundle these candidate files into customer installers or treat their presence in GitHub as approval. Before release, complete the Brightdesk asset-governance review, record the exact file SHA-256 values and rights evidence, add approved entries to the manifest, and run npm test plus npm run validate.
+The eight assets are recorded in `assets/manifest.json` with individual SHA-256 values and the shared rights-evidence digest. The asset governance validator verifies file integrity and approval fields. Run `npm test` and `npm run validate` before changing or packaging these files.
 
 ## Delivery rules
 
