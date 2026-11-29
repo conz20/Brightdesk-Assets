@@ -51,7 +51,7 @@ The ten standalone products have their own local application files. Their paths 
 
 Brightdesk-Pages and Brightdesk-Sheets also contain `assets/brand/brightdesk-logo.svg` at the repository root. Both files currently share Git blob `8a89d2c5d8b7997ebde3e38b293adec4521b1374`. This is a 520 × 160 lockup with the capitalised word “Brightdesk” and no `OFFICE SUITE` descriptor.
 
-That is a different composition from the 640 × 160 official Suite wordmark in Brightdesk-Assets and Brightdesk-suite (lowercase “brightdesk” plus `OFFICE SUITE`). Do not silently overwrite one variant with the other. Decide and document whether the Pages/Sheets version is an intentional product-family lockup or a legacy duplicate before changing it.
+That is a different composition from the 640 × 160 official Suite wordmark in Brightdesk-Assets and Brightdesk-suite (lowercase “brightdesk” plus `OFFICE SUITE`). The 28 November 2026 Pages and Sheets identity commits explicitly describe this as a standalone Brightdesk wordmark for product documentation. Treat it as the intentional standalone-product lockup for Pages and Sheets. Keep it separate from the full Office Suite wordmark; do not silently overwrite or substitute either artwork.
 
 ### Embedded product copies in the Suite repository
 
@@ -125,7 +125,7 @@ The two current logo artwork variants are intentionally preserved: Lists and Pla
 
 ## Follow-up work identified by this audit
 
-1. Decide whether the Pages/Sheets capitalised wordmark is an intentional secondary lockup or a legacy duplicate.
+1. Preserve the documented Pages/Sheets standalone-product wordmark as a separate lockup from the full Brightdesk Office Suite wordmark. Do not reuse it for Suite identity or replace either source file without a separate brand decision.
 2. Complete and review the four standalone renderer branding fixes. The proposed changes are recorded in the separate pull requests listed in the implementation follow-up section below; keep them unmerged until owner review and exact-head verification are complete.
 3. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it. The product-specific icon source locations remain separately listed above.
 4. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; do not replace either artwork before the Pages/Sheets lockup decision is made.
