@@ -103,6 +103,21 @@ Each embedded product has:
 
 The ten embedded `src/index.html` files currently reference `assets/brand/brightdesk-suite-mark.svg` in their brand header. This monorepo state is not identical to the separately maintained product repositories; do not assume a file or UI change in one copy automatically updates the other.
 
+
+## Embedded Suite mark mismatch — owner review required
+
+A direct SVG blob and renderer-reference check found a separate mark inside the ten embedded product folders in `Brightdesk-suite`:
+
+- Each `Brightdesk-suite/Brightdesk-<product>/src/assets/brand/brightdesk-suite-mark.svg` renderer file has blob `338f922d29f7d5e333993ed4ee9d4bbf792ec3ea`.
+- Each corresponding `Brightdesk-suite/Brightdesk-<product>/assets/branding/brightdesk-suite-mark.svg` package/source file has the same blob `338f922d29f7d5e333993ed4ee9d4bbf792ec3ea`.
+- All ten embedded product `src/index.html` renderers reference the renderer copy as their header image.
+- The embedded SVG is a 512 × 512 dark rounded tile with layered blue and teal document panels forming a forward-moving letter B. Its SVG title is “Brightdesk”; its description calls it a layered-document mark.
+- This is **not** the same artwork as the Suite's documented four-panel standalone mark at `Brightdesk-suite/src/assets/brand/brightdesk-suite-mark.svg`, blob `76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd` (160 × 160), or the Suite secondary mark at `src/assets/brand/brightdesk-mark.svg`, blob `77e44ebf54fdfae670952bec2a389a647bf58ce7`.
+
+The same filename is therefore used for two different SVG designs in the monorepo. The Suite's `scripts/prepare-platform-icons.js` points to the top-level four-panel mark for the Suite native icon; the embedded product header points to the separate 512 × 512 layered-B graphic. This is a source-level branding distinction, not proof of what appears in every packaged installer.
+
+**Action:** leave all embedded SVG files and HTML references unchanged pending a separate owner decision. Do not silently replace the 512 × 512 design with the four-panel mark, and do not infer that the 512 × 512 design is an approved replacement. Confirm which artwork is intended for the embedded product header before proposing a migration. This review does not approve redistribution or customer-installer bundling.
+
 ## Brightdesk Help / Wiki
 
 `Brightdesk-Wiki/docs/favicon.svg` is the Help website favicon. The site also stores the ten product icons under `Brightdesk-Wiki/assets/icons/` and article-ready copies under its documentation asset directories.
