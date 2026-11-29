@@ -127,8 +127,8 @@ The two current logo artwork variants are intentionally preserved: Lists and Pla
 
 1. Decide whether the Pages/Sheets capitalised wordmark is an intentional secondary lockup or a legacy duplicate.
 2. Complete and review the four standalone renderer branding fixes. The proposed changes are recorded in the separate pull requests listed in the implementation follow-up section below; keep them unmerged until owner review and exact-head verification are complete.
-3. Standardise the mark and product-icon directory convention across all ten stand-alone products, or document a deliberate exception where a migration would add unnecessary risk.
-4. Reconcile `docs/source-asset-catalog.md`: its Brightdesk Pages wordmark source row still records the older `912e04...` blob, while the current Pages root wordmark is `8a89d2...`. Preserve both source identities until the Pages/Sheets lockup decision is made.
+3. Keep the two existing in-source renderer layouts documented: Pages/Sheets use `src/assets/brand/` and `src/assets/icons/`, while Decks/Notes/Database/Forms use `src/branding/` and `src/branding/icons/`. The four renderer-fix PRs use `src/assets/brand/` for the newly added brand mark. These paths are all under `src/`; avoid a bulk path migration unless a tested product requirement justifies it. The product-specific icon source locations remain separately listed above.
+4. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; do not replace either artwork before the Pages/Sheets lockup decision is made.
 5. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
 
 ## Audit method and evidence boundary
