@@ -14,8 +14,10 @@
 
 | Type | Library file | Source | Source Git blob SHA |
 | --- | --- | --- | --- |
-| Wordmark | `assets/branding/brightdesk-logo.svg` | [Brightdesk-Pages/assets/brand/brightdesk-logo.svg](https://github.com/conz20/Brightdesk-Pages/blob/main/assets/brand/brightdesk-logo.svg) | `912e04ca6b06c48269138e0831a7aa1b49175312` |
+| Historical Suite wordmark snapshot | `assets/branding/brightdesk-logo.svg` | [Brightdesk-Pages/assets/brand/brightdesk-logo.svg at 14 November 2026 source commit](https://github.com/conz20/Brightdesk-Pages/blob/5f2236e55d1ecdf88e9e673bd60946cd8dd7eef2/assets/brand/brightdesk-logo.svg) | `912e04ca6b06c48269138e0831a7aa1b49175312` |
 | Mark | `assets/branding/brightdesk-mark.svg` | [Brightdesk-Pages/src/assets/brand/brightdesk-mark.svg](https://github.com/conz20/Brightdesk-Pages/blob/main/src/assets/brand/brightdesk-mark.svg) | `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5` |
+
+**Wordmark source history:** This library file is an unchanged historical mirror of the Brightdesk-Pages wordmark as it existed on 14 November 2026 (source commit `5f2236e55d1ecdf88e9e673bd60946cd8dd7eef2`, source blob `912e04ca6b06c48269138e0831a7aa1b49175312`). On 28 November 2026, Brightdesk-Pages and Brightdesk-Sheets changed their root `assets/brand/brightdesk-logo.svg` files to a different standalone-product lockup (520 × 160, capitalised “Brightdesk”, without the `OFFICE SUITE` descriptor); both current files have blob `8a89d2c5d8b7997ebde3e38b293adec4521b1374`. The source links for the current product files are [Pages](https://github.com/conz20/Brightdesk-Pages/blob/main/assets/brand/brightdesk-logo.svg) and [Sheets](https://github.com/conz20/Brightdesk-Sheets/blob/main/assets/brand/brightdesk-logo.svg). This historical library mirror is not a current byte-for-byte mirror of either product's main branch. Keep the two identities distinct: do not replace the shared Suite wordmark with the standalone-product lockup unless a separate brand decision approves that change.
 
 ## Product artwork provenance
 

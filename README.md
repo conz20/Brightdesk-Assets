@@ -104,6 +104,8 @@ The [complete SVG asset gallery](ASSET-GALLERY.md) displays and links to every i
 
 The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. The copied icons, previews and banners are unchanged from those sources.
 
+The [logo and brand asset location register](docs/logo-location-register.md) records the current logo, mark, favicon and product-icon paths across all 28 Brightdesk repositories, including which files the product renderers actually load.
+
 ## Screenshot status
 
 **No verified application screenshots are available yet.** The screenshot coverage plan includes Brightdesk Suite and the ten approved products across Windows, macOS and Linux. All 33 product/platform targets remain planned until captured.
