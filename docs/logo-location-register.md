@@ -224,18 +224,22 @@ All seven new public branches passed their added product-window regression tests
 
 ### Separate inner workspace sidebars
 
-The legacy sidebar PRs also set six domain-specific workspace columns (To Do, Lists, Forms, Planner, Database and Workspace) to 192 px. These are inner task-navigation sidebars, not the outer product-window navigation rail. The shared product-window stylesheet expands the containing `*-app` area but does not define the exact width of those six inner sidebars. The current user preference for matching widths is recorded; keep the 192 px value as a separate inner-workspace requirement for visual review rather than reusing it for the outer product window.
+The six domain-specific sidebars (To Do, Lists, Forms, Planner, Database and Workspace) are separate from the outer standalone product-window rail. Their desktop workspace width is **192 px** at viewports 761 px and wider. At 760 px and below, the inner workspace grid stacks and its sidebar becomes fluid; this is a narrow content reflow, not a mobile application or mobile navigation mode.
 
-The old inner-sidebar regression test checks the matching grid/sidebars and the visible To Do heading. It does not verify the outer 232/76 responsive shell, runtime toggle, keyboard interaction or compact accessibility state. It should be extended or replaced as part of the shared integration test set.
+The 192 px inner-sidebar rules and the responsive stacked state are now included in eight public product branches: Pages (#122), Sheets (#23), Decks (#21), Database (#21), Forms (#21), Planner (#29), To Do (#27) and Workspace (#31). Each branch also adds `tests/embedded-sidebar-layout.test.js`, which verifies all six matching sidebar/grid widths at desktop sizes and the narrow stacked layout. The current exact-head tests are running following the latest CSS/test commits.
 
+The private Lists PR #31 and Notes PR #47 have not been updated because their private Actions capacity is exhausted. Their inner-sidebar CSS remains to be brought into line after the private runner allowance resets or eligible paid Actions capacity is explicitly configured.
+
+Do not confuse these inner 192 px panels with the outer product-window navigation rail (232 px expanded / 76 px compact) or the Suite Home navigation rail (76 px). The inner-sidebar 192 px widths remain a separate design contract.
 ### Safe integration plan
 
-1. Completed for seven public product branches: copied the exact shared CSS locally, loaded it after `motion.css`, added the labelled sidebar toggle and standalone-only renderer state, preserved each product's Electron launch/preload path, added the product-window regression test (including hidden-toggle manager mode), and corrected the README navigation contract.
-2. Remaining for Notes (#47) and Lists (#31): repeat the same tested shell integration after private hosted Actions capacity resets or an eligible paid Actions budget is explicitly configured. Do not use self-hosted or personal-device runners.
-3. Review the six inner product-workspace sidebars separately. Their matching 192 px widths are not specified by the outer product-window stylesheet and still need desktop visual review.
-4. Complete packaged-installer verification and desktop visual review for all ten products. Passing source/quality checks does not prove installer visuals or native installer behaviour.
+1. Completed on eight public branches: the canonical 232/76 outer product-window shell, accessible toggle, standalone-only runtime, canonical stylesheet copy, inner six-panel 192 px desktop layout, responsive narrow inner-panel reflow, regression tests and README wording are now present on Pages, Sheets, Decks, Database, Forms, Planner, To Do and Workspace.
+2. Remaining on the two private branches: apply the same proven shell and inner-sidebar work to Notes (#47) and Lists (#31) after included Actions capacity resets or eligible paid Actions configuration is explicitly confirmed. Do not use self-hosted or personal-device runners.
+3. Complete the final exact-head test results for the latest inner-sidebar test additions. Keep all PRs as drafts until these checks pass.
+4. Complete desktop visual review and packaged-installer verification for all ten products. Source/quality success does not prove installer visuals or native installer behaviour.
+5. Reconcile Pages PR #122 with the five newer `main` commits before any merge. Keep the Suite's 76 px rail separate from standalone product-window dimensions.
 
-The five older navigation PRs must not be merged as-is. They replace GitHub-hosted workflows with private self-hosted macOS runners. The To Do branch also duplicates the embedded-sidebar CSS rules. The seven public integrations were made directly on their current icon/mark destination PR branches; no workflow, runner or launch/preload changes were copied. Notes and Lists remain pending because they are private and their Actions allowance is exhausted.
+The five older navigation PRs must not be merged as-is. They replace GitHub-hosted workflows with private self-hosted macOS runners. The To Do branch also duplicated the embedded-sidebar CSS rules. The eight public integrations were made directly on their current icon/mark destination PR branches; no workflow, runner, Electron launch or preload changes were copied. Notes and Lists remain pending because they are private and their Actions allowance is exhausted.
 
 ### Nine-product launch-path compatibility check
 
