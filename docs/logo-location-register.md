@@ -153,6 +153,24 @@ The four mark/favicon renderer fixes are included in the same product-icon PRs l
 
 
 
+## Navigation sidebar consolidation review — 29 November 2026
+
+The separate legacy "Keep <product> navigation slim and fully labelled" PRs were rechecked against each repository's current `main` and compared with the current product-icon/brand implementation PRs. The useful design requirement is a 192 px desktop navigation rail, with product icons, readable names and explanatory captions kept visible, plus matching embedded workspace sidebars. These older branches are **not safe to merge as-is**: all five change existing GitHub-hosted `ubuntu-latest` workflows to a private self-hosted macOS runner, and all five have diverged from current `main`.
+
+| Product | Legacy navigation PR | Branch status against current `main` | Runner change in legacy PR | Current icon/brand PR | Current 192 px implementation |
+| --- | --- | --- | --- | --- | --- |
+| Pages | [PR #50](https://github.com/conz20/Brightdesk-Pages/pull/50) | 12 ahead / 52 behind; diverged | `desktop-installers.yml` and `readme-freshness.yml` switch to self-hosted macOS | [PR #122](https://github.com/conz20/Brightdesk-Pages/pull/122) | **Not evidenced by the current PR diff.** Its README says 192 px, but its CSS change adds icon-image sizing only; it does not add the desktop rail rule. Reconcile the README with the actual desktop CSS before merge. |
+| Lists | [PR #10](https://github.com/conz20/Brightdesk-Lists/pull/10) | 12 ahead / 8 behind; diverged | `quality.yml` and `readme-freshness.yml` switch to self-hosted macOS | [PR #31](https://github.com/conz20/Brightdesk-Lists/pull/31) | **Not present** in the current icon/brand PR diff. Port the safe layout/test/docs changes only. |
+| Planner | [PR #11](https://github.com/conz20/Brightdesk-Planner/pull/11) | 12 ahead / 16 behind; diverged | `quality.yml` and `readme-freshness.yml` switch to self-hosted macOS | [PR #29](https://github.com/conz20/Brightdesk-Planner/pull/29) | **Not present** in the current icon/brand PR diff. Port the safe layout/test/docs changes only. |
+| To Do | [PR #10](https://github.com/conz20/Brightdesk-To-Do/pull/10) | 15 ahead / 16 behind; diverged | `quality.yml` and `readme-freshness.yml` switch to self-hosted macOS | [PR #27](https://github.com/conz20/Brightdesk-To-Do/pull/27) | **Not present** in the current icon/brand PR diff. Port the safe layout/test/docs changes only. |
+| Workspace | [PR #10](https://github.com/conz20/Brightdesk-Workspace/pull/10) | 12 ahead / 18 behind; diverged | `quality.yml` and `readme-freshness.yml` switch to self-hosted macOS | [PR #31](https://github.com/conz20/Brightdesk-Workspace/pull/31) | **Not present** in the current icon/brand PR diff. Port the safe layout/test/docs changes only. |
+
+The other five current icon/brand PRs do include the 192 px desktop layout work and a sidebar regression test: [Sheets #23](https://github.com/conz20/Brightdesk-Sheets/pull/23), [Decks #21](https://github.com/conz20/Brightdesk-Decks/pull/21), [Notes #47](https://github.com/conz20/Brightdesk-Notes/pull/47), [Database #21](https://github.com/conz20/Brightdesk-Database/pull/21) and [Forms #21](https://github.com/conz20/Brightdesk-Forms/pull/21). Notes #47 is still blocked before job steps by hosted-runner allocation, as recorded above.
+
+**Consolidation rule:** keep each current icon/brand PR as the destination branch. Port only the safe 192 px CSS, embedded-sidebar CSS, corresponding regression test and accurate README wording from the five legacy branches. Do not copy their workflow changes, runner setup instructions, scripts, or any self-hosted labels. Retain GitHub-hosted runners. Do not merge the legacy branches or close them until the safe layout changes have been carried forward and reviewed.
+
+**CI timing:** the account's private GitHub Actions included compute and storage allowance was exhausted on 29 November 2026; the owner dashboard showed the included limits reset in two days, with billable Actions spend still $0. The current Lists and Notes PR jobs and the Brightdesk-AI PR #39 checks have already been confirmed as runner-allocation failures with `runner_id: 0` and no steps. Defer pushes to affected private product branches until included capacity has reset; pushing would request new private Actions jobs. This does not change the documented no-paid-overage and no-self-hosted-runner rules.
+
 ## Follow-up work identified by this audit
 
 1. Preserve the documented Pages/Sheets standalone-product wordmark as a separate lockup from the full Brightdesk Office Suite wordmark. Do not reuse it for Suite identity or replace either source file without a separate brand decision.
