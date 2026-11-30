@@ -139,9 +139,10 @@ The following 16 SVGs are original help, workflow and governance diagrams. They 
 
 ## Current approval status
 
-- `assets/manifest.json` is the distribution approval registry. Eight original Brightdesk placeholder illustrations are now registered with stable IDs, SHA-256 values, provenance, rights evidence and explicit bundling approval.
-- These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
-- Other artwork still requires its own provenance, rights evidence, explicit redistribution approval, bundling permission and SHA-256 record before inclusion in customer builds.
+- `assets/manifest.json` is the distribution approval registry. It now contains 19 approved original Brightdesk assets: eight placeholder illustrations, ten product icons and one Lists brand mark. Each entry has a stable ID, SHA-256, provenance and linked rights evidence.
+- The eight placeholder illustrations are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limits are recorded in [the placeholder rights record](docs/rights/placeholder-artwork-rights.md).
+- The ten product icons are approved for local bundling in Brightdesk Lists and Brightdesk Notes only. The shared Lists brand mark is approved for Brightdesk Lists only. Exact source commits, Git blob IDs, file hashes and the project owner's 30 November approval are recorded in [the product icon and Lists mark rights record](docs/rights/brightdesk-product-icons-and-lists-mark-rights.md).
+- All other artwork still requires its own provenance, rights evidence, explicit redistribution approval, bundling permission and SHA-256 record before inclusion in customer builds.
 - Placeholder illustrations are not verified product screenshots or evidence of implemented functionality.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.

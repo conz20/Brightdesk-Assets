@@ -147,6 +147,14 @@ The recursive default-branch path audit found no matching logo, brand, favicon o
 
 This means no matching paths were found in their current repository trees. It does not mean those repositories can never refer to an asset by generated path, dependency or build configuration.
 
+
+
+## Rights and installer-bundling approval update - 30 November 2026
+
+The 29 November owner decision above records a visual-preservation decision only. On 30 November 2026, the project owner separately approved redistribution and local customer-installer bundling of the exact shared Lists/Planner gradient mark (source blob `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5`) for Brightdesk Lists only, and all ten canonical product icons (the exact source blobs listed in the product-icon table) for Brightdesk Lists and Brightdesk Notes only.
+
+The authoritative rights record is [brightdesk-product-icons-and-lists-mark-rights.md](rights/brightdesk-product-icons-and-lists-mark-rights.md). The manifest entries bind the exact SHA-256 values, source repositories, original source paths, first-add commits, and explicit project-owner approval. This approval is not extended to the Lists mark in Notes, or to any of the other eight standalone product installers. It does not waive current-head CI, desktop visual review, installer verification or the separate release gates for Lists PR #31 and Notes PR #47.
+
 ## Existing logo restoration history
 
 - Brightdesk-suite PR #140, “Restore Brightdesk Suite branding and separate brand README”, is merged. It restored the original four-panel mark and wordmark and removed the incorrect copyright-mark artwork while preserving the approved Suite Home artwork.

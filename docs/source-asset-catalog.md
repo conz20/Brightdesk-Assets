@@ -6,9 +6,19 @@
 
 - Product icons and social banners are the source-owned images used by or published with the corresponding product repositories.
 - Workspace previews are source-owned design previews and product concepts. They are **not** screenshots of running applications and do not prove that depicted features work.
-- None of these copied files is automatically approved for redistribution in customer installers. The approved distribution registry `assets/manifest.json` remains the authority and is unchanged.
+- A source mirror is never automatically approved merely because it exists. The ten product icons are now separately approved for local bundling in Brightdesk Lists and Brightdesk Notes only, and the shared-library Lists mark is approved for Brightdesk Lists only. Their exact hashes, first-add source commits and project-owner approval are recorded in [the product-icon and Lists-mark rights record](rights/brightdesk-product-icons-and-lists-mark-rights.md). Product previews and social banners remain unapproved for customer-installer bundling unless separately recorded in `assets/manifest.json`.
 - No file has been redrawn, restyled, recoloured or otherwise altered during this mirror operation. The source Git blob SHA is recorded for exact comparison.
 - Sources were read from each listed repository's `main` branch on 2026-11-14. The source path and Git blob SHA make the original content traceable.
+
+
+
+## Product-icon and Lists-mark rights approval update - 30 November 2026
+
+The Brightdesk project owner has explicitly approved the ten original product icons for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers. The existing shared-library Brightdesk mark is approved for Brightdesk Lists only. This is a deliberately limited consumer scope; it does not approve the Lists mark for Notes or approve the ten icons for the other eight standalone products through this record.
+
+The source history records Conz as author and committer of the first-add commit for every icon and the Lists mark on 4 November 2026. The source repositories, immutable first-add commits, original paths, Git blob IDs and exact SHA-256 file hashes are listed in [the rights record](rights/brightdesk-product-icons-and-lists-mark-rights.md). The current PR #31 and PR #47 copies were independently compared with the canonical Assets blobs and matched exactly.
+
+The eight placeholder illustrations retain their separate rights record. This update does not approve product workspace previews, social banners, other brand marks, screenshots or any other mirrored file.
 
 ## Brightdesk identity
 
