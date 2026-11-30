@@ -280,6 +280,291 @@
         "attributionRequired": false
       },
       "sha256": "715503ba2cce9c4d1168d870ba0105cb1c91d6d4a80ed2eeca29886917f64186"
+    },
+    {
+      "id": "lists-brand-mark",
+      "path": "assets/branding/brightdesk-mark.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Lists brand mark approved for local bundling in Brightdesk Lists customer desktop installers.",
+      "altText": "Brightdesk Lists brand mark.",
+      "products": [
+        "lists"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Lists/blob/f49e439ab1b422690ea3967d5ff1a9977a272cde/assets/branding/mark.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "09417e3c862b73487556d285c76d023f0821b566c9ab12f9c14b700fb7cb0689"
+    },
+    {
+      "id": "product-icon-database",
+      "path": "assets/product-icons/database.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Database product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Database product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Database/blob/19e16a918581dcfb6452a26de8bff8d09a94c017/src/branding/icons/database.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "393fb8d1fd3d0630774e3424a1b9354d7b4af926dce68ae3dce37f875a1e35ac"
+    },
+    {
+      "id": "product-icon-decks",
+      "path": "assets/product-icons/decks.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Decks product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Decks product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Decks/blob/c3277481f31aacb5fd324fbf8567b8c045a740f2/src/branding/icons/decks.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "039d87e21021e85961a8400ef132f20627b8ce926d2683118688cd2fc5b1854f"
+    },
+    {
+      "id": "product-icon-forms",
+      "path": "assets/product-icons/forms.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Forms product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Forms product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Forms/blob/c2cc378ce725c8a62f31bc440fbed829972baf03/src/branding/icons/forms.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "2c7721ca12c3e8209a7071f9fb005b1d9c13ec1acf1de54c9a924401d87ebaf9"
+    },
+    {
+      "id": "product-icon-lists",
+      "path": "assets/product-icons/lists.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Lists product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Lists product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Lists/blob/7a1f7059d6c818dfd540b9b08f3540e4fefb1366/assets/branding/icons/lists.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "a93408c211b35b502b11b2cfeba46c9fda1057238b5d12b1f505d9b26ae14ac9"
+    },
+    {
+      "id": "product-icon-notes",
+      "path": "assets/product-icons/notes.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Notes product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Notes product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Notes/blob/e4f99b430579074b82e75007e5f52927a6ebe427/src/branding/icons/notes.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "6c3a1e44c8b560c74457d7e7d6773ce029193d771d2210dac4e57024fb984b40"
+    },
+    {
+      "id": "product-icon-pages",
+      "path": "assets/product-icons/pages.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Pages product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Pages product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Pages/blob/5f2236e55d1ecdf88e9e673bd60946cd8dd7eef2/assets/icons/pages.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "7532638f12b48b94ba01369aa9b27826f6c26be07b1ab77004bd58eb13340f9e"
+    },
+    {
+      "id": "product-icon-planner",
+      "path": "assets/product-icons/planner.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Planner product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Planner product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Planner/blob/ce332a13d5a538801f72f16bde81bff5f9d7746c/assets/branding/icons/planner.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "6d06000c0f480c3a4165a23fa252b7addd64086caf638e0770350ff73bc3176b"
+    },
+    {
+      "id": "product-icon-sheets",
+      "path": "assets/product-icons/sheets.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Sheets product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Sheets product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Sheets/blob/70ea18aede83a7d380d8cb73e70539b29fda4870/assets/icons/sheets.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "1c4db9323615cf7009fbacf79875d1368307c2d370c4f04dc33bf97806a116b8"
+    },
+    {
+      "id": "product-icon-todo",
+      "path": "assets/product-icons/todo.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk To Do product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk To Do product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-To-Do/blob/ebf69d61e53f7f6ddc1dc833700ce5e2e9bd46d1/assets/branding/icons/to-do.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "afc99b596dbe0a2eedbd8eadd6db9c33f8719faffce56fb1187e992013a36d57"
+    },
+    {
+      "id": "product-icon-workspace",
+      "path": "assets/product-icons/workspace.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Original Brightdesk Workspace product icon approved for local bundling in Brightdesk Lists and Brightdesk Notes customer desktop installers.",
+      "altText": "Brightdesk Workspace product icon.",
+      "products": [
+        "lists",
+        "notes"
+      ],
+      "source": {
+        "type": "original",
+        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
+        "reference": "https://github.com/conz20/Brightdesk-Workspace/blob/1fe8c59912d124f5e9874f18910a3ae4c0d4c766/assets/branding/icons/workspace.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "evidencePath": "docs/rights/brightdesk-product-icons-and-lists-mark-rights.md",
+        "evidenceSha256": "22931b293251ab94bd26ef187205ffc32c397a361334ebdd29aa596b10aa3269",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "f7e770c87bc5db8daa2e20e3a58297eb57d2f6086d3410375e7ce7fe8b9fffb3"
     }
   ]
 }
