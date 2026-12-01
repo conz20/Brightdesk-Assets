@@ -53,7 +53,7 @@ Do not change repository visibility, access permissions, branch protection, secr
 ## Toolchains and dependencies
 
 Use the portfolio's exact approved versions only where a tool is actually needed:
-- Node.js 24.22.2;
+- Node.js 26.14.0;
 - Rust 1.99.1;
 - Electron 45.2.1; and
 - electron-builder 26.18.0.
