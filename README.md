@@ -104,7 +104,7 @@ The [complete SVG asset gallery](ASSET-GALLERY.md) displays and links to every i
 
 The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. The copied icons, previews and banners are unchanged from those sources.
 
-The [logo and brand asset location register](docs/logo-location-register.md) records the current logo, mark, favicon and product-icon paths across all 28 Brightdesk repositories, including which files the product renderers actually load.
+The [logo and brand asset location register](docs/logo-location-register.md) records the **29 November 2026 audit of 28 repositories**. That dated audit predates the 1 December inventory of 29 total repositories (28 working repositories plus Brightdesk-Archives), so it is not a complete current-portfolio audit and does not yet include Brightdesk-Resource-Delivery.
 
 ## Screenshot status
 
@@ -139,9 +139,12 @@ The following 16 SVGs are original help, workflow and governance diagrams. They 
 
 ## Current approval status
 
+**Reviewed: 2 December 2026.**
+
 - `assets/manifest.json` is the distribution approval registry. Eight original Brightdesk placeholder illustrations are now registered with stable IDs, SHA-256 values, provenance, rights evidence and explicit bundling approval.
 - These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
 - Other artwork still requires its own provenance, rights evidence, explicit redistribution approval, bundling permission and SHA-256 record before inclusion in customer builds.
+- The Lists mark and product-icon change remains in draft [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27); it has not been merged into `main`. Do not treat that proposal as approved for customer bundling until owner review, rights/redistribution approval and required verification are complete.
 - Placeholder illustrations are not verified product screenshots or evidence of implemented functionality.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
