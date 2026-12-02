@@ -181,6 +181,10 @@ jobs:
               :
             else
               failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+              if [[ "$index" == "17" ]]; then
+                failure_ids="$(sed -n -E 's/^[[:space:]]*not ok ([0-9]+).*$/\1/p' "$tap_log" | paste -sd, -)"
+                printf 'Developer Tools PR #18 dashboard test case index(es) failed: %s. Names and diagnostics withheld.\n' "${failure_ids:-unknown}"
+              fi
               printf 'Developer Tools PR #18 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
               exit 1
             fi
