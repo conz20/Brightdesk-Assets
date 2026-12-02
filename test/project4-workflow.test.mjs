@@ -46,7 +46,9 @@ test('scheduled and manual Project #4 runs remain dry-run unless separately enab
 test('validation push token is Contents-read-only and limited to the approved private test repositories', () => {
   const step = workflowStep('Create short-lived validation read token');
   assert.ok(step);
-  assert.ok(step.includes("if: github.event_name == 'push'"));
+  assert.ok(step.includes("if: github.ref == 'refs/heads/automation/project4-public-runner'"));
+  assert.ok(step.includes("github.event_name == 'push'"));
+  assert.ok(step.includes("github.event_name == 'workflow_dispatch' && github.actor == 'conz20'"));
   assert.ok(step.includes('Brightdesk-AI'));
   assert.ok(step.includes('Brightdesk-Developer-Tools'));
   assert.doesNotMatch(step, /Brightdesk-Engine/);
