@@ -367,7 +367,7 @@ test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecess
   assert.ok(checks.includes('a reviewed lockfile is required before installation'));
   assert.ok(checks.includes('node-version: "24.22.2"') === false);
   assert.ok(checks.includes('v24.22.2'));
-  assert.ok(checks.includes('npm test'));
+  assert.ok(checks.includes('node --test --test-reporter=tap'));
   assert.doesNotMatch(checks, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
