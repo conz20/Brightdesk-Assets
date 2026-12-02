@@ -352,3 +352,18 @@ test('Brightdesk-AI PR #28 validation skips installs without dependencies and re
   assert.doesNotMatch(step, /cat "\$ai_log"|tee "\$ai_log"/);
   assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
+
+test('Brightdesk-AI PR #45 validation runs its full Node suite on the pinned runtime with redacted diagnostics', () => {
+  const runtime = workflowStep('Set up Brightdesk-AI Node.js 24.22.2 for full tests');
+  const suite = workflowStep('Run full Brightdesk-AI Node test suite with redacted diagnostics');
+  assert.ok(runtime);
+  assert.ok(suite);
+  assert.ok(runtime.includes('node-version: "24.22.2"'));
+  assert.ok(suite.includes("mapfile -t test_files"));
+  assert.ok(suite.includes("node --test --test-reporter=tap"));
+  assert.ok(suite.includes("full Node test suite passed"));
+  assert.ok(suite.includes("Private test names, paths and diagnostics withheld."));
+  assert.doesNotMatch(suite, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+  assert.doesNotMatch(suite, /cat "\\$full_log"|tee "\\$full_log"/);
+});
+
