@@ -306,3 +306,15 @@ test('PR #21 validation is pinned to the updated read-only issue-triage revision
   assert.ok(checks.includes('node --test --test-reporter=tap'));
   assert.doesNotMatch(checks, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
+
+test('branch validation runs the current private Brightdesk-AI monitor tests without board credentials', () => {
+  const checkout = workflowStep('Check out the private monitor source for branch validation');
+  const tests = workflowStep('Run focused monitor tests without publishing private diagnostics');
+  assert.ok(checkout);
+  assert.ok(tests);
+  assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
+  assert.ok(checkout.includes('ref: automation/project4-monitor-core'));
+  assert.ok(checkout.includes('persist-credentials: false'));
+  assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
+  assert.doesNotMatch(tests, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
