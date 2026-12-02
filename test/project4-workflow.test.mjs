@@ -115,9 +115,14 @@ test('PR #18 private validation identifies the failed stage without printing pri
   assert.doesNotMatch(step, /cat "\$ci_log"|cat "\$tap_log"|tee .*\.log/);
 });
 
-test('Project #4 monitor and write-capable token are restricted to protected main', () => {
+test('Project #4 monitor and write-capable token are restricted to protected main and its pinned Node runtime', () => {
+  const runtime = workflowStep('Set up Brightdesk-AI Node.js 24.22.2 for monitor execution');
   const step = workflowStep('Run the Project #4 monitor on the protected main branch');
+  assert.ok(runtime);
   assert.ok(step);
+  assert.ok(runtime.includes('node-version: "24.22.2"'));
+  assert.ok(runtime.includes("github.event_name == 'push' || github.ref == 'refs/heads/main'"));
+  assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
   assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true')"));
