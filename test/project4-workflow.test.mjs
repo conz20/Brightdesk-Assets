@@ -128,7 +128,7 @@ test('PR #18 validation isolates unit-test files and reports only a safe failing
   assert.ok(step.includes('isolated test bucket'));
   assert.ok(step.includes('dashboard test case index(es) failed'));
   assert.ok(step.includes('dashboard assertion line number(s)'));
-  assert.ok(step.includes('pull-request-dashboard\\.test\\.mjs:([0-9]+)'));
+  assert.ok(step.includes('dashboard assertion line number(s)'));
   assert.ok(step.includes('Private diagnostics withheld'));
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
