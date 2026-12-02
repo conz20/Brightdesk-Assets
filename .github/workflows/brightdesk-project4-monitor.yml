@@ -239,15 +239,26 @@ jobs:
           run_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
           run_stage runtime-check npm run check:node
           run_stage syntax-check npm run check
-          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19.tap"
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          printf 'Developer Tools PR #19 isolated test files: %s.\n' "${#test_files[@]}"
+          for index in "${!test_files[@]}"; do
+            tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$tap_log" 2>&1; then
+              :
+            else
+              failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+              printf 'Developer Tools PR #19 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
+              exit 1
+            fi
+          done
+          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19-full.tap"
           if node --test --test-reporter=tap > "$tap_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-            printf 'Developer Tools PR #19 tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Developer Tools PR #19 complete test suite passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
-            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-            printf 'Developer Tools PR #19 tests failed: passed %s; failed %s. Private diagnostics withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Developer Tools PR #19 complete suite failed after isolated files passed (%s failures). Private diagnostics withheld.\n' "${failed:-unknown}"
             exit 1
           fi
 
