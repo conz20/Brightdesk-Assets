@@ -383,3 +383,11 @@ test('Brightdesk-AI PR #45 validation runs its full Node suite on the pinned run
   assert.doesNotMatch(suite, /cat "\\$full_log"|tee "\\$full_log"/);
 });
 
+test('protected-main portfolio token uses read-only repository, issue, and pull-request permissions only', () => {
+  const step = workflowStep('Create short-lived portfolio read token for main monitoring');
+  assert.ok(step);
+  assert.ok(step.includes('permission-contents: read'));
+  assert.ok(step.includes('permission-issues: read'));
+  assert.ok(step.includes('permission-pull-requests: read'));
+  assert.doesNotMatch(step, /permission-(checks|commit-statuses|statuses|projects):/);
+});
