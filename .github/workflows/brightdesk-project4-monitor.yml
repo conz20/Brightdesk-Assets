@@ -44,8 +44,8 @@ jobs:
             Brightdesk-Engine
           permission-contents: read
 
-      - name: Create short-lived portfolio read token for main monitoring
-        if: github.ref == 'refs/heads/main'
+      - name: Create short-lived portfolio read token for validation and main monitoring
+        if: github.ref == 'refs/heads/main' || github.event_name == 'push'
         id: monitor-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -355,13 +355,13 @@ jobs:
           run_engine_stage native-addon-build cargo build --package brightdesk-language-native --release --locked
           run_engine_stage native-addon-compatibility-tests node scripts/run-native-addon-tests.js
 
-      - name: Run the Project #4 monitor on the protected main branch
-        if: github.ref == 'refs/heads/main'
+      - name: Run the Project #4 monitor for validation dry-runs and protected main
+        if: github.ref == 'refs/heads/main' || github.event_name == 'push'
         working-directory: brightdesk-ai
         env:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
-          PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true') || (github.event_name != 'schedule' && inputs.apply != true) }}
+          PROJECT4_DRY_RUN: ${{ github.event_name == 'push' || (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true') || (github.event_name == 'workflow_dispatch' && inputs.apply != true) }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
