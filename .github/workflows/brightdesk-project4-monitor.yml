@@ -324,6 +324,63 @@ jobs:
             exit 1
           fi
 
+      - name: Check out private Developer Tools PR #21
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: a1c534143b595a5401ed73e331ae090d11e4224a
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr21
+          persist-credentials: false
+
+      - name: Verify private Developer Tools PR #21 exact revision
+        if: github.event_name == 'push'
+        working-directory: developer-tools-pr21
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="a1c534143b595a5401ed73e331ae090d11e4224a"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
+          printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
+
+      - name: Set up the PR #21 pinned Node.js runtime
+        if: github.event_name == 'push'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: developer-tools-pr21/.nvmrc
+          package-manager-cache: false
+
+      - name: Run private Developer Tools PR #21 checks
+        if: github.event_name == 'push'
+        working-directory: developer-tools-pr21
+        shell: bash
+        run: |
+          run_pr21_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-devtools-pr21-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Developer Tools PR #21 stage passed: %s.\\n' "$stage"
+            else
+              printf 'Developer Tools PR #21 stage failed: %s. Private diagnostics withheld from public logs.\\n' "$stage"
+              exit 1
+            fi
+          }
+          run_pr21_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
+          run_pr21_stage runtime-check npm run check:node
+          run_pr21_stage syntax-check npm run check
+          test_log="$RUNNER_TEMP/brightdesk-devtools-pr21-tests.tap"
+          if node --test --test-reporter=tap > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Developer Tools PR #21 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Developer Tools PR #21 full Node test suite failed (%s failures). Private test diagnostics withheld.\\n' "${failed:-unknown}"
+            exit 1
+          fi
+
       - name: Install pinned Rust 1.100.1 for Engine PR #17
         if: github.event_name == 'push'
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
