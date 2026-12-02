@@ -91,6 +91,6 @@ jobs:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.repository-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
-          PROJECT4_DRY_RUN: ${{ github.event_name != 'schedule' && inputs.apply != true }}
+          PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true') || (github.event_name != 'schedule' && inputs.apply != true) }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
