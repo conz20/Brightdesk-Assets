@@ -280,3 +280,11 @@ test('Engine PR #17 public validation uses the exact pinned Rust and Node build 
   assert.ok(engine.includes('Private diagnostics withheld'));
   assert.doesNotMatch(engine, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
+
+test('branch validation pushes supersede stale runs without canceling protected board monitoring', () => {
+  assert.match(
+    workflow,
+    /group:\s*brightdesk-project4-\$\{\{\s*github\.event_name\s*==\s*'push'\s*&&\s*'validation'\s*\|\|\s*'protected-monitor'\s*\}\}/
+  );
+  assert.match(workflow, /cancel-in-progress:\s*\$\{\{\s*github\.event_name\s*==\s*'push'\s*\}\}/);
+});
