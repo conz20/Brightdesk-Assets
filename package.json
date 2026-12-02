@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Offline-first visual asset registry and validation for Brightdesk.",
   "engines": {
-    "node": "26.14.0"
+    "node": "26.13.1"
   },
   "scripts": {
     "test": "node --test",

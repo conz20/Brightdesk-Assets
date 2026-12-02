@@ -164,7 +164,7 @@ Customer products must bundle approved assets locally. Do not add runtime networ
 
 ## Validation
 
-Use Node.js **26.14.0**. No runtime dependencies are required.
+Use Node.js **26.13.1**. No runtime dependencies are required.
 
 ```sh
 npm test
@@ -181,4 +181,4 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 
 ## Development runtime
 
-Brightdesk Assets uses Node.js **26.14.0 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
+Brightdesk Assets uses Node.js **26.13.1 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
