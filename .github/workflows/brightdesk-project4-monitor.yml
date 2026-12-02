@@ -1,6 +1,10 @@
 name: Brightdesk Project 4 daily monitor
 
 on:
+  # Owner-only validation on this branch; no pull_request trigger is enabled.
+  push:
+    branches:
+      - automation/project4-public-runner
   schedule:
     - cron: "0 8 * * *"
       timezone: "Australia/Sydney"
@@ -70,7 +74,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: conz20/Brightdesk-AI
-          ref: main
+          ref: automation/project4-monitor-core
           token: ${{ steps.repository-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
