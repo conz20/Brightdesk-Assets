@@ -32,7 +32,7 @@ test('public validator tests run before the private read token is created', () =
   const privateTokenIndex = workflow.indexOf('- name: Create short-lived read-only private repository token');
   assert.ok(publicTestIndex >= 0);
   assert.ok(privateTokenIndex > publicTestIndex);
-  assert.match(workflow, /run:\\s*npm test/);
+  assert.match(workflow, /run:\s*npm test/);
 });
 
 test('private access is one-repository, contents-read-only and short-lived', () => {
