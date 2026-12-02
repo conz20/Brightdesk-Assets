@@ -331,7 +331,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 2292ec779a2784c24cbce5c8416e659068d667f2
+          ref: 26f70ef1c71fec0ca9a7271520445d3b1a7a279d
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr21
           persist-credentials: false
@@ -342,7 +342,7 @@ jobs:
         shell: bash
         run: |
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="2292ec779a2784c24cbce5c8416e659068d667f2"
+          expected_sha="26f70ef1c71fec0ca9a7271520445d3b1a7a279d"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
           printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
 
