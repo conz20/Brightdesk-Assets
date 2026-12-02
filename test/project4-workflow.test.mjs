@@ -344,3 +344,10 @@ test('Engine PR #17 prerequisite checks restore Node.js 26.14.0 after per-PR run
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(rust));
   assert.ok(workflow.indexOf(rust) < workflow.indexOf(engine));
 });
+
+test('daily Project #4 schedule stays at 8:00 a.m. Australia/Sydney local time', () => {
+  const schedule = workflow.match(/schedule:\s*\n\s+- cron: "([^"]+)"\s*\n\s+timezone: "([^"]+)"/);
+  assert.ok(schedule);
+  assert.equal(schedule[1], '0 8 * * *');
+  assert.equal(schedule[2], 'Australia/Sydney');
+});
