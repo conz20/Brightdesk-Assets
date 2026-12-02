@@ -167,3 +167,15 @@ test('PR #19 Node validation isolates test files and reports only safe toolchain
   assert.ok(step.includes('Private diagnostics withheld'));
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
+
+test('PR #19 validation includes full Node and Python audit suites', () => {
+  const node = workflowStep('Run private Developer Tools PR #19 Node checks');
+  const python = workflowStep('Run private Developer Tools PR #19 Python audit tests');
+  assert.ok(node);
+  assert.ok(python);
+  assert.ok(node.includes("node --test --test-reporter=tap"));
+  assert.ok(node.includes('complete test suite passed'));
+  assert.ok(python.includes("python3 -m unittest discover -s test -p 'test_*.py'"));
+  assert.ok(python.includes('.python-version'));
+  assert.ok(python.includes('Private diagnostics withheld from public logs'));
+});
