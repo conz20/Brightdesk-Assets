@@ -143,3 +143,13 @@ test('reports exact source commit ids for private validation checkouts without p
   assert.ok(step.includes('^[a-f0-9]{40}$'));
   assert.ok(step.includes('Private validation revisions:'));
 });
+
+test('PR #19 Node validation isolates test files and reports only a safe failing bucket number', () => {
+  const step = workflowStep('Run private Developer Tools PR #19 Node checks');
+  assert.ok(step);
+  assert.ok(step.includes("mapfile -t test_files"));
+  assert.ok(step.includes('isolated test files:'));
+  assert.ok(step.includes('isolated test bucket'));
+  assert.ok(step.includes('Private diagnostics withheld'));
+  assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
+});
