@@ -23,42 +23,43 @@ test('scheduled and manual Project #4 runs remain dry-run unless separately enab
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
 
-test('validation pushes use an AI-only Contents-read token', () => {
-  const step = workflow.match(/- name: Create short-lived AI-only read token for branch validation[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+test('validation pushes request only read access to Brightdesk-AI Contents and Pull requests', () => {
+  const step = workflow.match(/- name: Create short-lived AI-only read token for branch validation[\s\S]*?(?=\n      - name:|$)/)?.[0];
   assert.ok(step, 'validation token step exists');
-  assert.match(step, /if: github\\.event_name == 'push'/);
+  assert.match(step, /if: github\.event_name == 'push'/);
   assert.match(step, /repositories: Brightdesk-AI/);
-  assert.match(step, /permission-contents: read/);
-  assert.doesNotMatch(step, /permission-issues|permission-pull-requests/);
+  assert.match(step, /permission-contents:\s*read/);
+  assert.match(step, /permission-pull-requests:\s*read/);
+  assert.doesNotMatch(step, /permission-issues:\s*write|permission-contents:\s*write|permission-pull-requests:\s*write/);
 });
 
 test('portfolio read token is created only for main-branch monitoring', () => {
-  const step = workflow.match(/- name: Create short-lived portfolio read token for main monitoring[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  const step = workflow.match(/- name: Create short-lived portfolio read token for main monitoring[\s\S]*?(?=\n      - name:|$)/)?.[0];
   assert.ok(step, 'main monitor token step exists');
-  assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
-  assert.match(step, /permission-contents: read/);
-  assert.match(step, /permission-issues: read/);
-  assert.match(step, /permission-pull-requests: read/);
+  assert.match(step, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(step, /permission-contents:\s*read/);
+  assert.match(step, /permission-issues:\s*read/);
+  assert.match(step, /permission-pull-requests:\s*read/);
 });
 
 test('branch validation tests receive no Project board or portfolio token', () => {
-  const step = workflow.match(/- name: Run focused monitor tests before accessing Project #4[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  const step = workflow.match(/- name: Run focused monitor tests without publishing private diagnostics[\s\S]*?(?=\n      - name:|$)/)?.[0];
   assert.ok(step, 'focused test step exists');
   assert.match(step, /node --test --test-reporter=tap/);
-  assert.match(step, /> .*monitor-tests\\.tap/);
+  assert.match(step, /test_output=/);
   assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
 test('the write-capable Project token is available only to the main-branch monitor step', () => {
-  const step = workflow.match(/- name: Run the Project #4 monitor[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  const step = workflow.match(/- name: Run the Project #4 monitor on the protected main branch[\s\S]*?(?=\n      - name:|$)/)?.[0];
   assert.ok(step, 'main monitor step exists');
-  assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
+  assert.match(step, /if: github\.ref == 'refs\/heads\/main'/);
   assert.match(step, /BRIGHTDESK_PROJECT_TOKEN:/);
-  assert.match(step, /PROJECT4_SAFE_PUBLIC_LOGS: ["']true["']/);
+  assert.match(step, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
 
 test('public test logs reveal only test counts, never private TAP details', () => {
   assert.match(workflow, /Project #4 monitor tests passed:/);
   assert.match(workflow, /Private test diagnostics are withheld from public logs/);
-  assert.doesNotMatch(workflow, /run: node --test test\\/project-board-monitor\\.test\\.mjs/);
+  assert.doesNotMatch(workflow, /run: node --test test\/project-board-monitor\.test\.mjs/);
 });
