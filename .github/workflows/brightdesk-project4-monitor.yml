@@ -194,7 +194,9 @@ jobs:
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
             printf 'Developer Tools PR #18 complete suite failed after isolated files passed (%s failures). Private diagnostics withheld.\n' "${failed:-unknown}"
             exit 1
-          fi      - name: Set up the PR #19 pinned Node.js runtime
+          fi
+
+      - name: Set up the PR #19 pinned Node.js runtime
         if: github.event_name == 'push'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
