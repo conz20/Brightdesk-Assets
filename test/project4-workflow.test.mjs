@@ -15,10 +15,8 @@ function workflowStep(name) {
 }
 
 test('Project #4 workflow permits owner-only validation pushes/manual dispatch and main-only board monitoring', () => {
-  assert.match(
-    workflow,
-    /if:\s*\(github\.ref\s*==\s*'refs\/heads\/automation\/project4-public-runner'.*github\.event_name\s*==\s*'push'.*github\.event_name\s*==\s*'workflow_dispatch'.*github\.actor\s*==\s*'conz20'\)\s*\|\|\s*\(github\.ref\s*==\s*'refs\/heads\/main'.*github\.event_name\s*==\s*'schedule'.*github\.event_name\s*==\s*'workflow_dispatch'.*github\.actor\s*==\s*'conz20'\)/
-  );
+  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))";
+  assert.ok(workflow.includes(expectedJobGuard));
   assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+-\s+automation\/project4-public-runner/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target):/m);
 });
@@ -141,8 +139,8 @@ test('Project #4 monitor and write-capable token are restricted to protected mai
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
-  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true')"));
-  assert.ok(step.includes("github.event_name != 'schedule' && inputs.apply != true"));
+  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}"));
+  assert.doesNotMatch(step, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
 });
 
