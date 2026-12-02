@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 35bc70a5e271a542572dade1a93d251dbcf230a6
+          ref: 6215423f591bf6493c8be938d172727204faf32d
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
@@ -136,7 +136,7 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
-          expected_ai_sha="35bc70a5e271a542572dade1a93d251dbcf230a6"
+          expected_ai_sha="6215423f591bf6493c8be938d172727204faf32d"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
@@ -331,7 +331,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 5abca7598518c288f3ba09f19874b320c90f794b
+          ref: 27015c68279b4c15e928191c48f17cbeaaabf74b
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr21
           persist-credentials: false
@@ -342,7 +342,7 @@ jobs:
         shell: bash
         run: |
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="5abca7598518c288f3ba09f19874b320c90f794b"
+          expected_sha="27015c68279b4c15e928191c48f17cbeaaabf74b"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
           printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
 
