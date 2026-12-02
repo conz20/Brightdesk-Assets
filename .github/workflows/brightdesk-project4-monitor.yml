@@ -247,7 +247,13 @@ jobs:
               :
             else
               failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-              printf 'Developer Tools PR #19 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
+              if [[ "$index" == "16" ]]; then
+                failure_ids="$(sed -n -E 's/^[[:space:]]*not ok ([0-9]+).*$/\\1/p' "$tap_log" | paste -sd, -)"
+                printf 'Developer Tools PR #19 toolchain-audit test case id(s): %s. Names and diagnostics withheld.\\n' "${failure_ids:-unknown}"
+                failure_lines="$(grep -oE 'github-toolchain-audit[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+                printf 'Developer Tools PR #19 toolchain-audit assertion line number(s): %s. Private paths and details withheld.\\n' "${failure_lines:-unknown}"
+              fi
+              printf 'Developer Tools PR #19 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\\n' "$index" "${failed:-unknown}"
               exit 1
             fi
           done
