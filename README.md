@@ -182,3 +182,10 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 ## Development runtime
 
 Brightdesk Assets uses Node.js **26.14.0 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
+
+## Project #4 validation runner
+
+The owner-only workflow at `.github/workflows/brightdesk-project4-monitor.yml` uses free GitHub-hosted Linux runners. Feature-branch validation checks out pinned private source revisions with short-lived read-only access, verifies the exact commit SHAs, and runs focused regression suites. Private test names, paths and raw diagnostics stay on the temporary runner; public logs receive only aggregate counts and redacted failure identifiers.
+
+The write-capable Project-board credential is reserved for protected `main`. Feature-branch pushes never receive it and never query or modify Project #4. Manual runs default to dry-run, and the daily schedule remains dry-run unless the separately reviewed owner-controlled setting is enabled.
+
