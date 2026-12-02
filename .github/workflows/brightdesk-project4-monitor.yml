@@ -331,7 +331,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 36e6e609b6c68a4a08b5bbe1d5480d9ace3d3e95
+          ref: a6a19ead27e55696064bdf1c72ef12851b6abce1
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr21
           persist-credentials: false
@@ -342,7 +342,7 @@ jobs:
         shell: bash
         run: |
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="36e6e609b6c68a4a08b5bbe1d5480d9ace3d3e95"
+          expected_sha="a6a19ead27e55696064bdf1c72ef12851b6abce1"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
           printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
 
@@ -381,9 +381,9 @@ jobs:
             else
               failed_buckets=$((failed_buckets + 1))
               failure_ids="$(awk '/^not ok [0-9]+/ { print $3 }' "$test_log" | paste -sd, -)"
-              failure_codes="$(grep -E '^[[:space:]]*(code|failureType|operator):' "$test_log" | sed -E 's/^[[:space:]]*([^:]+):.*/\\1/' | sort -u | paste -sd, -)"
-              failure_lines="$(grep -oE 'issue-triage[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-              printf 'Developer Tools PR #21 failing test-file bucket %02d; case id(s): %s; failure field(s): %s; issue-triage source line(s): %s. Private names and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_codes:-unknown}" "${failure_lines:-not-in-issue-triage}"
+              failure_fields="$(awk -F: '/^[[:space:]]*(failureType|operator):/ { gsub(/^[[:space:]]+/, "", $1); print $1 }' "$test_log" | sort -u | paste -sd, -)"
+              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Developer Tools PR #21 failing test-file bucket %02d; case id(s): %s; failure field(s): %s; test source line(s): %s. Private names and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_fields:-unknown}" "${failure_lines:-unavailable}"
             fi
           done
           if (( failed_buckets > 0 )); then
