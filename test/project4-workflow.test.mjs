@@ -119,3 +119,13 @@ test('the write-capable Project token is available only to the protected main-br
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
 });
+
+
+test('PR #18 validation isolates unit-test files and reports only the failing file path', () => {
+  const step = workflowStep('Run private Developer Tools PR #18 checks');
+  assert.ok(step);
+  assert.ok(step.includes('for test_file in test/*.test.mjs'));
+  assert.ok(step.includes('unit-test file failed:'));
+  assert.ok(step.includes('Private test details withheld'));
+  assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
+});
