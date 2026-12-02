@@ -164,7 +164,7 @@ Customer products must bundle approved assets locally. Do not add runtime networ
 
 ## Validation
 
-Use Node.js **24.22.2**. No runtime dependencies are required.
+Use Node.js **26.14.0**. No runtime dependencies are required.
 
 ```sh
 npm test
@@ -177,3 +177,8 @@ npm run validate
 Eight original, Brightdesk-specific SVG illustrations cover image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews. They are registered and approved for local bundling across Brightdesk Suite and its ten products. They are not verified product screenshots.
 
 See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights record](docs/rights/placeholder-artwork-rights.md) for intended use, provenance and approval details. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.
+
+
+## Development runtime
+
+Brightdesk Assets uses Node.js **26.14.0 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
