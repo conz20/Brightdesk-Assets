@@ -170,13 +170,15 @@ test('PR #19 Node validation isolates test files and reports only safe toolchain
 
 test('PR #19 validation includes full Node and Python audit suites', () => {
   const node = workflowStep('Run private Developer Tools PR #19 Node checks');
+  const pythonSetup = workflowStep('Set up the PR #19 Python audit runtime');
   const python = workflowStep('Run private Developer Tools PR #19 Python audit tests');
   assert.ok(node);
+  assert.ok(pythonSetup);
   assert.ok(python);
   assert.ok(node.includes("node --test --test-reporter=tap"));
   assert.ok(node.includes('complete test suite passed'));
+  assert.ok(pythonSetup.includes('python-version-file: developer-tools-pr19/.python-version'));
   assert.ok(python.includes("python3 -m unittest discover -s test -p 'test_*.py'"));
-  assert.ok(python.includes('.python-version'));
   assert.ok(python.includes('Private diagnostics withheld from public logs'));
 });
 
