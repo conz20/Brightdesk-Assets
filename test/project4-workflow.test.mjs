@@ -36,10 +36,11 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
   assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
-test('scheduled and manual Project #4 runs remain dry-run unless separately enabled', () => {
+test('daily scheduling is withheld and manual Project #4 runs default to dry-run', () => {
   assert.match(workflow, /default:\s*false/);
-  assert.match(workflow, /vars\.PROJECT4_ENABLE_DAILY_WRITES\s*!=\s*'true'/);
-  assert.match(workflow, /inputs\.apply\s*!=\s*true/);
+  assert.match(workflow, /PROJECT4_DRY_RUN:\s*\$\{\{\s*github\.event_name\s*==\s*'schedule'\s*\|\|\s*inputs\.apply\s*!=\s*true\s*\}\}/);
+  assert.doesNotMatch(workflow, /^\s*schedule:/m);
+  assert.doesNotMatch(workflow, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
 
