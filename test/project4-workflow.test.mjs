@@ -105,7 +105,7 @@ test('private test steps suppress raw diagnostics from the public runner logs', 
 test('PR #18 private validation identifies the failed stage without printing private logs', () => {
   const step = workflowStep('Run private Developer Tools PR #18 checks');
   assert.ok(step);
-  for (const stage of ['dependency installation', 'Node version check', 'syntax checks', 'unit tests']) {
+  for (const stage of ['dependency installation', 'Node version check', 'syntax checks', 'isolated test bucket', 'complete test suite']) {
     assert.ok(step.includes(stage), stage + ' stage label');
   }
   assert.ok(step.includes('Private diagnostics withheld from public logs'));
@@ -121,11 +121,11 @@ test('the write-capable Project token is available only to the protected main-br
 });
 
 
-test('PR #18 validation isolates unit-test files and reports only the failing file path', () => {
+test('PR #18 validation isolates unit-test files and reports only a safe failing bucket number', () => {
   const step = workflowStep('Run private Developer Tools PR #18 checks');
   assert.ok(step);
-  assert.ok(step.includes('for test_file in test/*.test.mjs'));
-  assert.ok(step.includes('unit-test file failed:'));
-  assert.ok(step.includes('Private test details withheld'));
+  assert.ok(step.includes("mapfile -t test_files"));
+  assert.ok(step.includes('isolated test bucket'));
+  assert.ok(step.includes('Private diagnostics withheld'));
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
