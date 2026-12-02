@@ -406,6 +406,57 @@ jobs:
             exit 1
           fi
 
+      - name: Check out private Brightdesk-AI autonomy PR #28
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: d9493b4d3d8c3f9952b2557909a16e37cdadd2f3
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-ai-pr28
+          persist-credentials: false
+
+      - name: Verify private Brightdesk-AI PR #28 exact revision
+        if: github.event_name == 'push'
+        working-directory: brightdesk-ai-pr28
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="d9493b4d3d8c3f9952b2557909a16e37cdadd2f3"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #28 checkout did not match the pinned revision.'; exit 1; }
+          printf 'Brightdesk-AI PR #28 exact source revision: %s.\\n' "$actual_sha"
+
+      - name: Set up the approved Brightdesk-AI Node.js runtime
+        if: github.event_name == 'push'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+
+      - name: Verify Brightdesk-AI PR #28 task provenance integration
+        if: github.event_name == 'push'
+        working-directory: brightdesk-ai-pr28
+        shell: bash
+        run: |
+          ai_log="$RUNNER_TEMP/brightdesk-ai-pr28-tests.log"
+          if npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/brightdesk-ai-pr28-install.log" 2>&1; then
+            printf 'Brightdesk-AI PR #28 dependency installation passed.\\n'
+          else
+            printf 'Brightdesk-AI PR #28 dependency installation failed. Private diagnostics withheld.\\n'
+            exit 1
+          fi
+          actual_node="$(node --version)"
+          [[ "$actual_node" == "v24.22.2" ]] || { printf 'Brightdesk-AI PR #28 Node.js runtime mismatch.\\n'; exit 1; }
+          if npm test > "$ai_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$ai_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$ai_log" | tail -n 1)"
+            printf 'Brightdesk-AI PR #28 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$ai_log" | tail -n 1)"
+            printf 'Brightdesk-AI PR #28 full Node test suite failed (%s failures). Private diagnostics withheld.\\n' "${failed:-unknown}"
+            exit 1
+          fi
+
       - name: Restore Engine-pinned Node.js 26.14.0 runtime
         if: github.event_name == 'push'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
