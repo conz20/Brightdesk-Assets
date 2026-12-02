@@ -5,9 +5,7 @@ on:
   push:
     branches:
       - automation/project4-public-runner
-  schedule:
-    - cron: "0 8 * * *"
-      timezone: "Australia/Sydney"
+  # Daily scheduling is intentionally withheld until the first protected-main dry-run is reviewed.
   workflow_dispatch:
     inputs:
       apply:
@@ -607,6 +605,6 @@ jobs:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
-          PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true') || (github.event_name != 'schedule' && inputs.apply != true) }}
+          PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
