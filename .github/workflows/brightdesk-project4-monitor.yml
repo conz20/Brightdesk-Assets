@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: "Apply the reviewed Project #4 changes (otherwise dry-run)"
+        description: "Apply reviewed Project #4 changes on protected main only; feature-branch validation is always read-only"
         required: false
         type: boolean
         default: false
@@ -22,18 +22,18 @@ permissions:
 concurrency:
   # New validation pushes supersede older validation runs. Protected main-branch
   # schedule/manual monitoring is isolated and is never canceled by a push.
-  group: brightdesk-project4-${{ github.event_name == 'push' && 'validation' || 'protected-monitor' }}
+  group: brightdesk-project4-${{ github.ref == 'refs/heads/automation/project4-public-runner' && 'validation' || 'protected-monitor' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   monitor:
     name: Validate or reconcile the existing Project #4 board
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/automation/project4-public-runner' && github.actor == 'conz20') || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
+    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Create short-lived validation read token
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         id: validation-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -88,7 +88,7 @@ jobs:
           permission-pull-requests: read
 
       - name: Check out the private monitor source for branch validation
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
@@ -99,7 +99,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out private Developer Tools PR #18
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
@@ -109,7 +109,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out private Developer Tools PR #19
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
@@ -119,7 +119,7 @@ jobs:
           persist-credentials: false
 
       - name: Report exact private PR heads validated
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
@@ -132,7 +132,7 @@ jobs:
           done
           printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha"
       - name: Verify private Brightdesk-AI README freshness
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
         shell: bash
         run: |
@@ -178,14 +178,14 @@ jobs:
           package-manager-cache: false
 
       - name: Set up Brightdesk-AI Node.js 24.22.2 for monitor execution
-        if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) || github.ref == 'refs/heads/main'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24.22.2"
           package-manager-cache: false
 
       - name: Run focused monitor tests without publishing private diagnostics
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
         shell: bash
         run: |
@@ -200,14 +200,14 @@ jobs:
           fi
 
       - name: Set up Brightdesk-AI Node.js 24.22.2 for full tests
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24.22.2"
           package-manager-cache: false
 
       - name: Run full Brightdesk-AI Node test suite with redacted diagnostics
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
         shell: bash
         run: |
@@ -254,14 +254,14 @@ jobs:
           fi
 
       - name: Set up the PR #18 pinned Node.js runtime
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: developer-tools-pr18/.nvmrc
           package-manager-cache: false
 
       - name: Run private Developer Tools PR #18 checks
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: developer-tools-pr18
         shell: bash
         run: |
@@ -310,14 +310,14 @@ jobs:
           fi
 
       - name: Set up the PR #19 pinned Node.js runtime
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: developer-tools-pr19/.nvmrc
           package-manager-cache: false
 
       - name: Run private Developer Tools PR #19 Node checks
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: developer-tools-pr19
         shell: bash
         run: |
@@ -382,13 +382,13 @@ jobs:
           fi
 
       - name: Set up the PR #19 Python audit runtime
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: developer-tools-pr19/.python-version
 
       - name: Run private Developer Tools PR #19 Python audit tests
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: developer-tools-pr19
         shell: bash
         run: |
@@ -404,7 +404,7 @@ jobs:
           fi
 
       - name: Check out private Developer Tools PR #21
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
@@ -414,7 +414,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify private Developer Tools PR #21 exact revision
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: developer-tools-pr21
         shell: bash
         run: |
@@ -424,14 +424,14 @@ jobs:
           printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
 
       - name: Set up the PR #21 pinned Node.js runtime
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: developer-tools-pr21/.nvmrc
           package-manager-cache: false
 
       - name: Run private Developer Tools PR #21 checks
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: developer-tools-pr21
         shell: bash
         run: |
@@ -526,7 +526,7 @@ jobs:
           fi
 
       - name: Check out private Brightdesk-AI autonomy PR #28
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
@@ -536,7 +536,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify private Brightdesk-AI PR #28 exact revision
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai-pr28
         shell: bash
         run: |
@@ -546,14 +546,14 @@ jobs:
           printf 'Brightdesk-AI PR #28 exact source revision: %s.\\n' "$actual_sha"
 
       - name: Set up the approved Brightdesk-AI Node.js runtime
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24.22.2"
           package-manager-cache: false
 
       - name: Verify Brightdesk-AI PR #28 task provenance integration
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai-pr28
         shell: bash
         run: |
