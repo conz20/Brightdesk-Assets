@@ -32,7 +32,7 @@ Before an asset is approved for customer packaging, record and verify:
 
 Free access or a free download is not proof of redistribution permission. Do not guess licence terms or describe an asset as cleared when evidence is incomplete. Quarantine uncertain third-party assets and preserve the evidence needed to review them.
 
-Keep `assets/manifest.json` unchanged and empty until each entry has complete rights evidence and explicit approval. Do not use a documentation change, passing test or matching Git blob SHA as a substitute for that approval.
+Preserve the eight existing approved placeholder entries in `assets/manifest.json`; do not clear, weaken or silently alter them. Add any new entry only after its exact file has complete provenance, licence and rights evidence, SHA-256 verification, intended product scope and explicit owner approval for redistribution and customer-installer bundling. Do not use a documentation change, passing test or matching Git blob SHA as a substitute for that approval.
 
 Customer applications must bundle approved assets locally. Do not add a CDN, runtime asset server, remote image host or network dependency for artwork.
 
