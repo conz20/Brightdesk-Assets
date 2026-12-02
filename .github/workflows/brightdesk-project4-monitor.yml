@@ -173,18 +173,28 @@ jobs:
           run_private_check "dependency installation" "$RUNNER_TEMP/brightdesk-devtools-pr18-install.log" npm ci --ignore-scripts --no-audit --no-fund || exit 1
           run_private_check "Node version check" "$RUNNER_TEMP/brightdesk-devtools-pr18-node.log" npm run check:node || exit 1
           run_private_check "syntax checks" "$RUNNER_TEMP/brightdesk-devtools-pr18-syntax.log" npm run check || exit 1
-          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18.tap"
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          printf 'Developer Tools PR #18 isolated test files: %s.\n' "${#test_files[@]}"
+          for index in "${!test_files[@]}"; do
+            tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$tap_log" 2>&1; then
+              :
+            else
+              failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+              printf 'Developer Tools PR #18 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
+              exit 1
+            fi
+          done
+          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18-full.tap"
           if node --test --test-reporter=tap > "$tap_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-            printf 'Developer Tools PR #18 unit tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Developer Tools PR #18 complete test suite passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-            printf 'Developer Tools PR #18 stage failed: unit tests (%s failures). Private diagnostics withheld from public logs.\n' "${failed:-unknown}"
+            printf 'Developer Tools PR #18 complete suite failed after isolated files passed (%s failures). Private diagnostics withheld.\n' "${failed:-unknown}"
             exit 1
-          fi
-
-      - name: Set up the PR #19 pinned Node.js runtime
+          fi      - name: Set up the PR #19 pinned Node.js runtime
         if: github.event_name == 'push'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
