@@ -371,19 +371,13 @@ jobs:
           }
           run_pr21_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
           run_pr21_stage runtime-check npm run check:node
-          if npm run check > "$RUNNER_TEMP/brightdesk-devtools-pr21-syntax.log" 2>&1; then
-            printf 'Developer Tools PR #21 stage passed: syntax-check.\\n'
-          else
-            failed_modules=0
-            for module in src/*.mjs bin/*.mjs; do
-              if ! node --check "$module" > /dev/null 2>&1; then
-                failed_modules=$((failed_modules + 1))
-                printf 'Developer Tools PR #21 syntax failure in module: %s. Source text withheld.\\n' "$module"
-              fi
-            done
-            printf 'Developer Tools PR #21 npm run check failed; individually failing module count: %s.\\n' "$failed_modules"
-            exit 1
-          fi
+          run_pr21_stage syntax-github-readonly node --check src/github-readonly.mjs
+          run_pr21_stage syntax-cli-transport node --check src/github-cli-request.mjs
+          run_pr21_stage syntax-brightdesk-github node --check src/brightdesk-github.mjs
+          run_pr21_stage syntax-issue-triage node --check src/issue-triage.mjs
+          run_pr21_stage syntax-issue-queue-view node --check src/issue-queue-view.mjs
+          run_pr21_stage syntax-cli node --check bin/brightdesk-dev.mjs
+          run_pr21_stage syntax-check npm run check
           mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
           failed_buckets=0
           for index in "${!test_files[@]}"; do
@@ -393,9 +387,8 @@ jobs:
             else
               failed_buckets=$((failed_buckets + 1))
               failure_ids="$(awk '/^not ok [0-9]+/ { print $3 }' "$test_log" | paste -sd, -)"
-              failure_fields="$(awk -F: '/^[[:space:]]*(failureType|operator):/ { gsub(/^[[:space:]]+/, "", $1); print $1 }' "$test_log" | sort -u | paste -sd, -)"
               failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-              printf 'Developer Tools PR #21 failing test-file bucket %02d; case id(s): %s; failure field(s): %s; test source line(s): %s. Private names and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_fields:-unknown}" "${failure_lines:-unavailable}"
+              printf 'Developer Tools PR #21 failing test-file bucket %02d; test case id(s): %s; test source line(s): %s. Private names and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-unavailable}"
             fi
           done
           if (( failed_buckets > 0 )); then
