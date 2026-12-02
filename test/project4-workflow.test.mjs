@@ -146,9 +146,12 @@ test('PR #18 validation isolates unit-test files and reports only a safe failing
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
 
-test('reports exact source commit ids for private validation checkouts without printing source content', () => {
+test('reports exact source commit ids only after all private validation checkouts', () => {
   const step = workflowStep('Report exact private PR heads validated');
+  const engineCheckout = workflowStep('Check out private Engine PR #17');
+  assert.ok(engineCheckout);
   assert.ok(step);
+  assert.ok(workflow.indexOf('Check out private Engine PR #17') < workflow.indexOf('Report exact private PR heads validated'));
   for (const checkout of ['brightdesk-ai', 'developer-tools-pr18', 'developer-tools-pr19', 'engine-pr17']) {
     assert.ok(step.includes('git -C ' + checkout + ' rev-parse HEAD'));
   }
