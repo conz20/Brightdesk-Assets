@@ -35,7 +35,7 @@ test('validation pushes use an AI-only Contents-read token', () => {
 test('portfolio read token is created only for main-branch monitoring', () => {
   const step = workflow.match(/- name: Create short-lived portfolio read token for main monitoring[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
   assert.ok(step, 'main monitor token step exists');
-  assert.match(step, /if: github\\.ref == 'refs\\/heads\\/main'/);
+  assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.match(step, /permission-contents: read/);
   assert.match(step, /permission-issues: read/);
   assert.match(step, /permission-pull-requests: read/);
@@ -52,7 +52,7 @@ test('branch validation tests receive no Project board or portfolio token', () =
 test('the write-capable Project token is available only to the main-branch monitor step', () => {
   const step = workflow.match(/- name: Run the Project #4 monitor[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
   assert.ok(step, 'main monitor step exists');
-  assert.match(step, /if: github\\.ref == 'refs\\/heads\\/main'/);
+  assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.match(step, /BRIGHTDESK_PROJECT_TOKEN:/);
   assert.match(step, /PROJECT4_SAFE_PUBLIC_LOGS: ["']true["']/);
 });
