@@ -374,15 +374,17 @@ jobs:
           if npm run check > "$RUNNER_TEMP/brightdesk-devtools-pr21-syntax.log" 2>&1; then
             printf 'Developer Tools PR #21 stage passed: syntax-check.\\n'
           else
-            mapfile -t syntax_files < <(find src bin -type f -name '*.mjs' -print | LC_ALL=C sort)
             failed_modules=0
-            for index in "${!syntax_files[@]}"; do
-              module_log="$RUNNER_TEMP/brightdesk-devtools-pr21-syntax-${index}.log"
-              if node --check "${syntax_files[$index]}" > "$module_log" 2>&1; then
-                :
-              else
+            for module in src/*.mjs bin/*.mjs; do
+              if ! node --check "$module" > /dev/null 2>&1; then
                 failed_modules=$((failed_modules + 1))
-                error_lines="$(grep -oE ':[0-9]+(:[0-9]+)?          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+                printf 'Developer Tools PR #21 syntax failure in module: %s. Source text withheld.\\n' "$module"
+              fi
+            done
+            printf 'Developer Tools PR #21 npm run check failed; individually failing module count: %s.\\n' "$failed_modules"
+            exit 1
+          fi
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
           failed_buckets=0
           for index in "${!test_files[@]}"; do
             test_log="$RUNNER_TEMP/brightdesk-devtools-pr21-test-${index}.tap"
