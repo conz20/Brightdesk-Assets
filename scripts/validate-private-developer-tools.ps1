@@ -3,6 +3,7 @@ $expectedSha = '706b82941445b828d38f08b52d617cc8399e0767'
 $providedSha = $env:BRIGHTDESK_EXPECTED_SHA
 $privateRepoPath = Join-Path $PSScriptRoot '../private-developer-tools'
 $logDirectory = $null
+$script:currentStage = 'preflight'
 
 function Invoke-PrivateStage {
     param(
@@ -10,6 +11,7 @@ function Invoke-PrivateStage {
         [Parameter(Mandatory = $true)][string]$Executable,
         [Parameter(Mandatory = $true)][string[]]$Arguments
     )
+    $script:currentStage = $Name
     $logPath = Join-Path $logDirectory ($Name + '.log')
     $exitCode = 1
     Push-Location $privateRepoPath
@@ -56,7 +58,17 @@ try {
     Write-Output 'All private Developer Tools validation stages passed on this operating system.'
 }
 catch {
-    [Console]::Error.WriteLine('Private Developer Tools validation failed. Private diagnostics have been withheld.')
+    if ($script:currentStage -match '^(preflight|dependency-install|node-runtime-check|syntax-check|node-test-suite|python-audit-tests)
+finally {
+    if ($logDirectory -and (Test-Path -LiteralPath $logDirectory)) {
+        Remove-Item -LiteralPath $logDirectory -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}) {
+        [Console]::Error.WriteLine("Private Developer Tools validation failed during stage: $script:currentStage. Private diagnostics withheld.")
+    }
+    else {
+        [Console]::Error.WriteLine('Private Developer Tools validation failed. Private diagnostics have been withheld.')
+    }
     exit 1
 }
 finally {
