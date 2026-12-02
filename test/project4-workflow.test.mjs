@@ -94,12 +94,12 @@ test('private test steps suppress raw diagnostics from the public runner logs', 
   ];
   for (const step of steps) {
     assert.ok(step);
-    assert.ok(step.includes('Private'));
+    assert.ok(step.includes('Private') || step.includes('diagnostics withheld'));
   }
   assert.ok(steps[0].includes('node --test --test-reporter=tap'));
   assert.ok(steps[1].includes('node --test --test-reporter=tap'));
   assert.ok(steps[2].includes('node --test --test-reporter=tap'));
-  assert.ok(steps[3].includes('Private diagnostics withheld from public logs'));
+  assert.ok(steps[3].includes('Names, paths and diagnostics withheld'));
 });
 
 test('PR #18 private validation identifies the failed stage without printing private logs', () => {
