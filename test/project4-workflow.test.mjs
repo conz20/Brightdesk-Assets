@@ -346,11 +346,12 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
 });
 
-test('daily Project #4 schedule stays at 8:00 a.m. Australia/Sydney local time', () => {
-  const schedule = workflow.match(/schedule:\s*\n\s+- cron: "([^"]+)"\s*\n\s+timezone: "([^"]+)"/);
-  assert.ok(schedule);
-  assert.equal(schedule[1], '0 8 * * *');
-  assert.equal(schedule[2], 'Australia/Sydney');
+test('daily Project #4 schedule remains disabled until the first protected-main dry-run is reviewed', () => {
+  assert.doesNotMatch(workflow, /^\s*schedule:/m);
+  const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
+  assert.ok(monitor);
+  assert.ok(monitor.includes("PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}"));
+  assert.ok(monitor.includes("github.event_name != 'schedule' && inputs.apply != true") === false);
 });
 
 test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecessary npm installation', () => {
