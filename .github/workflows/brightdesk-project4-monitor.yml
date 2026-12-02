@@ -438,7 +438,7 @@ jobs:
         working-directory: brightdesk-ai-pr28
         shell: bash
         run: |
-          ai_log="$RUNNER_TEMP/brightdesk-ai-pr28-tests.log"
+          ai_log="$RUNNER_TEMP/brightdesk-ai-pr28-tests.tap"
           if node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(manifest.dependencies ?? {}).length || Object.keys(manifest.devDependencies ?? {}).length || Object.keys(manifest.optionalDependencies ?? {}).length) process.exit(1);'; then
             printf 'Brightdesk-AI PR #28 has no third-party package dependencies; install step correctly skipped.\\n'
           else
@@ -447,16 +447,38 @@ jobs:
           fi
           actual_node="$(node --version)"
           [[ "$actual_node" == "v24.22.2" ]] || { printf 'Brightdesk-AI PR #28 Node.js runtime mismatch.\\n'; exit 1; }
-          if npm test > "$ai_log" 2>&1; then
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          if (( ${#test_files[@]} == 0 )); then
+            printf 'Brightdesk-AI PR #28 contains no discoverable Node test files.\\n'
+            exit 1
+          fi
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-ai-pr28-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, -)"
+              failure_lines="$(grep -oE 'autonomy-[A-Za-z0-9_.-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Brightdesk-AI PR #28 test bucket %02d failed; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI PR #28 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
+            exit 1
+          fi
+          if node --test --test-reporter=tap > "$ai_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$ai_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$ai_log" | tail -n 1)"
             printf 'Brightdesk-AI PR #28 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
           else
             failed="$(sed -n 's/^# fail //p' "$ai_log" | tail -n 1)"
-            printf 'Brightdesk-AI PR #28 full Node test suite failed (%s failures). Private diagnostics withheld.\\n' "${failed:-unknown}"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$ai_log" | awk '{print $3}' | paste -sd, -)"
+            failure_lines="$(grep -oE 'autonomy-[A-Za-z0-9_.-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$ai_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Brightdesk-AI PR #28 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
-
       - name: Restore Engine-pinned Node.js 26.14.0 runtime
         if: github.event_name == 'push'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
