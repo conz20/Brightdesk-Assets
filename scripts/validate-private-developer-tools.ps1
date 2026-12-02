@@ -26,7 +26,9 @@ function Invoke-PrivateStage {
         Pop-Location
         Remove-Item -LiteralPath $logPath -Force -ErrorAction SilentlyContinue
     }
-    if ($exitCode -ne 0) { throw "Private validation stage failed: $Name" }
+    if ($exitCode -ne 0) {
+        throw "Private validation stage failed: $Name"
+    }
     Write-Output "Private Developer Tools stage passed: $Name."
 }
 
@@ -38,11 +40,17 @@ try {
         throw 'Private source checkout is missing.'
     }
     $actualSha = (& git -C $privateRepoPath rev-parse HEAD 2>$null | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $actualSha -ne $expectedSha) { throw 'Private checkout SHA mismatch.' }
+    if ($LASTEXITCODE -ne 0 -or $actualSha -ne $expectedSha) {
+        throw 'Private checkout SHA mismatch.'
+    }
     $nodeVersion = (& node --version 2>$null | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.14.0') { throw 'Node.js runtime mismatch.' }
+    if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.14.0') {
+        throw 'Node.js runtime mismatch.'
+    }
     $pythonVersion = (& python --version 2>&1 | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $pythonVersion -ne 'Python 3.15.2') { throw 'Python runtime mismatch.' }
+    if ($LASTEXITCODE -ne 0 -or $pythonVersion -ne 'Python 3.15.2') {
+        throw 'Python runtime mismatch.'
+    }
 
     $npmCommand = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
     $logDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ('brightdesk-private-validation-' + [guid]::NewGuid().ToString('N'))
@@ -58,12 +66,7 @@ try {
     Write-Output 'All private Developer Tools validation stages passed on this operating system.'
 }
 catch {
-    if ($script:currentStage -match '^(preflight|dependency-install|node-runtime-check|syntax-check|node-test-suite|python-audit-tests)
-finally {
-    if ($logDirectory -and (Test-Path -LiteralPath $logDirectory)) {
-        Remove-Item -LiteralPath $logDirectory -Recurse -Force -ErrorAction SilentlyContinue
-    }
-}) {
+    if ($script:currentStage -match '^(preflight|dependency-install|node-runtime-check|syntax-check|node-test-suite|python-audit-tests)$') {
         [Console]::Error.WriteLine("Private Developer Tools validation failed during stage: $script:currentStage. Private diagnostics withheld.")
     }
     else {
