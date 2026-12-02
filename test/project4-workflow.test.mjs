@@ -179,3 +179,12 @@ test('PR #19 validation includes full Node and Python audit suites', () => {
   assert.ok(python.includes('.python-version'));
   assert.ok(python.includes('Private diagnostics withheld from public logs'));
 });
+
+test('PR #19 security-policy validation reports only safe case ids and line numbers', () => {
+  const step = workflowStep('Run private Developer Tools PR #19 Node checks');
+  assert.ok(step);
+  assert.ok(step.includes('security-policy test case id(s)'));
+  assert.ok(step.includes('security-policy assertion line number(s)'));
+  assert.ok(step.includes('Private diagnostics withheld'));
+  assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
+});
