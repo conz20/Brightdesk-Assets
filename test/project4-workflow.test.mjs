@@ -63,3 +63,35 @@ test('public test logs reveal only test counts, never private TAP details', () =
   assert.match(workflow, /Private test diagnostics are withheld from public logs/);
   assert.doesNotMatch(workflow, /run: node --test test\/project-board-monitor\.test\.mjs/);
 });
+
+test('branch validation read token is limited to Brightdesk-AI and Developer Tools Contents', () => {
+  const step = workflow.match(/- name: Create short-lived AI-only read token for branch validation[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(step);
+  assert.ok(step.includes('repositories: |'));
+  assert.ok(step.includes('Brightdesk-AI'));
+  assert.ok(step.includes('Brightdesk-Developer-Tools'));
+  assert.ok(step.includes('permission-contents: read'));
+  assert.doesNotMatch(step, /permission-issues|permission-pull-requests/);
+});
+
+test('private Developer Tools PR #18 and #19 are checked out by pull-request refs', () => {
+  const pr18 = workflow.match(/- name: Check out private Developer Tools PR #18[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  const pr19 = workflow.match(/- name: Check out private Developer Tools PR #19[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(pr18);
+  assert.ok(pr19);
+  assert.ok(pr18.includes('ref: refs/pull/18/head'));
+  assert.ok(pr19.includes('ref: refs/pull/19/head'));
+  assert.ok(pr18.includes('persist-credentials: false'));
+  assert.ok(pr19.includes('persist-credentials: false'));
+});
+
+test('private Developer Tools test steps suppress raw logs on the public runner', () => {
+  const pr18 = workflow.match(/- name: Run private Developer Tools PR #18 checks[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  const pr19 = workflow.match(/- name: Run private Developer Tools PR #19 checks[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(pr18);
+  assert.ok(pr19);
+  assert.ok(pr18.includes('node --test --test-reporter=tap'));
+  assert.ok(pr19.includes('node --test --test-reporter=tap'));
+  assert.ok(pr18.includes('Private diagnostics withheld from public logs'));
+  assert.ok(pr19.includes('Private diagnostics withheld from public logs'));
+});
