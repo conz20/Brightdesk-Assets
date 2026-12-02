@@ -52,13 +52,17 @@ Do not change repository visibility, access permissions, branch protection, secr
 
 ## Toolchains and dependencies
 
-Use the portfolio's exact approved versions only where a tool is actually needed:
-- Node.js 26.14.0;
-- Rust 1.99.1;
-- Electron 45.2.1; and
-- electron-builder 26.18.0.
+The Brightdesk-wide stable baselines checked against official upstream releases on 2 December 2026 are:
+- Node.js **26.14.0 LTS**;
+- Rust **1.100.1 stable**;
+- Electron **45.5.0 stable**; and
+- electron-builder **26.18.1**.
 
-Do not add Electron, electron-builder, Rust or another toolchain to this asset-only repository merely to match another repository. Do not downgrade versions or introduce workarounds that conflict with approved pins. Keep dependencies minimal and prefer the existing validation scripts.
+Use only the tools this repository actually needs. Brightdesk Assets currently uses Node.js for local asset validation and GitHub-hosted quality checks. It does not use Rust, Electron or electron-builder. Do not add those tools merely to match other repositories.
+
+Before a future version update, verify the latest official upstream stable release and security advisories. Use stable, non-prerelease releases only; do not use Alpha, Beta, Release Candidate, Nightly or other prerelease versions. Update applicable manifests, lockfiles, runtime selectors, workflow pins, tests and documentation together. Do not downgrade unrelated tools or introduce workarounds that conflict with the approved stable baselines.
+
+Keep dependencies minimal and prefer the existing validation scripts.
 
 ## Documentation and evidence
 
