@@ -42,10 +42,10 @@ test('validation push token is Contents-read-only and limited to the approved pr
   assert.equal(step.includes('permission-pull-requests:'), false);
 });
 
-test('portfolio read token is available to validation pushes and main monitoring with read-only scopes', () => {
-  const step = workflowStep('Create short-lived portfolio read token for validation and main monitoring');
+test('portfolio read token is reserved for protected main monitoring', () => {
+  const step = workflowStep('Create short-lived portfolio read token for main monitoring');
   assert.ok(step);
-  assert.ok(step.includes("if: github.ref == 'refs/heads/main' || github.event_name == 'push'"));
+  assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('permission-contents: read'));
   assert.ok(step.includes('permission-issues: read'));
   assert.ok(step.includes('permission-pull-requests: read'));
@@ -121,15 +121,28 @@ test('PR #18 private validation identifies the failed stage without printing pri
   assert.doesNotMatch(step, /cat "\$ci_log"|cat "\$tap_log"|tee .*\.log/);
 });
 
-test('Project #4 monitor runs on owner validation pushes only as a forced dry-run', () => {
-  const step = workflowStep('Run the Project #4 monitor for validation dry-runs and protected main');
+test('Project #4 monitor and write-capable token are restricted to protected main', () => {
+  const step = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(step);
-  assert.ok(step.includes("if: github.ref == 'refs/heads/main' || github.event_name == 'push'"));
+  assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
-  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ github.event_name == 'push' ||"));
-  assert.ok(step.includes("vars.PROJECT4_ENABLE_DAILY_WRITES != 'true'"));
-  assert.ok(step.includes('inputs.apply != true'));
+  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true')"));
+  assert.ok(step.includes("github.event_name != 'schedule' && inputs.apply != true"));
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
+});
+
+test('validation push checkouts and test commands never receive the Project board token', () => {
+  const steps = [
+    workflowStep('Run focused monitor tests without publishing private diagnostics'),
+    workflowStep('Run private Developer Tools PR #18 checks'),
+    workflowStep('Run private Developer Tools PR #19 Node checks'),
+    workflowStep('Run private Developer Tools PR #19 Python audit tests'),
+    workflowStep('Run private Engine PR #17 Linux native validation')
+  ];
+  for (const step of steps) {
+    assert.ok(step);
+    assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN/);
+  }
 });
 
 
