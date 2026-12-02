@@ -115,6 +115,17 @@ jobs:
           path: developer-tools-pr19
           persist-credentials: false
 
+      - name: Report exact private PR heads validated
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
+          pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
+          pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
+          for sha in "$ai_sha" "$pr18_sha" "$pr19_sha"; do
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
+          done
+          printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha"
       - name: Check out the private monitor source on main
         if: github.ref == 'refs/heads/main'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
