@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: automation/project4-monitor-core
+          ref: 35bc70a5e271a542572dade1a93d251dbcf230a6
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
@@ -136,6 +136,8 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
+          expected_ai_sha="35bc70a5e271a542572dade1a93d251dbcf230a6"
+          [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
           engine_sha="$(git -C engine-pr17 rev-parse HEAD)"
