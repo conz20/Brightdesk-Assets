@@ -262,6 +262,8 @@ test('Engine PR #17 public validation uses the exact pinned Rust and Node build 
     'cargo build --package brightdesk-language-native --release --locked',
     'node scripts/run-native-addon-tests.js'
   ]) assert.ok(engine.includes(command), command);
+  assert.ok(engine.includes('run_engine_stage addon-platform-platform-tests node --test --test-reporter=tap tests/native-addon-platform.test.js'));
+  assert.ok(engine.includes('run_engine_stage runtime-workflow-policy-tests node --test --test-reporter=tap tests/cross-platform-workflow.test.js'));
   assert.ok(engine.includes('Private diagnostics withheld'));
   assert.doesNotMatch(engine, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
