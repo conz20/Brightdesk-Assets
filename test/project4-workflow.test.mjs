@@ -130,3 +130,13 @@ test('PR #18 validation isolates unit-test files and reports only a safe failing
   assert.ok(step.includes('Private diagnostics withheld'));
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
+
+test('reports exact source commit ids for private validation checkouts without printing source content', () => {
+  const step = workflowStep('Report exact private PR heads validated');
+  assert.ok(step);
+  for (const checkout of ['brightdesk-ai', 'developer-tools-pr18', 'developer-tools-pr19']) {
+    assert.ok(step.includes('git -C ' + checkout + ' rev-parse HEAD'));
+  }
+  assert.ok(step.includes('^[a-f0-9]{40}$'));
+  assert.ok(step.includes('Private validation revisions:'));
+});
