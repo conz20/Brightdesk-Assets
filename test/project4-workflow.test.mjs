@@ -298,8 +298,8 @@ test('PR #21 validation is pinned to the updated read-only issue-triage revision
   assert.ok(revision);
   assert.ok(runtime);
   assert.ok(checks);
-  assert.ok(checkout.includes('ref: 2292ec779a2784c24cbce5c8416e659068d667f2'));
-  assert.ok(revision.includes('expected_sha="2292ec779a2784c24cbce5c8416e659068d667f2"'));
+  assert.ok(checkout.includes('ref: 26f70ef1c71fec0ca9a7271520445d3b1a7a279d'));
+  assert.ok(revision.includes('expected_sha="26f70ef1c71fec0ca9a7271520445d3b1a7a279d"'));
   assert.ok(runtime.includes('node-version-file: developer-tools-pr21/.nvmrc'));
   assert.ok(checks.includes('npm run check:node'));
   assert.ok(checks.includes('npm run check'));
