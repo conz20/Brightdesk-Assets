@@ -202,3 +202,13 @@ test('PR #19 Node validation scans all test files before failing the isolated ch
   assert.ok(step.includes('security-policy assertion line number(s)'));
   assert.ok(step.includes('Private diagnostics withheld'));
 });
+
+
+test('PR #19 workflow-policy validation reports only safe case ids and line numbers', () => {
+  const step = workflowStep('Run private Developer Tools PR #19 Node checks');
+  assert.ok(step);
+  assert.ok(step.includes('workflow-policy test case id(s)'));
+  assert.ok(step.includes('workflow-policy assertion line number(s)'));
+  assert.ok(step.includes('Private diagnostics withheld'));
+  assert.doesNotMatch(step, /cat "\\$tap_log"|not ok [0-9]+ - /);
+});
