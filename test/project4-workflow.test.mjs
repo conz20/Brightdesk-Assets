@@ -22,3 +22,43 @@ test('scheduled and manual Project #4 runs remain dry-run unless separately enab
   assert.match(workflow, /inputs\.apply\s*!=\s*true/);
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
+
+test('validation pushes use an AI-only Contents-read token', () => {
+  const step = workflow.match(/- name: Create short-lived AI-only read token for branch validation[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(step, 'validation token step exists');
+  assert.match(step, /if: github\\.event_name == 'push'/);
+  assert.match(step, /repositories: Brightdesk-AI/);
+  assert.match(step, /permission-contents: read/);
+  assert.doesNotMatch(step, /permission-issues|permission-pull-requests/);
+});
+
+test('portfolio read token is created only for main-branch monitoring', () => {
+  const step = workflow.match(/- name: Create short-lived portfolio read token for main monitoring[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(step, 'main monitor token step exists');
+  assert.match(step, /if: github\\.ref == 'refs\\/heads\\/main'/);
+  assert.match(step, /permission-contents: read/);
+  assert.match(step, /permission-issues: read/);
+  assert.match(step, /permission-pull-requests: read/);
+});
+
+test('branch validation tests receive no Project board or portfolio token', () => {
+  const step = workflow.match(/- name: Run focused monitor tests before accessing Project #4[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(step, 'focused test step exists');
+  assert.match(step, /node --test --test-reporter=tap/);
+  assert.match(step, /> .*monitor-tests\\.tap/);
+  assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
+
+test('the write-capable Project token is available only to the main-branch monitor step', () => {
+  const step = workflow.match(/- name: Run the Project #4 monitor[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+  assert.ok(step, 'main monitor step exists');
+  assert.match(step, /if: github\\.ref == 'refs\\/heads\\/main'/);
+  assert.match(step, /BRIGHTDESK_PROJECT_TOKEN:/);
+  assert.match(step, /PROJECT4_SAFE_PUBLIC_LOGS: ["']true["']/);
+});
+
+test('public test logs reveal only test counts, never private TAP details', () => {
+  assert.match(workflow, /Project #4 monitor tests passed:/);
+  assert.match(workflow, /Private test diagnostics are withheld from public logs/);
+  assert.doesNotMatch(workflow, /run: node --test test\\/project-board-monitor\\.test\\.mjs/);
+});
