@@ -1,0 +1,63 @@
+name: Common Actions PR 14 cross-platform validation
+
+on:
+  push:
+    branches:
+      - automation/common-actions-pr14-cross-platform-2026-12-03
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-common-actions-pr14-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Verify private Common Actions PR 14 (${{ matrix.os }})
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/common-actions-pr14-cross-platform-2026-12-03'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test public validator before private access
+        run: npm test
+
+      - name: Create short-lived read-only private repository token
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Common-Actions
+          permission-contents: read
+
+      - name: Check out exact private Common Actions revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Common-Actions
+          ref: 42287ea8c7051829a5822ddf0a72b4325b917f8f
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-common-actions
+          persist-credentials: false
+
+      - name: Validate private revision without publishing diagnostics
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_SHA: 42287ea8c7051829a5822ddf0a72b4325b917f8f
+        run: ./scripts/validate-private-common-actions.ps1
