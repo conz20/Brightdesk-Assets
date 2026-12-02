@@ -16,15 +16,15 @@ const branch = 'automation/developer-tools-cross-platform-2026-12-03';
 
 test('private validator is owner-only and runs only on its dedicated push branch', () => {
   assert.match(workflow, new RegExp('branches:\\s*\\n\\s+- ' + branch));
-  assert.match(workflow, /if:\\s*github\\.actor\\s*==\\s*'conz20'\\s*&&\\s*github\\.ref\\s*==\\s*'refs\\/heads\\//);
-  assert.match(workflow, /permissions:\\s*\\n\\s+contents:\\s*read/);
-  assert.doesNotMatch(workflow, /^\\s*(?:pull_request|pull_request_target|workflow_dispatch|schedule):/m);
+  assert.match(workflow, /if:\s*github\.actor\s*==\s*'conz20'\s*&&\s*github\.ref\s*==\s*'refs\/heads\//);
+  assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
+  assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target|workflow_dispatch|schedule):/m);
 });
 
 test('the hosted test matrix uses only standard Linux, Windows and macOS runners', () => {
-  assert.match(workflow, /os:\\s*\\[ubuntu-latest,\\s*windows-latest,\\s*macos-latest\\]/);
+  assert.match(workflow, /os:\s*\[ubuntu-latest,\s*windows-latest,\s*macos-latest\]/);
   assert.doesNotMatch(workflow, /self-hosted|larger-runner|2xl|4xl/i);
-  assert.match(workflow, /fail-fast:\\s*false/);
+  assert.match(workflow, /fail-fast:\s*false/);
 });
 
 test('private access is one-repository, contents-read-only and short-lived', () => {
@@ -34,43 +34,43 @@ test('private access is one-repository, contents-read-only and short-lived', () 
   );
   assert.ok(tokenStep.includes('repositories: Brightdesk-Developer-Tools'));
   assert.ok(tokenStep.includes('permission-contents: read'));
-  assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\\s*write|permission-(?:issues|pull-requests):/);
-  assert.match(tokenStep, /actions\\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
-  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|permission-contents:\\s*write|upload-artifact/i);
+  assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\s*write|permission-(?:issues|pull-requests):/);
+  assert.match(tokenStep, /actions\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|permission-contents:\s*write|upload-artifact/i);
 });
 
 test('private checkout is pinned to the reviewed SHA and does not persist credentials', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedSha));
-  assert.match(workflow, /token:\\s*\\$\\{\\{\\s*steps\\.private-read\\.outputs\\.token\\s*\\}\\}/);
-  assert.match(workflow, /path:\\s*private-developer-tools/);
-  assert.match(workflow, /persist-credentials:\\s*false/);
+  assert.match(workflow, /token:\s*\$\{\{\s*steps\.private-read\.outputs\.token\s*\}\}/);
+  assert.match(workflow, /path:\s*private-developer-tools/);
+  assert.match(workflow, /persist-credentials:\s*false/);
   assert.match(workflow, new RegExp('BRIGHTDESK_EXPECTED_SHA:\\s*' + expectedSha));
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 2);
-  assert.match(workflow, /actions\\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
-  assert.match(workflow, /actions\\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
+  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 2);
+  assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
+  assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });
 
 test('private validation checks exact revisions and versions, then runs locked tests', () => {
   assert.ok(validator.includes(expectedSha));
   assert.match(validator, /rev-parse HEAD/);
-  assert.match(validator, /v26\\.14\\.0/);
-  assert.match(validator, /Python 3\\.15\\.2/);
-  assert.match(validator, /npmCommand[\\s\\S]*?ci[\\s\\S]*?--ignore-scripts[\\s\\S]*?--no-audit[\\s\\S]*?--no-fund/);
-  assert.match(validator, /npmCommand[\\s\\S]*?run[\\s\\S]*?check:node/);
-  assert.match(validator, /npmCommand[\\s\\S]*?run[\\s\\S]*?check/);
-  assert.match(validator, /npmCommand[\\s\\S]*?test/);
-  assert.match(validator, /python[\\s\\S]*?unittest[\\s\\S]*?discover/);
+  assert.match(validator, /v26\.14\.0/);
+  assert.match(validator, /Python 3\.15\.2/);
+  assert.match(validator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
+  assert.match(validator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
+  assert.match(validator, /npmCommand[\s\S]*?run[\s\S]*?check/);
+  assert.match(validator, /npmCommand[\s\S]*?test/);
+  assert.match(validator, /python[\s\S]*?unittest[\s\S]*?discover/);
 });
 
 test('private command output is temporary, removed and never printed', () => {
   assert.match(validator, /GetTempPath/);
-  assert.match(validator, /\\*>\\s*\\$logPath/);
-  assert.match(validator, /Remove-Item\\s+-LiteralPath\\s+\\$logPath/);
-  assert.match(validator, /Remove-Item\\s+-LiteralPath\\s+\\$logDirectory\\s+-Recurse\\s+-Force/);
+  assert.match(validator, /\*>\s*\$logPath/);
+  assert.match(validator, /Remove-Item\s+-LiteralPath\s+\$logPath/);
+  assert.match(validator, /Remove-Item\s+-LiteralPath\s+\$logDirectory\s+-Recurse\s+-Force/);
   assert.match(validator, /Private diagnostics have been withheld/);
-  assert.doesNotMatch(validator, /Write-Output\\s+.*logPath|Get-Content\\s+.*logPath/);
-  assert.doesNotMatch(validator, /GITHUB_TOKEN|private-read|secrets\\./);
+  assert.doesNotMatch(validator, /Write-Output\s+.*logPath|Get-Content\s+.*logPath/);
+  assert.doesNotMatch(validator, /GITHUB_TOKEN|private-read|secrets\./);
 });
