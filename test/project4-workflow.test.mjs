@@ -288,3 +288,21 @@ test('branch validation pushes supersede stale runs without canceling protected 
   );
   assert.match(workflow, /cancel-in-progress:\s*\$\{\{\s*github\.event_name\s*==\s*'push'\s*\}\}/);
 });
+
+test('PR #21 validation is pinned to the updated read-only issue-triage revision', () => {
+  const checkout = workflowStep('Check out private Developer Tools PR #21');
+  const revision = workflowStep('Verify private Developer Tools PR #21 exact revision');
+  const runtime = workflowStep('Set up the PR #21 pinned Node.js runtime');
+  const checks = workflowStep('Run private Developer Tools PR #21 checks');
+  assert.ok(checkout);
+  assert.ok(revision);
+  assert.ok(runtime);
+  assert.ok(checks);
+  assert.ok(checkout.includes('ref: refs/pull/21/head'));
+  assert.ok(revision.includes('expected_sha="a4c45fd38de2f3aac1e7d8ea2bfce1f1ecc597a8"'));
+  assert.ok(runtime.includes('node-version-file: developer-tools-pr21/.nvmrc'));
+  assert.ok(checks.includes('npm run check:node'));
+  assert.ok(checks.includes('npm run check'));
+  assert.ok(checks.includes('node --test --test-reporter=tap'));
+  assert.doesNotMatch(checks, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
