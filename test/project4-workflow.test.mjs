@@ -195,6 +195,10 @@ test('PR #19 Node validation scans all test files before failing the isolated ch
   const step = workflowStep('Run private Developer Tools PR #19 Node checks');
   assert.ok(step);
   assert.ok(step.includes('failed_buckets=0'));
+  assert.ok(step.includes("find test -type f -name '*.test.mjs' -print | LC_ALL=C sort"));
+  assert.ok(step.includes('for index in "${!test_files[@]}"'));
+  assert.ok(step.includes('node --test --test-reporter=tap "${test_files[$index]}"'));
+  assert.ok(step.includes('node --test --test-reporter=tap > "$tap_log"'));
   assert.ok(step.includes('failed_buckets=$((failed_buckets + 1))'));
   assert.ok(step.includes('if (( failed_buckets > 0 )); then'));
   assert.ok(step.includes('isolated Node checks found'));
