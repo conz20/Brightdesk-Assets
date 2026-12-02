@@ -28,6 +28,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness before private access
+        run: npm test
+
       - name: Create short-lived read-only private repository token
         id: private-read
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
@@ -46,12 +55,6 @@ jobs:
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
-
-      - name: Set up Node.js 26.14.0
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
-        with:
-          node-version: 26.14.0
-          package-manager-cache: false
 
       - name: Set up Python from the private repository pin
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
