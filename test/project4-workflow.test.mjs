@@ -322,3 +322,12 @@ test('branch validation runs the current private Brightdesk-AI monitor tests wit
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.doesNotMatch(tests, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
+
+test('Project #4 workflow ends after exactly one protected main-branch monitor step', () => {
+  const monitorName = '- name: Run the Project #4 monitor on the protected main branch';
+  assert.equal(workflow.split(monitorName).length - 1, 1);
+  const runLine = '        run: node scripts/project-board-monitor.mjs';
+  const runIndex = workflow.lastIndexOf(runLine);
+  assert.notEqual(runIndex, -1);
+  assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
+});
