@@ -377,7 +377,49 @@ jobs:
           run_pr21_stage syntax-issue-triage node --check src/issue-triage.mjs
           run_pr21_stage syntax-issue-queue-view node --check src/issue-queue-view.mjs
           run_pr21_stage syntax-cli node --check bin/brightdesk-dev.mjs
-          run_pr21_stage syntax-check npm run check
+          syntax_log="$RUNNER_TEMP/brightdesk-devtools-pr21-syntax.log"
+          if npm run check > "$syntax_log" 2>&1; then
+            printf 'Developer Tools PR #21 stage passed: syntax-check.\\n'
+          else
+            syntax_targets=(
+              src/portfolio-integrity.mjs
+              src/doctor.mjs
+              src/pull-request-status.mjs
+              src/pull-request-priority.mjs
+              src/pull-request-dashboard.mjs
+              src/github-package-audit.mjs
+              src/pull-request-evidence.mjs
+              src/dashboard-history.mjs
+              src/dashboard-history-view.mjs
+              src/dashboard-refresh.mjs
+              src/brightdesk-dashboard-history.mjs
+              src/github-contents-adapter.mjs
+              src/repository-allowlist.mjs
+              src/github-readonly.mjs
+              src/github-cli-request.mjs
+              src/github-review-threads.mjs
+              src/github-review-rest.mjs
+              src/github-rate-limit.mjs
+              src/github-auth-smoke.mjs
+              src/brightdesk-github.mjs
+              src/pull-request-queue-view.mjs
+              src/issue-triage.mjs
+              src/issue-queue-view.mjs
+              src/dashboard-cache.mjs
+              bin/brightdesk-dev.mjs
+            )
+            for index in "${!syntax_targets[@]}"; do
+              target_log="$RUNNER_TEMP/brightdesk-devtools-pr21-syntax-$index.log"
+              if node --check "${syntax_targets[$index]}" > "$target_log" 2>&1; then
+                :
+              else
+                printf 'Developer Tools PR #21 syntax target ordinal %02d failed. Private source details withheld.\\n' "$index"
+                exit 1
+              fi
+            done
+            printf 'Developer Tools PR #21 npm syntax command failed although all %s individual Node syntax targets passed. Private diagnostics withheld.\\n' "${#syntax_targets[@]}"
+            exit 1
+          fi
           mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
           failed_buckets=0
           for index in "${!test_files[@]}"; do
