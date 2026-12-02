@@ -104,6 +104,75 @@ function Invoke-NodeTestSuite {
     throw "Private validation stage failed: node-test-suite ($failedBuckets isolated file bucket(s))."
 }
 
+function Invoke-PythonAuditTests {
+    $script:currentStage = 'python-audit-tests'
+    $suiteLog = Join-Path $logDirectory 'python-audit-tests.log'
+    $suiteExitCode = 1
+
+    Push-Location $privateRepoPath
+    try {
+        & python -m unittest discover -s test -p 'test_*.py' *> $suiteLog
+        $suiteExitCode = $LASTEXITCODE
+    }
+    catch {
+        $suiteExitCode = 1
+    }
+    finally {
+        Pop-Location
+    }
+
+    if ($suiteExitCode -eq 0) {
+        Remove-Item -LiteralPath $suiteLog -Force -ErrorAction SilentlyContinue
+        Write-Output 'Private Developer Tools stage passed: python-audit-tests.'
+        return
+    }
+
+    $testRoot = Join-Path $privateRepoPath 'test'
+    $testFiles = @(Get-ChildItem -LiteralPath $testRoot -Recurse -File -Filter 'test_*.py' | Sort-Object FullName)
+    $failedBuckets = 0
+    for ($index = 0; $index -lt $testFiles.Count; $index++) {
+        $testDirectory = Split-Path -Parent $testFiles[$index].FullName
+        $testPattern = Split-Path -Leaf $testFiles[$index].FullName
+        $testLog = Join-Path $logDirectory ('python-test-file-' + $index + '.log')
+        $fileExitCode = 1
+
+        Push-Location $privateRepoPath
+        try {
+            & python -m unittest discover -s $testDirectory -p $testPattern *> $testLog
+            $fileExitCode = $LASTEXITCODE
+        }
+        catch {
+            $fileExitCode = 1
+        }
+        finally {
+            Pop-Location
+        }
+
+        if ($fileExitCode -ne 0) {
+            $failedBuckets++
+            $testText = [System.IO.File]::ReadAllText($testLog)
+            $caseCount = @([regex]::Matches($testText, '(?m)^(?:FAIL|ERROR):')).Count
+            $sourceLines = @(
+                [regex]::Matches($testText, '(?m)^\s*File ".*?", line (\d+)') |
+                    ForEach-Object { $_.Groups[1].Value } |
+                    Sort-Object -Unique
+            )
+            if ($caseCount -eq 0) { $caseCount = 'unknown' }
+            if ($sourceLines.Count -eq 0) { $sourceLines = @('unavailable') }
+            Write-Output ("Private Python test bucket {0} failed; failing cases: {1}; source lines: {2}. Test names, paths and diagnostics withheld." -f $index, $caseCount, ($sourceLines -join ','))
+        }
+
+        Remove-Item -LiteralPath $testLog -Force -ErrorAction SilentlyContinue
+    }
+
+    Remove-Item -LiteralPath $suiteLog -Force -ErrorAction SilentlyContinue
+    if ($failedBuckets -eq 0) {
+        Write-Output 'The combined Python audit command failed, but every test file passed in isolation.'
+        throw 'Private validation stage failed: python-audit-tests-combined'
+    }
+    throw "Private validation stage failed: python-audit-tests ($failedBuckets isolated file bucket(s))."
+}
+
 try {
     if ($providedSha -notmatch '^[a-f0-9]{40}$' -or $providedSha -ne $expectedSha) {
         throw 'Configured revision does not match the reviewed immutable commit.'
@@ -134,7 +203,7 @@ try {
     Invoke-PrivateStage -Name 'node-runtime-check' -Executable $npmCommand -Arguments @('run', 'check:node')
     Invoke-PrivateStage -Name 'syntax-check' -Executable $npmCommand -Arguments @('run', 'check')
     Invoke-NodeTestSuite
-    Invoke-PrivateStage -Name 'python-audit-tests' -Executable 'python' -Arguments @('-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_*.py')
+    Invoke-PythonAuditTests
     Write-Output 'All private Developer Tools validation stages passed on this operating system.'
 }
 catch {
