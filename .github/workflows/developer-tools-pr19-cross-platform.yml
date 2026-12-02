@@ -1,0 +1,65 @@
+name: Developer Tools PR 19 cross-platform validation
+
+on:
+  push:
+    branches:
+      - automation/developer-tools-cross-platform-2026-12-03
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-devtools-pr19-cross-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Verify private Developer Tools PR 19 (${{ matrix.os }})
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create short-lived read-only private repository token
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Developer-Tools
+          permission-contents: read
+
+      - name: Check out the exact private Developer Tools revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 706b82941445b828d38f08b52d617cc8399e0767
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Set up Python from the private repository pin
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
+        with:
+          python-version-file: private-developer-tools/.python-version
+
+      - name: Validate the private revision without publishing diagnostics
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_SHA: 706b82941445b828d38f08b52d617cc8399e0767
+        run: ./scripts/validate-private-developer-tools.ps1
