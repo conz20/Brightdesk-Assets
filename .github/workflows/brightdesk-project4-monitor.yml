@@ -20,8 +20,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: brightdesk-project4-daily-monitor
-  cancel-in-progress: false
+  # New validation pushes supersede older validation runs. Protected main-branch
+  # schedule/manual monitoring is isolated and is never canceled by a push.
+  group: brightdesk-project4-${{ github.event_name == 'push' && 'validation' || 'protected-monitor' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   monitor:
