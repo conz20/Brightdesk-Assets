@@ -182,3 +182,12 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 ## Development runtime
 
 Brightdesk Assets uses Node.js **26.14.0 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
+
+## Project #4 validation runner
+
+The owner-only workflow at `.github/workflows/brightdesk-project4-monitor.yml` uses free GitHub-hosted Linux runners. Feature-branch validation checks out pinned private source revisions with short-lived read-only access, verifies the exact commit SHAs, and runs focused regression suites. Private test names, paths and raw diagnostics stay on the temporary runner; public logs receive only aggregate counts and redacted failure identifiers.
+
+The monitor decides whether a pull request may enter **In review** using the aggregate commit `StatusCheckRollup`: the PR head SHA must match, the combined state must be `SUCCESS`, and at least one check/status context must exist. It does not request individual CheckRun details, so the portfolio App token remains limited to Contents, Issues, and Pull Requests read access; it does not need Checks or Commit statuses permissions.
+
+The write-capable Project-board credential is reserved for protected `main`. Feature-branch pushes and owner-only manual validation dispatches never receive it and never query or modify Project #4. After this workflow is merged to the default branch, an owner can select the validation branch in the Run workflow menu to execute private-source tests; this path is read-only. Manual dispatch on protected `main` defaults to dry-run, and a one-run board write requires explicitly setting `apply=true`. The daily schedule is intentionally withheld until the first protected-main dry-run is reviewed. When reintroduced, scheduled runs will always remain dry-run and will never write to the board.
+

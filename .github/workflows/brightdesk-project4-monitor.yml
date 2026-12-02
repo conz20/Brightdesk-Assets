@@ -1,0 +1,612 @@
+name: Brightdesk Project 4 daily monitor
+
+on:
+  # Owner-only validation on this branch; no pull_request trigger is enabled.
+  push:
+    branches:
+      - automation/project4-public-runner
+  # Daily scheduling is intentionally withheld until the first protected-main dry-run is reviewed.
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply reviewed Project #4 changes on protected main only; feature-branch validation is always read-only"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # New validation pushes supersede older validation runs. Protected main-branch
+  # schedule/manual monitoring is isolated and is never canceled by a push.
+  group: brightdesk-project4-${{ github.ref == 'refs/heads/automation/project4-public-runner' && 'validation' || 'protected-monitor' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  monitor:
+    name: Validate or reconcile the existing Project #4 board
+    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Create short-lived validation read token
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        id: validation-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+            Brightdesk-Developer-Tools
+          permission-contents: read
+
+      - name: Create short-lived portfolio read token for main monitoring
+        if: github.ref == 'refs/heads/main'
+        id: monitor-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-suite
+            Brightdesk-Pages
+            Brightdesk-Sheets
+            Brightdesk-Decks
+            Brightdesk-Notes
+            Brightdesk-Database
+            Brightdesk-Forms
+            Brightdesk-AI
+            Brightdesk-Lists
+            Brightdesk-Planner
+            Brightdesk-To-Do
+            Brightdesk-Workspace
+            Brightdesk-Fonts
+            Brightdesk-Localization
+            Brightdesk-Engine
+            Brightdesk-Design-System
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Developer-Tools
+            Brightdesk-Extensions
+            Brightdesk-Wiki
+            Brightdesk-Release-Tools
+            Brightdesk-Services
+            Brightdesk-Type-Preview
+            Brightdesk-Assets
+            Brightdesk-Printing
+            Brightdesk-Voice
+            Brightdesk-Archives
+            Brightdesk-Resource-Delivery
+          permission-contents: read
+          permission-issues: read
+          permission-pull-requests: read
+
+      - name: Check out the private monitor source for branch validation
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 18c014323d2d0e75a74aea78059c1d77b193cce6
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-ai
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out private Developer Tools PR #18
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: refs/pull/18/head
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr18
+          persist-credentials: false
+
+      - name: Check out private Developer Tools PR #19
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: refs/pull/19/head
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr19
+          persist-credentials: false
+
+      - name: Report exact private PR heads validated
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        shell: bash
+        run: |
+          ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
+          expected_ai_sha="18c014323d2d0e75a74aea78059c1d77b193cce6"
+          [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
+          pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
+          pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
+          for sha in "$ai_sha" "$pr18_sha" "$pr19_sha"; do
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
+          done
+          printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha"
+      - name: Verify private Brightdesk-AI README freshness
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -f README.md ]] || { printf '%s\\n' 'Brightdesk-AI root README is missing.'; exit 1; }
+          base_sha="$(git merge-base origin/main HEAD)"
+          [[ "$base_sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'Brightdesk-AI README base revision could not be verified.'; exit 1; }
+          changed_files="$(git diff --name-only "${base_sha}...HEAD")"
+          readme_changed=false
+          non_markdown_changed=false
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            if [[ "$file" == "README.md" ]]; then
+              readme_changed=true
+            fi
+            case "$file" in
+              *.md|*.mdx|.github/workflows/readme-freshness.yml)
+                ;;
+              *)
+                non_markdown_changed=true
+                ;;
+            esac
+          done <<< "$changed_files"
+          if [[ "$non_markdown_changed" == "true" && "$readme_changed" != "true" ]]; then
+            printf '%s\\n' 'Brightdesk-AI changes require a root README update. Private file names and diagnostics withheld.'
+            exit 1
+          fi
+          printf '%s\\n' 'Brightdesk-AI README freshness passed on the exact reviewed source revision.'
+      - name: Check out the private monitor source on main
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: main
+          token: ${{ steps.monitor-token.outputs.token }}
+          path: brightdesk-ai
+          persist-credentials: false
+
+      - name: Set up the repository-pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Set up Brightdesk-AI Node.js 24.22.2 for monitor execution
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) || github.ref == 'refs/heads/main'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+
+      - name: Run focused monitor tests without publishing private diagnostics
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          test_output="$RUNNER_TEMP/brightdesk-project4-monitor-tests.tap"
+          if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$test_output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
+            printf 'Project #4 monitor tests passed: %s; failed: %s.\n' "\${passed:-unknown}" "\${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
+            failure_ids="$(grep -Eo '^not ok [0-9]+' "$test_output" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -Eo 'project-board-monitor[.]test[.]mjs:[0-9]+:[0-9]+' "$test_output" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Project #4 monitor tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names and diagnostics withheld.\n' "\${failed:-unknown}" "\${failure_ids:-unknown}" "\${failure_lines:-unknown}"
+            exit 1
+          fi
+      - name: Set up Brightdesk-AI Node.js 24.22.2 for full tests
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+
+      - name: Run full Brightdesk-AI Node test suite with redacted diagnostics
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(manifest.dependencies ?? {}).length || Object.keys(manifest.devDependencies ?? {}).length || Object.keys(manifest.optionalDependencies ?? {}).length) process.exit(1);'; then
+            printf 'Brightdesk-AI PR #45 has no third-party package dependencies; install step correctly skipped.\\n'
+          else
+            printf 'Brightdesk-AI PR #45 declares dependencies; a reviewed lockfile is required before installation.\\n'
+            exit 1
+          fi
+          actual_node="$(node --version)"
+          [[ "$actual_node" == "v24.22.2" ]] || { printf 'Brightdesk-AI PR #45 Node.js runtime mismatch.\\n'; exit 1; }
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          if (( ${#test_files[@]} == 0 )); then
+            printf 'Brightdesk-AI PR #45 contains no discoverable Node test files.\\n'
+            exit 1
+          fi
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-ai-pr45-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, -)"
+              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Brightdesk-AI PR #45 test bucket %02d failed; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI PR #45 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
+            exit 1
+          fi
+          full_log="$RUNNER_TEMP/brightdesk-ai-pr45-full.tap"
+          if node --test --test-reporter=tap > "$full_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$full_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$full_log" | tail -n 1)"
+            printf 'Brightdesk-AI PR #45 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$full_log" | tail -n 1)"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$full_log" | awk '{print $3}' | paste -sd, -)"
+            failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$full_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Brightdesk-AI PR #45 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            exit 1
+          fi
+
+      - name: Set up the PR #18 pinned Node.js runtime
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: developer-tools-pr18/.nvmrc
+          package-manager-cache: false
+
+      - name: Run private Developer Tools PR #18 checks
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: developer-tools-pr18
+        shell: bash
+        run: |
+          run_private_check() {
+            stage="$1"
+            log_file="$2"
+            shift 2
+            if "$@" > "$log_file" 2>&1; then
+              printf 'Developer Tools PR #18 stage passed: %s.\n' "$stage"
+            else
+              result=$?
+              printf 'Developer Tools PR #18 stage failed: %s (exit %s). Private diagnostics withheld from public logs.\n' "$stage" "$result"
+              return "$result"
+            fi
+          }
+          run_private_check "dependency installation" "$RUNNER_TEMP/brightdesk-devtools-pr18-install.log" npm ci --ignore-scripts --no-audit --no-fund || exit 1
+          run_private_check "Node version check" "$RUNNER_TEMP/brightdesk-devtools-pr18-node.log" npm run check:node || exit 1
+          run_private_check "syntax checks" "$RUNNER_TEMP/brightdesk-devtools-pr18-syntax.log" npm run check || exit 1
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          printf 'Developer Tools PR #18 isolated test files: %s.\n' "${#test_files[@]}"
+          for index in "${!test_files[@]}"; do
+            tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$tap_log" 2>&1; then
+              :
+            else
+              failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+              if [[ "$index" == "17" ]]; then
+                failure_ids="$(sed -n -E 's/^[[:space:]]*not ok ([0-9]+).*$/\1/p' "$tap_log" | paste -sd, -)"
+                printf 'Developer Tools PR #18 dashboard test case index(es) failed: %s. Names and diagnostics withheld.\n' "${failure_ids:-unknown}"
+                failure_lines="$(grep -oE 'pull-request-dashboard[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+                printf 'Developer Tools PR #18 dashboard assertion line number(s): %s. Private paths and details withheld.\\n' "${failure_lines:-unknown}"
+              fi
+              printf 'Developer Tools PR #18 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
+              exit 1
+            fi
+          done
+          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18-full.tap"
+          if node --test --test-reporter=tap > "$tap_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #18 complete test suite passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #18 complete suite failed after isolated files passed (%s failures). Private diagnostics withheld.\n' "${failed:-unknown}"
+            exit 1
+          fi
+
+      - name: Set up the PR #19 pinned Node.js runtime
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: developer-tools-pr19/.nvmrc
+          package-manager-cache: false
+
+      - name: Run private Developer Tools PR #19 Node checks
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: developer-tools-pr19
+        shell: bash
+        run: |
+          run_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-devtools-pr19-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Developer Tools PR #19 stage passed: %s.\n' "$stage"
+            else
+              printf 'Developer Tools PR #19 stage failed: %s. Private diagnostics withheld.\n' "$stage"
+              exit 1
+            fi
+          }
+          run_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
+          run_stage runtime-check npm run check:node
+          run_stage syntax-check npm run check
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          printf 'Developer Tools PR #19 isolated test files: %s.\n' "${#test_files[@]}"
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$tap_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+              if [[ "$index" == "16" ]]; then
+                failure_ids="$(sed -n -E 's/^[[:space:]]*not ok ([0-9]+).*$/\1/p' "$tap_log" | paste -sd, -)"
+                printf 'Developer Tools PR #19 toolchain-audit test case id(s): %s. Names and diagnostics withheld.\n' "${failure_ids:-unknown}"
+                failure_lines="$(grep -oE 'github-toolchain-audit[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+                printf 'Developer Tools PR #19 toolchain-audit assertion line number(s): %s. Private paths and details withheld.\n' "${failure_lines:-unknown}"
+              fi
+              if [[ "$index" == "25" ]]; then
+                failure_ids="$(sed -n -E 's/^[[:space:]]*not ok ([0-9]+).*$/\1/p' "$tap_log" | paste -sd, -)"
+                printf 'Developer Tools PR #19 security-policy test case id(s): %s. Names and diagnostics withheld.\n' "${failure_ids:-unknown}"
+                failure_lines="$(grep -oE 'security-policy[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+                printf 'Developer Tools PR #19 security-policy assertion line number(s): %s. Private paths and details withheld.\n' "${failure_lines:-unknown}"
+              fi
+              if [[ "$index" == "26" ]]; then
+                failure_ids="$(grep -oE 'not ok [0-9]+' "$tap_log" | awk '{print $3}' | paste -sd, - || true)"
+                printf 'Developer Tools PR #19 workflow-policy test case id(s): %s. Names and diagnostics withheld.\\n' "${failure_ids:-unknown}"
+                failure_lines="$(grep -oE 'workflow-policy[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+                printf 'Developer Tools PR #19 workflow-policy assertion line number(s): %s. Private paths and details withheld.\\n' "${failure_lines:-unknown}"
+              fi
+              printf 'Developer Tools PR #19 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Developer Tools PR #19 isolated Node checks found %s failing test-file bucket(s). Private details withheld.\n' "$failed_buckets"
+            exit 1
+          fi
+          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19-full.tap"
+          if node --test --test-reporter=tap > "$tap_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #19 complete test suite passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #19 complete suite failed after isolated files passed (%s failures). Private diagnostics withheld.\n' "${failed:-unknown}"
+            exit 1
+          fi
+
+      - name: Set up the PR #19 Python audit runtime
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: developer-tools-pr19/.python-version
+
+      - name: Run private Developer Tools PR #19 Python audit tests
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: developer-tools-pr19
+        shell: bash
+        run: |
+          python_log="$RUNNER_TEMP/brightdesk-devtools-pr19-python.log"
+          if python3 -m unittest discover -s test -p 'test_*.py' -v > "$python_log" 2>&1; then
+            summary="$(grep '^Ran ' "$python_log" | tail -n 1)"
+            printf 'Developer Tools PR #19 Python audit passed: %s.\n' "${summary:-completed}"
+          else
+            case_ids="$(awk '/\.\.\. (ok|FAIL|ERROR|skipped|expected failure)$/ { case_index++; if ($NF == "FAIL" || $NF == "ERROR") print case_index }' "$python_log" | paste -sd, -)"
+            line_numbers="$(grep -oE 'File ".*", line [0-9]+' "$python_log" | sed -E 's/.*line ([0-9]+)$/\1/' | sort -nu | paste -sd, - || true)"
+            printf 'Developer Tools PR #19 Python audit failed in test case ordinal(s): %s; traceback line number(s): %s. Names, paths and diagnostics withheld.\n' "${case_ids:-unknown}" "${line_numbers:-unknown}"
+            exit 1
+          fi
+
+      - name: Check out private Developer Tools PR #21
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 26f70ef1c71fec0ca9a7271520445d3b1a7a279d
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr21
+          persist-credentials: false
+
+      - name: Verify private Developer Tools PR #21 exact revision
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: developer-tools-pr21
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="26f70ef1c71fec0ca9a7271520445d3b1a7a279d"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
+          printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
+
+      - name: Set up the PR #21 pinned Node.js runtime
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: developer-tools-pr21/.nvmrc
+          package-manager-cache: false
+
+      - name: Run private Developer Tools PR #21 checks
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: developer-tools-pr21
+        shell: bash
+        run: |
+          run_pr21_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-devtools-pr21-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Developer Tools PR #21 stage passed: %s.\\n' "$stage"
+            else
+              printf 'Developer Tools PR #21 stage failed: %s. Private diagnostics withheld from public logs.\\n' "$stage"
+              exit 1
+            fi
+          }
+          run_pr21_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
+          run_pr21_stage runtime-check npm run check:node
+          run_pr21_stage syntax-github-readonly node --check src/github-readonly.mjs
+          run_pr21_stage syntax-cli-transport node --check src/github-cli-request.mjs
+          run_pr21_stage syntax-brightdesk-github node --check src/brightdesk-github.mjs
+          run_pr21_stage syntax-issue-triage node --check src/issue-triage.mjs
+          run_pr21_stage syntax-issue-queue-view node --check src/issue-queue-view.mjs
+          run_pr21_stage syntax-cli node --check bin/brightdesk-dev.mjs
+          syntax_log="$RUNNER_TEMP/brightdesk-devtools-pr21-syntax.log"
+          if npm run check > "$syntax_log" 2>&1; then
+            printf 'Developer Tools PR #21 stage passed: syntax-check.\\n'
+          else
+            syntax_targets=(
+              src/portfolio-integrity.mjs
+              src/doctor.mjs
+              src/pull-request-status.mjs
+              src/pull-request-priority.mjs
+              src/pull-request-dashboard.mjs
+              src/github-package-audit.mjs
+              src/pull-request-evidence.mjs
+              src/dashboard-history.mjs
+              src/dashboard-history-view.mjs
+              src/dashboard-refresh.mjs
+              src/brightdesk-dashboard-history.mjs
+              src/github-contents-adapter.mjs
+              src/repository-allowlist.mjs
+              src/github-readonly.mjs
+              src/github-cli-request.mjs
+              src/github-review-threads.mjs
+              src/github-review-rest.mjs
+              src/github-rate-limit.mjs
+              src/github-auth-smoke.mjs
+              src/brightdesk-github.mjs
+              src/pull-request-queue-view.mjs
+              src/issue-triage.mjs
+              src/issue-queue-view.mjs
+              src/dashboard-cache.mjs
+              bin/brightdesk-dev.mjs
+            )
+            for index in "${!syntax_targets[@]}"; do
+              target_log="$RUNNER_TEMP/brightdesk-devtools-pr21-syntax-$index.log"
+              if node --check "${syntax_targets[$index]}" > "$target_log" 2>&1; then
+                :
+              else
+                printf 'Developer Tools PR #21 syntax target ordinal %02d failed. Private source details withheld.\\n' "$index"
+                exit 1
+              fi
+            done
+            printf 'Developer Tools PR #21 npm syntax command failed although all %s individual Node syntax targets passed. Private diagnostics withheld.\\n' "${#syntax_targets[@]}"
+            exit 1
+          fi
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-devtools-pr21-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failure_ids="$(awk '/^not ok [0-9]+/ { print $3 }' "$test_log" | paste -sd, -)"
+              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Developer Tools PR #21 failing test-file bucket %02d; test case id(s): %s; test source line(s): %s. Private names and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-unavailable}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Developer Tools PR #21 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
+            exit 1
+          fi
+          test_log="$RUNNER_TEMP/brightdesk-devtools-pr21-tests.tap"
+          if node --test --test-reporter=tap > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Developer Tools PR #21 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Developer Tools PR #21 full Node test suite failed (%s failures) after isolated tests. Private diagnostics withheld.\\n' "${failed:-unknown}"
+            exit 1
+          fi
+
+      - name: Check out private Brightdesk-AI autonomy PR #28
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 40b2b791b8762c47502f369ab8aff9c642674a77
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-ai-pr28
+          persist-credentials: false
+
+      - name: Verify private Brightdesk-AI PR #28 exact revision
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai-pr28
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="40b2b791b8762c47502f369ab8aff9c642674a77"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #28 checkout did not match the pinned revision.'; exit 1; }
+          printf 'Brightdesk-AI PR #28 exact source revision: %s.\\n' "$actual_sha"
+
+      - name: Set up the approved Brightdesk-AI Node.js runtime
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+
+      - name: Verify Brightdesk-AI PR #28 task provenance integration
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai-pr28
+        shell: bash
+        run: |
+          ai_log="$RUNNER_TEMP/brightdesk-ai-pr28-tests.tap"
+          if node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(manifest.dependencies ?? {}).length || Object.keys(manifest.devDependencies ?? {}).length || Object.keys(manifest.optionalDependencies ?? {}).length) process.exit(1);'; then
+            printf 'Brightdesk-AI PR #28 has no third-party package dependencies; install step correctly skipped.\\n'
+          else
+            printf 'Brightdesk-AI PR #28 declares dependencies; a reviewed lockfile is required before installation.\\n'
+            exit 1
+          fi
+          actual_node="$(node --version)"
+          [[ "$actual_node" == "v24.22.2" ]] || { printf 'Brightdesk-AI PR #28 Node.js runtime mismatch.\\n'; exit 1; }
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          if (( ${#test_files[@]} == 0 )); then
+            printf 'Brightdesk-AI PR #28 contains no discoverable Node test files.\\n'
+            exit 1
+          fi
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-ai-pr28-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, -)"
+              failure_lines="$(grep -oE 'autonomy-[A-Za-z0-9_.-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Brightdesk-AI PR #28 test bucket %02d failed; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI PR #28 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
+            exit 1
+          fi
+          if node --test --test-reporter=tap > "$ai_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$ai_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$ai_log" | tail -n 1)"
+            printf 'Brightdesk-AI PR #28 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$ai_log" | tail -n 1)"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$ai_log" | awk '{print $3}' | paste -sd, -)"
+            failure_lines="$(grep -oE 'autonomy-[A-Za-z0-9_.-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$ai_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Brightdesk-AI PR #28 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            exit 1
+          fi
+      # This step executes only merged, protected main-branch code. The Project
+      # token has write-capable project scope and is never exposed to draft PR code.
+      - name: Run the Project #4 monitor on the protected main branch
+        if: github.ref == 'refs/heads/main'
+        working-directory: brightdesk-ai
+        env:
+          GITHUB_OWNER: conz20
+          BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
+          BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
+          PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}
+          PROJECT4_SAFE_PUBLIC_LOGS: "true"
+        run: node scripts/project-board-monitor.mjs
