@@ -371,7 +371,100 @@ jobs:
           }
           run_pr21_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
           run_pr21_stage runtime-check npm run check:node
-          run_pr21_stage syntax-check npm run check
+          if npm run check > "$RUNNER_TEMP/brightdesk-devtools-pr21-syntax.log" 2>&1; then
+            printf 'Developer Tools PR #21 stage passed: syntax-check.\\n'
+          else
+            mapfile -t syntax_files < <(find src bin -type f -name '*.mjs' -print | LC_ALL=C sort)
+            failed_modules=0
+            for index in "${!syntax_files[@]}"; do
+              module_log="$RUNNER_TEMP/brightdesk-devtools-pr21-syntax-${index}.log"
+              if node --check "${syntax_files[$index]}" > "$module_log" 2>&1; then
+                :
+              else
+                failed_modules=$((failed_modules + 1))
+                error_lines="$(grep -oE ':[0-9]+(:[0-9]+)?          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-devtools-pr21-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failure_ids="$(awk '/^not ok [0-9]+/ { print $3 }' "$test_log" | paste -sd, -)"
+              failure_fields="$(awk -F: '/^[[:space:]]*(failureType|operator):/ { gsub(/^[[:space:]]+/, "", $1); print $1 }' "$test_log" | sort -u | paste -sd, -)"
+              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Developer Tools PR #21 failing test-file bucket %02d; case id(s): %s; failure field(s): %s; test source line(s): %s. Private names and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_fields:-unknown}" "${failure_lines:-unavailable}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Developer Tools PR #21 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
+            exit 1
+          fi
+          test_log="$RUNNER_TEMP/brightdesk-devtools-pr21-tests.tap"
+          if node --test --test-reporter=tap > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Developer Tools PR #21 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Developer Tools PR #21 full Node test suite failed (%s failures) after isolated tests. Private diagnostics withheld.\\n' "${failed:-unknown}"
+            exit 1
+          fi
+
+      - name: Install pinned Rust 1.100.1 for Engine PR #17
+        if: github.event_name == 'push'
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Run private Engine PR #17 Linux native validation
+        if: github.event_name == 'push'
+        working-directory: engine-pr17
+        shell: bash
+        run: |
+          run_engine_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-engine-pr17-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Brightdesk Engine PR #17 stage passed: %s.\\n' "$stage"
+            else
+              printf 'Brightdesk Engine PR #17 stage failed: %s. Private diagnostics withheld.\\n' "$stage"
+              exit 1
+            fi
+          }
+          run_engine_stage prerequisite-verification node scripts/verify-build-prerequisites.js
+          run_engine_stage hunspell-source-tests node --test --test-reporter=tap tests/hunspell-upstream-build.test.js
+          run_engine_stage addon-platform-platform-tests node --test --test-reporter=tap tests/native-addon-platform.test.js
+          run_engine_stage runtime-workflow-policy-tests node --test --test-reporter=tap tests/cross-platform-workflow.test.js
+          run_engine_stage pinned-en-au-dictionary-fetch node scripts/fetch-pinned-en-au-dictionary.js
+          run_engine_stage rust-format cargo fmt --all -- --check
+          run_engine_stage rust-workspace-tests cargo test --workspace --locked
+          run_engine_stage rust-clippy cargo clippy --workspace --all-targets --locked -- -D warnings
+          run_engine_stage native-addon-build cargo build --package brightdesk-language-native --release --locked
+          run_engine_stage native-addon-compatibility-tests node scripts/run-native-addon-tests.js
+
+      # This step executes only merged, protected main-branch code. The Project
+      # token has write-capable project scope and is never exposed to draft PR code.
+      - name: Run the Project #4 monitor on the protected main branch
+        if: github.ref == 'refs/heads/main'
+        working-directory: brightdesk-ai
+        env:
+          GITHUB_OWNER: conz20
+          BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
+          BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
+          PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true') || (github.event_name != 'schedule' && inputs.apply != true) }}
+          PROJECT4_SAFE_PUBLIC_LOGS: "true"
+        run: node scripts/project-board-monitor.mjs
+ "$module_log" | sed -E 's/^:([0-9]+).*/\\1/' | sort -u | paste -sd, - || true)"
+                module_name="$(basename "${syntax_files[$index]}")"
+                printf 'Developer Tools PR #21 syntax failure in module bucket %02d (%s); line(s): %s. Source text withheld.\\n' "$index" "$module_name" "${error_lines:-unknown}"
+              fi
+            done
+            printf 'Developer Tools PR #21 npm run check failed; individually failing module count: %s.\\n' "$failed_modules"
+            exit 1
+          fi
           mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
           failed_buckets=0
           for index in "${!test_files[@]}"; do
