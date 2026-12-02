@@ -342,7 +342,7 @@ jobs:
         shell: bash
         run: |
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="26f70ef1c71fec0ca9a7271520445d3b1a7a279d"
+          expected_sha="80b198865791c266bb114ce7cbfff9d3249f450a"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
           printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
 
@@ -411,7 +411,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: d9493b4d3d8c3f9952b2557909a16e37cdadd2f3
+          ref: 80b198865791c266bb114ce7cbfff9d3249f450a
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai-pr28
           persist-credentials: false
