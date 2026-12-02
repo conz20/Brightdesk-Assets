@@ -351,3 +351,22 @@ test('daily Project #4 schedule stays at 8:00 a.m. Australia/Sydney local time',
   assert.equal(schedule[1], '0 8 * * *');
   assert.equal(schedule[2], 'Australia/Sydney');
 });
+
+test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecessary npm installation', () => {
+  const checkout = workflowStep('Check out private Brightdesk-AI autonomy PR #28');
+  const revision = workflowStep('Verify private Brightdesk-AI PR #28 exact revision');
+  const checks = workflowStep('Verify Brightdesk-AI PR #28 task provenance integration');
+  assert.ok(checkout);
+  assert.ok(revision);
+  assert.ok(checks);
+  assert.ok(checkout.includes('ref: 80b198865791c266bb114ce7cbfff9d3249f450a'));
+  assert.ok(revision.includes('expected_sha="80b198865791c266bb114ce7cbfff9d3249f450a"'));
+  assert.ok(checks.includes('Object.keys(manifest.dependencies ?? {}).length'));
+  assert.ok(checks.includes('Object.keys(manifest.devDependencies ?? {}).length'));
+  assert.ok(checks.includes('Object.keys(manifest.optionalDependencies ?? {}).length'));
+  assert.ok(checks.includes('a reviewed lockfile is required before installation'));
+  assert.ok(checks.includes('node-version: "24.22.2"') === false);
+  assert.ok(checks.includes('v24.22.2'));
+  assert.ok(checks.includes('npm test'));
+  assert.doesNotMatch(checks, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
