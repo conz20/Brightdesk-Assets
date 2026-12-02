@@ -381,7 +381,7 @@ test('Brightdesk-AI PR #28 validation skips installs without dependencies and re
   assert.ok(step.includes('case id(s)'));
   assert.ok(step.includes('assertion line(s)'));
   assert.ok(step.includes('Private test names, paths and diagnostics withheld.'));
-  assert.doesNotMatch(step, /\\bnpm ci\\b/);
-  assert.doesNotMatch(step, /cat "\\$ai_log"|tee "\\$ai_log"/);
+  assert.doesNotMatch(step, /\bnpm ci\b/);
+  assert.doesNotMatch(step, /cat "\$ai_log"|tee "\$ai_log"/);
   assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
