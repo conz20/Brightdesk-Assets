@@ -287,20 +287,31 @@ test('PR #21 validation is pinned to the updated read-only issue-triage revision
   assert.doesNotMatch(checks, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
-test('branch validation runs the current private Brightdesk-AI monitor tests without board credentials', () => {
+test('branch validation checks private AI monitor, README freshness and Node suites without board credentials', () => {
   const checkout = workflowStep('Check out the private monitor source for branch validation');
+  const readme = workflowStep('Verify private Brightdesk-AI README freshness');
   const tests = workflowStep('Run focused monitor tests without publishing private diagnostics');
+  const fullSuite = workflowStep('Run full Brightdesk-AI Node test suite with redacted diagnostics');
   assert.ok(checkout);
+  assert.ok(readme);
   assert.ok(tests);
+  assert.ok(fullSuite);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: 4a1dd2a1d973c4112a418324655d44a0ab1ecd9e'));
+  assert.ok(checkout.includes('ref: e6ba40de0b56a4a9b468177109125df31ab2237c'));
+  assert.ok(checkout.includes('fetch-depth: 0'));
   assert.ok(checkout.includes('persist-credentials: false'));
+  assert.ok(readme.includes('git merge-base origin/main HEAD'));
+  assert.ok(readme.includes('git diff --name-only'));
+  assert.ok(readme.includes('README.md'));
+  assert.ok(readme.includes('Private file names and diagnostics withheld'));
+  assert.doesNotMatch(readme, /printf .*changed_files|echo .*changed_files/);
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="4a1dd2a1d973c4112a418324655d44a0ab1ecd9e"'));
+  assert.ok(revisions.includes('expected_ai_sha="e6ba40de0b56a4a9b468177109125df31ab2237c"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
-  assert.doesNotMatch(tests, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+  assert.ok(fullSuite.includes('npm test'));
+  assert.doesNotMatch(tests + fullSuite + readme, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
 test('Project #4 workflow ends after exactly one protected main-branch monitor step', () => {
