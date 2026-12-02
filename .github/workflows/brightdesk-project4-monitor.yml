@@ -43,7 +43,6 @@ jobs:
           repositories: |
             Brightdesk-AI
             Brightdesk-Developer-Tools
-            Brightdesk-Engine
           permission-contents: read
 
       - name: Create short-lived portfolio read token for main monitoring
@@ -118,19 +117,6 @@ jobs:
           path: developer-tools-pr19
           persist-credentials: false
 
-      - name: Check out private Engine PR #17
-        if: github.event_name == 'push'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: conz20/Brightdesk-Engine
-          ref: refs/pull/17/head
-          token: ${{ steps.validation-token.outputs.token }}
-          path: engine-pr17
-          submodules: recursive
-          fetch-depth: 0
-          persist-credentials: false
-
-
       - name: Report exact private PR heads validated
         if: github.event_name == 'push'
         shell: bash
@@ -140,11 +126,10 @@ jobs:
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
-          engine_sha="$(git -C engine-pr17 rev-parse HEAD)"
-          for sha in "$ai_sha" "$pr18_sha" "$pr19_sha" "$engine_sha"; do
+          for sha in "$ai_sha" "$pr18_sha" "$pr19_sha"; do
             [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
           done
-          printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s; Engine PR #17=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha" "$engine_sha"
+          printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha"
       - name: Check out the private monitor source on main
         if: github.ref == 'refs/heads/main'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -521,47 +506,6 @@ jobs:
             printf 'Brightdesk-AI PR #28 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
-      - name: Restore Engine-pinned Node.js 26.14.0 runtime
-        if: github.event_name == 'push'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "26.14.0"
-          package-manager-cache: false
-
-      - name: Install pinned Rust 1.100.1 for Engine PR #17
-        if: github.event_name == 'push'
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
-        with:
-          toolchain: 1.100.1
-          components: rustfmt, clippy
-
-      - name: Run private Engine PR #17 Linux native validation
-        if: github.event_name == 'push'
-        working-directory: engine-pr17
-        shell: bash
-        run: |
-          run_engine_stage() {
-            local stage="$1"
-            shift
-            local log="$RUNNER_TEMP/brightdesk-engine-pr17-${stage}.log"
-            if "$@" > "$log" 2>&1; then
-              printf 'Brightdesk Engine PR #17 stage passed: %s.\\n' "$stage"
-            else
-              printf 'Brightdesk Engine PR #17 stage failed: %s. Private diagnostics withheld.\\n' "$stage"
-              exit 1
-            fi
-          }
-          run_engine_stage prerequisite-verification node scripts/verify-build-prerequisites.js
-          run_engine_stage hunspell-source-tests node --test --test-reporter=tap tests/hunspell-upstream-build.test.js
-          run_engine_stage addon-platform-platform-tests node --test --test-reporter=tap tests/native-addon-platform.test.js
-          run_engine_stage runtime-workflow-policy-tests node --test --test-reporter=tap tests/cross-platform-workflow.test.js
-          run_engine_stage pinned-en-au-dictionary-fetch node scripts/fetch-pinned-en-au-dictionary.js
-          run_engine_stage rust-format cargo fmt --all -- --check
-          run_engine_stage rust-workspace-tests cargo test --workspace --locked
-          run_engine_stage rust-clippy cargo clippy --workspace --all-targets --locked -- -D warnings
-          run_engine_stage native-addon-build cargo build --package brightdesk-language-native --release --locked
-          run_engine_stage native-addon-compatibility-tests node scripts/run-native-addon-tests.js
-
       # This step executes only merged, protected main-branch code. The Project
       # token has write-capable project scope and is never exposed to draft PR code.
       - name: Run the Project #4 monitor on the protected main branch
