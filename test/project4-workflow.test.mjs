@@ -326,8 +326,8 @@ test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecess
   assert.ok(checkout);
   assert.ok(revision);
   assert.ok(checks);
-  assert.ok(checkout.includes('ref: a8474ff2188d339795af5f40fefe354cb0bc9e27'));
-  assert.ok(revision.includes('expected_sha="a8474ff2188d339795af5f40fefe354cb0bc9e27"'));
+  assert.ok(checkout.includes('ref: 40b2b791b8762c47502f369ab8aff9c642674a77'));
+  assert.ok(revision.includes('expected_sha="40b2b791b8762c47502f369ab8aff9c642674a77"'));
   assert.ok(checks.includes('Object.keys(manifest.dependencies ?? {}).length'));
   assert.ok(checks.includes('Object.keys(manifest.devDependencies ?? {}).length'));
   assert.ok(checks.includes('Object.keys(manifest.optionalDependencies ?? {}).length'));
