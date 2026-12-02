@@ -191,12 +191,14 @@ jobs:
           if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$test_output" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$test_output" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
-            printf 'Project #4 monitor tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Project #4 monitor tests passed: %s; failed: %s.\n' "\${passed:-unknown}" "\${failed:-unknown}"
           else
-            printf '%s\n' 'Project #4 monitor tests failed. Private test diagnostics are withheld from public logs.'
+            failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
+            failure_ids="$(grep -Eo '^not ok [0-9]+' "$test_output" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -Eo 'project-board-monitor[.]test[.]mjs:[0-9]+:[0-9]+' "$test_output" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Project #4 monitor tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names and diagnostics withheld.\n' "\${failed:-unknown}" "\${failure_ids:-unknown}" "\${failure_lines:-unknown}"
             exit 1
           fi
-
       - name: Set up Brightdesk-AI Node.js 24.22.2 for full tests
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
