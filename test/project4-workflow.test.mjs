@@ -14,13 +14,26 @@ function workflowStep(name) {
   return workflow.slice(start, next < 0 ? workflow.length : next);
 }
 
-test('Project #4 workflow permits only owner validation pushes and main-only scheduled/manual runs', () => {
+test('Project #4 workflow permits owner-only validation pushes/manual dispatch and main-only board monitoring', () => {
   assert.match(
     workflow,
-    /if:\s*\(github\.event_name\s*==\s*'push'.*github\.ref\s*==\s*'refs\/heads\/automation\/project4-public-runner'.*github\.actor\s*==\s*'conz20'\)\s*\|\|\s*\(github\.ref\s*==\s*'refs\/heads\/main'.*github\.event_name\s*==\s*'schedule'.*github\.event_name\s*==\s*'workflow_dispatch'.*github\.actor\s*==\s*'conz20'\)/
+    /if:\s*\(github\.ref\s*==\s*'refs\/heads\/automation\/project4-public-runner'.*github\.event_name\s*==\s*'push'.*github\.event_name\s*==\s*'workflow_dispatch'.*github\.actor\s*==\s*'conz20'\)\s*\|\|\s*\(github\.ref\s*==\s*'refs\/heads\/main'.*github\.event_name\s*==\s*'schedule'.*github\.event_name\s*==\s*'workflow_dispatch'.*github\.actor\s*==\s*'conz20'\)/
   );
   assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+-\s+automation\/project4-public-runner/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target):/m);
+});
+
+test('manual feature-branch validation is owner-only, read-only, and has no Project token path', () => {
+  const token = workflowStep('Create short-lived validation read token');
+  const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
+  assert.ok(token);
+  assert.ok(monitor);
+  assert.ok(token.includes("github.event_name == 'workflow_dispatch' && github.actor == 'conz20'"));
+  assert.ok(token.includes("github.ref == 'refs/heads/automation/project4-public-runner'"));
+  assert.doesNotMatch(token, /permission-(?:checks|commit-statuses|statuses|projects):/);
+  assert.ok(monitor.includes("if: github.ref == 'refs/heads/main'"));
+  assert.ok(monitor.includes('BRIGHTDESK_PROJECT_TOKEN:'));
+  assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
 test('scheduled and manual Project #4 runs remain dry-run unless separately enabled', () => {
