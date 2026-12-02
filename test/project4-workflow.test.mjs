@@ -135,7 +135,7 @@ test('Project #4 monitor and write-capable token are restricted to protected mai
   assert.ok(runtime);
   assert.ok(step);
   assert.ok(runtime.includes('node-version: "24.22.2"'));
-  assert.ok(runtime.includes("github.event_name == 'push' || github.ref == 'refs/heads/main'"));
+  assert.ok(runtime.includes("if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) || github.ref == 'refs/heads/main'"));
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
