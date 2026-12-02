@@ -333,7 +333,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.ok(tests.includes('assertion line(s)'));
   assert.ok(tests.includes('Private names and diagnostics withheld'));
   assert.doesNotMatch(tests, /cat "\$test_output"|cat "\$test_log"/);
-  assert.ok(fullSuite.includes('npm test'));
+  assert.ok(fullSuite.includes('node --test --test-reporter=tap'));
   assert.doesNotMatch(tests + fullSuite + readme, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
