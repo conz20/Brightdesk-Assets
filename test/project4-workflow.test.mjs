@@ -102,6 +102,16 @@ test('private test steps suppress raw diagnostics from the public runner logs', 
   assert.ok(steps[3].includes('Private diagnostics withheld from public logs'));
 });
 
+test('PR #18 private validation identifies the failed stage without printing private logs', () => {
+  const step = workflowStep('Run private Developer Tools PR #18 checks');
+  assert.ok(step);
+  for (const stage of ['dependency installation', 'Node version check', 'syntax checks', 'unit tests']) {
+    assert.ok(step.includes(stage), stage + ' stage label');
+  }
+  assert.ok(step.includes('Private diagnostics withheld from public logs'));
+  assert.doesNotMatch(step, /cat "\$ci_log"|cat "\$tap_log"|tee .*\.log/);
+});
+
 test('the write-capable Project token is available only to the protected main-branch monitor', () => {
   const step = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(step);
