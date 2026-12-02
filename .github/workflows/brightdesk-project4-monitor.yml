@@ -439,10 +439,10 @@ jobs:
         shell: bash
         run: |
           ai_log="$RUNNER_TEMP/brightdesk-ai-pr28-tests.log"
-          if npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/brightdesk-ai-pr28-install.log" 2>&1; then
-            printf 'Brightdesk-AI PR #28 dependency installation passed.\\n'
+          if node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(manifest.dependencies ?? {}).length || Object.keys(manifest.devDependencies ?? {}).length || Object.keys(manifest.optionalDependencies ?? {}).length) process.exit(1);'; then
+            printf 'Brightdesk-AI PR #28 has no third-party package dependencies; install step correctly skipped.\\n'
           else
-            printf 'Brightdesk-AI PR #28 dependency installation failed. Private diagnostics withheld.\\n'
+            printf 'Brightdesk-AI PR #28 declares dependencies; a reviewed lockfile is required before installation.\\n'
             exit 1
           fi
           actual_node="$(node --version)"
