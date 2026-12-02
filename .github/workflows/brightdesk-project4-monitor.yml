@@ -66,6 +66,14 @@ jobs:
           permission-issues: read
           permission-pull-requests: read
 
+      - name: Create short-lived Project #4 installation token
+        id: project-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_PROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_PROJECT_APP_PRIVATE_KEY }}
+          owner: conz20
+
       - name: Check out the private Brightdesk monitor source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -90,7 +98,7 @@ jobs:
         env:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.repository-token.outputs.token }}
-          BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
+          BRIGHTDESK_PROJECT_TOKEN: ${{ steps.project-token.outputs.token }}
           PROJECT4_DRY_RUN: ${{ github.event_name != 'schedule' && inputs.apply != true }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
