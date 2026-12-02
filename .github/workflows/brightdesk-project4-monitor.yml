@@ -92,9 +92,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 4a1dd2a1d973c4112a418324655d44a0ab1ecd9e
+          ref: e6ba40de0b56a4a9b468177109125df31ab2237c
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Check out private Developer Tools PR #18
@@ -122,7 +123,7 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
-          expected_ai_sha="4a1dd2a1d973c4112a418324655d44a0ab1ecd9e"
+          expected_ai_sha="e6ba40de0b56a4a9b468177109125df31ab2237c"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
@@ -130,6 +131,36 @@ jobs:
             [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
           done
           printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha"
+      - name: Verify private Brightdesk-AI README freshness
+        if: github.event_name == 'push'
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -f README.md ]] || { printf '%s\\n' 'Brightdesk-AI root README is missing.'; exit 1; }
+          base_sha="$(git merge-base origin/main HEAD)"
+          [[ "$base_sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'Brightdesk-AI README base revision could not be verified.'; exit 1; }
+          changed_files="$(git diff --name-only "${base_sha}...HEAD")"
+          readme_changed=false
+          non_markdown_changed=false
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            if [[ "$file" == "README.md" ]]; then
+              readme_changed=true
+            fi
+            case "$file" in
+              *.md|*.mdx|.github/workflows/readme-freshness.yml)
+                ;;
+              *)
+                non_markdown_changed=true
+                ;;
+            esac
+          done <<< "$changed_files"
+          if [[ "$non_markdown_changed" == "true" && "$readme_changed" != "true" ]]; then
+            printf '%s\\n' 'Brightdesk-AI changes require a root README update. Private file names and diagnostics withheld.'
+            exit 1
+          fi
+          printf '%s\\n' 'Brightdesk-AI README freshness passed on the exact reviewed source revision.'
       - name: Check out the private monitor source on main
         if: github.ref == 'refs/heads/main'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
