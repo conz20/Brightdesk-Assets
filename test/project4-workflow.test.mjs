@@ -219,3 +219,13 @@ test('PR #19 workflow-policy validation reports only safe case ids and line numb
   assert.ok(step.includes('Private diagnostics withheld'));
   assert.doesNotMatch(step, /cat "\\$tap_log"|not ok [0-9]+ - /);
 });
+
+test('PR #19 Python audit failure reporting is line-only and redacted', () => {
+  const python = workflowStep('Run private Developer Tools PR #19 Python audit tests');
+  assert.ok(python);
+  assert.ok(python.includes("python3 -m unittest discover -s test -p 'test_*.py' -v"));
+  assert.ok(python.includes('test case ordinal(s)'));
+  assert.ok(python.includes('traceback line number(s)'));
+  assert.ok(python.includes('Names, paths and diagnostics withheld'));
+  assert.doesNotMatch(python, /cat "\\$python_log"|print\(.*python_log/);
+});
