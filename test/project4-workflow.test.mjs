@@ -370,3 +370,18 @@ test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecess
   assert.ok(checks.includes('npm test'));
   assert.doesNotMatch(checks, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
+
+
+test('Brightdesk-AI PR #28 validation skips installs without dependencies and reports only redacted TAP failure metadata', () => {
+  const step = workflowStep('Verify Brightdesk-AI PR #28 task provenance integration');
+  assert.ok(step);
+  assert.ok(step.includes('Object.keys(manifest.dependencies'));
+  assert.ok(step.includes('node --test --test-reporter=tap'));
+  assert.ok(step.includes('isolated tests found'));
+  assert.ok(step.includes('case id(s)'));
+  assert.ok(step.includes('assertion line(s)'));
+  assert.ok(step.includes('Private test names, paths and diagnostics withheld.'));
+  assert.doesNotMatch(step, /\\bnpm ci\\b/);
+  assert.doesNotMatch(step, /cat "\\$ai_log"|tee "\\$ai_log"/);
+  assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
