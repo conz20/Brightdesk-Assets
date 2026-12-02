@@ -32,6 +32,78 @@ function Invoke-PrivateStage {
     Write-Output "Private Developer Tools stage passed: $Name."
 }
 
+function Invoke-NodeTestSuite {
+    $script:currentStage = 'node-test-suite'
+    $suiteLog = Join-Path $logDirectory 'node-test-suite.log'
+    $suiteExitCode = 1
+
+    Push-Location $privateRepoPath
+    try {
+        & $npmCommand 'test' *> $suiteLog
+        $suiteExitCode = $LASTEXITCODE
+    }
+    catch {
+        $suiteExitCode = 1
+    }
+    finally {
+        Pop-Location
+    }
+
+    if ($suiteExitCode -eq 0) {
+        Remove-Item -LiteralPath $suiteLog -Force -ErrorAction SilentlyContinue
+        Write-Output 'Private Developer Tools stage passed: node-test-suite.'
+        return
+    }
+
+    $testRoot = Join-Path $privateRepoPath 'test'
+    $testFiles = @(Get-ChildItem -LiteralPath $testRoot -Recurse -File -Filter '*.test.mjs' | Sort-Object FullName)
+    $failedBuckets = 0
+    for ($index = 0; $index -lt $testFiles.Count; $index++) {
+        $relativePath = [System.IO.Path]::GetRelativePath($privateRepoPath, $testFiles[$index].FullName)
+        $tapLog = Join-Path $logDirectory ('node-test-file-' + $index + '.tap')
+        $fileExitCode = 1
+
+        Push-Location $privateRepoPath
+        try {
+            & node --test --test-reporter=tap $relativePath *> $tapLog
+            $fileExitCode = $LASTEXITCODE
+        }
+        catch {
+            $fileExitCode = 1
+        }
+        finally {
+            Pop-Location
+        }
+
+        if ($fileExitCode -ne 0) {
+            $failedBuckets++
+            $tapText = [System.IO.File]::ReadAllText($tapLog)
+            $caseIds = @(
+                [regex]::Matches($tapText, '(?m)^not ok\s+(\d+)') |
+                    ForEach-Object { $_.Groups[1].Value } |
+                    Sort-Object -Unique
+            )
+            $sourceLines = @(
+                [regex]::Matches($tapText, '[A-Za-z0-9_.-]+\.test\.mjs:(\d+):\d+') |
+                    ForEach-Object { $_.Groups[1].Value } |
+                    Sort-Object -Unique
+            )
+            if ($caseIds.Count -eq 0) { $caseIds = @('unknown') }
+            if ($sourceLines.Count -eq 0) { $sourceLines = @('unavailable') }
+            Write-Output ("Private Node test bucket {0} failed; case IDs: {1}; source lines: {2}. Test names, paths and diagnostics withheld." -f $index, ($caseIds -join ','), ($sourceLines -join ','))
+        }
+
+        Remove-Item -LiteralPath $tapLog -Force -ErrorAction SilentlyContinue
+    }
+
+    Remove-Item -LiteralPath $suiteLog -Force -ErrorAction SilentlyContinue
+    if ($failedBuckets -eq 0) {
+        Write-Output 'The combined Node test command failed, but every test file passed in isolation.'
+        throw 'Private validation stage failed: node-test-suite-combined'
+    }
+    throw "Private validation stage failed: node-test-suite ($failedBuckets isolated file bucket(s))."
+}
+
 try {
     if ($providedSha -notmatch '^[a-f0-9]{40}$' -or $providedSha -ne $expectedSha) {
         throw 'Configured revision does not match the reviewed immutable commit.'
@@ -61,7 +133,7 @@ try {
     Invoke-PrivateStage -Name 'dependency-install' -Executable $npmCommand -Arguments @('ci', '--ignore-scripts', '--no-audit', '--no-fund')
     Invoke-PrivateStage -Name 'node-runtime-check' -Executable $npmCommand -Arguments @('run', 'check:node')
     Invoke-PrivateStage -Name 'syntax-check' -Executable $npmCommand -Arguments @('run', 'check')
-    Invoke-PrivateStage -Name 'node-test-suite' -Executable $npmCommand -Arguments @('test')
+    Invoke-NodeTestSuite
     Invoke-PrivateStage -Name 'python-audit-tests' -Executable 'python' -Arguments @('-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_*.py')
     Write-Output 'All private Developer Tools validation stages passed on this operating system.'
 }
