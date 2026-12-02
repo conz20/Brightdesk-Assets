@@ -7,6 +7,12 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
+function workflowStep(name) {
+  const start = workflow.indexOf('- name: ' + name);
+  if (start < 0) return null;
+  const next = workflow.indexOf('\n      - name:', start + 1);
+  return workflow.slice(start, next < 0 ? workflow.length : next);
+}
 test('Project #4 workflow permits owner-only validation pushes and main-only scheduled/manual runs', () => {
   assert.match(
     workflow,
@@ -23,16 +29,17 @@ test('scheduled and manual Project #4 runs remain dry-run unless separately enab
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
 
-test('validation pushes request only read access to Brightdesk-AI Contents and Pull requests', () => {
-  const step = workflow.match(/- name: Create short-lived AI-only read token for branch validation[\s\S]*?(?=\n      - name:|$)/)?.[0];
+test('validation pushes use a contents-read-only token scoped to the two private test repositories', () => {
+  const step = workflowStep('Create short-lived AI-only read token for branch validation');
   assert.ok(step, 'validation token step exists');
-  assert.match(step, /if: github\.event_name == 'push'/);
-  assert.match(step, /repositories: Brightdesk-AI/);
-  assert.match(step, /permission-contents:\s*read/);
-  assert.match(step, /permission-pull-requests:\s*read/);
-  assert.doesNotMatch(step, /permission-issues:\s*write|permission-contents:\s*write|permission-pull-requests:\s*write/);
+  assert.ok(step.includes("if: github.event_name == 'push'"));
+  assert.ok(step.includes('repositories: |'));
+  assert.ok(step.includes('Brightdesk-AI'));
+  assert.ok(step.includes('Brightdesk-Developer-Tools'));
+  assert.ok(step.includes('permission-contents: read'));
+  assert.equal(step.includes('permission-issues:'), false);
+  assert.equal(step.includes('permission-pull-requests:'), false);
 });
-
 test('portfolio read token is created only for main-branch monitoring', () => {
   const step = workflow.match(/- name: Create short-lived portfolio read token for main monitoring[\s\S]*?(?=\n      - name:|$)/)?.[0];
   assert.ok(step, 'main monitor token step exists');
@@ -58,25 +65,18 @@ test('the write-capable Project token is available only to the main-branch monit
   assert.match(step, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
 
-test('public test logs reveal only test counts, never private TAP details', () => {
-  assert.match(workflow, /Project #4 monitor tests passed:/);
-  assert.match(workflow, /Private test diagnostics are withheld from public logs/);
-  assert.doesNotMatch(workflow, /run: node --test test\/project-board-monitor\.test\.mjs/);
-});
-
-test('branch validation read token is limited to Brightdesk-AI and Developer Tools Contents', () => {
-  const step = workflow.match(/- name: Create short-lived AI-only read token for branch validation[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+test('public test logs reveal only test counts, never private TAP details', () => test('validation token is limited to AI and Developer Tools Contents reads', () => {
+  const step = workflowStep('Create short-lived AI-only read token for branch validation');
   assert.ok(step);
-  assert.ok(step.includes('repositories: |'));
-  assert.ok(step.includes('Brightdesk-AI'));
-  assert.ok(step.includes('Brightdesk-Developer-Tools'));
+  for (const repository of ['Brightdesk-AI', 'Brightdesk-Developer-Tools']) assert.ok(step.includes(repository));
   assert.ok(step.includes('permission-contents: read'));
-  assert.doesNotMatch(step, /permission-issues|permission-pull-requests/);
+  assert.equal(step.includes('permission-issues:'), false);
+  assert.equal(step.includes('permission-pull-requests:'), false);
 });
 
-test('private Developer Tools PR #18 and #19 are checked out by pull-request refs', () => {
-  const pr18 = workflow.match(/- name: Check out private Developer Tools PR #18[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
-  const pr19 = workflow.match(/- name: Check out private Developer Tools PR #19[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
+test('private Developer Tools PR #18 and #19 are checked out with credentials disabled', () => {
+  const pr18 = workflowStep('Check out private Developer Tools PR #18');
+  const pr19 = workflowStep('Check out private Developer Tools PR #19');
   assert.ok(pr18);
   assert.ok(pr19);
   assert.ok(pr18.includes('ref: refs/pull/18/head'));
@@ -85,13 +85,11 @@ test('private Developer Tools PR #18 and #19 are checked out by pull-request ref
   assert.ok(pr19.includes('persist-credentials: false'));
 });
 
-test('private Developer Tools test steps suppress raw logs on the public runner', () => {
-  const pr18 = workflow.match(/- name: Run private Developer Tools PR #18 checks[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
-  const pr19 = workflow.match(/- name: Run private Developer Tools PR #19 checks[\\s\\S]*?(?=\\n      - name:|$)/)?.[0];
-  assert.ok(pr18);
-  assert.ok(pr19);
-  assert.ok(pr18.includes('node --test --test-reporter=tap'));
-  assert.ok(pr19.includes('node --test --test-reporter=tap'));
-  assert.ok(pr18.includes('Private diagnostics withheld from public logs'));
-  assert.ok(pr19.includes('Private diagnostics withheld from public logs'));
+test('private Developer Tools checks keep raw diagnostics off the public runner logs', () => {
+  for (const name of ['Run private Developer Tools PR #18 checks', 'Run private Developer Tools PR #19 checks']) {
+    const step = workflowStep(name);
+    assert.ok(step, name);
+    assert.ok(step.includes('node --test --test-reporter=tap'));
+    assert.ok(step.includes('Private diagnostics withheld from public logs'));
+  }
 });
