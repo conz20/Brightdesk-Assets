@@ -331,6 +331,10 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.ok(revisions.includes('expected_ai_sha="67e6e32ffe37917aad7bdf4f5718260b0bad29fa"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
+  assert.ok(tests.includes('test case ordinal(s)'));
+  assert.ok(tests.includes('assertion line(s)'));
+  assert.ok(tests.includes('Private names and diagnostics withheld'));
+  assert.doesNotMatch(tests, /cat "\$test_output"|cat "\$test_log"/);
   assert.ok(fullSuite.includes('npm test'));
   assert.doesNotMatch(tests + fullSuite + readme, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
