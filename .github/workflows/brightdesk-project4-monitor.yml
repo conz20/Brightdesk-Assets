@@ -347,7 +347,8 @@ jobs:
           }
           run_engine_stage prerequisite-verification node scripts/verify-build-prerequisites.js
           run_engine_stage hunspell-source-tests node --test --test-reporter=tap tests/hunspell-upstream-build.test.js
-          run_engine_stage addon-platform-and-workflow-tests node --test --test-reporter=tap tests/native-addon-platform.test.js tests/cross-platform-workflow.test.js
+          run_engine_stage addon-platform-platform-tests node --test --test-reporter=tap tests/native-addon-platform.test.js
+          run_engine_stage runtime-workflow-policy-tests node --test --test-reporter=tap tests/cross-platform-workflow.test.js
           run_engine_stage pinned-en-au-dictionary-fetch node scripts/fetch-pinned-en-au-dictionary.js
           run_engine_stage rust-format cargo fmt --all -- --check
           run_engine_stage rust-workspace-tests cargo test --workspace --locked
