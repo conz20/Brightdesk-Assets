@@ -331,3 +331,16 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   assert.notEqual(runIndex, -1);
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
 });
+
+test('Engine PR #17 prerequisite checks restore Node.js 26.14.0 after per-PR runtime switches', () => {
+  const runtime = workflowStep('Restore Engine-pinned Node.js 26.14.0 runtime');
+  const rust = workflowStep('Install pinned Rust 1.100.1 for Engine PR #17');
+  const engine = workflowStep('Run private Engine PR #17 Linux native validation');
+  assert.ok(runtime);
+  assert.ok(rust);
+  assert.ok(engine);
+  assert.ok(runtime.includes('node-version: "26.14.0"'));
+  assert.ok(runtime.includes('actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'));
+  assert.ok(workflow.indexOf(runtime) < workflow.indexOf(rust));
+  assert.ok(workflow.indexOf(rust) < workflow.indexOf(engine));
+});
