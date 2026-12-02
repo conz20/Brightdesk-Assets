@@ -298,8 +298,8 @@ test('PR #21 validation is pinned to the updated read-only issue-triage revision
   assert.ok(revision);
   assert.ok(runtime);
   assert.ok(checks);
-  assert.ok(checkout.includes('ref: 5abca7598518c288f3ba09f19874b320c90f794b'));
-  assert.ok(revision.includes('expected_sha="5abca7598518c288f3ba09f19874b320c90f794b"'));
+  assert.ok(checkout.includes('ref: 27015c68279b4c15e928191c48f17cbeaaabf74b'));
+  assert.ok(revision.includes('expected_sha="27015c68279b4c15e928191c48f17cbeaaabf74b"'));
   assert.ok(runtime.includes('node-version-file: developer-tools-pr21/.nvmrc'));
   assert.ok(checks.includes('npm run check:node'));
   assert.ok(checks.includes('npm run check'));
@@ -313,11 +313,11 @@ test('branch validation runs the current private Brightdesk-AI monitor tests wit
   assert.ok(checkout);
   assert.ok(tests);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: 35bc70a5e271a542572dade1a93d251dbcf230a6'));
+  assert.ok(checkout.includes('ref: 6215423f591bf6493c8be938d172727204faf32d'));
   assert.ok(checkout.includes('persist-credentials: false'));
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="35bc70a5e271a542572dade1a93d251dbcf230a6"'));
+  assert.ok(revisions.includes('expected_ai_sha="6215423f591bf6493c8be938d172727204faf32d"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.doesNotMatch(tests, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
