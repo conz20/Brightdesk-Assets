@@ -36,7 +36,7 @@ test('validation push token is Contents-read-only and limited to the approved pr
   assert.ok(step.includes("if: github.event_name == 'push'"));
   assert.ok(step.includes('Brightdesk-AI'));
   assert.ok(step.includes('Brightdesk-Developer-Tools'));
-  assert.ok(step.includes('Brightdesk-Engine'));
+  assert.doesNotMatch(step, /Brightdesk-Engine/);
   assert.ok(step.includes('permission-contents: read'));
   assert.equal(step.includes('permission-issues:'), false);
   assert.equal(step.includes('permission-pull-requests:'), false);
@@ -52,26 +52,20 @@ test('portfolio read token is reserved for protected main monitoring', () => {
   assert.doesNotMatch(step, /permission-(?:contents|issues|pull-requests): write/);
 });
 
-test('private source checkouts use only their dedicated repositories and do not persist credentials', () => {
+test('Project #4 branch validation checks only the three required private source checkouts', () => {
   const ai = workflowStep('Check out the private monitor source for branch validation');
   const pr18 = workflowStep('Check out private Developer Tools PR #18');
   const pr19 = workflowStep('Check out private Developer Tools PR #19');
-  const engine = workflowStep('Check out private Engine PR #17');
   assert.ok(ai);
   assert.ok(pr18);
   assert.ok(pr19);
-  assert.ok(engine);
+  assert.equal(workflowStep('Check out private Engine PR #17'), null);
   assert.ok(ai.includes('repository: conz20/Brightdesk-AI'));
   assert.ok(ai.includes('persist-credentials: false'));
   assert.ok(pr18.includes('ref: refs/pull/18/head'));
   assert.ok(pr19.includes('ref: refs/pull/19/head'));
   assert.ok(pr18.includes('persist-credentials: false'));
   assert.ok(pr19.includes('persist-credentials: false'));
-  assert.ok(engine.includes('repository: conz20/Brightdesk-Engine'));
-  assert.ok(engine.includes('ref: refs/pull/17/head'));
-  assert.ok(engine.includes('submodules: recursive'));
-  assert.ok(engine.includes('fetch-depth: 0'));
-  assert.ok(engine.includes('persist-credentials: false'));
 });
 
 test('PR #18 and PR #19 use their own pinned Node.js runtime files', () => {
@@ -137,7 +131,6 @@ test('validation push checkouts and test commands never receive the Project boar
     workflowStep('Run private Developer Tools PR #18 checks'),
     workflowStep('Run private Developer Tools PR #19 Node checks'),
     workflowStep('Run private Developer Tools PR #19 Python audit tests'),
-    workflowStep('Run private Engine PR #17 Linux native validation')
   ];
   for (const step of steps) {
     assert.ok(step);
@@ -159,18 +152,16 @@ test('PR #18 validation isolates unit-test files and reports only a safe failing
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
 
-test('reports exact source commit ids only after all private validation checkouts', () => {
+test('reports exact source commit ids only after the three private validation checkouts', () => {
   const step = workflowStep('Report exact private PR heads validated');
-  const engineCheckout = workflowStep('Check out private Engine PR #17');
-  assert.ok(engineCheckout);
   assert.ok(step);
-  assert.ok(workflow.indexOf('Check out private Engine PR #17') < workflow.indexOf('Report exact private PR heads validated'));
-  for (const checkout of ['brightdesk-ai', 'developer-tools-pr18', 'developer-tools-pr19', 'engine-pr17']) {
+  assert.equal(workflowStep('Check out private Engine PR #17'), null);
+  for (const checkout of ['brightdesk-ai', 'developer-tools-pr18', 'developer-tools-pr19']) {
     assert.ok(step.includes('git -C ' + checkout + ' rev-parse HEAD'));
   }
   assert.ok(step.includes('^[a-f0-9]{40}$'));
   assert.ok(step.includes('Private validation revisions:'));
-  assert.ok(step.includes('Engine PR #17=%s'));
+  assert.doesNotMatch(step, /Engine PR #17|engine-pr17/);
 });
 
 test('PR #19 Node validation isolates test files and reports only safe line numbers', () => {
@@ -259,26 +250,15 @@ test('PR #19 Python audit failure reporting is line-only and redacted', () => {
   assert.doesNotMatch(python, /cat "\\$python_log"|print\(.*python_log/);
 });
 
-test('Engine PR #17 public validation uses the exact pinned Rust and Node build sequence', () => {
-  const rust = workflowStep('Install pinned Rust 1.100.1 for Engine PR #17');
-  const engine = workflowStep('Run private Engine PR #17 Linux native validation');
-  assert.ok(rust);
-  assert.ok(engine);
-  assert.ok(rust.includes('dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8'));
-  assert.ok(rust.includes('toolchain: 1.100.1'));
-  for (const command of [
-    'node scripts/verify-build-prerequisites.js',
-    'node scripts/fetch-pinned-en-au-dictionary.js',
-    'cargo fmt --all -- --check',
-    'cargo test --workspace --locked',
-    'cargo clippy --workspace --all-targets --locked -- -D warnings',
-    'cargo build --package brightdesk-language-native --release --locked',
-    'node scripts/run-native-addon-tests.js'
-  ]) assert.ok(engine.includes(command), command);
-  assert.ok(engine.includes('run_engine_stage addon-platform-platform-tests node --test --test-reporter=tap tests/native-addon-platform.test.js'));
-  assert.ok(engine.includes('run_engine_stage runtime-workflow-policy-tests node --test --test-reporter=tap tests/cross-platform-workflow.test.js'));
-  assert.ok(engine.includes('Private diagnostics withheld'));
-  assert.doesNotMatch(engine, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+test('Project #4 feature-branch validation does not clone an unrelated native Engine submodule', () => {
+  const token = workflowStep('Create short-lived validation read token');
+  assert.ok(token);
+  assert.ok(token.includes('Brightdesk-AI'));
+  assert.ok(token.includes('Brightdesk-Developer-Tools'));
+  assert.doesNotMatch(token, /Brightdesk-Engine/);
+  assert.equal(workflowStep('Check out private Engine PR #17'), null);
+  assert.equal(workflowStep('Install pinned Rust 1.100.1 for Engine PR #17'), null);
+  assert.equal(workflowStep('Run private Engine PR #17 Linux native validation'), null);
 });
 
 test('branch validation pushes supersede stale runs without canceling protected board monitoring', () => {
@@ -330,19 +310,6 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   const runIndex = workflow.lastIndexOf(runLine);
   assert.notEqual(runIndex, -1);
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
-});
-
-test('Engine PR #17 prerequisite checks restore Node.js 26.14.0 after per-PR runtime switches', () => {
-  const runtime = workflowStep('Restore Engine-pinned Node.js 26.14.0 runtime');
-  const rust = workflowStep('Install pinned Rust 1.100.1 for Engine PR #17');
-  const engine = workflowStep('Run private Engine PR #17 Linux native validation');
-  assert.ok(runtime);
-  assert.ok(rust);
-  assert.ok(engine);
-  assert.ok(runtime.includes('node-version: "26.14.0"'));
-  assert.ok(runtime.includes('actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'));
-  assert.ok(workflow.indexOf(runtime) < workflow.indexOf(rust));
-  assert.ok(workflow.indexOf(rust) < workflow.indexOf(engine));
 });
 
 test('daily Project #4 schedule stays at 8:00 a.m. Australia/Sydney local time', () => {
