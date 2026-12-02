@@ -293,11 +293,11 @@ test('branch validation runs the current private Brightdesk-AI monitor tests wit
   assert.ok(checkout);
   assert.ok(tests);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: 6215423f591bf6493c8be938d172727204faf32d'));
+  assert.ok(checkout.includes('ref: 4a1dd2a1d973c4112a418324655d44a0ab1ecd9e'));
   assert.ok(checkout.includes('persist-credentials: false'));
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="6215423f591bf6493c8be938d172727204faf32d"'));
+  assert.ok(revisions.includes('expected_ai_sha="4a1dd2a1d973c4112a418324655d44a0ab1ecd9e"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.doesNotMatch(tests, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
