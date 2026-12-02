@@ -26,6 +26,7 @@ concurrency:
 jobs:
   monitor:
     name: Reconcile the existing Project #4 board
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.actor == 'conz20')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
