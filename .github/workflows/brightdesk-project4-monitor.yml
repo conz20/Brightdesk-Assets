@@ -1,0 +1,96 @@
+name: Brightdesk Project 4 daily monitor
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+      timezone: "Australia/Sydney"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply the reviewed Project #4 changes (otherwise dry-run)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-project4-daily-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Reconcile the existing Project #4 board
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Create short-lived read-only Brightdesk repository token
+        id: repository-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-suite
+            Brightdesk-Pages
+            Brightdesk-Sheets
+            Brightdesk-Decks
+            Brightdesk-Notes
+            Brightdesk-Database
+            Brightdesk-Forms
+            Brightdesk-AI
+            Brightdesk-Lists
+            Brightdesk-Planner
+            Brightdesk-To-Do
+            Brightdesk-Workspace
+            Brightdesk-Fonts
+            Brightdesk-Localization
+            Brightdesk-Engine
+            Brightdesk-Design-System
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Developer-Tools
+            Brightdesk-Extensions
+            Brightdesk-Wiki
+            Brightdesk-Release-Tools
+            Brightdesk-Services
+            Brightdesk-Type-Preview
+            Brightdesk-Assets
+            Brightdesk-Printing
+            Brightdesk-Voice
+            Brightdesk-Archives
+            Brightdesk-Resource-Delivery
+          permission-contents: read
+          permission-issues: read
+          permission-pull-requests: read
+
+      - name: Check out the private Brightdesk monitor source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: main
+          token: ${{ steps.repository-token.outputs.token }}
+          path: brightdesk-ai
+          persist-credentials: false
+
+      - name: Set up the repository-pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+
+      - name: Run focused monitor tests before accessing Project #4
+        working-directory: brightdesk-ai
+        run: node --test test/project-board-monitor.test.mjs
+
+      - name: Run the Project #4 monitor
+        working-directory: brightdesk-ai
+        env:
+          GITHUB_OWNER: conz20
+          BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.repository-token.outputs.token }}
+          BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
+          PROJECT4_DRY_RUN: ${{ github.event_name != 'schedule' && inputs.apply != true }}
+          PROJECT4_SAFE_PUBLIC_LOGS: "true"
+        run: node scripts/project-board-monitor.mjs
