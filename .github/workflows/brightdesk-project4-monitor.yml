@@ -28,9 +28,9 @@ jobs:
     name: Validate or reconcile the existing Project #4 board
     if: (github.event_name == 'push' && github.ref == 'refs/heads/automation/project4-public-runner' && github.actor == 'conz20') || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
-      - name: Create short-lived AI-only read token for branch validation
+      - name: Create short-lived validation read token
         if: github.event_name == 'push'
         id: validation-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -38,9 +38,10 @@ jobs:
           client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
           private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
           owner: conz20
-          repositories: Brightdesk-AI
+          repositories: |
+            Brightdesk-AI
+            Brightdesk-Developer-Tools
           permission-contents: read
-          permission-pull-requests: read
 
       - name: Create short-lived portfolio read token for main monitoring
         if: github.ref == 'refs/heads/main'
@@ -94,6 +95,26 @@ jobs:
           path: brightdesk-ai
           persist-credentials: false
 
+      - name: Check out private Developer Tools PR #18
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: refs/pull/18/head
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr18
+          persist-credentials: false
+
+      - name: Check out private Developer Tools PR #19
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: refs/pull/19/head
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr19
+          persist-credentials: false
+
       - name: Check out the private monitor source on main
         if: github.ref == 'refs/heads/main'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,6 +132,7 @@ jobs:
           package-manager-cache: false
 
       - name: Run focused monitor tests without publishing private diagnostics
+        if: github.event_name == 'push'
         working-directory: brightdesk-ai
         shell: bash
         run: |
@@ -121,6 +143,78 @@ jobs:
             printf 'Project #4 monitor tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
             printf '%s\n' 'Project #4 monitor tests failed. Private test diagnostics are withheld from public logs.'
+            exit 1
+          fi
+
+      - name: Set up the PR #18 pinned Node.js runtime
+        if: github.event_name == 'push'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: developer-tools-pr18/.nvmrc
+          package-manager-cache: false
+
+      - name: Run private Developer Tools PR #18 checks
+        if: github.event_name == 'push'
+        working-directory: developer-tools-pr18
+        shell: bash
+        run: |
+          ci_log="$RUNNER_TEMP/brightdesk-devtools-pr18.log"
+          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18.tap"
+          if npm ci --ignore-scripts --no-audit --no-fund > "$ci_log" 2>&1 &&
+             npm run check:node > "$ci_log" 2>&1 &&
+             npm run check > "$ci_log" 2>&1 &&
+             node --test --test-reporter=tap > "$tap_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #18 checks passed: %s tests; %s failures.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            printf '%s\n' 'Developer Tools PR #18 checks failed. Private diagnostics withheld from public logs.'
+            exit 1
+          fi
+
+      - name: Set up the PR #19 pinned Node.js runtime
+        if: github.event_name == 'push'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: developer-tools-pr19/.nvmrc
+          package-manager-cache: false
+
+      - name: Run private Developer Tools PR #19 Node checks
+        if: github.event_name == 'push'
+        working-directory: developer-tools-pr19
+        shell: bash
+        run: |
+          ci_log="$RUNNER_TEMP/brightdesk-devtools-pr19.log"
+          tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19.tap"
+          if npm ci --ignore-scripts --no-audit --no-fund > "$ci_log" 2>&1 &&
+             npm run check:node > "$ci_log" 2>&1 &&
+             npm run check > "$ci_log" 2>&1 &&
+             node --test --test-reporter=tap > "$tap_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #19 Node checks passed: %s tests; %s failures.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            printf '%s\n' 'Developer Tools PR #19 Node checks failed. Private diagnostics withheld from public logs.'
+            exit 1
+          fi
+
+      - name: Set up the PR #19 Python audit runtime
+        if: github.event_name == 'push'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: developer-tools-pr19/.python-version
+
+      - name: Run private Developer Tools PR #19 Python audit tests
+        if: github.event_name == 'push'
+        working-directory: developer-tools-pr19
+        shell: bash
+        run: |
+          python_log="$RUNNER_TEMP/brightdesk-devtools-pr19-python.log"
+          if python3 -m unittest discover -s test -p 'test_*.py' > "$python_log" 2>&1; then
+            summary="$(grep '^Ran ' "$python_log" | tail -n 1)"
+            printf 'Developer Tools PR #19 Python audit passed: %s.\n' "${summary:-completed}"
+          else
+            printf '%s\n' 'Developer Tools PR #19 Python audit failed. Private diagnostics withheld from public logs.'
             exit 1
           fi
 
