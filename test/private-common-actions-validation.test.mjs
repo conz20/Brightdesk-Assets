@@ -63,7 +63,7 @@ test('private validation verifies exact commit and Node.js before running all pr
   assert.ok(validator.includes(expectedSha));
   assert.ok(validator.includes('git -C $privateRepoPath rev-parse HEAD'));
   assert.ok(validator.includes('v26.14.0'));
-  assert.ok(validator.includes("npm ci', '--ignore-scripts', '--no-audit', '--no-fund"));
+  assert.ok(validator.includes("Arguments @('ci', '--ignore-scripts', '--no-audit', '--no-fund')"));
   for (const stage of [
     'check:node','check','test','verify','validate:readme-visuals'
   ]) assert.ok(validator.includes(stage));
