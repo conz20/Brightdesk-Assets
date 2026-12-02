@@ -195,7 +195,7 @@ jobs:
               if [[ "$index" == "17" ]]; then
                 failure_ids="$(sed -n -E 's/^[[:space:]]*not ok ([0-9]+).*$/\1/p' "$tap_log" | paste -sd, -)"
                 printf 'Developer Tools PR #18 dashboard test case index(es) failed: %s. Names and diagnostics withheld.\n' "${failure_ids:-unknown}"
-                failure_lines="$(grep -oE 'pull-request-dashboard[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | sed -E 's/.*:([0-9]+):[0-9]+$/\\1/' | sort -nu | paste -sd, - || true)"
+                failure_lines="$(grep -oE 'pull-request-dashboard[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
                 printf 'Developer Tools PR #18 dashboard assertion line number(s): %s. Private paths and details withheld.\\n' "${failure_lines:-unknown}"
               fi
               printf 'Developer Tools PR #18 isolated test bucket %02d failed (%s failures). Private diagnostics withheld.\n' "$index" "${failed:-unknown}"
