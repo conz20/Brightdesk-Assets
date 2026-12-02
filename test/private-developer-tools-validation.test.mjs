@@ -61,6 +61,9 @@ test('private validation checks exact revisions and versions, then runs locked t
   assert.match(validator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
   assert.match(validator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
   assert.match(validator, /npmCommand[\s\S]*?run[\s\S]*?check/);
+  assert.match(validator, /Invoke-NodeTestSuite/);
+  assert.match(validator, /node --test --test-reporter=tap/);
+  assert.match(validator, /Private Node test bucket/);
   assert.match(validator, /npmCommand[\s\S]*?test/);
   assert.match(validator, /python[\s\S]*?unittest[\s\S]*?discover/);
 });
@@ -71,6 +74,6 @@ test('private command output is temporary, removed and never printed', () => {
   assert.match(validator, /Remove-Item\s+-LiteralPath\s+\$logPath/);
   assert.match(validator, /Remove-Item\s+-LiteralPath\s+\$logDirectory\s+-Recurse\s+-Force/);
   assert.match(validator, /Private diagnostics have been withheld/);
-  assert.doesNotMatch(validator, /Write-Output\s+.*logPath|Get-Content\s+.*logPath/);
+  assert.doesNotMatch(validator, /Write-Output\s+.*logPath|Write-Output\s+.*tapText|Write-Output\s+.*relativePath|Get-Content\s+.*logPath/);
   assert.doesNotMatch(validator, /GITHUB_TOKEN|private-read|secrets\./);
 });
