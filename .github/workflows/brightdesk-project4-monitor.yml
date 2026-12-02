@@ -158,21 +158,31 @@ jobs:
         working-directory: developer-tools-pr18
         shell: bash
         run: |
-          ci_log="$RUNNER_TEMP/brightdesk-devtools-pr18.log"
+          run_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-devtools-pr18-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Developer Tools PR #18 stage passed: %s.\n' "$stage"
+            else
+              printf 'Developer Tools PR #18 stage failed: %s. Private diagnostics withheld.\n' "$stage"
+              exit 1
+            fi
+          }
+          run_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
+          run_stage runtime-check npm run check:node
+          run_stage syntax-check npm run check
           tap_log="$RUNNER_TEMP/brightdesk-devtools-pr18.tap"
-          if npm ci --ignore-scripts --no-audit --no-fund > "$ci_log" 2>&1 &&
-             npm run check:node > "$ci_log" 2>&1 &&
-             npm run check > "$ci_log" 2>&1 &&
-             node --test --test-reporter=tap > "$tap_log" 2>&1; then
+          if node --test --test-reporter=tap > "$tap_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-            printf 'Developer Tools PR #18 checks passed: %s tests; %s failures.\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Developer Tools PR #18 tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
-            printf '%s\n' 'Developer Tools PR #18 checks failed. Private diagnostics withheld from public logs.'
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #18 tests failed: passed %s; failed %s. Private diagnostics withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
             exit 1
-          fi
-
-      - name: Set up the PR #19 pinned Node.js runtime
+          fi      - name: Set up the PR #19 pinned Node.js runtime
         if: github.event_name == 'push'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -184,21 +194,31 @@ jobs:
         working-directory: developer-tools-pr19
         shell: bash
         run: |
-          ci_log="$RUNNER_TEMP/brightdesk-devtools-pr19.log"
+          run_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-devtools-pr19-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Developer Tools PR #19 stage passed: %s.\n' "$stage"
+            else
+              printf 'Developer Tools PR #19 stage failed: %s. Private diagnostics withheld.\n' "$stage"
+              exit 1
+            fi
+          }
+          run_stage dependency-install npm ci --ignore-scripts --no-audit --no-fund
+          run_stage runtime-check npm run check:node
+          run_stage syntax-check npm run check
           tap_log="$RUNNER_TEMP/brightdesk-devtools-pr19.tap"
-          if npm ci --ignore-scripts --no-audit --no-fund > "$ci_log" 2>&1 &&
-             npm run check:node > "$ci_log" 2>&1 &&
-             npm run check > "$ci_log" 2>&1 &&
-             node --test --test-reporter=tap > "$tap_log" 2>&1; then
+          if node --test --test-reporter=tap > "$tap_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
-            printf 'Developer Tools PR #19 Node checks passed: %s tests; %s failures.\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Developer Tools PR #19 tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
-            printf '%s\n' 'Developer Tools PR #19 Node checks failed. Private diagnostics withheld from public logs.'
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Developer Tools PR #19 tests failed: passed %s; failed %s. Private diagnostics withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
             exit 1
-          fi
-
-      - name: Set up the PR #19 Python audit runtime
+          fi      - name: Set up the PR #19 Python audit runtime
         if: github.event_name == 'push'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
