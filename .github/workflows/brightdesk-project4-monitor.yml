@@ -25,14 +25,26 @@ concurrency:
 
 jobs:
   monitor:
-    name: Reconcile the existing Project #4 board
+    name: Validate or reconcile the existing Project #4 board
     if: (github.event_name == 'push' && github.ref == 'refs/heads/automation/project4-public-runner' && github.actor == 'conz20') || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Create short-lived read-only Brightdesk repository token
-        id: repository-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+      - name: Create short-lived AI-only read token for branch validation
+        if: github.event_name == 'push'
+        id: validation-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-AI
+          permission-contents: read
+
+      - name: Create short-lived portfolio read token for main monitoring
+        if: github.ref == 'refs/heads/main'
+        id: monitor-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
           private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
@@ -71,30 +83,52 @@ jobs:
           permission-issues: read
           permission-pull-requests: read
 
-      - name: Check out the private Brightdesk monitor source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out the private monitor source for branch validation
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
           ref: automation/project4-monitor-core
-          token: ${{ steps.repository-token.outputs.token }}
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-ai
+          persist-credentials: false
+
+      - name: Check out the private monitor source on main
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: main
+          token: ${{ steps.monitor-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
 
       - name: Set up the repository-pinned Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "26.14.0"
           package-manager-cache: false
 
-      - name: Run focused monitor tests before accessing Project #4
+      - name: Run focused monitor tests without publishing private diagnostics
         working-directory: brightdesk-ai
-        run: node --test test/project-board-monitor.test.mjs
+        shell: bash
+        run: |
+          test_output="$RUNNER_TEMP/brightdesk-project4-monitor-tests.tap"
+          if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$test_output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
+            printf 'Project #4 monitor tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            printf '%s\n' 'Project #4 monitor tests failed. Private test diagnostics are withheld from public logs.'
+            exit 1
+          fi
 
-      - name: Run the Project #4 monitor
+      - name: Run the Project #4 monitor on the protected main branch
+        if: github.ref == 'refs/heads/main'
         working-directory: brightdesk-ai
         env:
           GITHUB_OWNER: conz20
-          BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.repository-token.outputs.token }}
+          BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
           PROJECT4_DRY_RUN: ${{ (github.event_name == 'schedule' && vars.PROJECT4_ENABLE_DAILY_WRITES != 'true') || (github.event_name != 'schedule' && inputs.apply != true) }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
