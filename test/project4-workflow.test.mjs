@@ -126,6 +126,7 @@ test('PR #18 validation isolates unit-test files and reports only a safe failing
   assert.ok(step);
   assert.ok(step.includes("mapfile -t test_files"));
   assert.ok(step.includes('isolated test bucket'));
+  assert.ok(step.includes('TAP test ids'));
   assert.ok(step.includes('Private diagnostics withheld'));
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
