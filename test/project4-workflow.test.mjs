@@ -410,3 +410,16 @@ test('protected-main portfolio token uses read-only repository, issue, and pull-
   assert.ok(step.includes('permission-pull-requests: read'));
   assert.doesNotMatch(step, /permission-(checks|commit-statuses|statuses|projects):/);
 });
+
+test("protected-main workflow edits launch a dry-run while other main pushes remain ignored", () => {
+  const push = workflow.match(/push:\\s*\\n([\\s\\S]*?)\\n\\s+workflow_dispatch:/)?.[1];
+  assert.ok(push, "push trigger exists");
+  assert.match(push, /automation\\/project4-public-runner/);
+  assert.match(push, /main/);
+  assert.match(push, /paths:/);
+  assert.match(push, /\\.github\\/workflows\\/brightdesk-project4-monitor\\.yml/);
+
+  assert.ok(workflow.includes("github.ref == 'refs/heads/main' && github.event_name == 'push'"));
+  assert.ok(workflow.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
+  assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
+});
