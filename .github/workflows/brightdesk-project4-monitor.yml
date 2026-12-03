@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - automation/project4-public-runner
+      - main
+    paths:
+      - .github/workflows/brightdesk-project4-monitor.yml
   # Daily scheduling is intentionally withheld until the first protected-main dry-run is reviewed.
   workflow_dispatch:
     inputs:
@@ -21,12 +24,12 @@ concurrency:
   # New validation pushes supersede older validation runs. Protected main-branch
   # schedule/manual monitoring is isolated and is never canceled by a push.
   group: brightdesk-project4-${{ github.ref == 'refs/heads/automation/project4-public-runner' && 'validation' || 'protected-monitor' }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}
 
 jobs:
   monitor:
     name: Validate or reconcile the existing Project #4 board
-    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
+    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -607,6 +610,6 @@ jobs:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
-          PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}
+          PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
