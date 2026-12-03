@@ -40,3 +40,13 @@ A report, issue, pull request, fork or contribution does not grant repository ac
 ## Release security
 
 Distributed asset bundles must retain required third-party notices and be traceable to reviewed source files and SHA-256 digests. Do not claim that an asset is cleared for redistribution until the exact file and applicable licence have been reviewed.
+
+
+## Project #4 monitor permissions
+
+The Project #4 monitor uses two independent credentials:
+
+- The short-lived GitHub App token is restricted to the approved Brightdesk repositories and read-only access to Contents, Issues, Pull Requests, Checks and Commit statuses. Checks and Commit statuses are needed only to read the aggregate StatusCheckRollup counts for exact-current-head PR validation. Individual CheckRun and StatusContext details are not queried.
+- The owner-managed Project token is a separate classic PAT with the `project` scope only. It is reserved for the protected-main monitor step and is not available to feature-branch validation or pull-request code.
+
+All push-triggered and scheduled executions are dry-run only. Manual protected-main runs default to dry-run; a write requires an explicit `workflow_dispatch` with `apply=true`. The Project token is never passed to source validation. Detailed board reports remain on the ephemeral runner; public summaries contain aggregate counts and safe error categories only.
