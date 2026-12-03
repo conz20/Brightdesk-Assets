@@ -17,10 +17,12 @@ function workflowStep(name) {
 }
 
 test('Project #4 workflow permits owner-only validation, manual dispatch, and the exact PR #34 apply command', () => {
-  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && github.event.comment.body == '/project4 apply')))";
+  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && (github.event.comment.body == '/project4 apply' || github.event.comment.body == '/project4 dry-run'))))";
   assert.ok(workflow.includes(expectedJobGuard));
   assert.ok(workflow.includes("issue_comment:\n    types: [created]"));
   assert.ok(workflow.includes("github.event.comment.body == '/project4 apply'"));
+  assert.ok(workflow.includes("github.event.comment.body == '/project4 dry-run'"));
+  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
   assert.ok(workflow.includes("github.event.issue.number == 34"));
   assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+-\s+automation\/project4-public-runner/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target):/m);
