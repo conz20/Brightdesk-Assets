@@ -130,11 +130,11 @@ test('PR #18 private validation identifies the failed stage without printing pri
 });
 
 test('Project #4 monitor and write-capable token are restricted to protected main and its pinned Node runtime', () => {
-  const runtime = workflowStep('Set up Brightdesk-AI Node.js 24.22.2 for monitor execution');
+  const runtime = workflowStep('Set up Brightdesk-AI Node.js 26.14.0 for monitor execution');
   const step = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(runtime);
   assert.ok(step);
-  assert.ok(runtime.includes('node-version: "24.22.2"'));
+  assert.ok(runtime.includes('node-version: "26.14.0"'));
   assert.ok(runtime.includes("if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) || github.ref == 'refs/heads/main'"));
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
@@ -316,7 +316,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.ok(tests);
   assert.ok(fullSuite);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: 4602c521e189d0559f7c4df2f694f8751fb845a9'));
+  assert.ok(checkout.includes('ref: a6246acc72f3526e716610556eea9d83e1c5f078'));
   assert.ok(checkout.includes('fetch-depth: 0'));
   assert.ok(checkout.includes('persist-credentials: false'));
   assert.ok(readme.includes('git merge-base origin/main HEAD'));
@@ -326,7 +326,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.doesNotMatch(readme, /printf .*changed_files|echo .*changed_files/);
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="4602c521e189d0559f7c4df2f694f8751fb845a9"'));
+  assert.ok(revisions.includes('expected_ai_sha="a6246acc72f3526e716610556eea9d83e1c5f078"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.ok(tests.includes('test case ordinal(s)'));
@@ -388,12 +388,12 @@ test('Brightdesk-AI PR #28 validation skips installs without dependencies and re
   assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
-test('Brightdesk-AI PR #45 validation runs its full Node suite on the pinned runtime with redacted diagnostics', () => {
-  const runtime = workflowStep('Set up Brightdesk-AI Node.js 24.22.2 for full tests');
+test('Brightdesk-AI PR #39 validation runs its full Node suite on the pinned runtime with redacted diagnostics', () => {
+  const runtime = workflowStep('Set up Brightdesk-AI Node.js 26.14.0 for full tests');
   const suite = workflowStep('Run full Brightdesk-AI Node test suite with redacted diagnostics');
   assert.ok(runtime);
   assert.ok(suite);
-  assert.ok(runtime.includes('node-version: "24.22.2"'));
+  assert.ok(runtime.includes('node-version: "26.14.0"'));
   assert.ok(suite.includes("mapfile -t test_files"));
   assert.ok(suite.includes("node --test --test-reporter=tap"));
   assert.ok(suite.includes("full Node test suite passed"));
