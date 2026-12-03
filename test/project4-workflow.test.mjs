@@ -418,7 +418,7 @@ test("protected-main workflow edits launch a dry-run while other main pushes rem
   assert.ok(push.includes("paths:"));
   assert.ok(push.includes(".github/workflows/brightdesk-project4-monitor.yml"));
 
-  assert.ok(workflow.includes("github.ref == 'refs/heads/main' && github.event_name == 'push'"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
   assert.ok(workflow.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
   assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
 });
