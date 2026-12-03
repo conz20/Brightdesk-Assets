@@ -10,7 +10,7 @@ const validator = readFileSync(
   new URL('../scripts/validate-private-common-actions.ps1', import.meta.url),
   'utf8'
 );
-const expectedSha = 'a0225c16ced40f8762106635cf00f159052af4f5';
+const expectedSha = '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9';
 const branch = 'automation/common-actions-pr14-cross-platform-2026-12-03';
 
 test('validator runs only on owner pushes to its dedicated branch', () => {
