@@ -90,7 +90,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 4d1c45c167ab16947dd47652e0a70845573b48d8
+          ref: e16725f0ec58b175d23b679b20768d1cbec02d32
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 0
