@@ -316,7 +316,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.ok(tests);
   assert.ok(fullSuite);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: 4602c521e189d0559f7c4df2f694f8751fb845a9'));
+  assert.ok(checkout.includes('ref: e16725f0ec58b175d23b679b20768d1cbec02d32'));
   assert.ok(checkout.includes('fetch-depth: 0'));
   assert.ok(checkout.includes('persist-credentials: false'));
   assert.ok(readme.includes('git merge-base origin/main HEAD'));
