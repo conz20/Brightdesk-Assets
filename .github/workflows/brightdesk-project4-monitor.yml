@@ -87,6 +87,8 @@ jobs:
           permission-contents: read
           permission-issues: read
           permission-pull-requests: read
+          permission-checks: read
+          permission-statuses: read
 
       - name: Check out the private monitor source for branch validation
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))

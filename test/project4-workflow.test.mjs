@@ -54,6 +54,8 @@ test('validation push token is Contents-read-only and limited to the approved pr
   assert.ok(step.includes('permission-contents: read'));
   assert.equal(step.includes('permission-issues:'), false);
   assert.equal(step.includes('permission-pull-requests:'), false);
+  assert.equal(step.includes('permission-checks:'), false);
+  assert.equal(step.includes('permission-statuses:'), false);
 });
 
 test('portfolio read token is reserved for protected main monitoring', () => {
@@ -63,7 +65,9 @@ test('portfolio read token is reserved for protected main monitoring', () => {
   assert.ok(step.includes('permission-contents: read'));
   assert.ok(step.includes('permission-issues: read'));
   assert.ok(step.includes('permission-pull-requests: read'));
-  assert.doesNotMatch(step, /permission-(?:contents|issues|pull-requests): write/);
+  assert.ok(step.includes('permission-checks: read'));
+  assert.ok(step.includes('permission-statuses: read'));
+  assert.doesNotMatch(step, /permission-(?:contents|issues|pull-requests|checks|statuses): write/);
 });
 
 test('Project #4 branch validation checks only the three required private source checkouts', () => {
@@ -398,13 +402,16 @@ test('Brightdesk-AI PR #45 validation runs its full Node suite on the pinned run
   assert.doesNotMatch(suite, /cat "\\$full_log"|tee "\\$full_log"/);
 });
 
-test('protected-main portfolio token uses read-only repository, issue, and pull-request permissions only', () => {
+test('protected-main portfolio token uses minimal read-only repository and check-rollup permissions', () => {
   const step = workflowStep('Create short-lived portfolio read token for main monitoring');
   assert.ok(step);
   assert.ok(step.includes('permission-contents: read'));
   assert.ok(step.includes('permission-issues: read'));
   assert.ok(step.includes('permission-pull-requests: read'));
-  assert.doesNotMatch(step, /permission-(checks|commit-statuses|statuses|projects):/);
+  assert.ok(step.includes('permission-checks: read'));
+  assert.ok(step.includes('permission-statuses: read'));
+  assert.doesNotMatch(step, /permission-(?:contents|issues|pull-requests|checks|statuses): write/);
+  assert.doesNotMatch(step, /permission-projects:/);
 });
 
 test("protected-main workflow edits launch a dry-run while other main pushes remain ignored", () => {
