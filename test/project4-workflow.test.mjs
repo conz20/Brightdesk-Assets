@@ -15,7 +15,7 @@ function workflowStep(name) {
 }
 
 test('Project #4 workflow permits owner-only validation pushes/manual dispatch and main-only board monitoring', () => {
-  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))";
+  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))";
   assert.ok(workflow.includes(expectedJobGuard));
   assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+-\s+automation\/project4-public-runner/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target):/m);
@@ -36,7 +36,7 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
 
 test('daily scheduling is withheld and manual Project #4 runs default to dry-run', () => {
   assert.match(workflow, /default:\s*false/);
-  assert.match(workflow, /PROJECT4_DRY_RUN:\s*\$\{\{\s*github\.event_name\s*==\s*'schedule'\s*\|\|\s*inputs\.apply\s*!=\s*true\s*\}\}/);
+  assert.ok(workflow.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
   assert.doesNotMatch(workflow, /^\s*schedule:/m);
   assert.doesNotMatch(workflow, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
@@ -139,7 +139,7 @@ test('Project #4 monitor and write-capable token are restricted to protected mai
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
-  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}"));
+  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
   assert.doesNotMatch(step, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
 });
@@ -281,13 +281,9 @@ test('Project #4 feature-branch validation does not clone an unrelated native En
 });
 
 test('branch validation pushes supersede stale runs without canceling protected board monitoring', () => {
-  assert.match(
-    workflow,
-    /group:\s*brightdesk-project4-\$\{\{\s*github\.event_name\s*==\s*'push'\s*&&\s*'validation'\s*\|\|\s*'protected-monitor'\s*\}\}/
-  );
-  assert.match(workflow, /cancel-in-progress:\s*\$\{\{\s*github\.event_name\s*==\s*'push'\s*\}\}/);
+  assert.ok(workflow.includes("group: brightdesk-project4-${{ github.ref == 'refs/heads/automation/project4-public-runner' && 'validation' || 'protected-monitor' }}"));
+  assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
 });
-
 test('PR #21 validation is pinned to the updated read-only issue-triage revision', () => {
   const checkout = workflowStep('Check out private Developer Tools PR #21');
   const revision = workflowStep('Verify private Developer Tools PR #21 exact revision');
@@ -350,7 +346,7 @@ test('daily Project #4 schedule remains disabled until the first protected-main 
   assert.doesNotMatch(workflow, /^\s*schedule:/m);
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
-  assert.ok(monitor.includes("PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}"));
+  assert.ok(monitor.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
   assert.ok(monitor.includes("github.event_name != 'schedule' && inputs.apply != true") === false);
 });
 
