@@ -316,7 +316,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.ok(tests);
   assert.ok(fullSuite);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: a6246acc72f3526e716610556eea9d83e1c5f078'));
+  assert.ok(checkout.includes('ref: e16725f0ec58b175d23b679b20768d1cbec02d32'));
   assert.ok(checkout.includes('fetch-depth: 0'));
   assert.ok(checkout.includes('persist-credentials: false'));
   assert.ok(readme.includes('git merge-base origin/main HEAD'));
@@ -326,7 +326,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.doesNotMatch(readme, /printf .*changed_files|echo .*changed_files/);
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="a6246acc72f3526e716610556eea9d83e1c5f078"'));
+  assert.ok(revisions.includes('expected_ai_sha="e16725f0ec58b175d23b679b20768d1cbec02d32"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.ok(tests.includes('test case ordinal(s)'));
