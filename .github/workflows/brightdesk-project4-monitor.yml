@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
-          expected_ai_sha="4d1c45c167ab16947dd47652e0a70845573b48d8"
+          expected_ai_sha="e16725f0ec58b175d23b679b20768d1cbec02d32"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
