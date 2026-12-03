@@ -7,6 +7,8 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
+const PROJECT4_DRY_RUN_EXPRESSION = "PROJECT4_DRY_RUN: ${{ !( (github.event_name == 'workflow_dispatch' && inputs.apply == true) || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && github.event.comment.body == '/project4 apply') ) }}";
+
 function workflowStep(name) {
   const start = workflow.indexOf('- name: ' + name);
   if (start < 0) return null;
@@ -14,9 +16,12 @@ function workflowStep(name) {
   return workflow.slice(start, next < 0 ? workflow.length : next);
 }
 
-test('Project #4 workflow permits owner-only validation pushes/manual dispatch and main-only board monitoring', () => {
-  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))";
+test('Project #4 workflow permits owner-only validation, manual dispatch, and the exact PR #34 apply command', () => {
+  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && github.event.comment.body == '/project4 apply')))";
   assert.ok(workflow.includes(expectedJobGuard));
+  assert.ok(workflow.includes("issue_comment:\n    types: [created]"));
+  assert.ok(workflow.includes("github.event.comment.body == '/project4 apply'"));
+  assert.ok(workflow.includes("github.event.issue.number == 34"));
   assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+-\s+automation\/project4-public-runner/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target):/m);
 });
@@ -36,7 +41,7 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
 
 test('daily scheduling is withheld and manual Project #4 runs default to dry-run', () => {
   assert.match(workflow, /default:\s*false/);
-  assert.ok(workflow.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
+  assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.doesNotMatch(workflow, /^\s*schedule:/m);
   assert.doesNotMatch(workflow, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
@@ -143,7 +148,7 @@ test('Project #4 monitor and write-capable token are restricted to protected mai
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
-  assert.ok(step.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
+  assert.ok(step.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.doesNotMatch(step, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
 });
@@ -350,7 +355,7 @@ test('daily Project #4 schedule remains disabled until the first protected-main 
   assert.doesNotMatch(workflow, /^\s*schedule:/m);
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
-  assert.ok(monitor.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
+  assert.ok(monitor.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.ok(monitor.includes("github.event_name != 'schedule' && inputs.apply != true") === false);
 });
 
@@ -426,6 +431,6 @@ test("protected-main workflow edits launch a dry-run while other main pushes rem
   assert.ok(push.includes(".github/workflows/brightdesk-project4-monitor.yml"));
 
   assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
-  assert.ok(workflow.includes("PROJECT4_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.apply != true }}"));
+  assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
 });
