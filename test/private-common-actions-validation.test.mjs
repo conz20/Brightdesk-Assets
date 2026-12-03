@@ -16,7 +16,7 @@ const branch = 'automation/common-actions-pr14-cross-platform-2026-12-03';
 test('validator runs only on owner pushes to its dedicated branch', () => {
   assert.ok(workflow.includes('- ' + branch));
   assert.ok(workflow.includes("if: github.actor == 'conz20' && github.ref == 'refs/heads/" + branch + "'"));
-  assert.ok(workflow.includes('permissions:\n  contents: read'));
+  assert.match(workflow, /permissions:\s*contents:\s*read/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target|workflow_dispatch|schedule):/m);
 });
 
