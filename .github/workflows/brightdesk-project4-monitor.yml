@@ -90,7 +90,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 4602c521e189d0559f7c4df2f694f8751fb845a9
+          ref: a6246acc72f3526e716610556eea9d83e1c5f078
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 0
@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
-          expected_ai_sha="4602c521e189d0559f7c4df2f694f8751fb845a9"
+          expected_ai_sha="a6246acc72f3526e716610556eea9d83e1c5f078"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
@@ -175,11 +175,11 @@ jobs:
           node-version: "26.14.0"
           package-manager-cache: false
 
-      - name: Set up Brightdesk-AI Node.js 24.22.2 for monitor execution
+      - name: Set up Brightdesk-AI Node.js 26.14.0 for monitor execution
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) || github.ref == 'refs/heads/main'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24.22.2"
+          node-version: "26.14.0"
           package-manager-cache: false
 
       - name: Run focused monitor tests without publishing private diagnostics
@@ -199,11 +199,11 @@ jobs:
             printf 'Project #4 monitor tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names and diagnostics withheld.\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-unknown}"
             exit 1
           fi
-      - name: Set up Brightdesk-AI Node.js 24.22.2 for full tests
+      - name: Set up Brightdesk-AI Node.js 26.14.0 for full tests
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24.22.2"
+          node-version: "26.14.0"
           package-manager-cache: false
 
       - name: Run full Brightdesk-AI Node test suite with redacted diagnostics
@@ -212,44 +212,44 @@ jobs:
         shell: bash
         run: |
           if node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(manifest.dependencies ?? {}).length || Object.keys(manifest.devDependencies ?? {}).length || Object.keys(manifest.optionalDependencies ?? {}).length) process.exit(1);'; then
-            printf 'Brightdesk-AI PR #45 has no third-party package dependencies; install step correctly skipped.\\n'
+            printf 'Brightdesk-AI PR #39 has no third-party package dependencies; install step correctly skipped.\\n'
           else
-            printf 'Brightdesk-AI PR #45 declares dependencies; a reviewed lockfile is required before installation.\\n'
+            printf 'Brightdesk-AI PR #39 declares dependencies; a reviewed lockfile is required before installation.\\n'
             exit 1
           fi
           actual_node="$(node --version)"
-          [[ "$actual_node" == "v24.22.2" ]] || { printf 'Brightdesk-AI PR #45 Node.js runtime mismatch.\\n'; exit 1; }
+          [[ "$actual_node" == "v26.14.0" ]] || { printf 'Brightdesk-AI PR #39 Node.js runtime mismatch.\\n'; exit 1; }
           mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
           if (( ${#test_files[@]} == 0 )); then
-            printf 'Brightdesk-AI PR #45 contains no discoverable Node test files.\\n'
+            printf 'Brightdesk-AI PR #39 contains no discoverable Node test files.\\n'
             exit 1
           fi
           failed_buckets=0
           for index in "${!test_files[@]}"; do
-            test_log="$RUNNER_TEMP/brightdesk-ai-pr45-test-${index}.tap"
+            test_log="$RUNNER_TEMP/brightdesk-ai-pr39-test-${index}.tap"
             if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
               :
             else
               failed_buckets=$((failed_buckets + 1))
               failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, -)"
               failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-              printf 'Brightdesk-AI PR #45 test bucket %02d failed; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+              printf 'Brightdesk-AI PR #39 test bucket %02d failed; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             fi
           done
           if (( failed_buckets > 0 )); then
-            printf 'Brightdesk-AI PR #45 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
+            printf 'Brightdesk-AI PR #39 isolated tests found %s failing test-file bucket(s). Private details withheld.\\n' "$failed_buckets"
             exit 1
           fi
-          full_log="$RUNNER_TEMP/brightdesk-ai-pr45-full.tap"
+          full_log="$RUNNER_TEMP/brightdesk-ai-pr39-full.tap"
           if node --test --test-reporter=tap > "$full_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$full_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$full_log" | tail -n 1)"
-            printf 'Brightdesk-AI PR #45 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+            printf 'Brightdesk-AI PR #39 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
           else
             failed="$(sed -n 's/^# fail //p' "$full_log" | tail -n 1)"
             failure_ids="$(grep -E '^not ok [0-9]+' "$full_log" | awk '{print $3}' | paste -sd, -)"
             failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$full_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-            printf 'Brightdesk-AI PR #45 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            printf 'Brightdesk-AI PR #39 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
 
