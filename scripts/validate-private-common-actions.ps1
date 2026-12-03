@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$expectedSha = 'a0225c16ced40f8762106635cf00f159052af4f5'
+$expectedSha = '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9'
 $privateRepoPath = Join-Path $PSScriptRoot '../private-common-actions'
 $logDirectory = $null
 $script:currentStage = 'preflight'
