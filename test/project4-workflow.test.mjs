@@ -283,7 +283,7 @@ test('Project #4 feature-branch validation does not clone an unrelated native En
 test('branch validation pushes supersede stale runs without canceling protected board monitoring', () => {
   assert.match(
     workflow,
-    /group:\s*brightdesk-project4-\$\{\{\s*github\.event_name\s*==\s*'push'\s*&&\s*'validation'\s*\|\|\s*'protected-monitor'\s*\}\}/
+    /group:\s*brightdesk-project4-\$\{\{\s*github\.ref\s*==\s*'refs\/heads\/automation\/project4-public-runner'\s*&&\s*'validation'\s*\|\|\s*'protected-monitor'\s*\}\}/
   );
   assert.match(workflow, /cancel-in-progress:\s*\$\{\{\s*github\.event_name\s*==\s*'push'\s*\}\}/);
 });
