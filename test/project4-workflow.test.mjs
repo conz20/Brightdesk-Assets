@@ -326,7 +326,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.doesNotMatch(readme, /printf .*changed_files|echo .*changed_files/);
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="4602c521e189d0559f7c4df2f694f8751fb845a9"'));
+  assert.ok(revisions.includes('expected_ai_sha="e16725f0ec58b175d23b679b20768d1cbec02d32"'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.ok(tests.includes('test case ordinal(s)'));
