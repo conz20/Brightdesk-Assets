@@ -169,6 +169,30 @@ The four mark/favicon renderer fixes are included in the same product-icon PRs l
 
 
 
+## Standalone product-window review — 29 November 2026
+
+A read-only source review of all ten current product-icon PR heads found two additional layout consistency items. This review did not modify any product code.
+
+### Shared product-window shell and scrolling risk
+
+The Pages, Sheets, Decks, Database, Forms, Planner, To Do and Workspace PR heads all contain the same `src/product-window.css` file (Git blob `bb50717f63e8e58143c70b8ee674dc6dc3f40a9d`). Each of these eight renderer branches adds or uses the `is-product-window` class and the product-window sidebar toggle.
+
+In that shared stylesheet, the standalone page, `.main` and `.workspace` are constrained to the window height and use `overflow: hidden`. The specialised work areas for Pages, Sheets and Decks have their own scrolling rules (`.editor`, `.sheet-wrap` and `.slide-wrap`). However, the long-content panels used by To Do, Forms, Planner, Database and Workspace — `.todo-content`, `.forms-main`, `.planner-main`, `.database-main` and `.workspace-main` — do not define a bounded vertical scroll area or an `overflow-y: auto` rule in the reviewed product CSS. Their enclosing product workspace is also constrained by the hidden-overflow shell.
+
+This is a **source-level scrolling risk**: content that becomes taller than the standalone window may be clipped instead of remaining vertically reachable. It has not been confirmed by launching the products, so it must not be described as a reproduced runtime bug. The existing table scrollers and Planner board's horizontal scroller do not, by themselves, prove that the surrounding work areas can scroll vertically. The current product-window shell tests cover launch flags, shell CSS, sidebar widths and accessibility labels, but do not test long-content scrolling.
+
+Before merging the affected product PRs, verify the real standalone windows with long content in each relevant workspace. Add regression coverage for vertical access and, if required, implement a consistent scroll container for the affected work areas. Keep the same shared-shell fix in all eight repositories if a common change is approved.
+
+### Notes and Lists standalone-window consistency
+
+Notes and Lists also support the standalone launch argument: their Electron main process passes a `--brightdesk-app=` argument, their preload parses it, and their renderer uses `launchAppId` to select and restrict the launched product. Their current PR heads do **not** add or load `src/product-window.css`, do not apply the `is-product-window` document class, and do not add the standalone sidebar toggle found in the other eight PR heads.
+
+Consequently, eight of the ten product PRs use the shared collapsible standalone window shell, while Notes and Lists retain their existing standalone page layout. This may be intentional, but no product PR review or owner decision confirming that difference was found. Decide whether Notes and Lists should adopt the same shell or whether their distinct layout is deliberate, and record that decision before treating the ten-product UI as consistent.
+
+### Review boundaries
+
+This was a source and test review only. No Electron app was launched, no screenshot was captured, no runtime scrolling or keyboard interaction was tested, and no product PR received a formal review submission. All ten product PRs remained open drafts at the time of this check. Notes and Lists still have no executed current-head test steps because their workflows failed before job steps began. Keep installer, visual-review and asset-rights approval gates separate from these source findings.
+
 ## Follow-up work identified by this audit
 
 1. Preserve the documented Pages/Sheets standalone-product wordmark as a separate lockup from the full Brightdesk Office Suite wordmark. Do not reuse it for Suite identity or replace either source file without a separate brand decision.
@@ -179,6 +203,8 @@ The four mark/favicon renderer fixes are included in the same product-icon PRs l
 6. Keep `docs/source-asset-catalog.md` explicit that the library's `912e04...` wordmark is a historical 14 November Pages source snapshot, now linked to its exact source commit. Pages and Sheets current root wordmarks share the separate `8a89d2...` blob from 28 November. The two source identities are documented; preserve them as separate lockups.
 7. Preserve the Help website's distinct favicon and its 128 × 128 documentation icon pack as website-only assets. They are not the canonical desktop application icons; do not overwrite or package them as application artwork without a separate owner decision.
 8. Keep the shared asset approval manifest empty until exact rights, provenance, redistribution and bundling evidence is complete.
+9. Review the shared standalone product-window shell in Pages, Sheets, Decks, Database, Forms, Planner, To Do and Workspace. Verify vertical scrolling in the long-content work areas; the current fixed-height, hidden-overflow shell has no explicit vertical scroll container for the To Do, Forms, Planner, Database and Workspace content panels. Treat this as an unconfirmed source-level risk until tested in a running desktop app.
+10. Decide whether Notes and Lists should adopt the shared collapsible product-window shell or retain their different standalone layout. Both support standalone launch arguments, but their current PR heads do not load the shared shell, apply `is-product-window`, or add its sidebar toggle.
 
 ## Audit method and evidence boundary
 
