@@ -130,7 +130,7 @@ test('live toolchain audit token is limited to the approved 29 repositories and 
   for (const repository of EXPECTED_AUDIT_REPOSITORIES) {
     assert.ok(tokenStep.includes('\n            ' + repository), 'missing approved repository: ' + repository);
   }
-  assert.equal((tokenStep.match(/^            Brightdesk-[A-Za-z0-9-]+$/gm) ?? []).length, 28);
+  assert.equal((tokenStep.match(/^            Brightdesk-[A-Za-z0-9-]+$/gm) ?? []).length, 29);
   assert.ok(tokenStep.includes('            Brightdesk-suite'));
   assert.match(tokenStep, /if: matrix\.os == 'ubuntu-latest'/);
   assert.match(tokenStep, /permission-contents: read/);

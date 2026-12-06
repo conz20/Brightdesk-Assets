@@ -92,6 +92,7 @@ test('rejects inconsistent summary counts', () => {
 });
 
 test('requires CLI exit status to agree with completion flag', () => {
+  assert.throws(() => summarizeAudit(makeReport(), 0), /does not match/);
   assert.throws(() => summarizeAudit(makeReport({ complete: true }), 1), /does not match/);
-  assert.throws(() => summarizeAudit(makeReport({ complete: true }), 0), /does not match/);
+  assert.doesNotThrow(() => summarizeAudit(makeReport({ complete: true }), 0));
 });
