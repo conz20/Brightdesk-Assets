@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: f988455c0b1348e1fd9667a38ed6ac4b2411f9a1
+          ref: 6734fbbb7fee48e7e461a13aae3b6c4557596d78
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -64,5 +64,5 @@ jobs:
       - name: Validate the private revision without publishing diagnostics
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_SHA: f988455c0b1348e1fd9667a38ed6ac4b2411f9a1
+          BRIGHTDESK_EXPECTED_SHA: 6734fbbb7fee48e7e461a13aae3b6c4557596d78
         run: ./scripts/validate-private-developer-tools.ps1
