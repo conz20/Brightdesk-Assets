@@ -47,6 +47,7 @@ jobs:
           repositories: Brightdesk-Developer-Tools
           permission-contents: read
 
+      # Refreshed 7 December 2026 to pin the current exact PR #19 head.
       - name: Check out the exact private Developer Tools revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
