@@ -7,7 +7,7 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
-const PROJECT4_DRY_RUN_EXPRESSION = "PROJECT4_DRY_RUN: ${{ !( (github.event_name == 'workflow_dispatch' && inputs.apply == true) || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && github.event.comment.body == '/project4 apply') ) }}";
+const PROJECT4_DRY_RUN_EXPRESSION = "PROJECT4_DRY_RUN: ${{ !( (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.apply == true) || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && github.event.comment.body == '/project4 apply') ) }}";
 
 function workflowStep(name) {
   const start = workflow.indexOf('- name: ' + name);
@@ -41,10 +41,14 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
   assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
-test('daily Project #4 check uses 8 a.m. Australia/Sydney and manual runs default to dry-run', () => {
+test('daily Project #4 schedule enables protected-main sync while manual dispatch defaults to dry-run', () => {
   assert.match(workflow, /default:\s*false/);
   assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']0 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event_name == 'schedule'/);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event_name == 'workflow_dispatch' && inputs\.apply == true/);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event\.comment\.body == '\/project4 apply'/);
+  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
   assert.doesNotMatch(workflow, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
@@ -353,16 +357,18 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
 });
 
-test('daily Project #4 schedule is read-only and only explicit owner apply paths can write', () => {
+test('daily Project #4 schedule writes only through the protected-main monitor and manual dispatch remains opt-in', () => {
   assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']0 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
   assert.ok(workflow.includes("github.event_name == 'schedule'"));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
+  assert.ok(monitor.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(monitor.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /^PROJECT4_DRY_RUN:\s*\$\{\{\s*!\s*\(/);
-  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /schedule/);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'schedule'/);
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'workflow_dispatch' && inputs.apply == true/);
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event.comment.body == '\/project4 apply'/);
+  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
 });
 
 test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecessary npm installation', () => {
