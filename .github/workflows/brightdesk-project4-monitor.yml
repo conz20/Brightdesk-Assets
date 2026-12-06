@@ -8,7 +8,11 @@ on:
       - main
     paths:
       - .github/workflows/brightdesk-project4-monitor.yml
-  # Daily scheduling is intentionally withheld until the first protected-main dry-run is reviewed.
+  # One daily 8:00 a.m. Australia/Sydney check. Scheduled events always force
+  # PROJECT4_DRY_RUN=true in the protected-main monitor step below.
+  schedule:
+    - cron: "0 8 * * *"
+      timezone: "Australia/Sydney"
   workflow_dispatch:
     inputs:
       apply:
