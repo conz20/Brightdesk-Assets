@@ -41,10 +41,10 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
   assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
-test('daily scheduling is withheld and manual Project #4 runs default to dry-run', () => {
+test('daily Project #4 check uses 8 a.m. Australia/Sydney and manual runs default to dry-run', () => {
   assert.match(workflow, /default:\s*false/);
   assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
-  assert.doesNotMatch(workflow, /^\s*schedule:/m);
+  assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']0 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
   assert.doesNotMatch(workflow, /PROJECT4_ENABLE_DAILY_WRITES/);
   assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
 });
@@ -353,12 +353,16 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
 });
 
-test('daily Project #4 schedule remains disabled until the first protected-main dry-run is reviewed', () => {
-  assert.doesNotMatch(workflow, /^\s*schedule:/m);
+test('daily Project #4 schedule is read-only and only explicit owner apply paths can write', () => {
+  assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']0 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
+  assert.ok(workflow.includes("github.event_name == 'schedule'"));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
   assert.ok(monitor.includes(PROJECT4_DRY_RUN_EXPRESSION));
-  assert.ok(monitor.includes("github.event_name != 'schedule' && inputs.apply != true") === false);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /^PROJECT4_DRY_RUN:\s*\$\{\{\s*!\s*\(/);
+  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /schedule/);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'workflow_dispatch' && inputs.apply == true/);
+  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event.comment.body == '\/project4 apply'/);
 });
 
 test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecessary npm installation', () => {
