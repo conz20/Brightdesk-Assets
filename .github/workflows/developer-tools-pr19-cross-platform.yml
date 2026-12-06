@@ -67,3 +67,58 @@ jobs:
         env:
           BRIGHTDESK_EXPECTED_SHA: 6734fbbb7fee48e7e461a13aae3b6c4557596d78
         run: ./scripts/validate-private-developer-tools.ps1
+      # This separate token is limited to Contents: read on the approved portfolio.
+      - name: Create short-lived read-only token for the 29-repository audit
+        if: matrix.os == 'ubuntu-latest'
+        id: portfolio-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+            Brightdesk-Archives
+            Brightdesk-Assets
+            Brightdesk-Common-Actions
+            Brightdesk-Common-Libs
+            Brightdesk-Database
+            Brightdesk-Decks
+            Brightdesk-Design-System
+            Brightdesk-Developer-Tools
+            Brightdesk-Engine
+            Brightdesk-Extensions
+            Brightdesk-Fonts
+            Brightdesk-Forms
+            Brightdesk-Lists
+            Brightdesk-Localization
+            Brightdesk-Notes
+            Brightdesk-Pages
+            Brightdesk-Planner
+            Brightdesk-Printing
+            Brightdesk-Release-Tools
+            Brightdesk-Resource-Delivery
+            Brightdesk-Services
+            Brightdesk-Sheets
+            Brightdesk-suite
+            Brightdesk-To-Do
+            Brightdesk-Type-Preview
+            Brightdesk-Voice
+            Brightdesk-Wiki
+            Brightdesk-Workspace
+          permission-contents: read
+
+      - name: Run live read-only 29-repository toolchain audit
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.portfolio-read.outputs.token }}
+        run: |
+          set -euo pipefail
+          audit_report="$(mktemp "${RUNNER_TEMP}/brightdesk-toolchain-audit.XXXXXX.json")"
+          trap 'rm -f "$audit_report"' EXIT
+          set +e
+          node private-developer-tools/bin/brightdesk-dev.mjs toolchains --json > "$audit_report"
+          audit_status=$?
+          set -e
+          node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"

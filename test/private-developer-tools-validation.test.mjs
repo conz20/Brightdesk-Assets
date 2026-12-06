@@ -87,3 +87,67 @@ test('private command output is temporary, removed and never printed', () => {
   assert.doesNotMatch(validator, /Write-Output\s+.*logPath|Write-Output\s+.*tapText|Write-Output\s+.*relativePath|Write-Output\s+.*testText|Get-Content\s+.*logPath/);
   assert.doesNotMatch(validator, /GITHUB_TOKEN|private-read|secrets\./);
 });
+
+
+const EXPECTED_AUDIT_REPOSITORIES = [
+  'Brightdesk-AI',
+  'Brightdesk-Archives',
+  'Brightdesk-Assets',
+  'Brightdesk-Common-Actions',
+  'Brightdesk-Common-Libs',
+  'Brightdesk-Database',
+  'Brightdesk-Decks',
+  'Brightdesk-Design-System',
+  'Brightdesk-Developer-Tools',
+  'Brightdesk-Engine',
+  'Brightdesk-Extensions',
+  'Brightdesk-Fonts',
+  'Brightdesk-Forms',
+  'Brightdesk-Lists',
+  'Brightdesk-Localization',
+  'Brightdesk-Notes',
+  'Brightdesk-Pages',
+  'Brightdesk-Planner',
+  'Brightdesk-Printing',
+  'Brightdesk-Release-Tools',
+  'Brightdesk-Resource-Delivery',
+  'Brightdesk-Services',
+  'Brightdesk-Sheets',
+  'Brightdesk-suite',
+  'Brightdesk-To-Do',
+  'Brightdesk-Type-Preview',
+  'Brightdesk-Voice',
+  'Brightdesk-Wiki',
+  'Brightdesk-Workspace'
+];
+
+test('live toolchain audit token is limited to the approved 29 repositories and Contents read', () => {
+  const marker = '- name: Create short-lived read-only token for the 29-repository audit';
+  const start = workflow.indexOf(marker);
+  assert.ok(start >= 0);
+  const end = workflow.indexOf('- name: Run live read-only 29-repository toolchain audit', start);
+  const tokenStep = workflow.slice(start, end);
+  for (const repository of EXPECTED_AUDIT_REPOSITORIES) {
+    assert.ok(tokenStep.includes('\n            ' + repository), 'missing approved repository: ' + repository);
+  }
+  assert.equal((tokenStep.match(/^            Brightdesk-[A-Za-z0-9-]+$/gm) ?? []).length, 28);
+  assert.ok(tokenStep.includes('            Brightdesk-suite'));
+  assert.match(tokenStep, /if: matrix\.os == 'ubuntu-latest'/);
+  assert.match(tokenStep, /permission-contents: read/);
+  assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write/);
+  assert.doesNotMatch(tokenStep, /permission-(?:issues|pull-requests|actions|administration):/);
+  assert.ok(workflow.indexOf('Validate the private revision without publishing diagnostics') < start);
+});
+
+test('live portfolio audit is Ubuntu-only and uses the temporary read-only token', () => {
+  const marker = '- name: Run live read-only 29-repository toolchain audit';
+  const start = workflow.indexOf(marker);
+  assert.ok(start >= 0);
+  const step = workflow.slice(start);
+  assert.match(step, /if: matrix\.os == 'ubuntu-latest'/);
+  assert.match(step, /GH_TOKEN: \$\{\{\s*steps\.portfolio-read\.outputs\.token\s*\}\}/);
+  assert.match(step, /brightdesk-dev\.mjs toolchains --json/);
+  assert.match(step, /summarize-private-toolchain-audit\.mjs/);
+  assert.match(step, /trap 'rm -f "\$audit_report"' EXIT/);
+  assert.doesNotMatch(step, /upload-artifact|echo\s+.*GH_TOKEN|printf\s+.*GH_TOKEN/i);
+});
