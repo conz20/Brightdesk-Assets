@@ -67,7 +67,7 @@ jobs:
         env:
           BRIGHTDESK_EXPECTED_SHA: 6734fbbb7fee48e7e461a13aae3b6c4557596d78
         run: ./scripts/validate-private-developer-tools.ps1
-      # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step.
+      # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The harness checks its exact 29-repository scope.
       - name: Create short-lived read-only token for the 29-repository audit
         if: matrix.os == 'ubuntu-latest'
         id: portfolio-read
