@@ -68,7 +68,8 @@ test('summarizes exact 29-repository audit without exposing paths or version val
   const output = summarizeAudit(makeReport(), 1);
   assert.match(output, /Repositories: 29\/29 read successfully/);
   assert.match(output, /conz20\/Brightdesk-AI: mismatch/);
-  assert.doesNotMatch(output, /package\.json|24\.22\.2|26\.14\.0|node-engine/);
+  assert.match(output, /Check types: node-engine/);
+  assert.doesNotMatch(output, /package\.json|24\.22\.2|26\.14\.0/);
 });
 
 test('rejects a duplicated or missing repository', () => {

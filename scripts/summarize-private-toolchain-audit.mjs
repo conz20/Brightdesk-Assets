@@ -94,6 +94,10 @@ export function summarizeAudit(report, cliExitCode) {
     a.repository.localeCompare(b.repository))) {
     lines.push(item.repository + ': ' + item.status
       + ' (' + item.mismatchCount + ' mismatches; ' + item.unknownCount + ' unknown)');
+    const checkTypes = [...new Set((item.checks ?? [])
+      .filter(check => check && check.status !== 'pass' && typeof check.id === 'string')
+      .map(check => check.id))].sort();
+    if (checkTypes.length) lines.push('  Check types: ' + checkTypes.join(', '));
   }
   lines.push('Private file paths, version values, source contents and raw API errors are intentionally omitted.');
   return lines.join('\n') + '\n';
