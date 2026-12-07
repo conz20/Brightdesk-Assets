@@ -13,9 +13,6 @@ on:
   schedule:
     - cron: "0 8 * * *"
       timezone: "Australia/Sydney"
-    # Temporary single-run scheduler verification on 7 December 2026; remove after observed.
-    - cron: "55 19 7 12 *"
-      timezone: "Australia/Sydney"
   workflow_dispatch:
     inputs:
       apply:
