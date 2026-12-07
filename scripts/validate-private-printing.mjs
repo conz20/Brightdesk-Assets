@@ -66,8 +66,19 @@ function runCommand(directory, executable, args) {
   return result.error || result.status !== 0 ? 1 : 0;
 }
 
-function majorMinorPatch(text, label) {
-  const match = new RegExp('(?:' + label + ')\\\\s+' + '(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)').exec(String(text ?? ''));
+function gitHead(directory) {
+  const result = spawnSync('git', ['-C', directory, 'rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+    timeout: 15_000,
+    stdio: ['ignore', 'pipe', 'ignore']
+  });
+  return result.error || result.status !== 0 ? '' : String(result.stdout ?? '').trim();
+}
+
+function majorMinorPatch(text) {
+  const match = /\\b(\\d+\\.\\d+\\.\\d+)\\b/.exec(String(text ?? ''));
   return match?.[1] ?? '';
 }
 
@@ -75,9 +86,9 @@ export function createPrivatePrintingValidator({
   rootDirectory,
   platform = process.platform,
   nodeVersion = process.version,
-  readHead = defaultReadHead,
+  readHead: suppliedReadHead,
   readFileContents = readFile,
-  readToolVersion = defaultReadToolVersion,
+  readToolVersion: suppliedReadToolVersion,
   compilerAvailable = isCompilerAvailable,
   run = runCommand
 } = {}) {
@@ -90,14 +101,9 @@ export function createPrivatePrintingValidator({
     throw new TypeError('Printing validator callbacks are invalid.');
   }
 
-  function defaultReadHead(directory) {
-    return readHead(directory);
-  }
-
-  function defaultReadToolVersion(tool) {
-    const args = tool === 'swift' ? ['--version'] : ['--version'];
-    return capture(tool === 'powershell' ? 'pwsh' : tool, args, rootDirectory);
-  }
+  const readHead = suppliedReadHead ?? gitHead;
+  const readToolVersion = suppliedReadToolVersion ?? (tool =>
+    capture(tool === 'powershell' ? 'pwsh' : tool, ['--version'], rootDirectory));
 
   return function validatePrivatePrinting() {
     if (readHead(rootDirectory) !== PRINTING_EXPECTED_SHA) {
@@ -154,7 +160,7 @@ export function createPrivatePrintingValidator({
 
     if (platform === 'darwin') {
       const swiftVersion = readToolVersion('swift');
-      if (!majorMinorPatch(swiftVersion, 'Apple Swift version').startsWith(SWIFT_VERSION)) {
+      if (majorMinorPatch(swiftVersion) !== SWIFT_VERSION) {
         throw new Error('printing:swift-runtime-mismatch');
       }
       if (run(rootDirectory, 'npm', ['run', 'build:macos-discovery'], 'macos-native-build') !== 0) {
@@ -163,7 +169,7 @@ export function createPrivatePrintingValidator({
       completed.push('macos-native-build');
     } else if (platform === 'win32') {
       const powershellVersion = readToolVersion('powershell');
-      if (!majorMinorPatch(powershellVersion, 'PowerShell').startsWith(POWERSHELL_VERSION)) {
+      if (majorMinorPatch(powershellVersion) !== POWERSHELL_VERSION) {
         throw new Error('printing:powershell-runtime-mismatch');
       }
       if (!compilerAvailable()) {
