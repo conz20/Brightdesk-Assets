@@ -210,14 +210,16 @@ jobs:
               status=$?
               node --input-type=module - "$retry_log" <<'NODE'
           import fs from 'node:fs';
-          const log = fs.readFileSync(process.argv[2], 'utf8');
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const log = raw.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '').replace(/\u009b[0-?]*[ -/]*[@-~]/g, '');
           const failed = [...log.matchAll(/^not ok \d+ - (.+)$/gm)]
-            .map(match => match[1].replace(/[\u001b\u009b][[()#;?]*[0-9A-Za-z;]*[0-9A-Za-z]/g, '').trim())
+            .map(match => match[1].trim())
             .filter(Boolean);
+          const reportedFailures = log.match(/^# fail (\d+)$/m)?.[1];
           const files = [...log.matchAll(/(?:file:\/\/\/)?[^\s'"]*\/((?:tests?|src)\/[^\s'"]+?\.(?:test|spec)\.[cm]?[jt]s)(?::\d+(?::\d+)?)?/g)]
             .map(match => match[1]);
           console.log('Node test failure summary (private diagnostics withheld).');
-          console.log('Failed test cases: ' + failed.length);
+          console.log('Failed test cases: ' + (reportedFailures ?? failed.length));
           for (const name of failed.slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
           for (const path of [...new Set(files)].slice(0, 20)) console.log('Test file: ' + path.slice(0, 160));
           NODE
