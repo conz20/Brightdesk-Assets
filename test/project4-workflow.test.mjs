@@ -51,6 +51,7 @@ test('validation push token is Contents-read-only and limited to the approved pr
   assert.ok(step.includes('Brightdesk-AI'));
   assert.ok(step.includes('Brightdesk-Developer-Tools'));
   assert.ok(step.includes('Brightdesk-Type-Preview'));
+  assert.doesNotMatch(step, /Brightdesk-Release-Tools/);
   assert.doesNotMatch(step, /Brightdesk-Engine/);
   assert.ok(step.includes('permission-contents: read'));
   assert.equal(step.includes('permission-issues:'), false);
