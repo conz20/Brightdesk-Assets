@@ -192,7 +192,7 @@ function main() {
     process.stdout.write('Private Engine native validation passed.\\n');
   } catch (error) {
     const stage = String(error?.message ?? '');
-    const safeStage = /^engine:[a-z-]+$/.test(stage) ? stage : 'engine:unknown';
+    const safeStage = /^engine:[a-z0-9-]+$/.test(stage) ? stage : 'engine:unknown';
     console.error('Private Engine validation failed at ' + safeStage + '.');
     process.exitCode = 1;
   }
