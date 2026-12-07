@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   PRINTING_EXPECTED_SHA,
   createPrivatePrintingValidator
@@ -13,6 +14,9 @@ function makeValidator(platform = 'linux', overrides = {}) {
     ['/runner/private-printing/.node-version', '26.14.0'],
     ['/runner/private-printing/.swift-version', '6.4.3'],
     ['/runner/private-printing/.powershell-version', '7.7.0'],
+    ['/runner/private-printing/native/macos/ipp-printer-discovery.swift', 'import Foundation\\n'],
+    ['/runner/private-printing/native/windows/ipp-printer-discovery.cpp', '#include <windows.h>\\n'],
+    ['/runner/private-printing/.github/workflows/quality.yml', 'node-version-file: .node-version\\n'],
     ['/runner/private-printing/package.json', JSON.stringify({
       engines: { node: '26.14.0' },
       scripts: {
