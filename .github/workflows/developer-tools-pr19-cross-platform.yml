@@ -152,8 +152,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: a6b6032ef9840b9941b0512fb5adec19be3b3712
-          token: \${{ steps.private-read.outputs.token }}
+          ref: 2f88a24ddc40c7bac1175a131e2aaebd252390cf
+          token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr18
           persist-credentials: false
 
@@ -307,6 +307,6 @@ jobs:
       - name: Validate dashboard PR #18 without publishing private diagnostics
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: a6b6032ef9840b9941b0512fb5adec19be3b3712
+          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: 2f88a24ddc40c7bac1175a131e2aaebd252390cf
         run: ./scripts/validate-private-developer-tools-pr18.ps1
 

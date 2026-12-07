@@ -156,7 +156,7 @@ test('live portfolio audit is Ubuntu-only and uses the temporary read-only token
 });
 
 
-const expectedDashboardSha = 'a6b6032ef9840b9941b0512fb5adec19be3b3712';
+const expectedDashboardSha = '2f88a24ddc40c7bac1175a131e2aaebd252390cf';
 const dashboardValidator = readFileSync(
   new URL('../scripts/validate-private-developer-tools-pr18.ps1', import.meta.url),
   'utf8'
