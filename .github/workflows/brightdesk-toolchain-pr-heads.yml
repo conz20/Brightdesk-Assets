@@ -1,0 +1,173 @@
+name: Brightdesk stable toolchain PR-head verification
+
+on:
+  push:
+    branches:
+      - automation/developer-tools-cross-platform-2026-12-03
+    paths:
+      - .github/workflows/brightdesk-toolchain-pr-heads.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-toolchain-pr-heads-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify ${{ matrix.repo }} exact toolchain PR head
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: Brightdesk-suite
+            sha: eecaad3f4d1bd67dfb258e1fc02266f7eaff3f36
+          - repo: Brightdesk-Pages
+            sha: 23ede20c28cb05483bc33c8042f3c6f0f23b703a
+          - repo: Brightdesk-Sheets
+            sha: ccd7dd6f4ea60b05673aa45dc50dc62198048e26
+          - repo: Brightdesk-Decks
+            sha: 31513f65acc58b9de8a956b58756e945b58af189
+          - repo: Brightdesk-Database
+            sha: 62d6f371b04cd60f7fdba4668251f7812b8cb648
+          - repo: Brightdesk-Forms
+            sha: 0a435b04fbd90438e308b0f6625ca4e11af34e7b
+          - repo: Brightdesk-Lists
+            sha: 91ec2fdeae0a4b5a0ecb84b479bec909106d9a7a
+          - repo: Brightdesk-Notes
+            sha: 0ba524d5dc3de89e1b3ec083d7d1f9a5ee901fd1
+          - repo: Brightdesk-Planner
+            sha: 400b11ba408b8f4722167ea3da8417cea067cb20
+          - repo: Brightdesk-To-Do
+            sha: 4a43fa4b89d2455fc7f0b030e0de7d16d9871802
+          - repo: Brightdesk-Workspace
+            sha: 271f679fc4824f1242acf88d11067469fdaa6af9
+
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness
+        run: npm test
+
+      - name: Create a short-lived read-only token for this single repository
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: ${{ matrix.repo }}
+          permission-contents: read
+
+      - name: Check out the exact private pull-request commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/${{ matrix.repo }}
+          ref: ${{ matrix.sha }}
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact source revision and pinned selectors
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          actual_sha="$(git -C private-source rev-parse HEAD)"
+          [[ "$actual_sha" == "$EXPECTED_SHA" ]] || { echo "Exact source revision check failed."; exit 1; }
+          [[ "$(tr -d '\r\n' < private-source/.powershell-version)" == "7.7.0" ]] || { echo "PowerShell selector check failed."; exit 1; }
+          [[ -f private-source/package.json && -f private-source/package-lock.json ]] || { echo "Node package or lockfile is missing."; exit 1; }
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.14.0") process.exit(1);'
+          if [[ -f private-source/rust-toolchain.toml ]]; then
+            grep -Eq 'channel[[:space:]]*=[[:space:]]*"?1\.100\.1"?([[:space:]]|$)' private-source/rust-toolchain.toml || { echo "Rust toolchain selector does not match 1.100.1."; exit 1; }
+          fi
+          echo "Exact revision, Node.js 26.14.0, and PowerShell 7.7.0 selectors verified."
+
+      - name: Set up Rust 1.100.1
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned Rust toolchain action
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Install locked dependencies without exposing private diagnostics
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/brightdesk-npm-ci.log"
+          if npm ci --no-audit --no-fund >"$log" 2>&1; then
+            echo "Locked dependency installation passed."
+          else
+            status=$?
+            echo "Locked dependency installation failed (exit $status); private diagnostics withheld."
+            exit "$status"
+          fi
+
+      - name: Run lock, licence, Rust, native, test and release checks
+        working-directory: private-source
+        shell: bash
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        run: |
+          set -euo pipefail
+          run_private_check() {
+            local label="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-${label}.log"
+            if "$@" >"$log" 2>&1; then
+              echo "$label passed."
+            else
+              local status=$?
+              echo "$label failed (exit $status); private diagnostics withheld."
+              exit "$status"
+            fi
+          }
+
+          has_script() {
+            node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json","utf8")); process.exit(p.scripts?.[process.argv[1]] ? 0 : 1);' "$1"
+          }
+
+          if has_script lock:verify; then run_private_check lock-verify npm run lock:verify; fi
+          if has_script verify:licenses; then run_private_check licence-check npm run verify:licenses; fi
+
+          if [[ -f rust/Cargo.toml ]]; then
+            run_private_check rust-format cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+            run_private_check rust-clippy cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
+            run_private_check rust-tests cargo test --manifest-path rust/Cargo.toml --workspace --locked
+          fi
+
+          if [[ -f scripts/build-native.js ]]; then
+            run_private_check native-node-api-build node scripts/build-native.js
+          elif [[ -f scripts/build-native.mjs ]]; then
+            run_private_check native-node-api-build node scripts/build-native.mjs
+          fi
+
+          run_private_check full-node-test-suite npm test
+          if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
+          run_private_check high-severity-dependency-audit npm audit --audit-level=high
+
+      - name: Report exact-head validation result
+        if: always()
+        shell: bash
+        env:
+          REPOSITORY: ${{ matrix.repo }}
+          EXPECTED_SHA: ${{ matrix.sha }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          printf 'Repository: %s\nExact commit: %s\nValidation job: %s\n' "$REPOSITORY" "$EXPECTED_SHA" "$JOB_STATUS"
