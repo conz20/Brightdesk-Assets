@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enableProject4Workflow } from '../scripts/keep-project4-schedule-active.mjs';
+import { enableProject4Workflow, isMainEntryPoint } from '../scripts/keep-project4-schedule-active.mjs';
 
 const workflow = fs.readFileSync(
   new URL('../.github/workflows/brightdesk-project4-monitor.yml', import.meta.url),
@@ -504,4 +504,13 @@ test('schedule keepalive job is schedule-only and has isolated Actions write per
   assert.match(job, /permissions:\s*\n\s+actions: write\s*\n\s+contents: read/);
   assert.match(job, /node scripts\/keep-project4-schedule-active\.mjs/);
   assert.doesNotMatch(workflow.match(/  monitor:[\s\S]*?(?=\n  [a-zA-Z_-]+:|$)/)?.[0] || '', /actions: write/);
+});
+
+
+test('schedule keepalive main entry point recognises the relative script path used by Actions', () => {
+  const scriptPath = 'scripts/keep-project4-schedule-active.mjs';
+  const scriptUrl = new URL('../scripts/keep-project4-schedule-active.mjs', import.meta.url).href;
+  assert.equal(isMainEntryPoint(scriptUrl, scriptPath), true);
+  assert.equal(isMainEntryPoint(scriptUrl, 'scripts/not-the-keepalive.mjs'), false);
+  assert.equal(isMainEntryPoint(scriptUrl, null), false);
 });
