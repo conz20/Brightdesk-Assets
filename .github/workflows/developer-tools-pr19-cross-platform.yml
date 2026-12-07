@@ -119,7 +119,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Archives
-          ref: 6e719bd20cb0736ff0a535e386da0a0335d3d22c
+          ref: edd04c3580238effcf3735c80b722531ea9a8d23
           token: ${{ steps.private-read.outputs.token }}
           path: private-archives
           persist-credentials: false
