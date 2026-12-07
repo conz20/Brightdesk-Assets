@@ -74,7 +74,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(ai);
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: 90b388b3a07e00c155edd2adbd2c5085af9d971e'));
+  assert.ok(rustAi.includes('ref: 0c7c7a3c4736bd51cee984735c1505be0e94a081'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -337,7 +337,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
   assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="90b388b3a07e00c155edd2adbd2c5085af9d971e"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="0c7c7a3c4736bd51cee984735c1505be0e94a081"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
@@ -438,4 +438,17 @@ test('Brightdesk-AI PR #39 Rust native engine is validated on GitHub-hosted Linu
   assert.ok(step.includes('Private compiler diagnostics withheld'));
   assert.ok(step.includes('Private test names and diagnostics withheld'));
   assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
+
+
+test('Brightdesk-AI PR #39 exact source README freshness is checked before Rust and native builds', () => {
+  const step = workflowStep('Verify private Brightdesk-AI PR #39 README freshness');
+  const validationGuard = "github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))";
+  assert.ok(step);
+  assert.ok(step.includes(validationGuard));
+  assert.ok(step.includes('working-directory: brightdesk-ai-pr39-rust'));
+  assert.ok(step.includes('git merge-base origin/main HEAD'));
+  assert.ok(step.includes('git diff --name-only'));
+  assert.ok(step.includes('non-Markdown changes require a root README update'));
+  assert.ok(workflow.indexOf(step) < workflow.indexOf(workflowStep('Validate Brightdesk-AI PR #39 Rust native engine')));
 });

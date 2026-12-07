@@ -121,7 +121,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 90b388b3a07e00c155edd2adbd2c5085af9d971e
+          ref: 0c7c7a3c4736bd51cee984735c1505be0e94a081
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai-pr39-rust
           fetch-depth: 0
@@ -133,7 +133,7 @@ jobs:
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
           expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"
-          expected_rust_ai_sha="90b388b3a07e00c155edd2adbd2c5085af9d971e"
+          expected_rust_ai_sha="0c7c7a3c4736bd51cee984735c1505be0e94a081"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
@@ -285,6 +285,32 @@ jobs:
             printf 'Brightdesk-AI monitor PR source full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
+
+      - name: Verify private Brightdesk-AI PR #39 README freshness
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai-pr39-rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -f README.md ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 root README is missing.'; exit 1; }
+          base_sha="$(git merge-base origin/main HEAD)"
+          [[ "$base_sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 README base revision could not be verified.'; exit 1; }
+          changed_files="$(git diff --name-only "${base_sha}...HEAD")"
+          readme_changed=false
+          non_markdown_changed=false
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            if [[ "$file" == "README.md" ]]; then readme_changed=true; fi
+            case "$file" in
+              *.md|*.mdx|.github/workflows/readme-freshness.yml) ;;
+              *) non_markdown_changed=true ;;
+            esac
+          done <<< "$changed_files"
+          if [[ "$non_markdown_changed" == "true" && "$readme_changed" != "true" ]]; then
+            printf '%s\\n' 'Brightdesk-AI PR #39 non-Markdown changes require a root README update. Private paths withheld.'
+            exit 1
+          fi
+          printf '%s\\n' 'Brightdesk-AI PR #39 README freshness passed on the exact reviewed source revision.'
 
       - name: Validate Brightdesk-AI PR #39 Rust native engine
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
