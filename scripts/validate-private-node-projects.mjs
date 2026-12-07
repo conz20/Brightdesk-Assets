@@ -3,33 +3,63 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const NODE_VERSION = 'v26.14.0';
-const COMMON_LIBS_SHA = '017bb2374ab211be4db324005f796bbe0d8e4310';
-const FONTS_SHA = '4c6bcde0020aeae135b8e739a8d76d720dd5db39';
 
 export const PRIVATE_NODE_PROJECTS = Object.freeze([
   Object.freeze({
     id: 'common-libs',
     label: 'Common Libraries',
     checkoutPath: 'private-common-libs',
-    expectedSha: COMMON_LIBS_SHA,
+    expectedSha: '017bb2374ab211be4db324005f796bbe0d8e4310',
     commands: Object.freeze([
-      Object.freeze(['ci', '--no-audit', '--no-fund']),
-      Object.freeze(['run', 'check:node']),
-      Object.freeze(['run', 'check']),
-      Object.freeze(['test'])
+      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
+      Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),
+      Object.freeze({ stage: 'syntax-check', executable: 'npm', args: ['run', 'check'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] })
     ])
   }),
   Object.freeze({
     id: 'fonts',
     label: 'Fonts',
     checkoutPath: 'private-fonts',
-    expectedSha: FONTS_SHA,
+    expectedSha: '4c6bcde0020aeae135b8e739a8d76d720dd5db39',
     commands: Object.freeze([
-      Object.freeze(['ci', '--no-audit', '--no-fund']),
-      Object.freeze(['run', 'check:node']),
-      Object.freeze(['run', 'check']),
-      Object.freeze(['test']),
-      Object.freeze(['run', 'verify'])
+      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
+      Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),
+      Object.freeze({ stage: 'syntax-check', executable: 'npm', args: ['run', 'check'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
+      Object.freeze({ stage: 'catalogue-verification', executable: 'npm', args: ['run', 'verify'] })
+    ])
+  }),
+  Object.freeze({
+    id: 'release-tools',
+    label: 'Release Tools',
+    checkoutPath: 'private-release-tools',
+    expectedSha: '39e64f9f9c104b7a788240adb01f7d315f137c12',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'syntax-audit-core', executable: 'node', args: ['--check', 'scripts/release-audit-core.mjs'] }),
+      Object.freeze({ stage: 'syntax-audit-cli', executable: 'node', args: ['--check', 'scripts/release-audit.mjs'] }),
+      Object.freeze({ stage: 'manifest-schema-check', executable: 'node', args: ['-e', 'JSON.parse(require("node:fs").readFileSync("schemas/release-manifest.schema.json", "utf8"))'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] })
+    ])
+  }),
+  Object.freeze({
+    id: 'localization',
+    label: 'Localization',
+    checkoutPath: 'private-localization',
+    expectedSha: '5736d8885f06af50c2a30e50748a8c96b200ba42',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'catalogue-validation', executable: 'npm', args: ['run', 'check:catalogue'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] })
+    ])
+  }),
+  Object.freeze({
+    id: 'type-preview',
+    label: 'Type Preview',
+    checkoutPath: 'private-type-preview',
+    expectedSha: 'e008e865ef33099105290ba72d9cecb16fe8727e',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
+      Object.freeze({ stage: 'node-quality-suite', executable: 'npm', args: ['run', 'verify'] })
     ])
   })
 ]);
@@ -46,8 +76,8 @@ function readGitHead(directory) {
   return String(result.stdout ?? '').trim();
 }
 
-function executeNpmCommand(directory, args) {
-  const result = spawnSync('npm', args, {
+function executeCommand(directory, executable, args) {
+  const result = spawnSync(executable, args, {
     cwd: directory,
     shell: false,
     windowsHide: true,
@@ -61,31 +91,31 @@ export function createPrivateNodeProjectsValidator({
   rootDirectory,
   nodeVersion = process.version,
   readHead = readGitHead,
-  runNpm = executeNpmCommand
+  runCommand = executeCommand,
+  projects = PRIVATE_NODE_PROJECTS
 } = {}) {
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
   }
   if (typeof nodeVersion !== 'string') throw new TypeError('nodeVersion must be a string.');
-  if (typeof readHead !== 'function' || typeof runNpm !== 'function') {
-    throw new TypeError('readHead and runNpm callbacks are required.');
+  if (typeof readHead !== 'function' || typeof runCommand !== 'function') {
+    throw new TypeError('readHead and runCommand callbacks are required.');
   }
+  if (!Array.isArray(projects)) throw new TypeError('projects must be an array.');
 
   return function validatePrivateNodeProjects() {
     if (nodeVersion !== NODE_VERSION) throw new Error('node-runtime-mismatch');
     const passed = [];
-    for (const project of PRIVATE_NODE_PROJECTS) {
+    for (const project of projects) {
       const directory = path.join(rootDirectory, project.checkoutPath);
       if (readHead(directory) !== project.expectedSha) {
         throw new Error(project.id + ':revision-mismatch');
       }
-      const stages = ['dependency-install', 'node-runtime-check', 'syntax-check', 'node-test-suite'];
-      if (project.id === 'fonts') stages.push('catalogue-verification');
-      project.commands.forEach((args, index) => {
-        if (runNpm(directory, [...args]) !== 0) {
-          throw new Error(project.id + ':' + stages[index]);
+      for (const command of project.commands) {
+        if (runCommand(directory, command.executable, [...command.args]) !== 0) {
+          throw new Error(project.id + ':' + command.stage);
         }
-      });
+      }
       passed.push(project.id);
     }
     return passed;
@@ -96,12 +126,12 @@ function main() {
   const rootDirectory = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   const validate = createPrivateNodeProjectsValidator({ rootDirectory });
   try {
-    for (const project of validate()) {
-      const label = PRIVATE_NODE_PROJECTS.find(item => item.id === project)?.label ?? 'Private project';
+    for (const id of validate()) {
+      const label = PRIVATE_NODE_PROJECTS.find(item => item.id === id)?.label ?? 'Private project';
       process.stdout.write('Private ' + label + ' validation passed.\n');
     }
   } catch {
-    console.error('Private Common Libraries and Fonts validation failed. Private diagnostics withheld.');
+    console.error('Private Node project validation failed. Private diagnostics withheld.');
     process.exitCode = 1;
   }
 }

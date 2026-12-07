@@ -41,7 +41,7 @@ test('private access is limited to the exact three repositories with contents-re
     workflow.indexOf('- name: Check out the exact private Developer Tools revision')
   );
   assert.ok(tokenStep.includes('repositories: |'));
-  for (const repository of ['Brightdesk-Developer-Tools', 'Brightdesk-Common-Libs', 'Brightdesk-Fonts']) {
+  for (const repository of ['Brightdesk-Developer-Tools', 'Brightdesk-Common-Libs', 'Brightdesk-Fonts', 'Brightdesk-Release-Tools', 'Brightdesk-Localization', 'Brightdesk-Type-Preview']) {
     assert.ok(tokenStep.includes('            ' + repository), 'missing read-scoped repository: ' + repository);
   }
   assert.ok(tokenStep.includes('permission-contents: read'));
@@ -59,7 +59,7 @@ test('private checkout is pinned to the reviewed SHA and does not persist creden
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 4);
+  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 7);
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });

@@ -48,6 +48,9 @@ jobs:
             Brightdesk-Developer-Tools
             Brightdesk-Common-Libs
             Brightdesk-Fonts
+            Brightdesk-Release-Tools
+            Brightdesk-Localization
+            Brightdesk-Type-Preview
           permission-contents: read
 
       # Refreshed 7 December 2026 to pin the current exact PR #19 head.
@@ -78,6 +81,36 @@ jobs:
           ref: 4c6bcde0020aeae135b8e739a8d76d720dd5db39
           token: ${{ steps.private-read.outputs.token }}
           path: private-fonts
+          persist-credentials: false
+
+      - name: Check out exact private Release Tools PR #10
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Release-Tools
+          ref: 39e64f9f9c104b7a788240adb01f7d315f137c12
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-release-tools
+          persist-credentials: false
+
+      - name: Check out exact private Localization PR #14
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Localization
+          ref: 5736d8885f06af50c2a30e50748a8c96b200ba42
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-localization
+          persist-credentials: false
+
+      - name: Check out exact private Type Preview PR #11
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Type-Preview
+          ref: e008e865ef33099105290ba72d9cecb16fe8727e
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-type-preview
           persist-credentials: false
 
       - name: Set up Python from the private repository pin
