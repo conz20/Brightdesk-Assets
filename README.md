@@ -203,14 +203,18 @@ This live failure is separate from the passing feature-branch source validation:
 
 ### 7 December 2026 — Brightdesk-AI PR #39 exact-head refresh
 
-The public validation branch now pins Brightdesk-AI PR #39 to exact head `971cfd420107b79399d35c3ad5c1829ba15d2edc`, based on current AI main commit `95de83dcb56de817bf2bf6d4c080fe92827621f1`. Node.js 26.14.0 is used for the AI validation tests. The workflow performs JavaScript syntax checks before the focused and complete Node test suites. This push is read-only and does not receive the Project #4 board token or access the board. Test results are not claimed until the workflow completes.
-
-
-### 7 December 2026 — audit permission-scope refresh
-
-Brightdesk-AI PR #39 has advanced to exact head `971cfd420107b79399d35c3ad5c1829ba15d2edc`. The audit token now explicitly requests read-only Contents, Issues, and Pull requests permissions for its 26-repository allow-list. Its own `GITHUB_TOKEN` is restricted to read-only Contents, Issues and Pull requests for Brightdesk-AI only. The next hosted validation will verify these permission boundaries and the complete test suite against this exact head; the earlier run #47762775095 remains evidence only for its recorded parent commit.
+The public validation branch uses two separate Brightdesk-AI source checkouts: the reopened-issue lifecycle fix at exact head `3fc83dae04e70503899edf3f6c2583a0950b9bba`, and the current Brightdesk-AI PR #39 at exact head `971cfd420107b79399d35c3ad5c1829ba15d2edc`. Node.js 26.14.0 is used for the PR #39 tests, while the lifecycle checkout is tested with its declared runtime. Both checkouts are pinned and checked independently. Branch validation is read-only and does not receive the Project #4 board token or access the board.
 
 
 ### 7 December 2026 — verify least-privilege audit token
 
-Brightdesk-AI PR #39 has advanced to exact head `971cfd420107b79399d35c3ad5c1829ba15d2edc`. Its audit token remains Contents: read only: the workflow uses Search API for pull-request discovery, `GET /pulls/{number}` for detail hydration and keeps Brightdesk-Archives plus Brightdesk-Resource-Delivery out of the 26-repository allow-list while retaining them in the 29-row inventory. The source-validation branch will verify the new regression test and full AI suite at this exact head. No board token or Project #4 board access is included.
+Brightdesk-AI PR #39 remains at exact head `971cfd420107b79399d35c3ad5c1829ba15d2edc`. Its audit token remains Contents: read only: the workflow uses Search API for pull-request discovery, `GET /pulls/{number}` for detail hydration and keeps Brightdesk-Archives plus Brightdesk-Resource-Delivery out of the 26-repository allow-list while retaining them in the 29-row inventory. Public validation run [#47766071684](https://github.com/conz20/Brightdesk-Assets/actions/runs/47766071684) passed 46/46 focused Project #4 tests and 262/262 full AI Node tests on that exact PR head. No Project #4 board token or board access was included.
+
+
+### 7 December 2026 — reopened-issue lifecycle validation
+
+The separate reopened-issue safeguard at AI commit `3fc83dae04e70503899edf3f6c2583a0950b9bba` passed public Assets validation run [#47766422605](https://github.com/conz20/Brightdesk-Assets/actions/runs/47766422605): 49/49 focused Project #4 tests, 213/213 AI Node tests, Developer Tools PR #18 (251 Node), PR #19 (254 Node and 32 Python), PR #21 (253 Node), and AI PR #28 (320 Node). This is a separate branch validation, not PR #39 and not a merge.
+
+### 7 December 2026 — Rust native-engine exact-head validation
+
+The public validation workflow additionally checks out AI PR #39 at exact head `971cfd420107b79399d35c3ad5c1829ba15d2edc` and runs Rust 1.100.1 formatting, Clippy with warnings denied, locked Rust workspace tests, the Linux Node-API addon build, and the full Node suite with the native engine required. Results will be recorded only after that exact-head job finishes. Compiler output and private test diagnostics remain on the temporary runner.

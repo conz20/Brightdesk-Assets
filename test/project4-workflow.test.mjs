@@ -66,11 +66,17 @@ test('portfolio read token is reserved for protected main monitoring', () => {
   assert.doesNotMatch(step, /permission-(?:contents|issues|pull-requests): write/);
 });
 
-test('Project #4 branch validation checks only the three required private source checkouts', () => {
+test('Project #4 branch validation checks monitor, PR #39 Rust source and both Developer Tools PRs', () => {
   const ai = workflowStep('Check out the private monitor source for branch validation');
+  const rustAi = workflowStep('Check out exact Brightdesk-AI PR #39 Rust source');
   const pr18 = workflowStep('Check out private Developer Tools PR #18');
   const pr19 = workflowStep('Check out private Developer Tools PR #19');
   assert.ok(ai);
+  assert.ok(rustAi);
+  assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
+  assert.ok(rustAi.includes('ref: 971cfd420107b79399d35c3ad5c1829ba15d2edc'));
+  assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
+  assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
   assert.ok(pr19);
   assert.equal(workflowStep('Check out private Engine PR #17'), null);
@@ -175,7 +181,7 @@ test('PR #18 validation isolates unit-test files and reports only a safe failing
   assert.doesNotMatch(step, /cat "\$tap_log"|not ok [0-9]+ - /);
 });
 
-test('reports exact source commit ids only after the three private validation checkouts', () => {
+test('reports exact source commit ids only after the four private validation checkouts', () => {
   const step = workflowStep('Report exact private PR heads validated');
   assert.ok(step);
   assert.equal(workflowStep('Check out private Engine PR #17'), null);
@@ -413,4 +419,21 @@ test('protected-main portfolio token uses read-only repository, issue, and pull-
   assert.ok(step.includes('permission-issues: read'));
   assert.ok(step.includes('permission-pull-requests: read'));
   assert.doesNotMatch(step, /permission-(checks|commit-statuses|statuses|projects):/);
+});
+
+
+test('Brightdesk-AI PR #39 Rust native engine is validated on GitHub-hosted Linux', () => {
+  const validationGuard = "github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))";
+  const step = workflowStep('Validate Brightdesk-AI PR #39 Rust native engine');
+  assert.ok(step);
+  assert.ok(step.includes(validationGuard));
+  assert.ok(step.includes('working-directory: brightdesk-ai-pr39-rust'));
+  assert.ok(step.includes('cargo fmt --manifest-path rust/Cargo.toml --all -- --check'));
+  assert.ok(step.includes('cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings'));
+  assert.ok(step.includes('cargo test --manifest-path rust/Cargo.toml --workspace --locked'));
+  assert.ok(step.includes('npm run native:build'));
+  assert.ok(step.includes('BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test -- --test-reporter=tap'));
+  assert.ok(step.includes('Private compiler diagnostics withheld'));
+  assert.ok(step.includes('Private test names and diagnostics withheld'));
+  assert.doesNotMatch(step, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });

@@ -116,19 +116,33 @@ jobs:
           path: developer-tools-pr19
           persist-credentials: false
 
+      - name: Check out exact Brightdesk-AI PR #39 Rust source
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 971cfd420107b79399d35c3ad5c1829ba15d2edc
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-ai-pr39-rust
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Report exact private PR heads validated
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
           expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"
+          expected_rust_ai_sha="971cfd420107b79399d35c3ad5c1829ba15d2edc"
+          rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
+          [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
-          for sha in "$ai_sha" "$pr18_sha" "$pr19_sha"; do
+          for sha in "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha"; do
             [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
           done
-          printf 'Private validation revisions: AI=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$pr18_sha" "$pr19_sha"
+          printf 'Private validation revisions: AI=%s; AI PR #39 Rust=%s; Developer Tools PR #18=%s; PR #19=%s.\\n' "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha"
       - name: Verify private Brightdesk-AI README freshness
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
@@ -269,6 +283,39 @@ jobs:
             failure_ids="$(grep -E '^not ok [0-9]+' "$full_log" | awk '{print $3}' | paste -sd, -)"
             failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$full_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
             printf 'Brightdesk-AI monitor PR source full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            exit 1
+          fi
+
+      - name: Validate Brightdesk-AI PR #39 Rust native engine
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai-pr39-rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_node="$(node --version)"
+          [[ "$actual_node" == "v26.14.0" ]] || { printf 'Brightdesk-AI PR #39 Rust validation Node runtime mismatch.\\n'; exit 1; }
+          run_private_stage() {
+            stage="$1"
+            shift
+            log_file="$RUNNER_TEMP/brightdesk-ai-pr39-rust-${stage}.log"
+            if "$@" > "$log_file" 2>&1; then
+              printf 'Brightdesk-AI PR #39 Rust stage passed: %s.\\n' "$stage"
+            else
+              printf 'Brightdesk-AI PR #39 Rust stage failed: %s. Private compiler diagnostics withheld.\\n' "$stage"
+              exit 1
+            fi
+          }
+          run_private_stage formatting cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+          run_private_stage clippy cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
+          run_private_stage rust-tests cargo test --manifest-path rust/Cargo.toml --workspace --locked
+          run_private_stage linux-node-api-build npm run native:build
+          native_log="$RUNNER_TEMP/brightdesk-ai-pr39-rust-native-node-tests.tap"
+          if BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test -- --test-reporter=tap > "$native_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$native_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$native_log" | tail -n 1)"
+            printf 'Brightdesk-AI PR #39 native-required Node tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            printf 'Brightdesk-AI PR #39 native-required Node tests failed. Private test names and diagnostics withheld.\\n'
             exit 1
           fi
 
