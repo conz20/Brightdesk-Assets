@@ -73,6 +73,17 @@ test('private checkout is pinned to the reviewed SHA and does not persist creden
   assert.match(workflow, new RegExp('BRIGHTDESK_EXPECTED_SHA:\\s*' + expectedSha));
 });
 
+test('Developer Tools cross-platform workflow is valid YAML', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const result = spawnSync(
+    'ruby',
+    ['-e', 'require "yaml"; YAML.parse(STDIN.read)'],
+    { input: workflow, encoding: 'utf8', timeout: 10_000 }
+  );
+  assert.equal(result.error, undefined, result.error?.message);
+  assert.equal(result.status, 0, result.stderr || 'Workflow YAML parse failed.');
+});
+
 test('all workflow actions use reviewed immutable release SHAs', () => {
   assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 16);
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
