@@ -68,24 +68,32 @@ function runCommand(directory, executable, args) {
 export function createPrivateEngineValidator({
   rootDirectory,
   nodeVersion = process.version,
-  rustcVersion = runCapture('rustc', ['--version']),
-  cargoVersion = runCapture('cargo', ['--version']),
+  rustcVersion,
+  cargoVersion,
   readHead = gitHead,
   readFileContents = readFile,
-  run = runCommand
+  run = runCommand,
+  isCargoLockTracked
 } = {}) {
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
   }
-  if (typeof readHead !== 'function' || typeof readFileContents !== 'function' || typeof run !== 'function') {
-    throw new TypeError('readHead, readFileContents and run callbacks are required.');
+  if (typeof readHead !== 'function' || typeof readFileContents !== 'function' || typeof run !== 'function'
+      || (isCargoLockTracked !== undefined && typeof isCargoLockTracked !== 'function')) {
+    throw new TypeError('readHead, readFileContents, run and optional isCargoLockTracked callbacks are required.');
   }
+
+  // Resolve tool versions from the Engine checkout so rustup honors its pinned rust-toolchain.toml.
+  const actualRustcVersion = rustcVersion ?? runCapture('rustc', ['--version'], rootDirectory);
+  const actualCargoVersion = cargoVersion ?? runCapture('cargo', ['--version'], rootDirectory);
+  const cargoLockIsTracked = isCargoLockTracked ?? (() =>
+    runCapture('git', ['ls-files', '--error-unmatch', 'Cargo.lock'], rootDirectory) === 'Cargo.lock');
 
   return function validatePrivateEngine() {
     if (readHead(rootDirectory) !== EXPECTED_HEAD) throw new Error('engine:revision-mismatch');
     if (nodeVersion !== NODE_VERSION) throw new Error('engine:node-runtime-mismatch');
-    if (!String(rustcVersion).startsWith('rustc ' + RUST_VERSION + ' ')
-        || !String(cargoVersion).startsWith('cargo ' + RUST_VERSION + ' ')) {
+    if (!String(actualRustcVersion).startsWith('rustc ' + RUST_VERSION + ' ')
+        || !String(actualCargoVersion).startsWith('cargo ' + RUST_VERSION + ' ')) {
       throw new Error('engine:rust-runtime-mismatch');
     }
     if (readFileContents(path.join(rootDirectory, '.node-version')) !== '26.14.0'
@@ -93,6 +101,13 @@ export function createPrivateEngineValidator({
         || !readFileContents(path.join(rootDirectory, 'rust-toolchain.toml')).includes('channel = "1.100.1"')
         || readHead(rootDirectory, 'vendor/hunspell') !== EXPECTED_HUNSPELL) {
       throw new Error('engine:selector-or-submodule-mismatch');
+    }
+    const cargoLock = readFileContents(path.join(rootDirectory, 'Cargo.lock'));
+    if (typeof cargoLock !== 'string' || cargoLock.length < 1) {
+      throw new Error('engine:cargo-lock-missing');
+    }
+    if (cargoLockIsTracked() !== true) {
+      throw new Error('engine:cargo-lock-not-tracked');
     }
     for (const command of ENGINE_COMMANDS) {
       if (run(rootDirectory, command.executable, [...command.args]) !== 0) {
