@@ -6,6 +6,8 @@ on:
       - automation/developer-tools-cross-platform-2026-12-03
     paths:
       - .github/workflows/brightdesk-29-repo-readonly-audit.yml
+      - scripts/summarize-private-toolchain-audit.mjs
+      - test/private-toolchain-audit-summary.test.mjs
   workflow_dispatch:
 
 permissions:
