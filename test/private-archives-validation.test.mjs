@@ -80,5 +80,11 @@ test('stops at the first failed command and reports only the stage identifier', 
 });
 
 test('does not invoke mirror or restore operations during validation', () => {
-  assert.equal(ARCHIVE_COMMANDS.some(item => item.args.some(arg => /sync\.sh|workflow_dispatch|mirror/i.test(arg))), false);
+  assert.deepEqual(ARCHIVE_COMMANDS[0], {
+    stage: 'bash-syntax',
+    executable: 'bash',
+    args: ['-n', 'scripts/brightdesk-archive/sync.sh']
+  });
+  assert.equal(ARCHIVE_COMMANDS.some(item => item.executable === 'bash' && item.args[0] !== '-n'), false);
+  assert.equal(ARCHIVE_COMMANDS.some(item => item.args.some(arg => /workflow_dispatch|restore|prepare-restore/i.test(arg))), false);
 });
