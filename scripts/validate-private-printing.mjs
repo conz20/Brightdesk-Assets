@@ -71,12 +71,17 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
     return 'windows-sdk-libraries-missing';
   }
   if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
-    const diagnostic = /([^\\/\r\n]+)\\((\\d+)(?:,\\d+)?\\):\\s*(?:fatal )?error (C\\d{4})\\b/i.exec(output);
+    const diagnostic = /(?:^|[\r\n])(.+?)\((\d+)(?:,\d+)?\):\s*(?:fatal )?error (C\d{4})\b[^\r\n]*/i.exec(output);
     const compilerError = diagnostic?.[3]
       ?? /\b(?:fatal )?error (C\d{4})\b/i.exec(output)?.[1];
-    const fileName = diagnostic?.[1]?.toLowerCase() ?? '';
+    const sourcePath = diagnostic?.[1]?.trim() ?? '';
+    const fileName = sourcePath.replace(/\\/g, '/').split('/').pop()?.toLowerCase() ?? '';
     const lineSuffix = diagnostic ? '-line-' + diagnostic[2] : '';
 
+    if (compilerError?.toUpperCase() === 'C2338' && fileName === 'coroutine'
+        && /STL1011|deprecated[\s\S]{0,180}\/await|\/await[\s\S]{0,180}deprecated/i.test(output)) {
+      return 'windows-cpp-experimental-coroutine-error-C2338' + lineSuffix;
+    }
     if (compilerError?.toUpperCase() === 'C2338' && fileName === 'base.h'
         && /weak ref(?:erence)? support|weak refs? (?:are )?not supported/i.test(output)) {
       return 'windows-cpp-weak-ref-disabled-C2338' + lineSuffix;
