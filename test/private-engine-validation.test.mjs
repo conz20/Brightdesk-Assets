@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ENGINE_COMMANDS, createPrivateEngineValidator } from '../scripts/validate-private-engine.mjs';
+
+const validatorSource = readFileSync(
+  new URL('../scripts/validate-private-engine.mjs', import.meta.url),
+  'utf8'
+);
 
 const HEAD = 'b3707fe5c3990f3e91d89e25df44eadd01591e72';
 const HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';
@@ -34,6 +40,13 @@ test('validates exact Engine source, Rust/Node selectors and native Linux qualif
   assert.equal(validator(),true);
   assert.deepEqual(calls.map(x=>[x.executable,x.args]),ENGINE_COMMANDS.map(x=>[x.executable,[...x.args]]));
   assert.ok(calls.every(x=>x.directory==='/runner/private-engine'));
+});
+
+test('runs the Engine prerequisite checker with the exact Node executable running the validator', () => {
+  assert.match(
+    validatorSource,
+    /spawnSync\(process\.execPath,\s*\['scripts\/verify-build-prerequisites\.js'\]/
+  );
 });
 
 test('reports only a safe prerequisite failure stage when the Engine build gate fails', () => {
