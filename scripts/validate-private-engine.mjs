@@ -7,9 +7,22 @@ const EXPECTED_HEAD = 'b3707fe5c3990f3e91d89e25df44eadd01591e72';
 const EXPECTED_HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';
 const NODE_VERSION = 'v26.14.0';
 const RUST_VERSION = '1.100.1';
+const HUNSPELL_VERSION = '1.7.6';
+const HUNSPELL_SOURCES = Object.freeze([
+  'affentry.cxx',
+  'affixmgr.cxx',
+  'csutil.cxx',
+  'filemgr.cxx',
+  'hashmgr.cxx',
+  'hunspell.cxx',
+  'hunspelltrace.cxx',
+  'hunzip.cxx',
+  'phonet.cxx',
+  'replist.cxx',
+  'suggestmgr.cxx'
+]);
 
 export const ENGINE_COMMANDS = Object.freeze([
-  Object.freeze({ stage: 'hunspell-upstream-build-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/hunspell-upstream-build.test.js'] }),
   Object.freeze({ stage: 'native-addon-platform-tests', executable: 'node', args: ['--test', 'tests/native-addon-platform.test.js'] }),
   Object.freeze({ stage: 'cross-platform-workflow-policy-tests', executable: 'node', args: ['--test', 'tests/cross-platform-workflow.test.js'] }),
   Object.freeze({ stage: 'rust-format-check', executable: 'cargo', args: ['fmt', '--all', '--', '--check'] }),
@@ -67,45 +80,15 @@ function runCommand(directory, executable, args, stage = 'command') {
 
   // Diagnostics stay in runner memory. Only a fixed, reviewed stage identifier
   // can leave the private validation process.
-  const output = [
-    result.stdout,
-    result.stderr,
-    ...(Array.isArray(result.output) ? result.output : [])
-  ].filter(Boolean).map(String).join('\\n');
-
-  let failureStage = /^[a-z0-9-]+$/.test(stage) ? stage + '-failed' : 'command-failed';
-  if (stage === 'hunspell-upstream-build-tests') {
-    if (/not ok\\s+1\\b|Brightdesk pins the selected Hunspell source version and immutable revision/.test(output)) {
-      failureStage = 'hunspell-upstream-build-revision-check';
-    } else if (/not ok\\s+2\\b|Brightdesk compiles the complete Hunspell 1\\.7\\.6 C\\+\\+14 library source set/.test(output)) {
-      failureStage = 'hunspell-upstream-build-source-set';
-    } else if (/not ok\\s+1\\b/i.test(output)) {
-      failureStage = 'hunspell-upstream-build-revision-check';
-    } else if (/not ok\\s+2\\b/i.test(output)) {
-      failureStage = 'hunspell-upstream-build-source-set';
-    } else if (/ERR_TEST_FAILURE|AssertionError|not ok\\s+\\d+/i.test(output)) {
-      failureStage = 'hunspell-upstream-build-test-assertion';
-    } else if (/Cannot find module|Cannot find package|ERR_MODULE_NOT_FOUND/i.test(output)) {
-      failureStage = 'hunspell-upstream-build-test-module';
-    } else if (result.error?.code) {
-      const code = String(result.error.code).toLowerCase().replace(/[^a-z0-9-]/g, '');
-      failureStage = 'hunspell-upstream-build-process-' + (code || 'error');
-    } else if (result.signal) {
-      const signal = String(result.signal).toLowerCase().replace(/[^a-z0-9-]/g, '');
-      failureStage = 'hunspell-upstream-build-process-' + (signal || 'terminated');
-    } else if (Number.isInteger(result.status)) {
-      failureStage = 'hunspell-upstream-build-exit-' + result.status;
-    } else {
-      failureStage = 'hunspell-upstream-build-test-unknown';
-    }
-  } else if (result.error?.code) {
+  if (result.error?.code) {
     const code = String(result.error.code).toLowerCase().replace(/[^a-z0-9-]/g, '');
-    failureStage = (stage + '-process-' + (code || 'error')).replace(/[^a-z0-9-]/g, '-');
-  } else if (result.signal) {
-    const signal = String(result.signal).toLowerCase().replace(/[^a-z0-9-]/g, '');
-    failureStage = (stage + '-process-' + (signal || 'terminated')).replace(/[^a-z0-9-]/g, '-');
+    return { status: 1, failureStage: (stage + '-process-' + (code || 'error')).replace(/[^a-z0-9-]/g, '-') };
   }
-  return { status: 1, failureStage };
+  if (result.signal) {
+    const signal = String(result.signal).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    return { status: 1, failureStage: (stage + '-process-' + (signal || 'terminated')).replace(/[^a-z0-9-]/g, '-') };
+  }
+  return { status: 1, failureStage: /^[a-z0-9-]+$/.test(stage) ? stage + '-failed' : 'command-failed' };
 }
 
 export function createPrivateEngineValidator({
@@ -174,6 +157,36 @@ export function createPrivateEngineValidator({
     if (typeof prerequisiteScript !== 'string' || prerequisiteScript.length === 0
         || prerequisiteContract.some(marker => !prerequisiteScript.includes(marker))) {
       throw new Error('engine:prerequisite-contract-mismatch');
+    }
+
+    // Reproduce the upstream Hunspell test's metadata checks directly. The
+    // subsequent locked Cargo build remains the real C++ compilation gate.
+    const buildScript = readFileContents(
+      path.join(rootDirectory, 'crates', 'brightdesk-language-engine', 'build.rs')
+    );
+    const engineSource = readFileContents(
+      path.join(rootDirectory, 'crates', 'brightdesk-language-engine', 'src', 'lib.rs')
+    );
+    const notices = readFileContents(path.join(rootDirectory, 'THIRD_PARTY_NOTICES.md'));
+    const sourceBlock = /let sources = \[([\s\S]*?)\];/.exec(buildScript);
+    const actualSources = sourceBlock
+      ? [...sourceBlock[1].matchAll(/"([a-z]+\.cxx)"/g)].map(match => match[1])
+      : [];
+    if (!buildScript.includes('.std("c++14")')
+        || !buildScript.includes('.compile("brightdesk_hunspell_1_7_6");')
+        || !engineSource.includes('HUNSPELL_VERSION: &str = "' + HUNSPELL_VERSION + '"')
+        || !notices.includes('Hunspell ' + HUNSPELL_VERSION)
+        || !notices.includes(EXPECTED_HUNSPELL)
+        || actualSources.length !== HUNSPELL_SOURCES.length
+        || actualSources.some((source, index) => source !== HUNSPELL_SOURCES[index])) {
+      throw new Error('engine:hunspell-build-contract-mismatch');
+    }
+    for (const source of HUNSPELL_SOURCES) {
+      const sourcePath = path.join(rootDirectory, 'vendor', 'hunspell', 'src', 'hunspell', source);
+      const sourceContents = readFileContents(sourcePath);
+      if (typeof sourceContents !== 'string' || sourceContents.length === 0) {
+        throw new Error('engine:hunspell-source-file-missing');
+      }
     }
 
     for (const command of ENGINE_COMMANDS) {
