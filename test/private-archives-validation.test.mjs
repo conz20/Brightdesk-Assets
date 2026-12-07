@@ -8,7 +8,7 @@ import { ARCHIVE_COMMANDS, createArchivesCommonJsTestScope, createPrivateArchive
 const SHA = '2dc6468dd837b8346ef0027dea5cd1baf4181aaf';
 test('public validation workflow and private checkout validator use the same current Archives PR head', () => {
   const validator = fs.readFileSync(new URL('../scripts/validate-private-archives.mjs', import.meta.url), 'utf8');
-  const workflow = fs.readFileSync(new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url), 'utf8');
+  const workflow = fs.readFileSync(new URL('../.github/workflows/archives-pr41-validation.yml', import.meta.url), 'utf8');
   assert.ok(validator.includes("const EXPECTED_SHA = '" + SHA + "'"));
   assert.ok(workflow.includes('ref: ' + SHA));
 });
