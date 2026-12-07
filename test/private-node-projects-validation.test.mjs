@@ -13,7 +13,7 @@ const HEADS = {
   'private-type-preview': 'e008e865ef33099105290ba72d9cecb16fe8727e',
   'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
   'private-notes': '7d0540461bf269243a64653128f7044ef0a42a53',
-  'private-voice': 'b364db25dc148c8993a2eb69834610d8f7556895'
+  'private-voice': '8dcb5584ffc83dce14c1f5e471e45a70d08acf7c'
 };
 
 function checkoutName(directory) {
@@ -151,7 +151,7 @@ test('runs Voice Rust validation on the exact PR head with the pinned Rust toolc
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
   );
-  assert.ok(workflow.includes('b364db25dc148c8993a2eb69834610d8f7556895'));
+  assert.ok(workflow.includes('8dcb5584ffc83dce14c1f5e471e45a70d08acf7c'));
   assert.match(workflow, /working-directory:\s*private-voice/);
   assert.match(workflow, /rustc --version \| grep -F 'rustc 1\.100\.1 '/);
   assert.match(workflow, /cargo fmt --all -- --check/);

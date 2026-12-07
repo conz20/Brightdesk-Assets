@@ -185,7 +185,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: b364db25dc148c8993a2eb69834610d8f7556895
+          ref: 8dcb5584ffc83dce14c1f5e471e45a70d08acf7c
           token: ${{ steps.private-read.outputs.token }}
           path: private-voice
           persist-credentials: false
@@ -261,7 +261,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "b364db25dc148c8993a2eb69834610d8f7556895"
+          test "$(git rev-parse HEAD)" = "8dcb5584ffc83dce14c1f5e471e45a70d08acf7c"
           rustc --version | grep -F 'rustc 1.100.1 '
           cargo fmt --all -- --check
           cargo test --workspace --all-features --locked
