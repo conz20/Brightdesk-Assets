@@ -44,7 +44,10 @@ jobs:
           client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
           private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
           owner: conz20
-          repositories: Brightdesk-Developer-Tools
+          repositories: |
+            Brightdesk-Developer-Tools
+            Brightdesk-Common-Libs
+            Brightdesk-Fonts
           permission-contents: read
 
       # Refreshed 7 December 2026 to pin the current exact PR #19 head.
@@ -57,6 +60,26 @@ jobs:
           path: private-developer-tools
           persist-credentials: false
 
+      - name: Check out exact private Common Libraries PR #15
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Common-Libs
+          ref: 017bb2374ab211be4db324005f796bbe0d8e4310
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-common-libs
+          persist-credentials: false
+
+      - name: Check out exact private Fonts PR #12
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Fonts
+          ref: 4c6bcde0020aeae135b8e739a8d76d720dd5db39
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-fonts
+          persist-credentials: false
+
       - name: Set up Python from the private repository pin
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
         with:
@@ -67,6 +90,10 @@ jobs:
         env:
           BRIGHTDESK_EXPECTED_SHA: e767a05f1992bce3726a67324e2e1bb9cd046e29
         run: ./scripts/validate-private-developer-tools.ps1
+      - name: Validate private Common Libraries and Fonts PRs without publishing diagnostics
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-node-projects.mjs
+
       # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The summary reports check categories only, not private paths or version values.
       - name: Create short-lived read-only token for the 29-repository audit
         if: matrix.os == 'ubuntu-latest'

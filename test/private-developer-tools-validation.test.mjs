@@ -35,12 +35,15 @@ test('public validator tests run before the private read token is created', () =
   assert.match(workflow, /run:\s*npm test/);
 });
 
-test('private access is one-repository, contents-read-only and short-lived', () => {
+test('private access is limited to the exact three repositories with contents-read-only access', () => {
   const tokenStep = workflow.slice(
     workflow.indexOf('- name: Create short-lived read-only private repository token'),
     workflow.indexOf('- name: Check out the exact private Developer Tools revision')
   );
-  assert.ok(tokenStep.includes('repositories: Brightdesk-Developer-Tools'));
+  assert.ok(tokenStep.includes('repositories: |'));
+  for (const repository of ['Brightdesk-Developer-Tools', 'Brightdesk-Common-Libs', 'Brightdesk-Fonts']) {
+    assert.ok(tokenStep.includes('            ' + repository), 'missing read-scoped repository: ' + repository);
+  }
   assert.ok(tokenStep.includes('permission-contents: read'));
   assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\s*write|permission-(?:issues|pull-requests):/);
   assert.match(tokenStep, /actions\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
