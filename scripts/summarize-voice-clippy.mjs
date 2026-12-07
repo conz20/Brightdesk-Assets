@@ -10,6 +10,7 @@ export function summarizeCargoJsonOutput(output) {
   const codes = new Set();
   const lineNumbers = new Set();
   const fileLineKeys = new Set();
+  const diagnosticKeys = new Set();
 
   for (const line of String(output).split(/\r?\n/)) {
     if (!line.trim()) continue;
@@ -28,6 +29,12 @@ export function summarizeCargoJsonOutput(output) {
     if (level === 'warning') warningCount += 1;
     else errorCount += 1;
 
+    const value = code?.code;
+    const diagnosticCode =
+      typeof value === 'string' && (/^clippy::[a-z0-9_]+$/.test(value) || /^E[0-9]{4}$/.test(value))
+        ? value
+        : 'unclassified';
+
     for (const span of Array.isArray(record.message.spans) ? record.message.spans : []) {
       if (span.is_primary === true && Number.isInteger(span.line_start) && span.line_start > 0) {
         lineNumbers.add(span.line_start);
@@ -40,14 +47,14 @@ export function summarizeCargoJsonOutput(output) {
           if (suffix) {
             const fileKey = createHash('sha256').update(suffix).digest('hex').slice(0, 12);
             fileLineKeys.add(fileKey + ':' + span.line_start);
+            diagnosticKeys.add(diagnosticCode + ':' + fileKey + ':' + span.line_start);
           }
         }
       }
     }
 
-    const value = code?.code;
-    if (typeof value === 'string' && (/^clippy::[a-z0-9_]+$/.test(value) || /^E[0-9]{4}$/.test(value))) {
-      codes.add(value);
+    if (diagnosticCode !== 'unclassified') {
+      codes.add(diagnosticCode);
     } else {
       unclassifiedCount += 1;
     }
@@ -59,7 +66,8 @@ export function summarizeCargoJsonOutput(output) {
     unclassifiedCount,
     codes: [...codes].sort(),
     lineNumbers: [...lineNumbers].sort((left, right) => left - right),
-    fileLineKeys: [...fileLineKeys].sort()
+    fileLineKeys: [...fileLineKeys].sort(),
+    diagnosticKeys: [...diagnosticKeys].sort()
   };
 }
 
@@ -83,8 +91,8 @@ function main() {
       if (code.startsWith('clippy::')) console.log('Voice Clippy lint: ' + code);
       else console.log('Rust compiler diagnostic: ' + code);
     }
-    if (summary.fileLineKeys.length) {
-      console.log('Voice Clippy file IDs and lines (paths withheld): ' + summary.fileLineKeys.join(', '));
+    if (summary.diagnosticKeys.length) {
+      console.log('Voice Clippy diagnostic IDs (paths withheld): ' + summary.diagnosticKeys.join(', '));
     }
     console.log(
       'Voice Clippy summary: ' +
