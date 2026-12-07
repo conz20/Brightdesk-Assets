@@ -66,12 +66,12 @@ function runCommand(directory, executable, args) {
 
 function classifyPrerequisiteFailure(output) {
   const text = String(output ?? '');
-  if (/Node\\.js .* is required|node-runtime-mismatch/i.test(text)) return 'build-prerequisites-node';
-  if (/rustc --version/i.test(text)) return 'build-prerequisites-rustc';
-  if (/cargo --version/i.test(text)) return 'build-prerequisites-cargo';
-  if (/Rust and Cargo toolchain/i.test(text)) return 'build-prerequisites-rust-version';
-  if (/Cargo\\.lock/i.test(text)) return 'build-prerequisites-cargo-lock';
-  if (/vendor[\\\\/]hunspell|Hunspell/i.test(text)) return 'build-prerequisites-hunspell';
+  if (text.includes('Node.js') || text.includes('node-runtime-mismatch')) return 'build-prerequisites-node';
+  if (text.includes('rustc --version')) return 'build-prerequisites-rustc';
+  if (text.includes('cargo --version')) return 'build-prerequisites-cargo';
+  if (text.includes('Rust and Cargo toolchain')) return 'build-prerequisites-rust-version';
+  if (text.includes('Cargo.lock')) return 'build-prerequisites-cargo-lock';
+  if (text.includes('vendor/hunspell') || text.includes('vendor\\hunspell') || text.includes('Hunspell')) return 'build-prerequisites-hunspell';
   return 'build-prerequisites-unknown';
 }
 
@@ -88,7 +88,7 @@ function runBuildPrerequisites(directory) {
     return {
       status: 1,
       failureStage: classifyPrerequisiteFailure(
-        String(result.stdout ?? '') + '\\n' + String(result.stderr ?? '') + '\\n' + String(result.error?.message ?? '')
+        String(result.stdout ?? '') + '\n' + String(result.stderr ?? '') + '\n' + String(result.error?.message ?? '')
       )
     };
   }
