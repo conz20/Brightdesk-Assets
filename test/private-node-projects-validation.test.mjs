@@ -182,7 +182,13 @@ test('runs Voice Rust validation on the exact PR head with the pinned Rust toolc
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test device_catalog --locked/);
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test device_discovery --locked/);
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test dictation_session --locked/);
-  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test input_config --locked/);
+  assert.match(workflow, /voice-rust-test-runner\\.mjs" input_config/);
+  const runner = readFileSync(
+    new URL('../scripts/voice-rust-test-runner.mjs', import.meta.url),
+    'utf8'
+  );
+  assert.ok(runner.includes("'input_config'"));
+  assert.ok(runner.includes('summarizeCargoTestOutput'));
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test recognition_worker --locked/);
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test resample --locked/);
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test speech_rate --locked/);
