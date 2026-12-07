@@ -76,7 +76,7 @@ function classifyPrerequisiteFailure(output) {
 }
 
 function runBuildPrerequisites(directory) {
-  const result = spawnSync('node', ['scripts/verify-build-prerequisites.js'], {
+  const result = spawnSync(process.execPath, ['scripts/verify-build-prerequisites.js'], {
     cwd: directory,
     encoding: 'utf8',
     shell: false,
