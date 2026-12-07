@@ -203,3 +203,9 @@ test('Voice Rust capture compiler errors are safely classified by diagnostic cod
   assert.ok(workflow.includes("grep -Eo 'error\\[E[0-9]+\\]'"));
   assert.ok(workflow.includes("sed 's/error\\[/Rust compiler diagnostic /; s/\\]//'"));
 });
+
+
+test('Voice Rust diagnostics expose a source line number without exposing private paths or source text', () => {
+  assert.ok(workflow.includes("grep -Eo -- '--> [^:]+:[0-9]+:[0-9]+'"));
+  assert.ok(workflow.includes("sed -E 's/.*:([0-9]+):[0-9]+$/Rust source line \\1/'"));
+});
