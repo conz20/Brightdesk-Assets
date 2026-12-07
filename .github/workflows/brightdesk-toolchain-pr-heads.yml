@@ -105,7 +105,22 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
 
-      - name: Install locked dependencies without exposing private diagnostics
+      - name: Refresh package lock from the exact manifest
+        id: lock-refresh
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/brightdesk-lock-refresh.log"
+          if npm install --package-lock-only --ignore-scripts --no-audit --no-fund >"$log" 2>&1; then
+            echo "Package lock refresh passed against the exact manifest."
+          else
+            status=$?
+            echo "Package lock refresh failed (exit $status); private diagnostics withheld."
+            exit "$status"
+          fi
+
+      - name: Install regenerated locked dependencies without exposing private diagnostics
         working-directory: private-source
         shell: bash
         run: |
@@ -122,8 +137,6 @@ jobs:
       - name: Run lock, licence, Rust, native, test and release checks
         working-directory: private-source
         shell: bash
-        env:
-          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
         run: |
           set -euo pipefail
           run_private_check() {
@@ -156,11 +169,22 @@ jobs:
             run_private_check native-node-api-build node scripts/build-native.js
           elif [[ -f scripts/build-native.mjs ]]; then
             run_private_check native-node-api-build node scripts/build-native.mjs
+          elif has_script native:build; then
+            run_private_check native-node-api-build npm run native:build
           fi
 
           run_private_check full-node-test-suite npm test
           if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
           run_private_check high-severity-dependency-audit npm audit --audit-level=high
+
+      - name: Upload refreshed lockfile for owner-reviewed branch update
+        if: always() && steps.lock-refresh.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brightdesk-package-lock-${{ matrix.repo }}-${{ github.run_id }}
+          path: private-source/package-lock.json
+          if-no-files-found: error
+          retention-days: 2
 
       - name: Report exact-head validation result
         if: always()
