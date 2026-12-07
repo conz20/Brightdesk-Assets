@@ -223,8 +223,8 @@ test('refreshes To Do and Workspace lockfiles from exact read-only PR heads on a
   assert.ok(token.includes('Brightdesk-Workspace'));
   assert.ok(token.includes('permission-contents: read'));
   assert.ok(!token.includes('permission-contents: write'));
-  assert.ok(workflow.includes('d2f9bd3258e153822e7cfc402e35359e389ea0cf'));
-  assert.ok(workflow.includes('9a53a0d062a83077a3f2a86ebb0176b8f304b62f'));
+  assert.ok(workflow.includes('7c8dbff0143f51ee47b81e3294d1ce3984a83ec8'));
+  assert.ok(workflow.includes('589750c1d5a1f07fc5a967c528312314ca940557'));
   assert.ok(workflow.includes('Refresh To Do Node 26 lockfile'));
   assert.ok(workflow.includes('Refresh Workspace Node 26 lockfile'));
   assert.ok(workflow.includes('npm install --package-lock-only --ignore-scripts'));
