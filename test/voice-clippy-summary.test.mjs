@@ -10,7 +10,7 @@ test('reports Clippy codes and counts without source text or private paths', () 
         level: 'error',
         code: { code: 'clippy::needless_borrow' },
         message: 'PRIVATE SOURCE TEXT MUST NOT BE RETURNED',
-        spans: [{ file_name: 'private-voice/src/secret.rs' }]
+        spans: [{ file_name: 'private-voice/src/secret.rs', line_start: 234, is_primary: true }]
       }
     },
     {
@@ -19,7 +19,7 @@ test('reports Clippy codes and counts without source text or private paths', () 
         level: 'warning',
         code: { code: 'clippy::needless_borrow' },
         message: 'another private diagnostic',
-        spans: [{ file_name: 'private-voice/src/other.rs' }]
+        spans: [{ file_name: 'private-voice/src/other.rs', line_start: 281, is_primary: true }]
       }
     },
     {
@@ -28,7 +28,7 @@ test('reports Clippy codes and counts without source text or private paths', () 
         level: 'error',
         code: { code: 'E0382' },
         message: 'private compiler message',
-        spans: [{ file_name: 'private-voice/src/private.rs' }]
+        spans: [{ file_name: 'private-voice/src/private.rs', line_start: 326, is_primary: true }]
       }
     }
   ];
@@ -38,7 +38,8 @@ test('reports Clippy codes and counts without source text or private paths', () 
     warningCount: 1,
     errorCount: 2,
     unclassifiedCount: 0,
-    codes: ['E0382', 'clippy::needless_borrow']
+    codes: ['E0382', 'clippy::needless_borrow'],
+    lineNumbers: [234, 281, 326]
   });
 
   const serialized = JSON.stringify(summary);
@@ -58,7 +59,8 @@ test('ignores non-diagnostic Cargo records and malformed lines', () => {
     warningCount: 0,
     errorCount: 0,
     unclassifiedCount: 0,
-    codes: []
+    codes: [],
+    lineNumbers: []
   });
 });
 
@@ -73,6 +75,7 @@ test('counts diagnostics separately while de-duplicating their identifiers', () 
     warningCount: 1,
     errorCount: 2,
     unclassifiedCount: 1,
-    codes: ['clippy::needless_return']
+    codes: ['clippy::needless_return'],
+    lineNumbers: []
   });
 });
