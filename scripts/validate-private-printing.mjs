@@ -174,6 +174,23 @@ export function createPrivatePrintingValidator({
     }
 
     const completed = [];
+    if (platform === 'darwin') {
+      const swiftVersion = readToolVersion('swift');
+      if (majorMinorPatch(swiftVersion) !== SWIFT_VERSION) {
+        throw new Error('printing:swift-runtime-mismatch');
+      }
+    } else if (platform === 'win32') {
+      const powershellVersion = readToolVersion('powershell');
+      if (majorMinorPatch(powershellVersion) !== POWERSHELL_VERSION) {
+        throw new Error('printing:powershell-runtime-mismatch');
+      }
+      if (!compilerAvailable()) {
+        throw new Error('printing:windows-compiler-missing');
+      }
+    } else if (platform !== 'linux') {
+      throw new Error('printing:unsupported-validation-platform');
+    }
+
     if (run(rootDirectory, process.execPath, ['--test'], 'node-test-suite') !== 0) {
       throw new Error('printing:node-test-suite-failed');
     }
@@ -194,7 +211,6 @@ export function createPrivatePrintingValidator({
       }
       completed.push('windows-native-build');
     }
-
     return completed;
   };
 }
