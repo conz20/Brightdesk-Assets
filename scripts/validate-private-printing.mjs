@@ -71,11 +71,27 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
     return 'windows-sdk-libraries-missing';
   }
   if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
-    const compilerError = /\b(?:fatal )?error (C\d{4})\b/i.exec(output);
-    const diagnosticLine = /(?:^|[\r\n])[^\r\n]*\((\d+)(?:,\d+)?\):\s*(?:fatal )?error C\d{4}\b/i.exec(output);
-    const lineSuffix = diagnosticLine ? '-line-' + diagnosticLine[1] : '';
+    const diagnostic = /(?:^|[\r\n])[^\r\n]*[\\/ ]?([^\\/\r\n]+)\((\d+)(?:,\d+)?\):\s*(?:fatal )?error (C\d{4})\b[^\r\n]*/i.exec(output);
+    const compilerError = diagnostic?.[3]
+      ?? /\b(?:fatal )?error (C\d{4})\b/i.exec(output)?.[1];
+    const fileName = diagnostic?.[1]?.toLowerCase() ?? '';
+    const lineSuffix = diagnostic ? '-line-' + diagnostic[2] : '';
+
+    if (compilerError?.toUpperCase() === 'C2338' && fileName === 'base.h'
+        && /weak ref(?:erence)? support|weak refs? (?:are )?not supported/i.test(output)) {
+      return 'windows-cpp-weak-ref-disabled-C2338' + lineSuffix;
+    }
+    if (compilerError?.toUpperCase() === 'C2338' && fileName === 'ipp-printer-discovery.cpp') {
+      return 'windows-cpp-source-error-C2338' + lineSuffix;
+    }
+    if (compilerError?.toUpperCase() === 'C2338' && fileName === 'windows.foundation.h') {
+      return 'windows-cpp-winrt-header-error-C2338' + lineSuffix;
+    }
+    if (compilerError?.toUpperCase() === 'C2338' && fileName.endsWith('.h')) {
+      return 'windows-cpp-header-error-C2338' + lineSuffix;
+    }
     return compilerError
-      ? 'windows-cpp-error-' + compilerError[1].toUpperCase() + lineSuffix
+      ? 'windows-cpp-error-' + compilerError.toUpperCase() + lineSuffix
       : 'windows-cpp-compile-failed';
   }
   if (/\berror LNK\d{4}\b/i.test(output)) {
