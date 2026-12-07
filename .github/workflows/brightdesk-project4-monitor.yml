@@ -1,4 +1,5 @@
 name: Brightdesk Project 4 daily monitor
+# The current private validation pin includes a regression test for merged PR Status.
 
 on:
   # Owner-only validation on this branch; no pull_request trigger is enabled.
