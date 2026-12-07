@@ -227,4 +227,9 @@ Brightdesk-AI PR #39 now includes the latest main-branch Project #4 lifecycle sa
 
 ### 7 December 2026 — toolchain PR exact-head validation expansion
 
-The existing read-only GitHub-hosted validation branch now checks out Brightdesk Type Preview PR #11 at exact head `e008e865ef33099105290ba72d9cecb16fe8727e`. It uses Node.js 26.14.0, has no declared third-party Node dependencies, and runs the full JavaScript contract and test command. It conditionally builds and tests the Linux Fontconfig collector only when the hosted image supplies `libfontconfig.so.1`. Release Tools PR #10 could not be checked out: the current short-lived App token returned HTTP 404 (Repository not found) despite the repo being named in the token request. No setting or permission was changed and no retry is planned until the owner confirms the App installation selection. This branch remains read-only and receives no Project #4 board token.
+The previous hosted checkout attempt for Release Tools PR #10 and Type Preview PR #11 returned HTTP 404 because the short-lived validation token's explicit repository list contained only Brightdesk-AI and Brightdesk-Developer-Tools. This was a workflow allow-list omission, not evidence that the GitHub App installation lacks either repository. The current validation branch now explicitly includes both repositories in its Contents: read-only token request, without adding any permission scope. The next exact-head run will verify checkout and source tests. No Project #4 board token or board access is included.
+
+
+### 7 December 2026 — exact-read token repository-list correction
+
+The public validation token now explicitly scopes Contents: read to Brightdesk-AI, Brightdesk-Developer-Tools, Brightdesk-Release-Tools and Brightdesk-Type-Preview. It receives no Issues, Pull requests, Project or write permissions. The two new checkouts are pinned to the current PR #10 and PR #11 heads, and tests run only on the public GitHub-hosted validator. No Project #4 token is exposed to branch validation.

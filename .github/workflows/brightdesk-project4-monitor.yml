@@ -41,6 +41,8 @@ jobs:
           repositories: |
             Brightdesk-AI
             Brightdesk-Developer-Tools
+            Brightdesk-Release-Tools
+            Brightdesk-Type-Preview
           permission-contents: read
 
       - name: Create short-lived portfolio read token for main monitoring
@@ -73,6 +75,7 @@ jobs:
             Brightdesk-Developer-Tools
             Brightdesk-Extensions
             Brightdesk-Wiki
+            Brightdesk-Release-Tools
             Brightdesk-Services
             Brightdesk-Type-Preview
             Brightdesk-Assets
@@ -126,6 +129,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Check out Release Tools PR #10
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Release-Tools
+          ref: 39e64f9f9c104b7a788240adb01f7d315f137c12
+          token: ${{ steps.validation-token.outputs.token }}
+          path: release-tools-pr10
+          persist-credentials: false
+
       - name: Check out Type Preview PR #11
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,13 +161,16 @@ jobs:
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
+          release_tools_sha="$(git -C release-tools-pr10 rev-parse HEAD)"
           type_preview_sha="$(git -C type-preview-pr11 rev-parse HEAD)"
+          expected_release_tools_sha="39e64f9f9c104b7a788240adb01f7d315f137c12"
           expected_type_preview_sha="e008e865ef33099105290ba72d9cecb16fe8727e"
+          [[ "$release_tools_sha" == "$expected_release_tools_sha" ]] || { printf '%s\\n' 'Release Tools PR #10 checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$type_preview_sha" == "$expected_type_preview_sha" ]] || { printf '%s\\n' 'Type Preview PR #11 checkout did not match the reviewed exact revision.'; exit 1; }
-          for sha in "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$type_preview_sha"; do
+          for sha in "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$release_tools_sha" "$type_preview_sha"; do
             [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
           done
-          printf 'Private validation revisions: AI=%s; AI PR #39 Rust=%s; Developer Tools PR #18=%s; PR #19=%s; Type Preview PR #11=%s.\\n' "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$type_preview_sha"
+          printf 'Private validation revisions: AI=%s; AI PR #39 Rust=%s; Developer Tools PR #18=%s; PR #19=%s; Release Tools PR #10=%s; Type Preview PR #11=%s.\\n' "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$release_tools_sha" "$type_preview_sha"
       - name: Verify private Brightdesk-AI README freshness
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
@@ -354,6 +370,40 @@ jobs:
             printf 'Brightdesk-AI PR #39 native-required Node tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
           else
             printf 'Brightdesk-AI PR #39 native-required Node tests failed. Private test names and diagnostics withheld.\\n'
+            exit 1
+          fi
+
+      - name: Set up Release Tools PR #10 Node.js 26.14.0
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Run Release Tools PR #10 exact-head checks
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: release-tools-pr10
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\\n' 'Release Tools PR #10 Node.js runtime mismatch.'; exit 1; }
+          if node --input-type=module -e 'import { readFileSync } from "node:fs"; const p = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(p.dependencies ?? {}).length || Object.keys(p.devDependencies ?? {}).length || Object.keys(p.optionalDependencies ?? {}).length) process.exit(1);'; then
+            printf '%s\\n' 'Release Tools PR #10 has no third-party package dependencies; install safely skipped.'
+          else
+            printf '%s\\n' 'Release Tools PR #10 declares dependencies without a reviewed install path; refusing implicit installation.'
+            exit 1
+          fi
+          for source in scripts/release-audit-core.mjs scripts/release-audit.mjs; do
+            node --check "$source" >/dev/null 2>&1 || { printf '%s\\n' 'Release Tools PR #10 syntax check failed.'; exit 1; }
+          done
+          node -e 'JSON.parse(require("node:fs").readFileSync("schemas/release-manifest.schema.json", "utf8"))' >/dev/null 2>&1 || { printf '%s\\n' 'Release Tools PR #10 manifest schema JSON validation failed.'; exit 1; }
+          tap_log="$RUNNER_TEMP/release-tools-pr10.tap"
+          if npm test -- --test-reporter=tap > "$tap_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$tap_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$tap_log" | tail -n 1)"
+            printf 'Release Tools PR #10 Node tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            printf '%s\\n' 'Release Tools PR #10 tests failed. Private diagnostics withheld.'
             exit 1
           fi
 
