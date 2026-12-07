@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { ARCHIVE_COMMANDS, createPrivateArchivesValidator } from '../scripts/validate-private-archives.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import { ARCHIVE_COMMANDS, createArchivesCommonJsTestScope, createPrivateArchivesValidator } from '../scripts/validate-private-archives.mjs';
 
 const SHA = '6e719bd20cb0736ff0a535e386da0a0335d3d22c';
 
@@ -87,4 +89,17 @@ test('does not invoke mirror or restore operations during validation', () => {
   });
   assert.equal(ARCHIVE_COMMANDS.some(item => item.executable === 'bash' && item.args[0] !== '-n'), false);
   assert.equal(ARCHIVE_COMMANDS.some(item => item.args.some(arg => /workflow_dispatch|restore|prepare-restore/i.test(arg))), false);
+});
+
+test('isolates Archives CommonJS tests from the parent Assets module package scope', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-archive-test-scope-'));
+  try {
+    const cleanup = createArchivesCommonJsTestScope(temporaryRoot);
+    const manifestPath = path.join(temporaryRoot, 'package.json');
+    assert.deepEqual(JSON.parse(fs.readFileSync(manifestPath, 'utf8')), { type: 'commonjs' });
+    cleanup();
+    assert.equal(fs.existsSync(manifestPath), false);
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
 });
