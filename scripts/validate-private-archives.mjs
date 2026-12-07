@@ -62,9 +62,9 @@ function runCommand(directory, executable, args) {
   if (result.error || result.status !== 0) {
     if (captureTests) {
       const output = String(result.stdout ?? '') + String(result.stderr ?? '');
-      const tests = output.match(/(?:ℹ tests |# tests )(\\d+)/)?.[1] ?? 'unknown';
-      const failed = output.match(/(?:ℹ fail |# fail )(\\d+)/)?.[1]
-        ?? String((output.match(/^not ok \\d+/gm) ?? []).length);
+      const tests = output.match(/(?:ℹ tests |# tests )(\d+)/)?.[1] ?? 'unknown';
+      const failed = output.match(/(?:ℹ fail |# fail )(\d+)/)?.[1]
+        ?? String((output.match(/^not ok \d+/gm) ?? []).length);
       const errorCode = String(result.error?.code ?? 'none').replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
       const signal = String(result.signal ?? 'none').replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
       process.stdout.write('Private Archives JavaScript test summary: ' + tests
