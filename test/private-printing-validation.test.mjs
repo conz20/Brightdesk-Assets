@@ -140,6 +140,7 @@ test('fails closed when package scripts drift from the pinned PowerShell helper'
     engines: { node: '26.14.0' },
     scripts: {
       test: 'node --test',
+      'build:macos-discovery': 'bash tools/build-macos-printer-discovery.sh',
       'build:windows-discovery': 'powershell.exe -File tools/build-windows-printer-discovery.ps1'
     }
   }));
