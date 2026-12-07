@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +9,7 @@ export function summarizeCargoJsonOutput(output) {
   let unclassifiedCount = 0;
   const codes = new Set();
   const lineNumbers = new Set();
+  const fileLineKeys = new Set();
 
   for (const line of String(output).split(/\r?\n/)) {
     if (!line.trim()) continue;
@@ -29,6 +31,17 @@ export function summarizeCargoJsonOutput(output) {
     for (const span of Array.isArray(record.message.spans) ? record.message.spans : []) {
       if (span.is_primary === true && Number.isInteger(span.line_start) && span.line_start > 0) {
         lineNumbers.add(span.line_start);
+        if (typeof span.file_name === 'string' && span.file_name.trim()) {
+          const suffix = span.file_name.replace(/\\\\/g, '/')
+            .split('/')
+            .filter(Boolean)
+            .slice(-4)
+            .join('/');
+          if (suffix) {
+            const fileKey = createHash('sha256').update(suffix).digest('hex').slice(0, 12);
+            fileLineKeys.add(fileKey + ':' + span.line_start);
+          }
+        }
       }
     }
 
@@ -45,7 +58,8 @@ export function summarizeCargoJsonOutput(output) {
     errorCount,
     unclassifiedCount,
     codes: [...codes].sort(),
-    lineNumbers: [...lineNumbers].sort((left, right) => left - right)
+    lineNumbers: [...lineNumbers].sort((left, right) => left - right),
+    fileLineKeys: [...fileLineKeys].sort()
   };
 }
 
@@ -69,8 +83,8 @@ function main() {
       if (code.startsWith('clippy::')) console.log('Voice Clippy lint: ' + code);
       else console.log('Rust compiler diagnostic: ' + code);
     }
-    if (summary.lineNumbers.length) {
-      console.log('Voice Clippy source lines (paths withheld): ' + summary.lineNumbers.join(', '));
+    if (summary.fileLineKeys.length) {
+      console.log('Voice Clippy file IDs and lines (paths withheld): ' + summary.fileLineKeys.join(', '));
     }
     console.log(
       'Voice Clippy summary: ' +

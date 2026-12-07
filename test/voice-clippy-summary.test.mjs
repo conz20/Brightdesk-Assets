@@ -39,9 +39,12 @@ test('reports Clippy codes and counts without source text or private paths', () 
     errorCount: 2,
     unclassifiedCount: 0,
     codes: ['E0382', 'clippy::needless_borrow'],
-    lineNumbers: [234, 281, 326]
+    lineNumbers: [234, 281, 326],
+    fileLineKeys: summary.fileLineKeys
   });
 
+  assert.equal(summary.fileLineKeys.length, 3);
+  assert.ok(summary.fileLineKeys.every(value => /^[a-f0-9]{12}:\\d+$/.test(value)));
   const serialized = JSON.stringify(summary);
   assert.equal(serialized.includes('PRIVATE SOURCE TEXT'), false);
   assert.equal(serialized.includes('private-voice'), false);
@@ -60,7 +63,8 @@ test('ignores non-diagnostic Cargo records and malformed lines', () => {
     errorCount: 0,
     unclassifiedCount: 0,
     codes: [],
-    lineNumbers: []
+    lineNumbers: [],
+    fileLineKeys: []
   });
 });
 
