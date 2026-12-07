@@ -138,6 +138,7 @@ jobs:
           fi
 
       - name: Run lock, licence, Rust, native, test and release checks
+        id: exact-checks
         working-directory: private-source
         shell: bash
         run: |
@@ -176,12 +177,59 @@ jobs:
             run_private_check native-node-api-build npm run native:build
           fi
 
-          run_private_check full-node-test-suite npm test
+          test_log="$RUNNER_TEMP/brightdesk-node-tests.tap"
+          if npm test -- --test-reporter=tap >"$test_log" 2>&1; then
+            echo "full-node-test-suite passed."
+          else
+            echo "Full Node test suite failed with the installed lockfile; checking one manifest-consistent lock retry."
+            if [[ "${{ steps.lock-refresh.outputs.refreshed }}" != "true" ]]; then
+              refresh_log="$RUNNER_TEMP/brightdesk-test-lock-refresh.log"
+              if npm install --package-lock-only --ignore-scripts --no-audit --no-fund >"$refresh_log" 2>&1; then
+                echo "Package lock refreshed after test-only failure."
+                echo "refreshed=true" >> "$GITHUB_OUTPUT"
+              else
+                status=$?
+                echo "Test-only lock refresh failed (exit $status); private diagnostics withheld."
+                exit "$status"
+              fi
+              install_log="$RUNNER_TEMP/brightdesk-test-lock-ci.log"
+              if npm ci --no-audit --no-fund >"$install_log" 2>&1; then
+                echo "Refreshed lockfile installation passed."
+              else
+                status=$?
+                echo "Refreshed lockfile installation failed (exit $status); private diagnostics withheld."
+                exit "$status"
+              fi
+              if has_script lock:verify; then run_private_check refreshed-lock-verify npm run lock:verify; fi
+            fi
+
+            retry_log="$RUNNER_TEMP/brightdesk-node-tests-retry.tap"
+            if npm test -- --test-reporter=tap >"$retry_log" 2>&1; then
+              echo "full-node-test-suite passed after manifest-consistent lock refresh."
+            else
+              status=$?
+              node --input-type=module - "$retry_log" <<'NODE'
+          import fs from 'node:fs';
+          const log = fs.readFileSync(process.argv[2], 'utf8');
+          const failed = [...log.matchAll(/^not ok \d+ - (.+)$/gm)]
+            .map(match => match[1].replace(/[\u001b\u009b][[()#;?]*[0-9A-Za-z;]*[0-9A-Za-z]/g, '').trim())
+            .filter(Boolean);
+          const files = [...log.matchAll(/(?:file:\/\/\/)?[^\s'"]*\/((?:tests?|src)\/[^\s'"]+?\.(?:test|spec)\.[cm]?[jt]s)(?::\d+(?::\d+)?)?/g)]
+            .map(match => match[1]);
+          console.log('Node test failure summary (private diagnostics withheld).');
+          console.log('Failed test cases: ' + failed.length);
+          for (const name of failed.slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
+          for (const path of [...new Set(files)].slice(0, 20)) console.log('Test file: ' + path.slice(0, 160));
+          NODE
+              echo "full-node-test-suite failed after exact manifest lock refresh (exit $status)."
+              exit "$status"
+            fi
+          fi
           if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
           run_private_check high-severity-dependency-audit npm audit --audit-level=high
 
       - name: Upload only regenerated lockfiles for owner-reviewed branch update
-        if: always() && steps.lock-refresh.outputs.refreshed == 'true'
+        if: always() && (steps.lock-refresh.outputs.refreshed == 'true' || steps.exact-checks.outputs.refreshed == 'true')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: brightdesk-package-lock-${{ matrix.repo }}-${{ github.run_id }}
