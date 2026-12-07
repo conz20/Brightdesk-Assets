@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { ARCHIVE_COMMANDS, createArchivesCommonJsTestScope, createPrivateArchivesValidator } from '../scripts/validate-private-archives.mjs';
 
-const SHA = '64c4ad75a329baff15c763597040958c32280a3a';
+const SHA = 'aa8f5c35a6dd7843a988e66c2763013fc9ae0a19';
 test('public validation workflow and private checkout validator use the same current Archives PR head', () => {
   const validator = fs.readFileSync(new URL('../scripts/validate-private-archives.mjs', import.meta.url), 'utf8');
   const workflow = fs.readFileSync(new URL('../.github/workflows/archives-pr41-validation.yml', import.meta.url), 'utf8');
