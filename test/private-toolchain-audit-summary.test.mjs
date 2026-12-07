@@ -90,7 +90,9 @@ test('shows only allowlisted warning categories for unavailable repositories', (
   };
   const output = summarizeAudit(report, 1);
   assert.match(output, /Availability categories: http-404/);
-  assert.doesNotMatch(output, /private\\/path|package\\.json|raw token-like diagnostic/);
+  assert.equal(output.includes('/private/path'), false);
+  assert.equal(output.includes('package.json'), false);
+  assert.equal(output.includes('raw token-like diagnostic'), false);
 });
 
 test('rejects a duplicated or missing repository', () => {
