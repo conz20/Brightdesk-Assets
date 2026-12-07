@@ -57,6 +57,8 @@ jobs:
             Brightdesk-Type-Preview
             Brightdesk-Archives
             Brightdesk-Engine
+            Brightdesk-To-Do
+            Brightdesk-Workspace
           permission-contents: read
 
       # Refreshed 7 December 2026 to pin the current exact PR #19 head.
@@ -188,6 +190,26 @@ jobs:
           ref: 8dcb5584ffc83dce14c1f5e471e45a70d08acf7c
           token: ${{ steps.private-read.outputs.token }}
           path: private-voice
+          persist-credentials: false
+
+      - name: Check out exact private To Do PR #37
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-To-Do
+          ref: 0157d1f928ad37fdd2aa61a1c9591409301c4072
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-todo
+          persist-credentials: false
+
+      - name: Check out exact private Workspace PR #35
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Workspace
+          ref: e83409b892bf2abaf71a68ac8b4be740ca7dab6f
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-workspace
           persist-credentials: false
 
       - name: Set up Python from the private repository pin
@@ -329,6 +351,121 @@ jobs:
         working-directory: private-voice
         shell: bash
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >/dev/null 2>&1
+
+      - name: Verify exact To Do PR #37 revision
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: test "$(git rev-parse HEAD)" = "0157d1f928ad37fdd2aa61a1c9591409301c4072"
+
+      - name: Refresh To Do Node 26 lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify To Do lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm run lock:verify >/dev/null 2>&1
+
+      - name: Install To Do locked dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm ci --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify To Do licences and toolchain
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v26.14.0"
+          npm run verify:licenses >/dev/null 2>&1
+          test "$(rustc --version | awk '{print $2}')" = "1.100.1"
+
+      - name: Run To Do Rust checks and native build
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm run rust:check >/dev/null 2>&1
+
+      - name: Run To Do tests with native engine required
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test >/dev/null 2>&1
+
+      - name: Generate To Do release preflight report
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm run release:preflight >/dev/null 2>&1
+
+      - name: Audit To Do dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm audit --audit-level=high >/dev/null 2>&1
+
+      - name: Verify exact Workspace PR #35 revision
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: test "$(git rev-parse HEAD)" = "e83409b892bf2abaf71a68ac8b4be740ca7dab6f"
+
+      - name: Refresh Workspace Node 26 lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify Workspace lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm run lock:verify >/dev/null 2>&1
+
+      - name: Install Workspace locked dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm ci --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify Workspace licences and toolchain
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v26.14.0"
+          npm run verify:licenses >/dev/null 2>&1
+          test "$(rustc --version | awk '{print $2}')" = "1.100.1"
+
+      - name: Run Workspace Rust checks and native build
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm run rust:check >/dev/null 2>&1
+
+      - name: Run Workspace tests with native engine required
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test >/dev/null 2>&1
+
+      - name: Generate Workspace release preflight report
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm run release:preflight >/dev/null 2>&1
+
+      - name: Audit Workspace dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm audit --audit-level=high >/dev/null 2>&1
+
+      - name: Upload verified To Do and Workspace lockfiles and reports
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: brightdesk-to-do-workspace-lockfiles-${{ github.run_id }}
+          path: |
+            private-todo/package-lock.json
+            private-todo/reports/release/latest.json
+            private-todo/reports/release/latest.md
+            private-workspace/package-lock.json
+            private-workspace/reports/release/latest.json
+            private-workspace/reports/release/latest.md
+          if-no-files-found: error
+          retention-days: 2
 
       - name: Validate private Printing PR #6 Node tests on Linux
         if: matrix.os == 'ubuntu-latest'
