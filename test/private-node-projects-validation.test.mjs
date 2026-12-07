@@ -33,7 +33,7 @@ test('validates exact private Node project revisions with their reviewed quality
   });
 
   assert.deepEqual(validator(), [
-    'common-libs', 'common-actions', 'notes', 'fonts', 'release-tools', 'localization', 'type-preview', 'voice'
+    'common-libs', 'common-actions', 'fonts', 'release-tools', 'localization', 'notes', 'type-preview', 'voice'
   ]);
   const actual = calls.map(call => [
     checkoutName(call.directory), call.command, call.args
