@@ -107,33 +107,34 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
 
-      - name: Refresh package lock from the exact manifest
+      - name: Install committed lockfile; refresh only when npm ci fails
         id: lock-refresh
         working-directory: private-source
         shell: bash
         run: |
           set -euo pipefail
-          log="$RUNNER_TEMP/brightdesk-lock-refresh.log"
-          if npm install --package-lock-only --ignore-scripts --no-audit --no-fund >"$log" 2>&1; then
-            echo "Package lock refresh passed against the exact manifest."
+          install_log="$RUNNER_TEMP/brightdesk-npm-ci.log"
+          if npm ci --no-audit --no-fund >"$install_log" 2>&1; then
+            echo "Committed lockfile install passed; existing dependency resolutions preserved."
+            echo "refreshed=false" >> "$GITHUB_OUTPUT"
           else
-            status=$?
-            echo "Package lock refresh failed (exit $status); private diagnostics withheld."
-            exit "$status"
-          fi
-
-      - name: Install regenerated locked dependencies without exposing private diagnostics
-        working-directory: private-source
-        shell: bash
-        run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/brightdesk-npm-ci.log"
-          if npm ci --no-audit --no-fund >"$log" 2>&1; then
-            echo "Locked dependency installation passed."
-          else
-            status=$?
-            echo "Locked dependency installation failed (exit $status); private diagnostics withheld."
-            exit "$status"
+            echo "Committed lockfile install failed; trying a manifest-only lock refresh."
+            refresh_log="$RUNNER_TEMP/brightdesk-lock-refresh.log"
+            if npm install --package-lock-only --ignore-scripts --no-audit --no-fund >"$refresh_log" 2>&1; then
+              echo "Package lock refreshed from the exact manifest."
+              echo "refreshed=true" >> "$GITHUB_OUTPUT"
+            else
+              status=$?
+              echo "Package lock refresh failed (exit $status); private diagnostics withheld."
+              exit "$status"
+            fi
+            if npm ci --no-audit --no-fund >"$install_log" 2>&1; then
+              echo "Regenerated lockfile install passed."
+            else
+              status=$?
+              echo "Regenerated lockfile install failed (exit $status); private diagnostics withheld."
+              exit "$status"
+            fi
           fi
 
       - name: Run lock, licence, Rust, native, test and release checks
@@ -179,8 +180,8 @@ jobs:
           if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
           run_private_check high-severity-dependency-audit npm audit --audit-level=high
 
-      - name: Upload refreshed lockfile for owner-reviewed branch update
-        if: always() && steps.lock-refresh.outcome == 'success'
+      - name: Upload only regenerated lockfiles for owner-reviewed branch update
+        if: always() && steps.lock-refresh.outputs.refreshed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: brightdesk-package-lock-${{ matrix.repo }}-${{ github.run_id }}
