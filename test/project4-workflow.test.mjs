@@ -45,7 +45,7 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
 test('daily Project #4 schedule is read-only while manual dispatch defaults to dry-run', () => {
   assert.match(workflow, /default:\s*false/);
   assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
-  assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']0 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
+  assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']7 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
   assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /github\.event_name == 'schedule'/);
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event_name == 'workflow_dispatch' && inputs\.apply == true/);
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event\.comment\.body == '\/project4 apply'/);
@@ -359,7 +359,7 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
 });
 
 test('daily Project #4 schedule stays read-only and manual dispatch remains opt-in', () => {
-  assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']0 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
+  assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']7 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
   assert.ok(workflow.includes("github.event_name == 'schedule'"));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
