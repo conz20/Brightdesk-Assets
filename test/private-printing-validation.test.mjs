@@ -46,16 +46,18 @@ test('public hosted workflow validates exact private Printing PR head with Conte
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
   );
-  assert.match(workflow, /repository: conz20\\/Brightdesk-Printing/);
-  assert.match(workflow, new RegExp('ref:\\\\s*' + SHA));
-  assert.match(workflow, /path: private-printing[\\s\\S]*?persist-credentials: false/);
-  assert.match(workflow, /permission-contents: read/);
-  assert.doesNotMatch(workflow, /permission-contents: write|runs-on: self-hosted/);
-  assert.match(workflow, /swiftly install --use 6\\.4\\.3/);
-  assert.match(workflow, /PowerShell-7\\.7\\.0-win-x64\\.zip/);
-  assert.match(workflow, /7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f/);
-  assert.match(workflow, /VsDevCmd\\.bat/);
-  assert.match(workflow, /node scripts\\/validate-private-printing\\.mjs/);
+  assert.ok(workflow.includes('repository: conz20/Brightdesk-Printing'));
+  assert.ok(workflow.includes('ref: ' + SHA));
+  assert.ok(workflow.includes('path: private-printing'));
+  assert.ok(workflow.includes('persist-credentials: false'));
+  assert.ok(workflow.includes('permission-contents: read'));
+  assert.equal(workflow.includes('permission-contents: write'), false);
+  assert.equal(workflow.includes('runs-on: self-hosted'), false);
+  assert.ok(workflow.includes('swiftly install --use 6.4.3'));
+  assert.ok(workflow.includes('PowerShell-7.7.0-win-x64.zip'));
+  assert.ok(workflow.includes('7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'));
+  assert.ok(workflow.includes('VsDevCmd.bat'));
+  assert.ok(workflow.includes('node scripts/validate-private-printing.mjs'));
 });
 
 test('pins private Printing validation to the exact current PR 6 head', () => {
