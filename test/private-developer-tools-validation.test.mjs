@@ -59,7 +59,7 @@ test('private checkout is pinned to the reviewed SHA and does not persist creden
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 2);
+  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 4);
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });
