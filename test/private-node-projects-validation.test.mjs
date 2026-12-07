@@ -194,7 +194,14 @@ test('runs Voice Rust validation on the exact PR head with the pinned Rust toolc
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test speech_rate --locked/);
   assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test spsc_buffer --locked/);
   assert.match(workflow, /cargo test -p brightdesk-voice-core --all-features --test noop_recognizer --locked/);
-  assert.match(workflow, /cargo clippy --workspace --all-targets --all-features --locked -- -D warnings/);
+  assert.match(workflow, /cargo clippy --workspace --all-targets --all-features --locked --message-format=json -- -D warnings/);
+  assert.ok(workflow.includes('summarize-voice-clippy.mjs'));
+  const clippyReporter = readFileSync(
+    new URL('../scripts/summarize-voice-clippy.mjs', import.meta.url),
+    'utf8'
+  );
+  assert.ok(clippyReporter.includes('summarizeCargoJsonOutput'));
+  assert.ok(clippyReporter.includes('Private paths and source text withheld.'));
 });
 
 test('formats only safe private project and stage identifiers', () => {
