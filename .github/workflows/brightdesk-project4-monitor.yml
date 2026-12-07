@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - automation/project4-public-runner
+      - automation/project4-active-link-validation-2026-12-07
   # Daily scheduling is intentionally withheld until the first protected-main dry-run is reviewed.
   workflow_dispatch:
     inputs:
@@ -20,10 +21,91 @@ permissions:
 concurrency:
   # New validation pushes supersede older validation runs. Protected main-branch
   # schedule/manual monitoring is isolated and is never canceled by a push.
-  group: brightdesk-project4-${{ github.ref == 'refs/heads/automation/project4-public-runner' && 'validation' || 'protected-monitor' }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: brightdesk-project4-${{ (github.ref == 'refs/heads/automation/project4-public-runner' || github.ref == 'refs/heads/automation/project4-active-link-validation-2026-12-07') && 'validation' || 'protected-monitor' }}
+  cancel-in-progress: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/automation/project4-public-runner' || github.ref == 'refs/heads/automation/project4-active-link-validation-2026-12-07') }}
 
 jobs:
+  validate-project4-active-link-fix:
+    name: Validate Project #4 active pull-request matching
+    if: github.ref == 'refs/heads/automation/project4-active-link-validation-2026-12-07' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived read-only Brightdesk-AI token
+        id: project4-fix-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-AI
+          permission-contents: read
+
+      - name: Check out the exact Project #4 active-link fix
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 5307a9736f73ab2e1cb7577ab580c87403a23cc3
+          token: ${{ steps.project4-fix-token.outputs.token }}
+          path: brightdesk-ai-project4-fix
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify exact source revision and README update
+        working-directory: brightdesk-ai-project4-fix
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="5307a9736f73ab2e1cb7577ab580c87403a23cc3"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf 'Project #4 active-link checkout did not match the expected exact revision.\\n'; exit 1; }
+          grep -q "prefer active pull requests when matching branch cards" README.md || { printf 'Project #4 active-link README update is missing.\\n'; exit 1; }
+          printf 'Project #4 active-link exact source and README verified.\\n'
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Check monitor and focused-test syntax
+        working-directory: brightdesk-ai-project4-fix
+        run: node --check scripts/project-board-monitor.mjs && node --check test/project-board-monitor.test.mjs
+
+      - name: Run focused Project #4 monitor tests
+        working-directory: brightdesk-ai-project4-fix
+        shell: bash
+        run: |
+          output="$RUNNER_TEMP/project4-active-link-focused.tap"
+          if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            printf 'Project #4 active-link focused tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            cases="$(grep -Eo '^not ok [0-9]+' "$output" | awk '{print $3}' | paste -sd, - || true)"
+            lines="$(grep -Eo 'project-board-monitor[.]test[.]mjs:[0-9]+:[0-9]+' "$output" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Project #4 active-link focused tests failed: %s; test case ordinal(s): %s; assertion line(s): %s. Private diagnostics withheld.\\n' "${failed:-unknown}" "${cases:-unknown}" "${lines:-unknown}"
+            exit 1
+          fi
+
+      - name: Run full Brightdesk-AI Node.js test suite
+        working-directory: brightdesk-ai-project4-fix
+        shell: bash
+        run: |
+          output="$RUNNER_TEMP/project4-active-link-full.tap"
+          if node --test --test-reporter=tap > "$output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            printf 'Brightdesk-AI full Node.js tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            cases="$(grep -Eo '^not ok [0-9]+' "$output" | awk '{print $3}' | paste -sd, - || true)"
+            printf 'Brightdesk-AI full Node.js tests failed: %s; test case ordinal(s): %s. Private diagnostics withheld.\\n' "${failed:-unknown}" "${cases:-unknown}"
+            exit 1
+          fi
+
   monitor:
     name: Validate or reconcile the existing Project #4 board
     if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
