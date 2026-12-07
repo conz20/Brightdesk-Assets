@@ -23,8 +23,8 @@ const HUNSPELL_SOURCES = Object.freeze([
 ]);
 
 export const ENGINE_COMMANDS = Object.freeze([
-  Object.freeze({ stage: 'native-addon-platform-tests', executable: 'node', args: ['--test', 'tests/native-addon-platform.test.js'] }),
-  Object.freeze({ stage: 'cross-platform-workflow-policy-tests', executable: 'node', args: ['--test', 'tests/cross-platform-workflow.test.js'] }),
+  Object.freeze({ stage: 'native-addon-platform-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/native-addon-platform.test.js'] }),
+  Object.freeze({ stage: 'cross-platform-workflow-policy-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/cross-platform-workflow.test.js'] }),
   Object.freeze({ stage: 'rust-format-check', executable: 'cargo', args: ['fmt', '--all', '--', '--check'] }),
   Object.freeze({ stage: 'rust-workspace-tests', executable: 'cargo', args: ['test', '--workspace', '--locked'] }),
   Object.freeze({ stage: 'rust-clippy', executable: 'cargo', args: ['clippy', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings'] }),
@@ -87,6 +87,24 @@ function runCommand(directory, executable, args, stage = 'command') {
   if (result.signal) {
     const signal = String(result.signal).toLowerCase().replace(/[^a-z0-9-]/g, '');
     return { status: 1, failureStage: (stage + '-process-' + (signal || 'terminated')).replace(/[^a-z0-9-]/g, '-') };
+  }
+  const diagnostics = [
+    result.stdout,
+    result.stderr,
+    ...(Array.isArray(result.output) ? result.output : [])
+  ].filter(Boolean).map(String).join('\\n');
+  const failedCase = /not ok\\s+(\\d+)\\b/i.exec(diagnostics);
+  if (failedCase && stage.endsWith('-tests')) {
+    return { status: 1, failureStage: stage + '-case-' + failedCase[1] + '-failed' };
+  }
+  if (/ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package/i.test(diagnostics)) {
+    return { status: 1, failureStage: stage + '-module-missing' };
+  }
+  if (/require is not defined|ERR_REQUIRE_ESM/i.test(diagnostics)) {
+    return { status: 1, failureStage: stage + '-module-scope' };
+  }
+  if (/AssertionError|ERR_TEST_FAILURE/i.test(diagnostics)) {
+    return { status: 1, failureStage: stage + '-assertion-failed' };
   }
   return { status: 1, failureStage: /^[a-z0-9-]+$/.test(stage) ? stage + '-failed' : 'command-failed' };
 }
