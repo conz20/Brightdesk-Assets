@@ -44,7 +44,7 @@ test('reports Clippy codes and counts without source text or private paths', () 
   });
 
   assert.equal(summary.fileLineKeys.length, 3);
-  assert.ok(summary.fileLineKeys.every(value => /^[a-f0-9]{12}:\\d+$/.test(value)));
+  assert.ok(summary.fileLineKeys.every(value => /^[a-f0-9]{12}:\d+$/.test(value)));
   const serialized = JSON.stringify(summary);
   assert.equal(serialized.includes('PRIVATE SOURCE TEXT'), false);
   assert.equal(serialized.includes('private-voice'), false);

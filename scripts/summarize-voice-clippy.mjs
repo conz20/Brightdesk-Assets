@@ -32,7 +32,7 @@ export function summarizeCargoJsonOutput(output) {
       if (span.is_primary === true && Number.isInteger(span.line_start) && span.line_start > 0) {
         lineNumbers.add(span.line_start);
         if (typeof span.file_name === 'string' && span.file_name.trim()) {
-          const suffix = span.file_name.replace(/\\\\/g, '/')
+          const suffix = span.file_name.replace(/\\/g, '/')
             .split('/')
             .filter(Boolean)
             .slice(-4)
