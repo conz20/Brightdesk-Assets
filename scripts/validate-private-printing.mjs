@@ -72,7 +72,7 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
   }
   if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
     const compilerError = /\b(?:fatal )?error (C\d{4})\b/i.exec(output);
-    const diagnosticLine = /(?:^|[\\r\\n])[^\\r\\n]*\\((\\d+)(?:,\\d+)?\\):\\s*(?:fatal )?error C\\d{4}\\b/i.exec(output);
+    const diagnosticLine = /(?:^|[\r\n])[^\r\n]*\((\d+)(?:,\d+)?\):\s*(?:fatal )?error C\d{4}\b/i.exec(output);
     const lineSuffix = diagnosticLine ? '-line-' + diagnosticLine[1] : '';
     return compilerError
       ? 'windows-cpp-error-' + compilerError[1].toUpperCase() + lineSuffix
