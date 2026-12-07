@@ -46,7 +46,7 @@ function readGitHead(directory) {
   return String(result.stdout ?? '').trim();
 }
 
-function runNpm(directory, args) {
+function executeNpmCommand(directory, args) {
   const result = spawnSync('npm', args, {
     cwd: directory,
     shell: false,
@@ -61,7 +61,7 @@ export function createPrivateNodeProjectsValidator({
   rootDirectory,
   nodeVersion = process.version,
   readHead = readGitHead,
-  runNpm = (directory, args) => runNpm(directory, args)
+  runNpm = executeNpmCommand
 } = {}) {
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
@@ -93,7 +93,7 @@ export function createPrivateNodeProjectsValidator({
 }
 
 function main() {
-  const rootDirectory = path.dirname(fileURLToPath(import.meta.url));
+  const rootDirectory = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   const validate = createPrivateNodeProjectsValidator({ rootDirectory });
   try {
     for (const project of validate()) {
