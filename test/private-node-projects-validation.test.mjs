@@ -11,7 +11,7 @@ const HEADS = {
   'private-fonts': '4c6bcde0020aeae135b8e739a8d76d720dd5db39',
   'private-release-tools': '39e64f9f9c104b7a788240adb01f7d315f137c12',
   'private-localization': '5736d8885f06af50c2a30e50748a8c96b200ba42',
-  'private-type-preview': 'e008e865ef33099105290ba72d9cecb16fe8727e',
+  'private-type-preview': 'c1272076d1ddb98a656adb1ae9a491547e1e394f',
   'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
   'private-notes': '8d7561b18f8520fc3d51eeb6b6298a70cd293193',
   'private-voice': 'cb16c2697667afb183bc67119a29601e3b8fcf29'
