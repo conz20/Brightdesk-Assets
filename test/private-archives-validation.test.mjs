@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { ARCHIVE_COMMANDS, createPrivateArchivesValidator } from '../scripts/validate-private-archives.mjs';
 
-const SHA = '8ca6a9cbee731965ac8843910444564c6b0b8525';
+const SHA = '0022f2a554d687c90afe9f57472ba4a9770822ec';
 
 function createValidator(overrides = {}) {
   const calls = [];

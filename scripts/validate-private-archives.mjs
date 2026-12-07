@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const EXPECTED_SHA = '8ca6a9cbee731965ac8843910444564c6b0b8525';
+const EXPECTED_SHA = '0022f2a554d687c90afe9f57472ba4a9770822ec';
 const NODE_VERSION = 'v26.14.0';
 const PYTHON_VERSION = 'Python 3.15.2';
 
