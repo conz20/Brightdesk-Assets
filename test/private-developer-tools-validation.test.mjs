@@ -216,9 +216,9 @@ test('Voice PR #34 checkout uses its exact current head with the recognizer ambi
   const checkoutEnd = workflow.indexOf('- name:', checkoutStart + 10);
   assert.ok(checkoutStart >= 0);
   const checkout = workflow.slice(checkoutStart, checkoutEnd);
-  assert.match(checkout, new RegExp('ref:\\s*' + expectedVoiceSha));
-  assert.match(checkout, /repository:\\s*conz20\\/Brightdesk-Voice/);
-  assert.match(checkout, /persist-credentials:\\s*false/);
+  assert.ok(checkout.includes('ref: ' + expectedVoiceSha));
+  assert.ok(checkout.includes('repository: conz20/Brightdesk-Voice'));
+  assert.ok(checkout.includes('persist-credentials: false'));
   assert.ok(workflow.includes('git rev-parse HEAD'));
   assert.ok(workflow.includes(expectedVoiceSha));
 });
