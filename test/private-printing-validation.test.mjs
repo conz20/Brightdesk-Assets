@@ -26,7 +26,7 @@ function makeValidator(platform = 'linux', overrides = {}) {
     platform,
     nodeVersion: 'v26.14.0',
     readHead: () => SHA,
-    readFileContents: file => files.get(String(file).replace(/\\\\/g, '/')) ?? '',
+    readFileContents: file => files.get(String(file).split(String.fromCharCode(92)).join('/')) ?? '',
     readToolVersion: tool => tool === 'swift'
       ? 'Apple Swift version 6.4.3 (test)'
       : 'PowerShell 7.7.0',
