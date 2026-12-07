@@ -72,7 +72,11 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
   }
   if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
     const compilerError = /\b(?:fatal )?error (C\d{4})\b/i.exec(output);
-    return compilerError ? 'windows-cpp-error-' + compilerError[1].toUpperCase() : 'windows-cpp-compile-failed';
+    const diagnosticLine = /(?:^|[\\r\\n])[^\\r\\n]*\\((\\d+)(?:,\\d+)?\\):\\s*(?:fatal )?error C\\d{4}\\b/i.exec(output);
+    const lineSuffix = diagnosticLine ? '-line-' + diagnosticLine[1] : '';
+    return compilerError
+      ? 'windows-cpp-error-' + compilerError[1].toUpperCase() + lineSuffix
+      : 'windows-cpp-compile-failed';
   }
   if (/\berror LNK\d{4}\b/i.test(output)) {
     return 'windows-link-failed';

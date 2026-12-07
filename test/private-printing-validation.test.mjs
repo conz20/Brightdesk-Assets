@@ -166,11 +166,11 @@ test('classifies Windows native build failures without exposing compiler diagnos
   );
   assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "native/windows/private.cpp(42): error C2143: syntax error" }),
-    'windows-cpp-error-C2143'
+    'windows-cpp-error-C2143-line-42'
   );
   assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "C:\\private\\source.cpp(17): error C2065: undeclared identifier" }),
-    'windows-cpp-error-C2065'
+    'windows-cpp-error-C2065-line-17'
   );
   assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "native/windows/private.obj : error LNK2019: unresolved external symbol" }),
