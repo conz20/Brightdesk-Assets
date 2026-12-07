@@ -16,7 +16,8 @@ function makeValidator(platform = 'linux', overrides = {}) {
     ['/runner/private-printing/package.json', JSON.stringify({
       engines: { node: '26.14.0' },
       scripts: {
-        'build:macos-discovery': 'swiftc native/macos/ipp-printer-discovery.swift',
+        test: 'node --test',
+        'build:macos-discovery': 'bash tools/build-macos-printer-discovery.sh',
         'build:windows-discovery': 'pwsh -NoProfile -ExecutionPolicy Bypass -File tools/build-windows-printer-discovery.ps1'
       }
     })]
