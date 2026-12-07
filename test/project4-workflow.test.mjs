@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { enableProject4Workflow } from '../scripts/keep-project4-schedule-active.mjs';
 
 const workflow = fs.readFileSync(
   new URL('../.github/workflows/brightdesk-project4-monitor.yml', import.meta.url),
@@ -445,4 +446,62 @@ test("protected-main workflow edits launch a dry-run while other main pushes rem
   assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
   assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
+});
+
+
+test('daily keepalive re-enables only the existing Project #4 workflow using the repository token', async () => {
+  let request;
+  const result = await enableProject4Workflow({
+    token: 'test-token',
+    repository: 'conz20/Brightdesk-Assets',
+    fetchImpl: async (url, init) => {
+      request = { url, init };
+      return new Response(null, { status: 204 });
+    }
+  });
+
+  assert.equal(result.enabled, true);
+  assert.equal(request.url, 'https://api.github.com/repos/conz20/Brightdesk-Assets/actions/workflows/brightdesk-project4-monitor.yml/enable');
+  assert.equal(request.init.method, 'PUT');
+  assert.equal(request.init.headers.authorization, 'Bearer test-token');
+  assert.equal(request.init.headers.accept, 'application/vnd.github+json');
+  assert.equal(request.init.headers['x-github-api-version'], '2022-11-28');
+});
+
+test('daily keepalive fails safely when the repository token is missing or the repository is wrong', async () => {
+  await assert.rejects(
+    enableProject4Workflow({ token: '', repository: 'conz20/Brightdesk-Assets', fetchImpl: async () => { throw new Error('must not call'); } }),
+    /GitHub Actions token is required/
+  );
+  await assert.rejects(
+    enableProject4Workflow({ token: 'test-token', repository: 'someone-else/other-repo', fetchImpl: async () => { throw new Error('must not call'); } }),
+    /only supports conz20\/Brightdesk-Assets/
+  );
+});
+
+test('daily keepalive reports an HTTP failure without exposing the response body', async () => {
+  await assert.rejects(
+    enableProject4Workflow({
+      token: 'test-token',
+      repository: 'conz20/Brightdesk-Assets',
+      fetchImpl: async () => new Response('private API detail and token test-token', { status: 403 })
+    }),
+    (error) => {
+      assert.match(error.message, /GitHub rejected the Project #4 schedule keepalive \(HTTP 403\)/);
+      assert.doesNotMatch(error.message, /private API detail|test-token/);
+      return true;
+    }
+  );
+});
+
+test('schedule keepalive job is schedule-only and has isolated Actions write permission', () => {
+  const jobStart = workflow.indexOf('  keep-project4-schedule-active:');
+  assert.notEqual(jobStart, -1);
+  const jobEnd = workflow.indexOf('\n  monitor:', jobStart);
+  assert.notEqual(jobEnd, -1);
+  const job = workflow.slice(jobStart, jobEnd);
+  assert.match(job, /if: github\.ref == 'refs\/heads\/main' && github\.event_name == 'schedule'/);
+  assert.match(job, /permissions:\s*\n\s+actions: write\s*\n\s+contents: read/);
+  assert.match(job, /node scripts\/keep-project4-schedule-active\.mjs/);
+  assert.doesNotMatch(workflow.match(/  monitor:[\s\S]*?(?=\n  [a-zA-Z_-]+:|$)/)?.[0] || '', /actions: write/);
 });
