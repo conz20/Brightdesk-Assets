@@ -95,8 +95,10 @@ export function createPrivatePrintingValidator({
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
   }
-  if (typeof readHead !== 'function' || typeof readFileContents !== 'function'
-      || typeof readToolVersion !== 'function' || typeof compilerAvailable !== 'function'
+  if ((suppliedReadHead !== undefined && typeof suppliedReadHead !== 'function')
+      || typeof readFileContents !== 'function'
+      || (suppliedReadToolVersion !== undefined && typeof suppliedReadToolVersion !== 'function')
+      || typeof compilerAvailable !== 'function'
       || typeof run !== 'function') {
     throw new TypeError('Printing validator callbacks are invalid.');
   }
