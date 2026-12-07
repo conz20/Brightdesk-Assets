@@ -33,6 +33,24 @@ const EXPECTED = new Set([
   'conz20/Brightdesk-Workspace'
 ]);
 const STATUSES = new Set(['consistent', 'mismatch', 'incomplete', 'unavailable', 'not-applicable']);
+const SAFE_WARNING_KINDS = new Set([
+  'endpoint-not-allowlisted',
+  'empty-http-response',
+  'invalid-http-response',
+  'invalid-http-status',
+  'invalid-json-response',
+  'invalid-base64',
+  'invalid-blob-content',
+  'invalid-blob-sha',
+  'invalid-utf8',
+  'git-tree-truncated-or-invalid',
+  'too-many-toolchain-files',
+  'toolchain-file-size-limit',
+  'toolchain-file-symlink',
+  'blob-size-mismatch',
+  'forbidden-or-rate-limited',
+  'request-failed'
+]);
 
 export function summarizeAudit(report, cliExitCode) {
   if (!report || typeof report !== 'object' || Array.isArray(report)
@@ -94,6 +112,12 @@ export function summarizeAudit(report, cliExitCode) {
     a.repository.localeCompare(b.repository))) {
     lines.push(item.repository + ': ' + item.status
       + ' (' + item.mismatchCount + ' mismatches; ' + item.unknownCount + ' unknown)');
+    if (item.status === 'unavailable') {
+      const categories = [...new Set((Array.isArray(item.warnings) ? item.warnings : [])
+        .filter(warning => typeof warning === 'string'
+          && (SAFE_WARNING_KINDS.has(warning) || /^http-[1-5]\\d{2}$/.test(warning))))].sort();
+      lines.push('  Availability categories: ' + (categories.length ? categories.join(', ') : 'unspecified'));
+    }
     const checkTypes = [...new Set((item.checks ?? [])
       .filter(check => check && check.status !== 'pass' && typeof check.id === 'string')
       .map(check => check.id))].sort();
