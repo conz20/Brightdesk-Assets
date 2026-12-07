@@ -14,7 +14,7 @@ const HEADS = {
   'private-type-preview': 'e008e865ef33099105290ba72d9cecb16fe8727e',
   'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
   'private-notes': '8d7561b18f8520fc3d51eeb6b6298a70cd293193',
-  'private-voice': 'de64146de75bdcfcf49a98df4861855a57ce0ebc'
+  'private-voice': 'e7934512440c1a535bbe5365691eeba8e03c0eee'
 };
 
 function checkoutName(directory) {
@@ -159,13 +159,22 @@ test('keeps private checkouts pinned to exact PR heads with Contents-read-only a
   assert.match(workflow, /if: matrix\.os == 'ubuntu-latest'[\s\S]*?validate-private-node-projects\.mjs/);
   assert.match(workflow, /persist-credentials:\s*false/);
 });
+test('pins the private Node project validator to the same exact Voice PR head', async () => {
+  const { readFileSync } = await import('node:fs');
+  const validator = readFileSync(
+    new URL('../scripts/validate-private-node-projects.mjs', import.meta.url),
+    'utf8'
+  );
+  assert.ok(validator.includes("expectedSha: '" + HEADS['private-voice'] + "'"));
+});
+
 test('runs Voice Rust validation on the exact PR head with the pinned Rust toolchain', async () => {
   const { readFileSync } = await import('node:fs');
   const workflow = readFileSync(
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
   );
-  assert.ok(workflow.includes('de64146de75bdcfcf49a98df4861855a57ce0ebc'));
+  assert.ok(workflow.includes('e7934512440c1a535bbe5365691eeba8e03c0eee'));
   assert.match(workflow, /working-directory:\s*private-voice/);
   assert.match(workflow, /rustc --version \| grep -F 'rustc 1\.100\.1 '/);
   assert.match(workflow, /cargo fmt --all -- --check/);
