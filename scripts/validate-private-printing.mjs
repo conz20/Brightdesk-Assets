@@ -53,6 +53,35 @@ function isCompilerAvailable() {
   return !result.error && result.status === 0;
 }
 
+export function classifyWindowsNativeBuildFailure(result = {}) {
+  const output = String(result.stdout ?? '') + '\n' + String(result.stderr ?? '');
+  const errorCode = String(result.errorCode ?? result.error?.code ?? '');
+
+  if (errorCode === 'ENOENT' || /cl\.exe[^\n]*(?:not found|not recognized)/i.test(output)) {
+    return 'windows-command-not-found';
+  }
+  if (/fatal error C1083: Cannot open include file:\s*['"]winrt\\/i.test(output)) {
+    return 'windows-winrt-headers-missing';
+  }
+  if (/fatal error C1083: Cannot open include file:\s*['"](?:windows|winspool|windns)\.h['"]/i.test(output)) {
+    return 'windows-sdk-headers-missing';
+  }
+  if (/LNK1104: cannot open file\s+['"](?:windowsapp|winspool|dnsapi)\.lib['"]/i.test(output)) {
+    return 'windows-sdk-libraries-missing';
+  }
+  if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
+    return 'windows-cpp-compile-failed';
+  }
+  if (/\berror LNK\d{4}\b/i.test(output)) {
+    return 'windows-link-failed';
+  }
+  return 'windows-native-build-failed';
+}
+
+function commandPassed(result) {
+  return result === 0 || (result !== null && typeof result === 'object' && result.status === 0);
+}
+
 function runCommand(directory, executable, args) {
   const result = spawnSync(executable, args, {
     cwd: directory,
@@ -63,7 +92,13 @@ function runCommand(directory, executable, args) {
     maxBuffer: 8 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe']
   });
-  return result.error || result.status !== 0 ? 1 : 0;
+  if (!result.error && result.status === 0) return 0;
+  return {
+    status: Number.isInteger(result.status) ? result.status : -1,
+    errorCode: result.error?.code ?? '',
+    stdout: String(result.stdout ?? ''),
+    stderr: String(result.stderr ?? '')
+  };
 }
 
 function gitHead(directory) {
@@ -191,23 +226,24 @@ export function createPrivatePrintingValidator({
       throw new Error('printing:unsupported-validation-platform');
     }
 
-    if (run(rootDirectory, process.execPath, ['--test'], 'node-test-suite') !== 0) {
+    if (!commandPassed(run(rootDirectory, process.execPath, ['--test'], 'node-test-suite'))) {
       throw new Error('printing:node-test-suite-failed');
     }
     completed.push('node-test-suite');
 
     if (platform === 'darwin') {
-      if (run(rootDirectory, 'npm', ['run', 'build:macos-discovery'], 'macos-native-build') !== 0) {
+      if (!commandPassed(run(rootDirectory, 'npm', ['run', 'build:macos-discovery'], 'macos-native-build'))) {
         throw new Error('printing:macos-native-build-failed');
       }
       completed.push('macos-native-build');
     } else if (platform === 'win32') {
-      if (run(rootDirectory, 'pwsh', [
+      const buildResult = run(rootDirectory, 'pwsh', [
         '-NoProfile',
         '-Command',
         'npm run build:windows-discovery'
-      ], 'windows-native-build') !== 0) {
-        throw new Error('printing:windows-native-build-failed');
+      ], 'windows-native-build');
+      if (!commandPassed(buildResult)) {
+        throw new Error('printing:' + classifyWindowsNativeBuildFailure(buildResult));
       }
       completed.push('windows-native-build');
     }
