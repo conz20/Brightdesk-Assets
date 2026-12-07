@@ -1,4 +1,5 @@
 name: Brightdesk native compiler and CMake evidence
+# Re-run native validation for the current Printing and Type Preview PR heads on hosted runners.
 
 on:
   push:
