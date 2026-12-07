@@ -34,10 +34,7 @@ jobs:
           package-manager-cache: false
 
       - name: Test the public audit harness
-        run: |
-          set -euo pipefail
-          npm ci --no-audit --no-fund
-          npm test
+        run: npm test
 
       - name: Create short-lived Contents-read-only token for the exact 29 repositories
         id: portfolio-read
