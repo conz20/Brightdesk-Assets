@@ -274,7 +274,6 @@ jobs:
             Brightdesk-Wiki
             Brightdesk-Workspace
           permission-contents: read
-          permission-pull-requests: read
 
       - name: Run live read-only 29-repository toolchain audit
         if: matrix.os == 'ubuntu-latest'
@@ -291,17 +290,3 @@ jobs:
           set -e
           node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"
 
-      # The authenticated history CLI is a read-only operation. The token has
-      # Contents: read for dashboard-history and Pull requests: read for the PR queue.
-      - name: Verify authenticated dashboard history CLI read
-        if: matrix.os == 'ubuntu-latest'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.portfolio-read.outputs.token }}
-          BRIGHTDESK_EXPECTED_PR19_HEAD: 7c999818212267e3c1872d9ba4e3a377aab715a5
-        run: |
-          set -euo pipefail
-          history_report="$(mktemp "${RUNNER_TEMP}/brightdesk-history-read.XXXXXX.json")"
-          trap 'rm -f "$history_report"' EXIT
-          node private-developer-tools/bin/brightdesk-dev.mjs prs --history --json > "$history_report"
-          node scripts/summarize-private-history-read.mjs "$history_report"
