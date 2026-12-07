@@ -233,3 +233,17 @@ The previous hosted checkout attempt for Release Tools PR #10 and Type Preview P
 ### 7 December 2026 — exact-read token repository-list correction
 
 The public validation token now explicitly scopes Contents: read to Brightdesk-AI, Brightdesk-Developer-Tools, Brightdesk-Release-Tools and Brightdesk-Type-Preview. It receives no Issues, Pull requests, Project or write permissions. The two new checkouts are pinned to the current PR #10 and PR #11 heads, and tests run only on the public GitHub-hosted validator. No Project #4 token is exposed to branch validation.
+
+
+### 7 December 2026 — Release Tools and Type Preview exact-head validation
+
+Brightdesk-Assets public GitHub-hosted run [#47772288045](https://github.com/conz20/Brightdesk-Assets/actions/runs/47772288045) checked out these two private PR heads using the existing short-lived **Contents: read only** token:
+
+- **Brightdesk-Release-Tools PR #10**, head `39e64f9f9c104b7a788240adb01f7d315f137c12`: Node.js 26.14.0 check, JavaScript syntax checks, release-manifest schema JSON parsing and **24/24 Node tests** passed. The package has no third-party dependencies, so no package install was needed.
+- **Brightdesk-Type-Preview PR #11**, head `e008e865ef33099105290ba72d9cecb16fe8727e`: Node.js 26.14.0 `npm run verify` passed, and the Linux Fontconfig native helper compiled and its collector tests passed. The combined verify log did not provide a reliably parsed numeric test total, so no numeric total is claimed.
+
+The full run also passed Brightdesk-AI PR #39 Rust formatting, Clippy, locked Rust tests, Linux Node-API build and **265/265 native-required Node tests**; the separate reopened-issue branch passed **49/49 focused Project #4 tests** and **213/213 AI Node tests**; Developer Tools PR #18 passed 251 Node tests, PR #19 passed 254 Node and 32 Python tests, PR #21 passed 253 Node tests, and AI PR #28 passed 320 Node tests. Overall: **56 successful steps, 4 skipped, 0 failed**. The Project #4 board step was skipped; no board token was passed to the public validator.
+
+### 7 December 2026 — portfolio Priority-label evidence check
+
+The live label sets for all 29 Brightdesk repositories were checked. None defines an explicit P0/P1/P2 or equivalent priority label. Generic labels such as `bug`, `enhancement` and `documentation` are not priority evidence. The latest protected-main Project #4 dry-run [#47767337373](https://github.com/conz20/Brightdesk-Assets/actions/runs/47767337373) checked all 29 repositories and reported 585 existing cards, 0 missing cards, 0 planned changes, 0 failed operations and 0 missing Workstream values. It also reported 585 blank Priority fields. No Priority was inferred or assigned; the mapping remains an owner decision.
