@@ -71,7 +71,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Printing
-          ref: 427c770b0f136d91894282c3242cf84f97fc09d7
+          ref: e6a89ec22f908c405c22898a7a89854289a94f6c
           token: ${{ steps.private-read.outputs.token }}
           path: private-printing
           persist-credentials: false
