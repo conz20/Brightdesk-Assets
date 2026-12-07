@@ -211,6 +211,21 @@ test('Voice Rust diagnostics expose a source line number without exposing privat
   assert.ok(workflow.includes("sed -E 's/.*:([0-9]+):[0-9]+$/Rust source line \\1/'"));
 });
 
+
+test('Voice audio input configuration test reports only safe failure names and counts', () => {
+  const marker = '- name: Test Voice Rust audio-input-config';
+  const start = workflow.indexOf(marker);
+  const end = workflow.indexOf('- name:', start + 10);
+  assert.ok(start >= 0);
+  const step = workflow.slice(start, end);
+  assert.ok(step.includes('cargo test -p brightdesk-voice-audio --all-features --test input_config --locked'));
+  assert.ok(step.includes('Voice failing test:'));
+  assert.ok(step.includes('Voice test summary:'));
+  assert.ok(step.includes('private diagnostics withheld'));
+  assert.ok(step.includes('rm -f "$log_file"'));
+  assert.doesNotMatch(step, /cat "\$log_file"|tee "\$GITHUB_STEP_SUMMARY"|upload-artifact/);
+});
+
 test('Voice PR #34 checkout uses its exact current head with the recognizer ambiguity regression fix', () => {
   const checkoutStart = workflow.indexOf('- name: Check out exact private Voice PR #34');
   const checkoutEnd = workflow.indexOf('- name:', checkoutStart + 10);
