@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '0924a6a092a67c4ed70e547bfc7bf2f4c1541f2e';
+const expectedSha = 'e767a05f1992bce3726a67324e2e1bb9cd046e29';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
 
 test('private validator is owner-only and runs only on its dedicated push branch', () => {
