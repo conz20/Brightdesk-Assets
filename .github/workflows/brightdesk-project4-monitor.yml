@@ -13,9 +13,6 @@ on:
   schedule:
     - cron: "0 8 * * *"
       timezone: "Australia/Sydney"
-    # Temporary one-time scheduled-event rehearsal for 7 December 2026; remove after the run.
-    - cron: "55 18 7 12 *"
-      timezone: "Australia/Sydney"
   workflow_dispatch:
     inputs:
       apply:
