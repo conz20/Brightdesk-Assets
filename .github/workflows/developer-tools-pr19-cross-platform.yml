@@ -255,17 +255,35 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-engine.mjs
 
-      - name: Validate private Voice PR #34 Rust checks on GitHub-hosted Linux
+      - name: Verify exact Voice PR #34 revision
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
         shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "8dcb5584ffc83dce14c1f5e471e45a70d08acf7c"
-          rustc --version | grep -F 'rustc 1.100.1 '
-          cargo fmt --all -- --check
-          cargo test --workspace --all-features --locked
-          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        run: test "$(git rev-parse HEAD)" = "8dcb5584ffc83dce14c1f5e471e45a70d08acf7c"
+
+      - name: Verify Voice Rust 1.100.1 runtime
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: rustc --version | grep -F 'rustc 1.100.1 ' >/dev/null
+
+      - name: Check Voice Rust formatting
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo fmt --all -- --check >/dev/null 2>&1
+
+      - name: Run Voice Rust tests
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test --workspace --all-features --locked >/dev/null 2>&1
+
+      - name: Run Voice Rust Clippy
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >/dev/null 2>&1
 
       - name: Validate private Printing PR #6 Node tests on Linux
         if: matrix.os == 'ubuntu-latest'
