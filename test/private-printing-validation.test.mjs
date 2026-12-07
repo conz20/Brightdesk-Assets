@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {
   PRINTING_EXPECTED_SHA,
   classifyWindowsNativeBuildFailure,
+  safePrintingStage,
   createPrivatePrintingValidator
 } from '../scripts/validate-private-printing.mjs';
 
@@ -191,4 +192,19 @@ test('Windows native build failure classification returns only safe categories',
   });
   assert.match(category, /^windows-[a-z0-9-]+$/i);
   assert.doesNotMatch(category, /private|ipp-printer-discovery/);
+});
+
+test('safe Printing stage reporter preserves compiler identifiers but rejects private diagnostics', () => {
+  assert.equal(
+    safePrintingStage('printing:windows-cpp-error-C2143'),
+    'printing:windows-cpp-error-C2143'
+  );
+  assert.equal(
+    safePrintingStage('printing:windows-cpp-error-C2143 C:\\private\\source.cpp'),
+    'printing:unknown'
+  );
+  assert.equal(
+    safePrintingStage('C:\\private\\source.cpp'),
+    'printing:unknown'
+  );
 });

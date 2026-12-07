@@ -253,6 +253,11 @@ export function createPrivatePrintingValidator({
   };
 }
 
+export function safePrintingStage(message) {
+  const value = String(message ?? '');
+  return /^printing:[a-z0-9-]+$/i.test(value) ? value : 'printing:unknown';
+}
+
 const modulePath = pathToFileURL(process.argv[1] ?? '').href;
 if (process.argv[1] && import.meta.url === modulePath) {
   const rootDirectory = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'private-printing');
@@ -261,7 +266,7 @@ if (process.argv[1] && import.meta.url === modulePath) {
     process.stdout.write('Private Printing validation passed: ' + completed.join(', ') + '.\\n');
   } catch (error) {
     const message = String(error?.message ?? '');
-    const safeStage = /^printing:[a-z0-9-]+$/.test(message) ? message : 'printing:unknown';
+    const safeStage = safePrintingStage(message);
     process.stderr.write('Private Printing validation failed at ' + safeStage + '.\\n');
     process.exitCode = 1;
   }
