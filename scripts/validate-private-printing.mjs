@@ -154,21 +154,13 @@ export function createPrivatePrintingValidator({
       throw new Error('printing:workflow-node-selector-mismatch');
     }
 
-    const completed = [];
-    if (run(rootDirectory, process.execPath, ['--test'], 'node-test-suite') !== 0) {
-      throw new Error('printing:node-test-suite-failed');
-    }
-    completed.push('node-test-suite');
-
+    // Reject unsupported or incorrectly provisioned platforms before running
+    // any source tests. This keeps a bad host toolchain from doing unnecessary work.
     if (platform === 'darwin') {
       const swiftVersion = readToolVersion('swift');
       if (majorMinorPatch(swiftVersion) !== SWIFT_VERSION) {
         throw new Error('printing:swift-runtime-mismatch');
       }
-      if (run(rootDirectory, 'npm', ['run', 'build:macos-discovery'], 'macos-native-build') !== 0) {
-        throw new Error('printing:macos-native-build-failed');
-      }
-      completed.push('macos-native-build');
     } else if (platform === 'win32') {
       const powershellVersion = readToolVersion('powershell');
       if (majorMinorPatch(powershellVersion) !== POWERSHELL_VERSION) {
@@ -177,6 +169,22 @@ export function createPrivatePrintingValidator({
       if (!compilerAvailable()) {
         throw new Error('printing:windows-compiler-missing');
       }
+    } else if (platform !== 'linux') {
+      throw new Error('printing:unsupported-validation-platform');
+    }
+
+    const completed = [];
+    if (run(rootDirectory, process.execPath, ['--test'], 'node-test-suite') !== 0) {
+      throw new Error('printing:node-test-suite-failed');
+    }
+    completed.push('node-test-suite');
+
+    if (platform === 'darwin') {
+      if (run(rootDirectory, 'npm', ['run', 'build:macos-discovery'], 'macos-native-build') !== 0) {
+        throw new Error('printing:macos-native-build-failed');
+      }
+      completed.push('macos-native-build');
+    } else if (platform === 'win32') {
       if (run(rootDirectory, 'pwsh', [
         '-NoProfile',
         '-Command',
@@ -185,8 +193,6 @@ export function createPrivatePrintingValidator({
         throw new Error('printing:windows-native-build-failed');
       }
       completed.push('windows-native-build');
-    } else if (platform !== 'linux') {
-      throw new Error('printing:unsupported-validation-platform');
     }
 
     return completed;
