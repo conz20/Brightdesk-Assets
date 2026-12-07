@@ -177,8 +177,19 @@ jobs:
             run_private_check native-node-api-build npm run native:build
           fi
 
+          run_project_tests() {
+            local output_file="$1"
+            local test_script
+            test_script="$(node --input-type=module -e 'import fs from "node:fs"; console.log(JSON.parse(fs.readFileSync("package.json","utf8")).scripts?.test ?? "")')"
+            if [[ "$test_script" == "node --test" ]]; then
+              npm test -- --test-reporter=tap >"$output_file" 2>&1
+            else
+              npm test >"$output_file" 2>&1
+            fi
+          }
+
           test_log="$RUNNER_TEMP/brightdesk-node-tests.tap"
-          if npm test -- --test-reporter=tap >"$test_log" 2>&1; then
+          if run_project_tests "$test_log"; then
             echo "full-node-test-suite passed."
           else
             echo "Full Node test suite failed with the installed lockfile; checking one manifest-consistent lock retry."
@@ -204,7 +215,7 @@ jobs:
             fi
 
             retry_log="$RUNNER_TEMP/brightdesk-node-tests-retry.tap"
-            if npm test -- --test-reporter=tap >"$retry_log" 2>&1; then
+            if run_project_tests "$retry_log"; then
               echo "full-node-test-suite passed after manifest-consistent lock refresh."
             else
               status=$?
@@ -218,8 +229,13 @@ jobs:
           const specFailed = [...log.matchAll(/^[\s]*[✖×] (.+)$/gm)]
             .map(match => match[1].trim())
             .filter(Boolean);
-          const reportedFailures = log.match(/^# fail (\d+)$/m)?.[1];
-          const totalTests = log.match(/^# tests (\d+)$/m)?.[1];
+          const vitestFailed = [...log.matchAll(/^\s*FAIL\s+(.+)$/gm)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+          const reportedFailures = log.match(/^# fail (\d+)$/m)?.[1]
+            ?? log.match(/^Tests\s+(\d+)\s+failed/im)?.[1];
+          const totalTests = log.match(/^# tests (\d+)$/m)?.[1]
+            ?? log.match(/^Test Files\s+(\d+)\s+failed/im)?.[1];
           const files = [...log.matchAll(/(?:file:\/\/\/)?[^\s'"]*\/((?:tests?|src)\/[^\s'"]+?\.(?:test|spec)\.[cm]?[jt]s)(?::\d+(?::\d+)?)?/g)]
             .map(match => match[1]);
           const categories = [
@@ -235,8 +251,8 @@ jobs:
           console.log('Node test failure summary (private diagnostics withheld).');
           console.log('TAP reporter present: ' + String(log.includes('TAP version')));
           console.log('Reported test count: ' + (totalTests ?? 'not available'));
-          console.log('Failed test cases: ' + (reportedFailures ?? failed.length + specFailed.length));
-          for (const name of [...failed, ...specFailed].slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
+          console.log('Failed test cases: ' + (reportedFailures ?? failed.length + specFailed.length + vitestFailed.length));
+          for (const name of [...failed, ...specFailed, ...vitestFailed].slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
           for (const path of [...new Set(files)].slice(0, 20)) console.log('Test file: ' + path.slice(0, 160));
           console.log('Failure categories: ' + (categories.join(', ') || 'no safe category detected'));
           NODE
