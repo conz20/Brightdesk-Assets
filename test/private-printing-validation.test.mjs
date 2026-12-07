@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   PRINTING_EXPECTED_SHA,
+  classifyWindowsNativeBuildFailure,
   createPrivatePrintingValidator
 } from '../scripts/validate-private-printing.mjs';
 
@@ -146,4 +147,44 @@ test('fails closed when package scripts drift from the pinned PowerShell helper'
   }));
   assert.throws(() => wrongScript.validator(), /printing:windows-build-command-mismatch/);
   assert.deepEqual(wrongScript.calls, []);
+});
+
+
+test('classifies Windows native build failures without exposing compiler diagnostics', () => {
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "fatal error C1083: Cannot open include file: 'winrt/Windows.Foundation.h': No such file or directory" }),
+    'windows-winrt-headers-missing'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "fatal error C1083: Cannot open include file: 'windows.h': No such file or directory" }),
+    'windows-sdk-headers-missing'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "LINK : fatal error LNK1104: cannot open file 'windowsapp.lib'" }),
+    'windows-sdk-libraries-missing'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "native/windows/private.cpp(42): error C2143: syntax error" }),
+    'windows-cpp-compile-failed'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "native/windows/private.obj : error LNK2019: unresolved external symbol" }),
+    'windows-link-failed'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ errorCode: 'ENOENT' }),
+    'windows-command-not-found'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "unclassified private failure at C:\\private\\source" }),
+    'windows-native-build-failed'
+  );
+});
+
+test('Windows native build failure classification returns only safe categories', () => {
+  const category = classifyWindowsNativeBuildFailure({
+    stderr: "C:\\private\\source\\ipp-printer-discovery.cpp(42): error C2143: private detail"
+  });
+  assert.match(category, /^windows-[a-z-]+$/);
+  assert.doesNotMatch(category, /private|ipp-printer-discovery|C2143/);
 });
