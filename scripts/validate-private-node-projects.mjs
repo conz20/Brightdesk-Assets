@@ -89,7 +89,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'node-quality-suite', executable: 'npm', args: ['run', 'verify'] })
     ])
-  })
+  }),
   Object.freeze({
     id: 'voice',
     label: 'Voice',
