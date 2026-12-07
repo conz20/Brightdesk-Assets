@@ -42,15 +42,16 @@ test('dedicated Archives-only workflow is owner-only and reads only the exact pr
     new URL('../.github/workflows/archives-pr41-validation.yml', import.meta.url),
     'utf8'
   );
-  assert.match(workflow, /branches:[\\s\\S]*automation\\/developer-tools-cross-platform-2026-12-03/);
-  assert.match(workflow, /github\\.actor == 'conz20'/);
-  assert.match(workflow, /runs-on: ubuntu-latest/);
-  assert.match(workflow, /repository: conz20\\/Brightdesk-Archives/);
-  assert.match(workflow, new RegExp('ref: ' + SHA));
-  assert.match(workflow, /permission-contents: read/);
+  assert.ok(workflow.includes('automation/developer-tools-cross-platform-2026-12-03'));
+  assert.ok(workflow.includes("if: github.actor == 'conz20'"));
+  assert.ok(workflow.includes('runs-on: ubuntu-latest'));
+  assert.ok(workflow.includes('repository: conz20/Brightdesk-Archives'));
+  assert.ok(workflow.includes('ref: ' + SHA));
+  assert.ok(workflow.includes('permission-contents: read'));
   assert.doesNotMatch(workflow, /permission-contents: write|workflow_dispatch|schedule:/);
-  assert.match(workflow, /run: node scripts\\/validate-private-archives\\.mjs/);
+  assert.ok(workflow.includes('run: node scripts/validate-private-archives.mjs'));
 });
+
 
 test('validates the exact Archives PR commit, Node/Python selectors and existing quality commands', () => {
   const { validator, calls } = createValidator();
