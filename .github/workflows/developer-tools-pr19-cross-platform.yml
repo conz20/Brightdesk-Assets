@@ -295,11 +295,51 @@ jobs:
         shell: bash
         run: cargo fmt --all -- --check >/dev/null 2>&1
 
-      - name: Test Voice Rust audio-capture
+      - name: Test Voice Rust audio-capture cases without exposing test output
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
         shell: bash
-        run: cargo test -p brightdesk-voice-audio --all-features --test capture --locked >/dev/null 2>&1
+        run: |
+          set -euo pipefail
+          test_names=(
+            "validates_sample_rate_and_channel_count_before_opening_backend"
+            "rejects_zero_or_oversized_ring_capacity_before_opening_backend"
+            "stream_is_built_paused_and_starts_only_after_explicit_start"
+            "converts_i16_stereo_callback_input_and_preserves_fifo_samples"
+            "converts_f32_stereo_callback_input_and_preserves_fifo_samples"
+            "callback_overflow_rejects_whole_block_and_records_dropped_mono_samples"
+            "malformed_or_non_finite_callback_audio_is_rejected_without_partial_publish"
+            "stream_route_change_is_degraded_but_remains_running"
+            "permission_denial_marks_capture_failed_without_exposing_audio"
+            "stop_pauses_and_drops_stream_and_is_idempotent"
+            "cancel_drops_stream_and_is_idempotent"
+            "play_failure_is_reported_and_stream_is_released"
+            "start_failure_is_terminal_even_for_non_fatal_stream_errors"
+            "backend_open_failure_is_returned_without_a_session"
+            "session_cannot_be_started_twice_or_restarted_after_stop"
+            "rejects_ring_capacity_above_the_fixed_four_mib_limit"
+            "dropping_an_active_session_releases_the_stream_and_marks_cancelled"
+            "pause_failure_still_releases_stream_and_marks_session_failed"
+            "pause_error_does_not_mask_prior_fatal_callback_failure"
+            "cancel_marks_terminal_state_before_releasing_stream"
+            "stop_marks_terminal_state_before_releasing_stream"
+            "callback_fatal_error_during_play_releases_stream"
+            "xrun_error_code_is_stable_and_round_trips"
+            "xrun_marks_capture_degraded_and_increments_content_free_counter"
+            "late_xrun_does_not_reopen_a_stopped_capture_session"
+            "invalid_input_has_a_stable_fatal_error_code_separate_from_xrun"
+            "start_returns_callback_failure_when_play_also_returns_a_later_error"
+            "callback_input_is_rejected_before_start_and_after_capture_is_cancelled"
+          )
+          for index in "${!test_names[@]}"; do
+            case_number="$(printf '%02d' "$((index + 1))")"
+            if cargo test -p brightdesk-voice-audio --all-features --test capture --locked -- "${test_names[$index]}" --exact >/dev/null 2>&1; then
+              printf 'Voice capture case %s passed.\n' "$case_number"
+            else
+              printf 'Voice capture case %s failed.\n' "$case_number" >&2
+              exit 1
+            fi
+          done
       - name: Test Voice Rust audio-device-catalog
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
