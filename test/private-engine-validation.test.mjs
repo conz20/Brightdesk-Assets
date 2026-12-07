@@ -21,6 +21,7 @@ function makeValidator(overrides = {}) {
     cargoVersion: 'cargo 1.100.1 (test)',
     readHead,
     readFileContents: file => files.get(String(file).replace(/\\/g, '/')) ?? '',
+    isCargoLockTracked: () => true,
     run: (directory, executable, args) => { calls.push({directory,executable,args}); return 0; },
     ...overrides
   });
