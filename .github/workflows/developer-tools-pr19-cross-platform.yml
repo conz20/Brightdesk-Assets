@@ -55,7 +55,6 @@ jobs:
             Brightdesk-Archives
             Brightdesk-Engine
           permission-contents: read
-          permission-pull-requests: read
 
       # Refreshed 7 December 2026 to pin the current exact PR #19 head.
       - name: Check out the exact private Developer Tools revision
@@ -275,6 +274,7 @@ jobs:
             Brightdesk-Wiki
             Brightdesk-Workspace
           permission-contents: read
+          permission-pull-requests: read
 
       - name: Run live read-only 29-repository toolchain audit
         if: matrix.os == 'ubuntu-latest'
