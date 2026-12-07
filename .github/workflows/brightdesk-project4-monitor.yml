@@ -35,6 +35,34 @@ concurrency:
   cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}
 
 jobs:
+  keep-project4-schedule-active:
+    name: Keep the daily Project #4 schedule active
+    if: github.ref == 'refs/heads/main' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Check out the local schedule keepalive helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts/keep-project4-schedule-active.mjs
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0 for schedule keepalive
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Re-enable the existing Project #4 daily workflow
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/keep-project4-schedule-active.mjs
+
   monitor:
     name: Validate or reconcile the existing Project #4 board
     if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && (github.event.comment.body == '/project4 apply' || github.event.comment.body == '/project4 dry-run'))))
