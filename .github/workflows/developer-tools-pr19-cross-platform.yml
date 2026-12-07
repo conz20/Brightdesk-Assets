@@ -198,7 +198,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-To-Do
-          ref: d2f9bd3258e153822e7cfc402e35359e389ea0cf
+          ref: 7c8dbff0143f51ee47b81e3294d1ce3984a83ec8
           token: ${{ steps.private-read.outputs.token }}
           path: private-todo
           persist-credentials: false
@@ -208,7 +208,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Workspace
-          ref: 9a53a0d062a83077a3f2a86ebb0176b8f304b62f
+          ref: 589750c1d5a1f07fc5a967c528312314ca940557
           token: ${{ steps.private-read.outputs.token }}
           path: private-workspace
           persist-credentials: false
@@ -416,7 +416,7 @@ jobs:
       - name: Verify exact To Do PR #37 revision
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-todo
-        run: test "$(git rev-parse HEAD)" = "d2f9bd3258e153822e7cfc402e35359e389ea0cf"
+        run: test "$(git rev-parse HEAD)" = "7c8dbff0143f51ee47b81e3294d1ce3984a83ec8"
 
       - name: Refresh To Do Node 26 lockfile
         if: matrix.os == 'ubuntu-latest'
@@ -466,7 +466,7 @@ jobs:
       - name: Verify exact Workspace PR #35 revision
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-workspace
-        run: test "$(git rev-parse HEAD)" = "9a53a0d062a83077a3f2a86ebb0176b8f304b62f"
+        run: test "$(git rev-parse HEAD)" = "589750c1d5a1f07fc5a967c528312314ca940557"
 
       - name: Refresh Workspace Node 26 lockfile
         if: matrix.os == 'ubuntu-latest'
