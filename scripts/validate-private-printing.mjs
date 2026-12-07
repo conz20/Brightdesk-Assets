@@ -78,7 +78,7 @@ function gitHead(directory) {
 }
 
 function majorMinorPatch(text) {
-  const match = /\\b(\\d+\\.\\d+\\.\\d+)\\b/.exec(String(text ?? ''));
+  const match = /\b(\d+\.\d+\.\d+)\b/.exec(String(text ?? ''));
   return match?.[1] ?? '';
 }
 
