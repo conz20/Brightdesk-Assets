@@ -8,7 +8,7 @@ on:
       - main
     paths:
       - .github/workflows/brightdesk-project4-monitor.yml
-  # One daily 8:00 a.m. Australia/Sydney read-only Project #4 reconciliation check.
+  # One daily 8:07 a.m. Australia/Sydney read-only Project #4 reconciliation check.
   # Scheduled runs are dry-run only; writes require a separate owner-approved command.
   schedule:
     - cron: "7 8 * * *"
