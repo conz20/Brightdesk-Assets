@@ -334,7 +334,7 @@ jobs:
           for index in "${!test_names[@]}"; do
             case_number="$(printf '%02d' "$((index + 1))")"
             log_file="$(mktemp)"
-            if cargo test -p brightdesk-voice-audio --all-features --test capture --locked -- "${test_names[$index]}" --exact >"$log_file" 2>&1; then
+            if cargo test -p brightdesk-voice-audio --all-features --test capture --locked -- --exact "${test_names[$index]}" >"$log_file" 2>&1; then
               printf 'Voice capture case %s passed.\n' "$case_number"
               rm -f "$log_file"
             else
