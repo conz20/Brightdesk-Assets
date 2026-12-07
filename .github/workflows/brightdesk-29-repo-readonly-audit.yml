@@ -1,0 +1,112 @@
+name: Brightdesk read-only 29-repository toolchain audit
+
+on:
+  push:
+    branches:
+      - automation/developer-tools-cross-platform-2026-12-03
+    paths:
+      - .github/workflows/brightdesk-29-repo-readonly-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-readonly-29-repo-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit all 29 Brightdesk repositories (read-only)
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out public audit harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public audit harness
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Create short-lived Contents-read-only token for the exact 29 repositories
+        id: portfolio-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+            Brightdesk-Archives
+            Brightdesk-Assets
+            Brightdesk-Common-Actions
+            Brightdesk-Common-Libs
+            Brightdesk-Database
+            Brightdesk-Decks
+            Brightdesk-Design-System
+            Brightdesk-Developer-Tools
+            Brightdesk-Engine
+            Brightdesk-Extensions
+            Brightdesk-Fonts
+            Brightdesk-Forms
+            Brightdesk-Lists
+            Brightdesk-Localization
+            Brightdesk-Notes
+            Brightdesk-Pages
+            Brightdesk-Planner
+            Brightdesk-Printing
+            Brightdesk-Release-Tools
+            Brightdesk-Resource-Delivery
+            Brightdesk-Services
+            Brightdesk-Sheets
+            Brightdesk-suite
+            Brightdesk-To-Do
+            Brightdesk-Type-Preview
+            Brightdesk-Voice
+            Brightdesk-Wiki
+            Brightdesk-Workspace
+          permission-contents: read
+
+      - name: Check out the exact current Developer Tools PR #19 head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 5def5122b83a3744c78c58ab3bddd312962fb8da
+          token: ${{ steps.portfolio-read.outputs.token }}
+          path: private-developer-tools
+          persist-credentials: false
+
+      - name: Verify the Developer Tools checkout is the current PR #19 head
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="5def5122b83a3744c78c58ab3bddd312962fb8da"
+          [[ "$actual" == "$expected" ]] || { echo "Developer Tools exact-head check failed."; exit 1; }
+          echo "Current Developer Tools PR #19 commit verified."
+
+      - name: Run the live read-only main-branch audit across all 29 repositories
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.portfolio-read.outputs.token }}
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/brightdesk-29-repo-toolchain-audit.json"
+          trap 'rm -f "$report"' EXIT
+          set +e
+          node private-developer-tools/bin/brightdesk-dev.mjs toolchains --json > "$report"
+          audit_status=$?
+          set -e
+          node scripts/summarize-private-toolchain-audit.mjs "$report" "$audit_status"
