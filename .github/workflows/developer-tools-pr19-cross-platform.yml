@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 9e8a35f787eb9708c18957e669160ab7c40ec7a6
+          ref: 0924a6a092a67c4ed70e547bfc7bf2f4c1541f2e
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -65,7 +65,7 @@ jobs:
       - name: Validate the private revision without publishing diagnostics
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_SHA: 9e8a35f787eb9708c18957e669160ab7c40ec7a6
+          BRIGHTDESK_EXPECTED_SHA: 0924a6a092a67c4ed70e547bfc7bf2f4c1541f2e
         run: ./scripts/validate-private-developer-tools.ps1
       # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The summary reports check categories only, not private paths or version values.
       - name: Create short-lived read-only token for the 29-repository audit
