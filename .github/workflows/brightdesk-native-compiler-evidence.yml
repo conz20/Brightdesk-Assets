@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Printing
-          ref: e6a89ec22f908c405c22898a7a89854289a94f6c
+          ref: a3c386604c728b40a61853034b38f5ca7196302e
           token: ${{ steps.native-read.outputs.token }}
           path: private-printing
           persist-credentials: false
@@ -116,7 +116,7 @@ jobs:
           $cmake = (& cmake --version | Select-Object -First 1).Trim()
           @(
             'Runner: windows-latest'
-            'Printing PR #6: e6a89ec22f908c405c22898a7a89854289a94f6c'
+            'Printing PR #6: a3c386604c728b40a61853034b38f5ca7196302e'
             'Type Preview PR #11: c1272076d1ddb98a656adb1ae9a491547e1e394f'
             'CMake: ' + $cmake
             'MSVC compiler details:'
@@ -250,7 +250,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Printing
-          ref: e6a89ec22f908c405c22898a7a89854289a94f6c
+          ref: a3c386604c728b40a61853034b38f5ca7196302e
           token: ${{ steps.printing-read.outputs.token }}
           path: private-printing
           persist-credentials: false
@@ -277,7 +277,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "e6a89ec22f908c405c22898a7a89854289a94f6c"
+          test "$(git rev-parse HEAD)" = "a3c386604c728b40a61853034b38f5ca7196302e"
           swift --version | tee "$RUNNER_TEMP/brightdesk-swift-version.txt"
           xcodebuild -version | tee "$RUNNER_TEMP/brightdesk-xcode-version.txt"
 
@@ -295,7 +295,7 @@ jobs:
           set -euo pipefail
           {
             printf 'Runner: macos-latest\\n'
-            printf 'Printing PR #6: e6a89ec22f908c405c22898a7a89854289a94f6c\\n'
+            printf 'Printing PR #6: a3c386604c728b40a61853034b38f5ca7196302e\\n'
             printf 'Swift: '
             swift --version | head -n 1
             printf 'Xcode: '
