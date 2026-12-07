@@ -189,6 +189,18 @@ jobs:
           node-version: "24.22.2"
           package-manager-cache: false
 
+      - name: Check Brightdesk-AI monitor and test JavaScript syntax
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if node --check scripts/project-board-monitor.mjs && node --check test/project-board-monitor.test.mjs; then
+            printf 'Brightdesk-AI monitor and focused test syntax passed.\\n'
+          else
+            printf 'Brightdesk-AI monitor or focused test syntax failed. Private diagnostics withheld.\\n'
+            exit 1
+          fi
+
       - name: Run focused monitor tests without publishing private diagnostics
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
