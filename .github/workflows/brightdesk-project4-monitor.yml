@@ -11,7 +11,7 @@ on:
   # One daily 8:00 a.m. Australia/Sydney read-only Project #4 reconciliation check.
   # Scheduled runs are dry-run only; writes require a separate owner-approved command.
   schedule:
-    - cron: "0 8 * * *"
+    - cron: "7 8 * * *"
       timezone: "Australia/Sydney"
   workflow_dispatch:
     inputs:
