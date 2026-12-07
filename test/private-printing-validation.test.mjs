@@ -8,7 +8,7 @@ import {
   createPrivatePrintingValidator
 } from '../scripts/validate-private-printing.mjs';
 
-const SHA = '9585c771d20a34c18c0224d4e187bc1e721b53f8';
+const SHA = '3e8c843ebc0415c0b5fbeb012392a50c6a116552';
 
 function makeValidator(platform = 'linux', overrides = {}) {
   const calls = [];
