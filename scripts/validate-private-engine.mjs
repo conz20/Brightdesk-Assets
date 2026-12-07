@@ -66,7 +66,7 @@ function runCommand(directory, executable, args) {
 
 function classifyPrerequisiteFailure(output) {
   const text = String(output ?? '');
-  if (/Node\\.js\\s+\\S+\\s+is required;\\s+found\\s+\\S+/i.test(text)) return 'build-prerequisites-node';
+  if (text.includes('Node.js') && text.includes(' is required; found ')) return 'build-prerequisites-node';
   if (text.includes('rustc --version')) return 'build-prerequisites-rustc';
   if (text.includes('cargo --version')) return 'build-prerequisites-cargo';
   if (text.includes('Rust and Cargo toolchain')) return 'build-prerequisites-rust-version';
