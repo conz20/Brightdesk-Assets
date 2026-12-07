@@ -13,7 +13,7 @@ const HEADS = {
   'private-localization': '5736d8885f06af50c2a30e50748a8c96b200ba42',
   'private-type-preview': 'e008e865ef33099105290ba72d9cecb16fe8727e',
   'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
-  'private-notes': '7d0540461bf269243a64653128f7044ef0a42a53',
+  'private-notes': '8d7561b18f8520fc3d51eeb6b6298a70cd293193',
   'private-voice': '8dcb5584ffc83dce14c1f5e471e45a70d08acf7c'
 };
 
