@@ -46,9 +46,9 @@ jobs:
           - repo: Brightdesk-Planner
             sha: 400b11ba408b8f4722167ea3da8417cea067cb20
           - repo: Brightdesk-To-Do
-            sha: 4a43fa4b89d2455fc7f0b030e0de7d16d9871802
+            sha: d2f9bd3258e153822e7cfc402e35359e389ea0cf
           - repo: Brightdesk-Workspace
-            sha: 271f679fc4824f1242acf88d11067469fdaa6af9
+            sha: 9a53a0d062a83077a3f2a86ebb0176b8f304b62f
 
     steps:
       - name: Check out the public validation harness
