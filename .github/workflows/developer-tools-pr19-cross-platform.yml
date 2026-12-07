@@ -403,7 +403,14 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
         shell: bash
-        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >/dev/null 2>&1
+        run: |
+          set -Eeuo pipefail
+          log_file="$RUNNER_TEMP/voice-clippy.jsonl"
+          set +e
+          cargo clippy --workspace --all-targets --all-features --locked --message-format=json -- -D warnings >"$log_file" 2>&1
+          cargo_status=$?
+          set -e
+          node "$GITHUB_WORKSPACE/scripts/summarize-voice-clippy.mjs" "$log_file" "$cargo_status"
 
       - name: Verify exact To Do PR #37 revision
         if: matrix.os == 'ubuntu-latest'
