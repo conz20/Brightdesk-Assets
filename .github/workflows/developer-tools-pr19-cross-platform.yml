@@ -148,6 +148,15 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Check out exact private Developer Tools dashboard PR #18
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: a6b6032ef9840b9941b0512fb5adec19be3b3712
+          token: \${{ steps.private-read.outputs.token }}
+          path: private-developer-tools-pr18
+          persist-credentials: false
+
       - name: Set up Python from the private repository pin
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
         with:
@@ -289,4 +298,15 @@ jobs:
           audit_status=$?
           set -e
           node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"
+      - name: Set up Node.js 24.22.2 for dashboard PR #18
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+
+      - name: Validate dashboard PR #18 without publishing private diagnostics
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: a6b6032ef9840b9941b0512fb5adec19be3b3712
+        run: ./scripts/validate-private-developer-tools-pr18.ps1
 

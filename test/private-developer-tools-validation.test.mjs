@@ -59,7 +59,7 @@ test('private checkout is pinned to the reviewed SHA and does not persist creden
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 10);
+  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 11);
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });
@@ -153,4 +153,33 @@ test('live portfolio audit is Ubuntu-only and uses the temporary read-only token
   assert.match(step, /summarize-private-toolchain-audit\.mjs/);
   assert.match(step, /trap 'rm -f "\$audit_report"' EXIT/);
   assert.doesNotMatch(step, /upload-artifact|echo\s+.*GH_TOKEN|printf\s+.*GH_TOKEN/i);
+});
+
+
+const expectedDashboardSha = 'a6b6032ef9840b9941b0512fb5adec19be3b3712';
+const dashboardValidator = readFileSync(
+  new URL('../scripts/validate-private-developer-tools-pr18.ps1', import.meta.url),
+  'utf8'
+);
+
+test('dashboard PR #18 checkout is pinned and uses its Node 24 runtime on all three platforms', () => {
+  assert.match(workflow, new RegExp('ref:\\s*' + expectedDashboardSha));
+  assert.match(workflow, /path:\s*private-developer-tools-pr18/);
+  assert.match(workflow, /BRIGHTDESK_EXPECTED_DASHBOARD_SHA:\s*/);
+  assert.match(workflow, /node-version:\s*24\.22\.2/);
+  assert.match(workflow, /run:\s*\.\/scripts\/validate-private-developer-tools-pr18\.ps1/);
+  assert.match(workflow, /os:\s*\[ubuntu-latest,\s*windows-latest,\s*macos-latest\]/);
+});
+
+test('dashboard PR #18 validator runs locked install, runtime, syntax and tests without exposing output', () => {
+  assert.ok(dashboardValidator.includes(expectedDashboardSha));
+  assert.match(dashboardValidator, /git rev-parse HEAD/);
+  assert.match(dashboardValidator, /v24\.22\.2/);
+  assert.match(dashboardValidator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
+  assert.match(dashboardValidator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
+  assert.match(dashboardValidator, /npmCommand[\s\S]*?run[\s\S]*?check/);
+  assert.match(dashboardValidator, /npmCommand[\s\S]*?test/);
+  assert.match(dashboardValidator, /\*>\s*\$logPath/);
+  assert.match(dashboardValidator, /Remove-Item\s+-LiteralPath\s+\$logDirectory\s+-Recurse\s+-Force/);
+  assert.doesNotMatch(dashboardValidator, /Get-Content|Write-Output\s+.*logPath|GITHUB_TOKEN|private-read/);
 });
