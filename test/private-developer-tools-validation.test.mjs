@@ -12,6 +12,7 @@ const validator = readFileSync(
 );
 
 const expectedSha = '5def5122b83a3744c78c58ab3bddd312962fb8da';
+const expectedVoiceSha = 'e7934512440c1a535bbe5365691eeba8e03c0eee';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
 
 test('private validator is owner-only and runs only on its dedicated push branch', () => {
@@ -208,4 +209,16 @@ test('Voice Rust capture compiler errors are safely classified by diagnostic cod
 test('Voice Rust diagnostics expose a source line number without exposing private paths or source text', () => {
   assert.ok(workflow.includes("grep -Eo -- '--> [^:]+:[0-9]+:[0-9]+'"));
   assert.ok(workflow.includes("sed -E 's/.*:([0-9]+):[0-9]+$/Rust source line \\1/'"));
+});
+
+test('Voice PR #34 checkout uses its exact current head with the recognizer ambiguity regression fix', () => {
+  const checkoutStart = workflow.indexOf('- name: Check out exact private Voice PR #34');
+  const checkoutEnd = workflow.indexOf('- name:', checkoutStart + 10);
+  assert.ok(checkoutStart >= 0);
+  const checkout = workflow.slice(checkoutStart, checkoutEnd);
+  assert.match(checkout, new RegExp('ref:\\s*' + expectedVoiceSha));
+  assert.match(checkout, /repository:\\s*conz20\\/Brightdesk-Voice/);
+  assert.match(checkout, /persist-credentials:\\s*false/);
+  assert.ok(workflow.includes('git rev-parse HEAD'));
+  assert.ok(workflow.includes(expectedVoiceSha));
 });
