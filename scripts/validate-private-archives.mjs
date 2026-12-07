@@ -54,6 +54,7 @@ function runCommand(directory, executable, args) {
     shell: false,
     windowsHide: true,
     timeout: 15 * 60 * 1000,
+    maxBuffer: 12 * 1024 * 1024,
     stdio: captureTests ? ['ignore', 'pipe', 'pipe'] : 'ignore'
   });
   if (result.error || result.status !== 0) {
@@ -62,8 +63,11 @@ function runCommand(directory, executable, args) {
       const tests = output.match(/(?:ℹ tests |# tests )(\\d+)/)?.[1] ?? 'unknown';
       const failed = output.match(/(?:ℹ fail |# fail )(\\d+)/)?.[1]
         ?? String((output.match(/^not ok \\d+/gm) ?? []).length);
+      const errorCode = String(result.error?.code ?? 'none').replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+      const signal = String(result.signal ?? 'none').replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
       process.stdout.write('Private Archives JavaScript test summary: ' + tests
-        + ' tests; ' + failed + ' failed. Raw output withheld.\\n');
+        + ' tests; ' + failed + ' failed; exit=' + String(result.status ?? 'null')
+        + '; signal=' + signal + '; processError=' + errorCode + '. Raw output withheld.\\n');
     }
     return 1;
   }
