@@ -46,6 +46,13 @@ test('validates exact Engine source, Rust/Node selectors and native Linux qualif
   assert.ok(calls.every(x=>x.directory==='/runner/private-engine'));
 });
 
+test('reports a sanitised identifier for a failed Engine command', () => {
+  const failed = makeValidator({
+    run: () => ({ status: 1, failureStage: 'hunspell-upstream-build-source-list' })
+  });
+  assert.throws(() => failed.validator(), /engine:hunspell-upstream-build-source-list/);
+});
+
 test('fails closed when the private build-prerequisite contract drifts from approved checks', () => {
   const changed = makeValidator();
   changed.files.set(
