@@ -219,12 +219,17 @@ test('Voice audio input configuration test reports only safe failure names and c
   const end = workflow.indexOf('- name:', start + 10);
   assert.ok(start >= 0);
   const step = workflow.slice(start, end);
-  assert.ok(step.includes('cargo test -p brightdesk-voice-audio --all-features --test input_config --locked'));
-  assert.ok(step.includes('Voice failing test:'));
-  assert.ok(step.includes('Voice test summary:'));
-  assert.ok(step.includes('private diagnostics withheld'));
-  assert.ok(step.includes('rm -f "$log_file"'));
-  assert.doesNotMatch(step, /cat "\$log_file"|tee "\$GITHUB_STEP_SUMMARY"|upload-artifact/);
+  const { readFileSync } = await import('node:fs');
+  const runner = readFileSync(
+    new URL('../scripts/voice-rust-test-runner.mjs', import.meta.url),
+    'utf8'
+  );
+  assert.ok(step.includes('node "$GITHUB_WORKSPACE/scripts/voice-rust-test-runner.mjs" input_config'));
+  assert.ok(runner.includes("'input_config'"));
+  assert.ok(runner.includes('Voice failing test:'));
+  assert.ok(runner.includes('Voice test summary:'));
+  assert.ok(runner.includes('private diagnostics withheld'));
+  assert.doesNotMatch(step, /cargo test|cat |tee |upload-artifact/);
 });
 
 test('Voice PR #34 checkout uses its exact current head with the recognizer ambiguity regression fix', () => {
