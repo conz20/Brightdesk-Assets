@@ -138,7 +138,10 @@ test('fails closed when package scripts drift from the pinned PowerShell helper'
   const wrongScript = makeValidator('linux');
   wrongScript.files.set('/runner/private-printing/package.json', JSON.stringify({
     engines: { node: '26.14.0' },
-    scripts: { 'build:windows-discovery': 'powershell.exe -File tools/build-windows-printer-discovery.ps1' }
+    scripts: {
+      test: 'node --test',
+      'build:windows-discovery': 'powershell.exe -File tools/build-windows-printer-discovery.ps1'
+    }
   }));
   assert.throws(() => wrongScript.validator(), /printing:windows-build-command-mismatch/);
   assert.deepEqual(wrongScript.calls, []);
