@@ -187,3 +187,27 @@ test('formats only safe private project and stage identifiers', () => {
   assert.equal(formatSafePrivateFailure(new Error('/private/path/secret value')), 'unknown-stage');
   assert.equal(formatSafePrivateFailure(new Error('token=secret')), 'unknown-stage');
 });
+
+test('refreshes To Do and Workspace lockfiles from exact read-only PR heads on a hosted runner', async () => {
+  const { readFileSync } = await import('node:fs');
+  const workflow = readFileSync(
+    new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
+    'utf8'
+  );
+  const tokenStart = workflow.indexOf('- name: Create short-lived read-only private repository token');
+  const tokenEnd = workflow.indexOf('- name: Check out the exact private Developer Tools revision');
+  const token = workflow.slice(tokenStart, tokenEnd);
+  assert.ok(token.includes('Brightdesk-To-Do'));
+  assert.ok(token.includes('Brightdesk-Workspace'));
+  assert.match(token, /permission-contents:\\s*read/);
+  assert.doesNotMatch(token, /permission-[a-z-]+:\\s*write/);
+  assert.ok(workflow.includes('0157d1f928ad37fdd2aa61a1c9591409301c4072'));
+  assert.ok(workflow.includes('e83409b892bf2abaf71a68ac8b4be740ca7dab6f'));
+  assert.match(workflow, /Refresh To Do Node 26 lockfile[\\s\\S]*npm install --package-lock-only --ignore-scripts/);
+  assert.match(workflow, /Refresh Workspace Node 26 lockfile[\\s\\S]*npm install --package-lock-only --ignore-scripts/);
+  assert.match(workflow, /npm run lock:verify/);
+  assert.match(workflow, /npm ci --no-audit --no-fund/);
+  assert.ok(workflow.includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'));
+  assert.match(workflow, /private-todo\\/package-lock\\.json/);
+  assert.match(workflow, /private-workspace\\/package-lock\\.json/);
+});
