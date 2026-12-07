@@ -107,7 +107,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'voice',
     label: 'Voice',
     checkoutPath: 'private-voice',
-    expectedSha: '8dcb5584ffc83dce14c1f5e471e45a70d08acf7c',
+    expectedSha: 'de64146de75bdcfcf49a98df4861855a57ce0ebc',
     commands: Object.freeze([
       Object.freeze({ stage: 'language-catalogue-validation', executable: 'npm', args: ['run', 'validate:languages'] }),
       Object.freeze({ stage: 'model-pack-validation', executable: 'npm', args: ['run', 'validate:model-packs'] }),
