@@ -60,25 +60,44 @@ function runCommand(directory, executable, args, stage = 'command') {
     shell: false,
     windowsHide: true,
     timeout: 30 * 60 * 1000,
-    maxBuffer: 8 * 1024 * 1024,
+    maxBuffer: 16 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe']
   });
   if (!result.error && result.status === 0) return 0;
 
   // Diagnostics stay in runner memory. Only a fixed, reviewed stage identifier
   // can leave the private validation process.
+  const output = [
+    result.stdout,
+    result.stderr,
+    ...(Array.isArray(result.output) ? result.output : [])
+  ].filter(Boolean).map(String).join('\\n');
+
   let failureStage = /^[a-z0-9-]+$/.test(stage) ? stage + '-failed' : 'command-failed';
   if (stage === 'hunspell-upstream-build-tests') {
-    const diagnostics = String(result.stdout ?? '') + '\\n' + String(result.stderr ?? '');
-    if (diagnostics.includes('Brightdesk pins the selected Hunspell source version and immutable revision')) {
+    if (/not ok\\s+1\\b|Brightdesk pins the selected Hunspell source version and immutable revision/.test(output)) {
       failureStage = 'hunspell-upstream-build-revision-check';
-    } else if (diagnostics.includes('Brightdesk compiles the complete Hunspell 1.7.6 C++14 library source set')) {
+    } else if (/not ok\\s+2\\b|Brightdesk compiles the complete Hunspell 1\\.7\\.6 C\\+\\+14 library source set/.test(output)) {
       failureStage = 'hunspell-upstream-build-source-set';
-    } else if (/ERR_TEST_FAILURE|AssertionError/.test(diagnostics)) {
+    } else if (/ERR_TEST_FAILURE|AssertionError|not ok\\s+\\d+/i.test(output)) {
       failureStage = 'hunspell-upstream-build-test-assertion';
+    } else if (result.error?.code) {
+      const code = String(result.error.code).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      failureStage = 'hunspell-upstream-build-process-' + (code || 'error');
+    } else if (result.signal) {
+      const signal = String(result.signal).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      failureStage = 'hunspell-upstream-build-process-' + (signal || 'terminated');
+    } else if (Number.isInteger(result.status)) {
+      failureStage = 'hunspell-upstream-build-exit-' + result.status;
     } else {
       failureStage = 'hunspell-upstream-build-test-unknown';
     }
+  } else if (result.error?.code) {
+    const code = String(result.error.code).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    failureStage = (stage + '-process-' + (code || 'error')).replace(/[^a-z0-9-]/g, '-');
+  } else if (result.signal) {
+    const signal = String(result.signal).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    failureStage = (stage + '-process-' + (signal || 'terminated')).replace(/[^a-z0-9-]/g, '-');
   }
   return { status: 1, failureStage };
 }
