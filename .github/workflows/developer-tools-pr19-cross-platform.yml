@@ -372,23 +372,7 @@ jobs:
       - name: Test Voice Rust audio-input-config
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          log_file="$RUNNER_TEMP/voice-audio-input-config.log"
-          if cargo test -p brightdesk-voice-audio --all-features --test input_config --locked >"$log_file" 2>&1; then
-            rm -f "$log_file"
-            echo "Voice audio input configuration tests passed."
-          else
-            code=$?
-            grep -E '^test [[:alnum:]_:]+ \.\.\. FAILED$' "$log_file" | sed -E 's/^test (.*) \.\.\. FAILED$/Voice failing test: \1/' | sort -u || true
-            grep -E '^test result: FAILED\.' "$log_file" | sed -E 's/^test result: FAILED\. ([0-9]+) passed; ([0-9]+) failed.*/Voice test summary: \1 passed; \2 failed./' || true
-            grep -Eo 'error\[E[0-9]+\]' "$log_file" | sort -u | sed 's/error\[/Rust compiler diagnostic /; s/\]//' || true
-            grep -Eo -- '--> [^:]+:[0-9]+:[0-9]+' "$log_file" | sed -E 's/.*:([0-9]+):[0-9]+$/Rust source line \1/' | sort -u || true
-            rm -f "$log_file"
-            echo "::error::Voice audio input configuration tests failed (exit $code; private diagnostics withheld)."
-            exit "$code"
-          fi
+        run: node "$GITHUB_WORKSPACE/scripts/voice-rust-test-runner.mjs" input_config
       - name: Test Voice Rust audio-recognition-worker
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
