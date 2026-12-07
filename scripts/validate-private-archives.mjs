@@ -47,14 +47,27 @@ function readPythonVersion() {
 }
 
 function runCommand(directory, executable, args) {
+  const captureTests = executable === 'node' && args[0] === '--test';
   const result = spawnSync(executable, args, {
     cwd: directory,
+    encoding: 'utf8',
     shell: false,
     windowsHide: true,
     timeout: 15 * 60 * 1000,
-    stdio: 'ignore'
+    stdio: captureTests ? ['ignore', 'pipe', 'pipe'] : 'ignore'
   });
-  return result.error || result.status !== 0 ? 1 : 0;
+  if (result.error || result.status !== 0) {
+    if (captureTests) {
+      const output = String(result.stdout ?? '') + String(result.stderr ?? '');
+      const tests = output.match(/(?:ℹ tests |# tests )(\\d+)/)?.[1] ?? 'unknown';
+      const failed = output.match(/(?:ℹ fail |# fail )(\\d+)/)?.[1]
+        ?? String((output.match(/^not ok \\d+/gm) ?? []).length);
+      process.stdout.write('Private Archives JavaScript test summary: ' + tests
+        + ' tests; ' + failed + ' failed. Raw output withheld.\\n');
+    }
+    return 1;
+  }
+  return 0;
 }
 
 export function createPrivateArchivesValidator({
