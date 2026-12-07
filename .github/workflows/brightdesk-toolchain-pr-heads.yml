@@ -215,13 +215,30 @@ jobs:
           const failed = [...log.matchAll(/^not ok \d+ - (.+)$/gm)]
             .map(match => match[1].trim())
             .filter(Boolean);
+          const specFailed = [...log.matchAll(/^[\s]*[✖×] (.+)$/gm)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
           const reportedFailures = log.match(/^# fail (\d+)$/m)?.[1];
+          const totalTests = log.match(/^# tests (\d+)$/m)?.[1];
           const files = [...log.matchAll(/(?:file:\/\/\/)?[^\s'"]*\/((?:tests?|src)\/[^\s'"]+?\.(?:test|spec)\.[cm]?[jt]s)(?::\d+(?::\d+)?)?/g)]
             .map(match => match[1]);
+          const categories = [
+            ['missing-dependency', /ERR_MODULE_NOT_FOUND|Cannot find (?:package|module)/i],
+            ['missing-file', /\bENOENT\b/],
+            ['assertion-failure', /AssertionError|ERR_ASSERTION/],
+            ['native-addon', /ERR_DLOPEN_FAILED|native addon|Node-API/i],
+            ['network-or-registry', /ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/],
+            ['dependency-resolution', /ERESOLVE|EINTEGRITY|ELSPROBLEMS/],
+            ['timeout-or-signal', /timed out|SIGKILL|SIGTERM/],
+            ['runtime-exception', /ReferenceError|TypeError|SyntaxError|UnhandledPromiseRejection/i]
+          ].filter(([, pattern]) => pattern.test(log)).map(([name]) => name);
           console.log('Node test failure summary (private diagnostics withheld).');
-          console.log('Failed test cases: ' + (reportedFailures ?? failed.length));
-          for (const name of failed.slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
+          console.log('TAP reporter present: ' + String(log.includes('TAP version')));
+          console.log('Reported test count: ' + (totalTests ?? 'not available'));
+          console.log('Failed test cases: ' + (reportedFailures ?? failed.length + specFailed.length));
+          for (const name of [...failed, ...specFailed].slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
           for (const path of [...new Set(files)].slice(0, 20)) console.log('Test file: ' + path.slice(0, 160));
+          console.log('Failure categories: ' + (categories.join(', ') || 'no safe category detected'));
           NODE
               echo "full-node-test-suite failed after exact manifest lock refresh (exit $status)."
               exit "$status"
