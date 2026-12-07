@@ -75,7 +75,11 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
       Object.freeze({ stage: 'lockfile-verification', executable: 'npm', args: ['run', 'lock:verify'] }),
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'licence-verification', executable: 'npm', args: ['run', 'verify:licenses'] }),
-      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
+      Object.freeze({ stage: 'node-test-bucket-1', executable: 'node', args: ['--test', 'tests/app-catalog.test.js', 'tests/app-repository-seeds.test.js', 'tests/common-libs-storage.test.js', 'tests/current-stable-toolchain.test.js', 'tests/database-service.test.js', 'tests/database-ui-integration.test.js', 'tests/dictionary-service-live.test.js', 'tests/dictionary-service.test.js'] }),
+      Object.freeze({ stage: 'node-test-bucket-2', executable: 'node', args: ['--test', 'tests/file-service.test.js', 'tests/forms-service.test.js', 'tests/forms-ui-integration.test.js', 'tests/formula.test.js', 'tests/installer-agreement.test.js', 'tests/integrated-app-shell.test.js', 'tests/language-service.test.js', 'tests/license-verification.test.js'] }),
+      Object.freeze({ stage: 'node-test-bucket-3', executable: 'node', args: ['--test', 'tests/lists-service.test.js', 'tests/lists-ui-integration.test.js', 'tests/main-product-catalog.test.js', 'tests/motion-integration.test.js', 'tests/node-runtime-setup.test.js', 'tests/nsis-uninstaller-patch.test.js', 'tests/page-layout.test.js', 'tests/planner-service.test.js'] }),
+      Object.freeze({ stage: 'node-test-bucket-4', executable: 'node', args: ['--test', 'tests/planner-ui-integration.test.js', 'tests/rea-bench.test.js', 'tests/release-collector.test.js', 'tests/release-readiness.test.js', 'tests/release-workflows.test.js', 'tests/resource-protection.test.js', 'tests/standalone-downloads.test.js', 'tests/standalone-pages.test.js'] }),
+      Object.freeze({ stage: 'node-test-bucket-5', executable: 'node', args: ['--test', 'tests/todo-service.test.js', 'tests/todo-ui-integration.test.js', 'tests/update-only-network-policy.test.js', 'tests/visual-branding.test.js', 'tests/workspace-service.test.js', 'tests/workspace-ui-integration.test.js'] }),
       Object.freeze({ stage: 'release-preflight', executable: 'npm', args: ['run', 'release:preflight'] }),
       Object.freeze({ stage: 'high-severity-dependency-audit', executable: 'npm', args: ['audit', '--audit-level=high'] })
     ])
