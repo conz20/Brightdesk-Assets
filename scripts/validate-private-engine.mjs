@@ -9,7 +9,6 @@ const NODE_VERSION = 'v26.14.0';
 const RUST_VERSION = '1.100.1';
 
 export const ENGINE_COMMANDS = Object.freeze([
-  Object.freeze({ stage: 'build-prerequisites', executable: 'node', args: ['scripts/verify-build-prerequisites.js'] }),
   Object.freeze({ stage: 'hunspell-upstream-build-tests', executable: 'node', args: ['--test', 'tests/hunspell-upstream-build.test.js'] }),
   Object.freeze({ stage: 'native-addon-platform-tests', executable: 'node', args: ['--test', 'tests/native-addon-platform.test.js'] }),
   Object.freeze({ stage: 'cross-platform-workflow-policy-tests', executable: 'node', args: ['--test', 'tests/cross-platform-workflow.test.js'] }),
@@ -65,6 +64,37 @@ function runCommand(directory, executable, args) {
   return result.error || result.status !== 0 ? 1 : 0;
 }
 
+function classifyPrerequisiteFailure(output) {
+  const text = String(output ?? '');
+  if (/Node\\.js .* is required|node-runtime-mismatch/i.test(text)) return 'build-prerequisites-node';
+  if (/rustc --version/i.test(text)) return 'build-prerequisites-rustc';
+  if (/cargo --version/i.test(text)) return 'build-prerequisites-cargo';
+  if (/Rust and Cargo toolchain/i.test(text)) return 'build-prerequisites-rust-version';
+  if (/Cargo\\.lock/i.test(text)) return 'build-prerequisites-cargo-lock';
+  if (/vendor[\\\\/]hunspell|Hunspell/i.test(text)) return 'build-prerequisites-hunspell';
+  return 'build-prerequisites-unknown';
+}
+
+function runBuildPrerequisites(directory) {
+  const result = spawnSync('node', ['scripts/verify-build-prerequisites.js'], {
+    cwd: directory,
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+    timeout: 60_000,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  if (result.error || result.status !== 0) {
+    return {
+      status: 1,
+      failureStage: classifyPrerequisiteFailure(
+        String(result.stdout ?? '') + '\\n' + String(result.stderr ?? '') + '\\n' + String(result.error?.message ?? '')
+      )
+    };
+  }
+  return { status: 0 };
+}
+
 export function createPrivateEngineValidator({
   rootDirectory,
   nodeVersion = process.version,
@@ -73,14 +103,16 @@ export function createPrivateEngineValidator({
   readHead = gitHead,
   readFileContents = readFile,
   run = runCommand,
-  isCargoLockTracked
+  isCargoLockTracked,
+  runPrerequisite = runBuildPrerequisites
 } = {}) {
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
   }
   if (typeof readHead !== 'function' || typeof readFileContents !== 'function' || typeof run !== 'function'
-      || (isCargoLockTracked !== undefined && typeof isCargoLockTracked !== 'function')) {
-    throw new TypeError('readHead, readFileContents, run and optional isCargoLockTracked callbacks are required.');
+      || (isCargoLockTracked !== undefined && typeof isCargoLockTracked !== 'function')
+      || typeof runPrerequisite !== 'function') {
+    throw new TypeError('readHead, readFileContents, run, runPrerequisite and optional isCargoLockTracked callbacks are required.');
   }
 
   // Resolve tool versions from the Engine checkout so rustup honors its pinned rust-toolchain.toml.
@@ -108,6 +140,14 @@ export function createPrivateEngineValidator({
     }
     if (cargoLockIsTracked() !== true) {
       throw new Error('engine:cargo-lock-not-tracked');
+    }
+    const prerequisite = runPrerequisite(rootDirectory);
+    if (!prerequisite || prerequisite.status !== 0) {
+      const stage = String(prerequisite?.failureStage ?? '');
+      const safeStage = /^build-prerequisites-[a-z-]+$/.test(stage)
+        ? stage
+        : 'build-prerequisites-unknown';
+      throw new Error('engine:' + safeStage);
     }
     for (const command of ENGINE_COMMANDS) {
       if (run(rootDirectory, command.executable, [...command.args]) !== 0) {
