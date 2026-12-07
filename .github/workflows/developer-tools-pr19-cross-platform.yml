@@ -187,7 +187,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: 8dcb5584ffc83dce14c1f5e471e45a70d08acf7c
+          ref: de64146de75bdcfcf49a98df4861855a57ce0ebc
           token: ${{ steps.private-read.outputs.token }}
           path: private-voice
           persist-credentials: false
@@ -281,7 +281,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
         shell: bash
-        run: test "$(git rev-parse HEAD)" = "8dcb5584ffc83dce14c1f5e471e45a70d08acf7c"
+        run: test "$(git rev-parse HEAD)" = "de64146de75bdcfcf49a98df4861855a57ce0ebc"
 
       - name: Verify Voice Rust 1.100.1 runtime
         if: matrix.os == 'ubuntu-latest'
