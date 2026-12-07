@@ -22,6 +22,7 @@ function makeValidator(overrides = {}) {
     readHead,
     readFileContents: file => files.get(String(file).replace(/\\/g, '/')) ?? '',
     isCargoLockTracked: () => true,
+    runPrerequisite: () => ({ status: 0 }),
     run: (directory, executable, args) => { calls.push({directory,executable,args}); return 0; },
     ...overrides
   });
@@ -33,6 +34,13 @@ test('validates exact Engine source, Rust/Node selectors and native Linux qualif
   assert.equal(validator(),true);
   assert.deepEqual(calls.map(x=>[x.executable,x.args]),ENGINE_COMMANDS.map(x=>[x.executable,[...x.args]]));
   assert.ok(calls.every(x=>x.directory==='/runner/private-engine'));
+});
+
+test('reports only a safe prerequisite failure stage when the Engine build gate fails', () => {
+  const failed = makeValidator({
+    runPrerequisite: () => ({ status: 1, failureStage: 'build-prerequisites-hunspell' })
+  });
+  assert.throws(() => failed.validator(), /engine:build-prerequisites-hunspell/);
 });
 
 test('fails closed when the Engine checkout or Hunspell submodule is not the reviewed commit', () => {
