@@ -45,6 +45,19 @@ function makeValidator(platform = 'linux', overrides = {}) {
   return { validator, calls, files };
 }
 
+test('hosted native validation installs approved Swift and PowerShell runtimes safely', () => {
+  const workflow = fs.readFileSync(
+    new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
+    'utf8'
+  );
+  assert.ok(workflow.includes('swiftly install --use 6.4.3'));
+  assert.ok(workflow.includes('PowerShell-7.7.0-win-x64.zip'));
+  assert.ok(workflow.includes('7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'));
+  assert.ok(workflow.includes('VsDevCmd.bat'));
+  assert.ok(workflow.includes("if: matrix.os == 'macos-latest'"));
+  assert.ok(workflow.includes("if: matrix.os == 'windows-latest'"));
+});
+
 test('public hosted workflow validates exact private Printing PR head with Contents-read-only access', () => {
   const workflow = fs.readFileSync(
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
