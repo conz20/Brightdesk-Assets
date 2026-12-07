@@ -169,7 +169,16 @@ test('runs Voice Rust validation on the exact PR head with the pinned Rust toolc
   assert.match(workflow, /working-directory:\s*private-voice/);
   assert.match(workflow, /rustc --version \| grep -F 'rustc 1\.100\.1 '/);
   assert.match(workflow, /cargo fmt --all -- --check/);
-  assert.match(workflow, /cargo test --workspace --all-features --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test capture --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test device_catalog --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test device_discovery --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test dictation_session --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test input_config --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test recognition_worker --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test resample --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test speech_rate --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-audio --all-features --test spsc_buffer --locked/);
+  assert.match(workflow, /cargo test -p brightdesk-voice-core --all-features --test noop_recognizer --locked/);
   assert.match(workflow, /cargo clippy --workspace --all-targets --all-features --locked -- -D warnings/);
 });
 
