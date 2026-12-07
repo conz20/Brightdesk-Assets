@@ -75,7 +75,7 @@ test('stops at the first failed command and reports only the stage identifier', 
   const validator = createValidator({
     execute: () => (++count === 2 ? 1 : 0)
   }).validator;
-  assert.throws(() => validator(), /archives:history-helper-syntax/);
+  assert.throws(() => validator(), /archives:archive-sync-test-syntax/);
   assert.equal(count, 2);
 });
 
