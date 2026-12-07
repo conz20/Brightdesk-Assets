@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
+import fs from 'node:fs';
+import os from 'node:os';
 import { ARCHIVE_COMMANDS, createArchivesCommonJsTestScope, createPrivateArchivesValidator } from '../scripts/validate-private-archives.mjs';
 
 const SHA = '6e719bd20cb0736ff0a535e386da0a0335d3d22c';
@@ -99,6 +101,33 @@ test('isolates Archives CommonJS tests from the parent Assets module package sco
     assert.deepEqual(JSON.parse(fs.readFileSync(manifestPath, 'utf8')), { type: 'commonjs' });
     cleanup();
     assert.equal(fs.existsSync(manifestPath), false);
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test('creates and cleans up a CommonJS package scope only inside the temporary Archives checkout', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-archive-test-scope-'));
+  try {
+    const cleanup = createArchivesCommonJsTestScope(temporaryRoot);
+    const packagePath = path.join(temporaryRoot, 'package.json');
+    assert.deepEqual(JSON.parse(fs.readFileSync(packagePath, 'utf8')), { type: 'commonjs' });
+    cleanup();
+    assert.equal(fs.existsSync(packagePath), false);
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test('preserves an existing package manifest when preparing the Archives test scope', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-archive-existing-scope-'));
+  const packagePath = path.join(temporaryRoot, 'package.json');
+  const original = JSON.stringify({ type: 'module', name: 'existing-package' });
+  try {
+    fs.writeFileSync(packagePath, original, 'utf8');
+    const cleanup = createArchivesCommonJsTestScope(temporaryRoot);
+    cleanup();
+    assert.equal(fs.readFileSync(packagePath, 'utf8'), original);
   } finally {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }

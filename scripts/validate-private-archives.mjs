@@ -18,6 +18,26 @@ export const ARCHIVE_COMMANDS = Object.freeze([
   Object.freeze({ stage: 'python-regression-tests', executable: 'python3', args: ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'] })
 ]);
 
+export function createArchivesCommonJsTestScope(rootDirectory) {
+  if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
+    throw new TypeError('A validation root directory is required.');
+  }
+  const packagePath = path.join(rootDirectory, 'package.json');
+  if (fs.existsSync(packagePath)) return () => {};
+  const content = JSON.stringify({ type: 'commonjs' }, null, 2) + '\n';
+  fs.writeFileSync(packagePath, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+  let cleaned = false;
+  return function cleanupCommonJsTestScope() {
+    if (cleaned) return;
+    cleaned = true;
+    try {
+      if (fs.readFileSync(packagePath, 'utf8') === content) fs.unlinkSync(packagePath);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+  };
+}
+
 function readGitHead(directory) {
   const result = spawnSync('git', ['-C', directory, 'rev-parse', 'HEAD'], {
     encoding: 'utf8',
@@ -117,12 +137,17 @@ export function createPrivateArchivesValidator({
         || readVersion(path.join(rootDirectory, '.python-version')) !== '3.15.2') {
       throw new Error('archives:selector-mismatch');
     }
-    for (const command of ARCHIVE_COMMANDS) {
-      if (execute(rootDirectory, command.executable, [...command.args]) !== 0) {
-        throw new Error('archives:' + command.stage);
+    const cleanupCommonJsTestScope = createArchivesCommonJsTestScope(rootDirectory);
+    try {
+      for (const command of ARCHIVE_COMMANDS) {
+        if (execute(rootDirectory, command.executable, [...command.args]) !== 0) {
+          throw new Error('archives:' + command.stage);
+        }
       }
+      return true;
+    } finally {
+      cleanupCommonJsTestScope();
     }
-    return true;
   };
 }
 
