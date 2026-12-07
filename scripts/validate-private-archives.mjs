@@ -101,8 +101,10 @@ function main() {
   try {
     createPrivateArchivesValidator({ rootDirectory })();
     process.stdout.write('Private Archives validation passed.\n');
-  } catch {
-    console.error('Private Archives validation failed. Private diagnostics withheld.');
+  } catch (error) {
+    const stage = String(error?.message ?? '');
+    const safeStage = /^archives:[a-z-]+$/.test(stage) ? stage : 'archives:unknown';
+    console.error('Private Archives validation failed at ' + safeStage + '.');
     process.exitCode = 1;
   }
 }
