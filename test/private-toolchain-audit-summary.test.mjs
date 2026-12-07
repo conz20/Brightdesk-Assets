@@ -120,3 +120,26 @@ test('requires CLI exit status to agree with completion flag', () => {
   assert.throws(() => summarizeAudit(makeReport({ complete: true }), 1), /does not match/);
   assert.doesNotThrow(() => summarizeAudit(makeReport({ complete: true }), 0));
 });
+
+
+test('names consistent and not-applicable repositories and isolates unknown check types', () => {
+  const report = makeReport();
+  report.repositories[0].checks.push({
+    id: 'c-cpp-compiler',
+    status: 'unknown',
+    expected: 'private expected value',
+    actual: 'private actual value',
+    path: 'private/path'
+  });
+  report.repositories[0].unknownCount = 1;
+  report.repositories[1].status = 'not-applicable';
+  report.repositories[1].checkCount = 0;
+  report.summary.repositoriesNotApplicable = 1;
+  report.summary.checksUnknown = 1;
+
+  const output = summarizeAudit(report, 1);
+  assert.match(output, /conz20\/Brightdesk-Assets: consistent/);
+  assert.match(output, /conz20\/Brightdesk-Archives: not-applicable/);
+  assert.match(output, /Unknown check types: c-cpp-compiler/);
+  assert.doesNotMatch(output, /private expected value|private actual value|private\/path/);
+});
