@@ -1,3 +1,6 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
 export const PROJECT4_SCHEDULE_WORKFLOW = "brightdesk-project4-monitor.yml";
 const EXPECTED_REPOSITORY = "conz20/Brightdesk-Assets";
 const API_BASE = "https://api.github.com";
@@ -41,7 +44,11 @@ async function main() {
   console.log("The existing Project #4 daily workflow is enabled.");
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+export function isMainEntryPoint(moduleUrl, entryPath) {
+  return typeof entryPath === "string" && moduleUrl === pathToFileURL(resolve(entryPath)).href;
+}
+
+if (isMainEntryPoint(import.meta.url, process.argv[1])) {
   main().catch((error) => {
     console.error(error instanceof Error ? error.message : "Project #4 schedule keepalive failed.");
     process.exitCode = 1;
