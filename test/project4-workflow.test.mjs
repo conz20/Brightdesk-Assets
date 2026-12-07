@@ -74,7 +74,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(ai);
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: 971cfd420107b79399d35c3ad5c1829ba15d2edc'));
+  assert.ok(rustAi.includes('ref: 90b388b3a07e00c155edd2adbd2c5085af9d971e'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -326,7 +326,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.ok(tests);
   assert.ok(fullSuite);
   assert.ok(checkout.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(checkout.includes('ref: 971cfd420107b79399d35c3ad5c1829ba15d2edc'));
+  assert.ok(checkout.includes('ref: 3fc83dae04e70503899edf3f6c2583a0950b9bba'));
   assert.ok(checkout.includes('fetch-depth: 0'));
   assert.ok(checkout.includes('persist-credentials: false'));
   assert.ok(readme.includes('git merge-base origin/main HEAD'));
@@ -336,7 +336,9 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.doesNotMatch(readme, /printf .*changed_files|echo .*changed_files/);
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
-  assert.ok(revisions.includes('expected_ai_sha="971cfd420107b79399d35c3ad5c1829ba15d2edc"'));
+  assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="90b388b3a07e00c155edd2adbd2c5085af9d971e"'));
+  assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
   assert.ok(tests.includes('test case ordinal(s)'));
