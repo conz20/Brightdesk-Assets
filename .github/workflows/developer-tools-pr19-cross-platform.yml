@@ -273,11 +273,56 @@ jobs:
         shell: bash
         run: cargo fmt --all -- --check >/dev/null 2>&1
 
-      - name: Run Voice Rust tests
+      - name: Test Voice Rust audio-capture
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
         shell: bash
-        run: cargo test --workspace --all-features --locked >/dev/null 2>&1
+        run: cargo test -p brightdesk-voice-audio --all-features --test capture --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-device-catalog
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test device_catalog --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-device-discovery
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test device_discovery --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-dictation-session
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test dictation_session --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-input-config
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test input_config --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-recognition-worker
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test recognition_worker --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-resample
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test resample --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-speech-rate
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test speech_rate --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-spsc-buffer
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test spsc_buffer --locked >/dev/null 2>&1
+      - name: Test Voice Rust core-noop-recognizer
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-core --all-features --test noop_recognizer --locked >/dev/null 2>&1
 
       - name: Run Voice Rust Clippy
         if: matrix.os == 'ubuntu-latest'
