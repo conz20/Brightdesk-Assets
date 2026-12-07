@@ -10,6 +10,7 @@ function makeValidator(overrides = {}) {
   const files = new Map([
     ['/runner/private-engine/.node-version', '26.14.0'],
     ['/runner/private-engine/.nvmrc', '26.14.0'],
+    ['/runner/private-engine/Cargo.lock', '# test lockfile\\n'],
     ['/runner/private-engine/rust-toolchain.toml', '[toolchain]\\nchannel = "1.100.1"\\n']
   ]);
   const readHead = (root, target) => target ? HUNSPELL : HEAD;
@@ -46,6 +47,15 @@ test('fails closed when Node or Rust runtime versions differ', () => {
   assert.throws(()=>makeValidator({nodeVersion:'v24.22.2'}).validator(),/engine:node-runtime-mismatch/);
   assert.throws(()=>makeValidator({rustcVersion:'rustc 1.99.1 (test)'}).validator(),/engine:rust-runtime-mismatch/);
   assert.throws(()=>makeValidator({cargoVersion:'cargo 1.99.1 (test)'}).validator(),/engine:rust-runtime-mismatch/);
+});
+
+test('fails closed with a precise reason when Cargo.lock is absent or untracked', () => {
+  const missingLock = makeValidator();
+  missingLock.files.delete('/runner/private-engine/Cargo.lock');
+  assert.throws(() => missingLock.validator(), /engine:cargo-lock-missing/);
+
+  const untrackedLock = makeValidator({ isCargoLockTracked: () => false });
+  assert.throws(() => untrackedLock.validator(), /engine:cargo-lock-not-tracked/);
 });
 
 test('does not attempt external dictionary downloads or the real-dictionary smoke test', () => {
