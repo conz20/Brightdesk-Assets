@@ -161,7 +161,8 @@ test('live portfolio audit is Ubuntu-only and uses the temporary read-only token
   const marker = '- name: Run live read-only 29-repository toolchain audit';
   const start = workflow.indexOf(marker);
   assert.ok(start >= 0);
-  const step = workflow.slice(start);
+  const nextStep = workflow.indexOf('\n      - name:', start + marker.length);
+  const step = workflow.slice(start, nextStep >= 0 ? nextStep : undefined);
   assert.match(step, /if: matrix\.os == 'ubuntu-latest'/);
   assert.match(step, /GH_TOKEN: \$\{\{\s*steps\.portfolio-read\.outputs\.token\s*\}\}/);
   assert.match(step, /brightdesk-dev\.mjs toolchains --json/);
