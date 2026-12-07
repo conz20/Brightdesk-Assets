@@ -11,7 +11,9 @@ export const ARCHIVE_COMMANDS = Object.freeze([
   Object.freeze({ stage: 'bash-syntax', executable: 'bash', args: ['-n', 'scripts/brightdesk-archive/sync.sh'] }),
   Object.freeze({ stage: 'history-helper-syntax', executable: 'node', args: ['--check', 'scripts/brightdesk-archive/append-version-history.js'] }),
   Object.freeze({ stage: 'version-control-helper-syntax', executable: 'node', args: ['--check', 'scripts/brightdesk-archive/version-control.js'] }),
-  Object.freeze({ stage: 'javascript-regression-tests', executable: 'node', args: ['--test', 'tests/brightdesk-archive-sync.test.js', 'tests/brightdesk-archive-history.test.js', 'tests/brightdesk-archive-version-control.test.js'] }),
+  Object.freeze({ stage: 'archive-sync-regression-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/brightdesk-archive-sync.test.js'] }),
+  Object.freeze({ stage: 'archive-history-regression-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/brightdesk-archive-history.test.js'] }),
+  Object.freeze({ stage: 'archive-version-control-regression-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/brightdesk-archive-version-control.test.js'] }),
   Object.freeze({ stage: 'python-regression-tests', executable: 'python3', args: ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'] })
 ]);
 
