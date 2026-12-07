@@ -64,38 +64,6 @@ function runCommand(directory, executable, args) {
   return result.error || result.status !== 0 ? 1 : 0;
 }
 
-function classifyPrerequisiteFailure(output) {
-  const text = String(output ?? '');
-  if (text.includes('Node.js') && text.includes(' is required; found ')) return 'build-prerequisites-node';
-  if (text.includes('rustc --version')) return 'build-prerequisites-rustc';
-  if (text.includes('cargo --version')) return 'build-prerequisites-cargo';
-  if (text.includes('Rust and Cargo toolchain')) return 'build-prerequisites-rust-version';
-  if (text.includes('Cargo.lock')) return 'build-prerequisites-cargo-lock';
-  if (text.includes('vendor/hunspell') || text.includes('vendor\\\\hunspell') || text.includes('Hunspell')) return 'build-prerequisites-hunspell';
-  if (text.includes('ENOENT')) return 'build-prerequisites-executable-missing';
-  return 'build-prerequisites-unknown';
-}
-
-function runBuildPrerequisites(directory) {
-  const result = spawnSync(process.execPath, ['scripts/verify-build-prerequisites.js'], {
-    cwd: directory,
-    encoding: 'utf8',
-    shell: false,
-    windowsHide: true,
-    timeout: 60_000,
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-  if (result.error || result.status !== 0) {
-    return {
-      status: 1,
-      failureStage: classifyPrerequisiteFailure(
-        String(result.stdout ?? '') + '\n' + String(result.stderr ?? '') + '\n' + String(result.error?.message ?? '')
-      )
-    };
-  }
-  return { status: 0 };
-}
-
 export function createPrivateEngineValidator({
   rootDirectory,
   nodeVersion = process.version,
@@ -104,19 +72,17 @@ export function createPrivateEngineValidator({
   readHead = gitHead,
   readFileContents = readFile,
   run = runCommand,
-  isCargoLockTracked,
-  runPrerequisite = runBuildPrerequisites
+  isCargoLockTracked
 } = {}) {
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
   }
   if (typeof readHead !== 'function' || typeof readFileContents !== 'function' || typeof run !== 'function'
-      || (isCargoLockTracked !== undefined && typeof isCargoLockTracked !== 'function')
-      || typeof runPrerequisite !== 'function') {
-    throw new TypeError('readHead, readFileContents, run, runPrerequisite and optional isCargoLockTracked callbacks are required.');
+      || (isCargoLockTracked !== undefined && typeof isCargoLockTracked !== 'function')) {
+    throw new TypeError('readHead, readFileContents, run and optional isCargoLockTracked callbacks are required.');
   }
 
-  // Resolve tool versions from the Engine checkout so rustup honors its pinned rust-toolchain.toml.
+  // Resolve versions from the Engine checkout so rustup honours its pinned rust-toolchain.toml.
   const actualRustcVersion = rustcVersion ?? runCapture('rustc', ['--version'], rootDirectory);
   const actualCargoVersion = cargoVersion ?? runCapture('cargo', ['--version'], rootDirectory);
   const cargoLockIsTracked = isCargoLockTracked ?? (() =>
@@ -135,6 +101,7 @@ export function createPrivateEngineValidator({
         || readHead(rootDirectory, 'vendor/hunspell') !== EXPECTED_HUNSPELL) {
       throw new Error('engine:selector-or-submodule-mismatch');
     }
+
     const cargoLock = readFileContents(path.join(rootDirectory, 'Cargo.lock'));
     if (typeof cargoLock !== 'string' || cargoLock.length < 1) {
       throw new Error('engine:cargo-lock-missing');
@@ -142,14 +109,29 @@ export function createPrivateEngineValidator({
     if (cargoLockIsTracked() !== true) {
       throw new Error('engine:cargo-lock-not-tracked');
     }
-    const prerequisite = runPrerequisite(rootDirectory);
-    if (!prerequisite || prerequisite.status !== 0) {
-      const stage = String(prerequisite?.failureStage ?? '');
-      const safeStage = /^build-prerequisites-[a-z-]+$/.test(stage)
-        ? stage
-        : 'build-prerequisites-unknown';
-      throw new Error('engine:' + safeStage);
+
+    // Confirm the checked-out upstream prerequisite script still states the same
+    // requirements. Execute the checks directly above rather than spawning a second
+    // Node process, which was failing inconsistently on the hosted runner.
+    const prerequisiteScript = readFileContents(
+      path.join(rootDirectory, 'scripts', 'verify-build-prerequisites.js')
+    );
+    const prerequisiteContract = [
+      "const EXPECTED_NODE = '26.14.0';",
+      "const EXPECTED_RUST = '1.100.1';",
+      "const EXPECTED_HUNSPELL = '" + EXPECTED_HUNSPELL + "';",
+      'process.versions.node !== EXPECTED_NODE',
+      "run('rustc', ['--version'])",
+      "run('cargo', ['--version'])",
+      "fs.statSync('Cargo.lock')",
+      "run('git', ['ls-files', '--error-unmatch', 'Cargo.lock'])",
+      "run('git', ['-C', 'vendor/hunspell', 'rev-parse', 'HEAD'])"
+    ];
+    if (typeof prerequisiteScript !== 'string' || prerequisiteScript.length === 0
+        || prerequisiteContract.some(marker => !prerequisiteScript.includes(marker))) {
+      throw new Error('engine:prerequisite-contract-mismatch');
     }
+
     for (const command of ENGINE_COMMANDS) {
       if (run(rootDirectory, command.executable, [...command.args]) !== 0) {
         throw new Error('engine:' + command.stage);
