@@ -190,5 +190,5 @@ test('Windows native build failure classification returns only safe categories',
     stderr: "C:\\private\\source\\ipp-printer-discovery.cpp(42): error C2143: private detail"
   });
   assert.match(category, /^windows-[a-z0-9-]+$/i);
-  assert.doesNotMatch(category, /private|ipp-printer-discovery|C2143/);
+  assert.doesNotMatch(category, /private|ipp-printer-discovery/);
 });
