@@ -35,13 +35,13 @@ test('public validator tests run before the private read token is created', () =
   assert.match(workflow, /run:\s*npm test/);
 });
 
-test('private access is limited to the exact three repositories with contents-read-only access', () => {
+test('private access is read-only and product artifacts are limited to lockfiles and preflight reports', () => {
   const tokenStep = workflow.slice(
     workflow.indexOf('- name: Create short-lived read-only private repository token'),
     workflow.indexOf('- name: Check out the exact private Developer Tools revision')
   );
   assert.ok(tokenStep.includes('repositories: |'));
-  for (const repository of ['Brightdesk-Developer-Tools', 'Brightdesk-Common-Libs', 'Brightdesk-Fonts', 'Brightdesk-Release-Tools', 'Brightdesk-Localization', 'Brightdesk-Type-Preview', 'Brightdesk-Archives', 'Brightdesk-Engine']) {
+  for (const repository of ['Brightdesk-Developer-Tools', 'Brightdesk-Common-Libs', 'Brightdesk-Common-Actions', 'Brightdesk-Notes', 'Brightdesk-Voice', 'Brightdesk-Fonts', 'Brightdesk-Release-Tools', 'Brightdesk-Localization', 'Brightdesk-Type-Preview', 'Brightdesk-Archives', 'Brightdesk-Engine', 'Brightdesk-To-Do', 'Brightdesk-Workspace']) {
     assert.ok(tokenStep.includes('            ' + repository), 'missing read-scoped repository: ' + repository);
   }
   assert.ok(tokenStep.includes('permission-contents: read'));
