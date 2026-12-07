@@ -4,6 +4,26 @@ import { ENGINE_COMMANDS, createPrivateEngineValidator } from '../scripts/valida
 
 const HEAD = 'b3707fe5c3990f3e91d89e25df44eadd01591e72';
 const HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';
+const HUNSPELL_SOURCES = [
+  'affentry.cxx',
+  'affixmgr.cxx',
+  'csutil.cxx',
+  'filemgr.cxx',
+  'hashmgr.cxx',
+  'hunspell.cxx',
+  'hunspelltrace.cxx',
+  'hunzip.cxx',
+  'phonet.cxx',
+  'replist.cxx',
+  'suggestmgr.cxx'
+];
+const HUNSPELL_BUILD_SCRIPT = [
+  'let sources = [',
+  ...HUNSPELL_SOURCES.map(source => '  "' + source + '",'),
+  '];',
+  '.std("c++14")',
+  '.compile("brightdesk_hunspell_1_7_6");'
+].join('\\n');
 
 function makeValidator(overrides = {}) {
   const calls = [];
@@ -11,6 +31,13 @@ function makeValidator(overrides = {}) {
     ['/runner/private-engine/.node-version', '26.14.0'],
     ['/runner/private-engine/.nvmrc', '26.14.0'],
     ['/runner/private-engine/Cargo.lock', '# test lockfile\\n'],
+    ['/runner/private-engine/crates/brightdesk-language-engine/build.rs', HUNSPELL_BUILD_SCRIPT],
+    ['/runner/private-engine/crates/brightdesk-language-engine/src/lib.rs', 'pub const HUNSPELL_VERSION: &str = "1.7.6";'],
+    ['/runner/private-engine/THIRD_PARTY_NOTICES.md', '## Hunspell 1.7.6\\n' + HUNSPELL],
+    ...HUNSPELL_SOURCES.map(source => [
+      '/runner/private-engine/vendor/hunspell/src/hunspell/' + source,
+      '/* pinned Hunspell source fixture */'
+    ]),
     ['/runner/private-engine/scripts/verify-build-prerequisites.js', [
       "const EXPECTED_NODE = '26.14.0';",
       "const EXPECTED_RUST = '1.100.1';",
@@ -51,6 +78,21 @@ test('reports a sanitised identifier for a failed Engine command', () => {
     run: () => ({ status: 1, failureStage: 'hunspell-upstream-build-source-list' })
   });
   assert.throws(() => failed.validator(), /engine:hunspell-upstream-build-source-list/);
+});
+
+test('fails closed when the pinned Hunspell source list or build contract drifts', () => {
+  const wrongSource = makeValidator();
+  wrongSource.files.set(
+    '/runner/private-engine/crates/brightdesk-language-engine/build.rs',
+    HUNSPELL_BUILD_SCRIPT.replace('"suggestmgr.cxx"', '"unapproved.cxx"')
+  );
+  assert.throws(() => wrongSource.validator(), /engine:hunspell-build-contract-mismatch/);
+});
+
+test('fails closed when an expected pinned Hunspell source file is missing', () => {
+  const missingSource = makeValidator();
+  missingSource.files.delete('/runner/private-engine/vendor/hunspell/src/hunspell/suggestmgr.cxx');
+  assert.throws(() => missingSource.validator(), /engine:hunspell-source-file-missing/);
 });
 
 test('fails closed when the private build-prerequisite contract drifts from approved checks', () => {
