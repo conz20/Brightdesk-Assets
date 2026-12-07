@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-import fs from 'node:fs';
-import os from 'node:os';
 import { ARCHIVE_COMMANDS, createArchivesCommonJsTestScope, createPrivateArchivesValidator } from '../scripts/validate-private-archives.mjs';
 
 const SHA = '6e719bd20cb0736ff0a535e386da0a0335d3d22c';
