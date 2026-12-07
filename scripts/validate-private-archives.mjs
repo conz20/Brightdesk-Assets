@@ -97,7 +97,7 @@ export function createPrivateArchivesValidator({
 }
 
 function main() {
-  const rootDirectory = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  const rootDirectory = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'private-archives');
   try {
     createPrivateArchivesValidator({ rootDirectory })();
     process.stdout.write('Private Archives validation passed.\n');
