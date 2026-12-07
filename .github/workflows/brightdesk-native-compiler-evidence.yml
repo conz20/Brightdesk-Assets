@@ -1,0 +1,217 @@
+name: Brightdesk native compiler and CMake evidence
+
+on:
+  push:
+    branches:
+      - automation/developer-tools-cross-platform-2026-12-03
+    paths:
+      - .github/workflows/brightdesk-native-compiler-evidence.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-native-compiler-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-native:
+    name: Verify Printing and Type Preview native Windows builds
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness
+        run: npm test
+
+      - name: Create short-lived read-only token for Printing and Type Preview
+        id: native-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-Printing
+            Brightdesk-Type-Preview
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Printing PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Printing
+          ref: e6a89ec22f908c405c22898a7a89854289a94f6c
+          token: ${{ steps.native-read.outputs.token }}
+          path: private-printing
+          persist-credentials: false
+
+      - name: Check out exact Brightdesk Type Preview PR #11
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Type-Preview
+          ref: e008e865ef33099105290ba72d9cecb16fe8727e
+          token: ${{ steps.native-read.outputs.token }}
+          path: private-type-preview
+          persist-credentials: false
+
+      - name: Record actual Windows runner, MSVC and CMake versions
+        shell: cmd
+        run: |
+          @echo off
+          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+          if not exist "%VSWHERE%" exit /b 1
+          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
+          if errorlevel 1 exit /b 1
+          where cl
+          where cmake
+          cmake --version
+          if errorlevel 1 exit /b 1
+          > "%RUNNER_TEMP%\brightdesk-native-version-check.cpp" echo int main() { return 0; }
+          cl /nologo /Bv /std:c++20 /EHsc /c "%RUNNER_TEMP%\brightdesk-native-version-check.cpp" /Fo"%RUNNER_TEMP%\brightdesk-native-version-check.obj" > "%RUNNER_TEMP%\brightdesk-msvc-version.txt" 2>&1
+          if errorlevel 1 exit /b 1
+          type "%RUNNER_TEMP%\brightdesk-msvc-version.txt"
+
+      - name: Build and test Printing Windows native helper
+        shell: cmd
+        working-directory: private-printing
+        run: |
+          @echo off
+          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
+          if errorlevel 1 exit /b 1
+          npm test
+          if errorlevel 1 exit /b 1
+          pwsh -NoProfile -ExecutionPolicy Bypass -File tools\build-windows-printer-discovery.ps1
+          if errorlevel 1 exit /b 1
+
+      - name: Build and test Type Preview Windows DirectWrite helper
+        working-directory: private-type-preview
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm ci --no-audit --no-fund
+          npm run native:test:windows
+
+      - name: Write Windows native toolchain evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compiler = Get-Content -Raw (Join-Path $env:RUNNER_TEMP 'brightdesk-msvc-version.txt')
+          $cmake = (& cmake --version | Select-Object -First 1).Trim()
+          @(
+            'Runner: windows-latest'
+            'Printing PR #6: e6a89ec22f908c405c22898a7a89854289a94f6c'
+            'Type Preview PR #11: e008e865ef33099105290ba72d9cecb16fe8727e'
+            'CMake: ' + $cmake
+            'MSVC compiler details:'
+            $compiler.Trim()
+            'Printing native build: passed'
+            'Type Preview DirectWrite build and native tests: passed'
+          ) | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'brightdesk-native-evidence-windows.txt')
+
+      - name: Upload Windows native compiler evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: brightdesk-native-toolchain-evidence-windows-${{ github.run_id }}
+          path: ${{ runner.temp }}/brightdesk-native-evidence-windows.txt
+          if-no-files-found: error
+          retention-days: 2
+
+  linux-native:
+    name: Verify Type Preview native Linux build
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Create short-lived read-only token for Type Preview
+        id: preview-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Type-Preview
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Type Preview PR #11
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Type-Preview
+          ref: e008e865ef33099105290ba72d9cecb16fe8727e
+          token: ${{ steps.preview-read.outputs.token }}
+          path: private-type-preview
+          persist-credentials: false
+
+      - name: Verify Type Preview exact PR revision
+        working-directory: private-type-preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "e008e865ef33099105290ba72d9cecb16fe8727e"
+
+      - name: Record actual Linux compiler and CMake versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf 'Runner: ubuntu-latest\n'
+            printf 'Type Preview PR #11: e008e865ef33099105290ba72d9cecb16fe8727e\n'
+            printf 'C compiler: '
+            cc --version | head -n 1
+            printf 'C++ compiler: '
+            c++ --version | head -n 1
+            printf 'CMake: '
+            cmake --version | head -n 1
+            printf 'Make: '
+            make --version | head -n 1
+          } | tee "$RUNNER_TEMP/brightdesk-native-evidence-linux.txt"
+
+      - name: Install locked Type Preview dependencies
+        working-directory: private-type-preview
+        run: npm ci --no-audit --no-fund
+
+      - name: Build and test Type Preview Linux Fontconfig helper
+        working-directory: private-type-preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! ldconfig -p | grep -q 'libfontconfig\.so\.1'; then
+            sudo apt-get update
+            sudo apt-get install -y libfontconfig1
+          fi
+          npm run native:test:linux
+
+      - name: Upload Linux native compiler evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: brightdesk-native-toolchain-evidence-linux-${{ github.run_id }}
+          path: ${{ runner.temp }}/brightdesk-native-evidence-linux.txt
+          if-no-files-found: error
+          retention-days: 2
