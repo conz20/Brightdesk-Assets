@@ -1,4 +1,5 @@
 name: Brightdesk stable toolchain PR-head verification
+# Re-run after refreshing the stale test pins for the current exact PR revisions.
 # Matrix pins the exact current heads of all open suite and product toolchain PRs.
 
 on:
