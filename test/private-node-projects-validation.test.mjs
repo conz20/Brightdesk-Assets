@@ -199,15 +199,28 @@ test('refreshes To Do and Workspace lockfiles from exact read-only PR heads on a
   const token = workflow.slice(tokenStart, tokenEnd);
   assert.ok(token.includes('Brightdesk-To-Do'));
   assert.ok(token.includes('Brightdesk-Workspace'));
-  assert.match(token, /permission-contents:\\s*read/);
-  assert.doesNotMatch(token, /permission-[a-z-]+:\\s*write/);
+  assert.ok(token.includes('permission-contents: read'));
+  assert.ok(!token.includes('permission-contents: write'));
   assert.ok(workflow.includes('0157d1f928ad37fdd2aa61a1c9591409301c4072'));
   assert.ok(workflow.includes('e83409b892bf2abaf71a68ac8b4be740ca7dab6f'));
-  assert.match(workflow, /Refresh To Do Node 26 lockfile[\\s\\S]*npm install --package-lock-only --ignore-scripts/);
-  assert.match(workflow, /Refresh Workspace Node 26 lockfile[\\s\\S]*npm install --package-lock-only --ignore-scripts/);
-  assert.match(workflow, /npm run lock:verify/);
-  assert.match(workflow, /npm ci --no-audit --no-fund/);
+  assert.ok(workflow.includes('Refresh To Do Node 26 lockfile'));
+  assert.ok(workflow.includes('Refresh Workspace Node 26 lockfile'));
+  assert.ok(workflow.includes('npm install --package-lock-only --ignore-scripts'));
+  assert.ok(workflow.includes('npm run lock:verify'));
+  assert.ok(workflow.includes('npm ci --no-audit --no-fund'));
   assert.ok(workflow.includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'));
-  assert.ok(artifactBlock.includes('private-todo/package-lock.json'));
-  assert.ok(artifactBlock.includes('private-workspace/package-lock.json'));
+  const artifactStart = workflow.indexOf('- name: Upload verified To Do and Workspace lockfiles and reports');
+  assert.ok(artifactStart >= 0);
+  const nextStep = workflow.indexOf('\n      - name:', artifactStart + 1);
+  const artifactBlock = workflow.slice(artifactStart, nextStep < 0 ? workflow.length : nextStep);
+  assert.ok(artifactBlock.includes('retention-days: 2'));
+  for (const allowedPath of [
+    'private-todo/package-lock.json',
+    'private-todo/reports/release/latest.json',
+    'private-todo/reports/release/latest.md',
+    'private-workspace/package-lock.json',
+    'private-workspace/reports/release/latest.json',
+    'private-workspace/reports/release/latest.md'
+  ]) assert.ok(artifactBlock.includes(allowedPath));
+  assert.ok(!/\.log|\.tap|\.env|private-key|token/i.test(artifactBlock));
 });
