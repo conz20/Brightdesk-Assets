@@ -165,7 +165,11 @@ test('classifies Windows native build failures without exposing compiler diagnos
   );
   assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "native/windows/private.cpp(42): error C2143: syntax error" }),
-    'windows-cpp-compile-failed'
+    'windows-cpp-error-C2143'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: "C:\\private\\source.cpp(17): error C2065: undeclared identifier" }),
+    'windows-cpp-error-C2065'
   );
   assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "native/windows/private.obj : error LNK2019: unresolved external symbol" }),
@@ -185,6 +189,6 @@ test('Windows native build failure classification returns only safe categories',
   const category = classifyWindowsNativeBuildFailure({
     stderr: "C:\\private\\source\\ipp-printer-discovery.cpp(42): error C2143: private detail"
   });
-  assert.match(category, /^windows-[a-z-]+$/);
+  assert.match(category, /^windows-[a-z0-9-]+$/);
   assert.doesNotMatch(category, /private|ipp-printer-discovery|C2143/);
 });
