@@ -72,6 +72,27 @@ test('summarizes exact 29-repository audit without exposing paths or version val
   assert.doesNotMatch(output, /package\.json|24\.22\.2|26\.14\.0/);
 });
 
+test('shows only allowlisted warning categories for unavailable repositories', () => {
+  const report = makeReport();
+  report.complete = false;
+  report.summary.repositoriesChecked = 28;
+  report.summary.repositoriesUnavailable = 1;
+  report.summary.repositoriesWithMismatches = 0;
+  report.summary.checksMismatched = 0;
+  report.repositories[0] = {
+    repository: names[0],
+    status: 'unavailable',
+    checkCount: 0,
+    mismatchCount: 0,
+    unknownCount: 0,
+    checks: [],
+    warnings: ['http-404', 'private/path/package.json', 'raw token-like diagnostic']
+  };
+  const output = summarizeAudit(report, 1);
+  assert.match(output, /Availability categories: http-404/);
+  assert.doesNotMatch(output, /private\\/path|package\\.json|raw token-like diagnostic/);
+});
+
 test('rejects a duplicated or missing repository', () => {
   const duplicate = makeReport();
   duplicate.repositories[1].repository = duplicate.repositories[0].repository;
