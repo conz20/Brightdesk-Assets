@@ -115,7 +115,7 @@ export function summarizeAudit(report, cliExitCode) {
     if (item.status === 'unavailable') {
       const categories = [...new Set((Array.isArray(item.warnings) ? item.warnings : [])
         .filter(warning => typeof warning === 'string'
-          && (SAFE_WARNING_KINDS.has(warning) || /^http-[1-5]\\d{2}$/.test(warning))))].sort();
+          && (SAFE_WARNING_KINDS.has(warning) || /^http-[1-5]\d{2}$/.test(warning))))].sort();
       lines.push('  Availability categories: ' + (categories.length ? categories.join(', ') : 'unspecified'));
     }
     const checkTypes = [...new Set((item.checks ?? [])
