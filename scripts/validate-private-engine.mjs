@@ -66,6 +66,32 @@ function readFile(filePath) {
   }
 }
 
+export function createPrivateEngineCommonJsTestScope(rootDirectory) {
+  if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
+    throw new TypeError('A validation root directory is required.');
+  }
+  if (!fs.existsSync(rootDirectory)) return () => {};
+  const packagePath = path.join(rootDirectory, 'package.json');
+  if (fs.existsSync(packagePath)) return () => {};
+  const content = JSON.stringify({ type: 'commonjs' }, null, 2) + '\n';
+  try {
+    fs.writeFileSync(packagePath, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    if (error?.code === 'EEXIST') return () => {};
+    throw error;
+  }
+  let cleaned = false;
+  return function cleanupCommonJsTestScope() {
+    if (cleaned) return;
+    cleaned = true;
+    try {
+      if (fs.readFileSync(packagePath, 'utf8') === content) fs.unlinkSync(packagePath);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+  };
+}
+
 function runCommand(directory, executable, args, stage = 'command') {
   const result = spawnSync(executable, args, {
     cwd: directory,
@@ -207,18 +233,23 @@ export function createPrivateEngineValidator({
       }
     }
 
-    for (const command of ENGINE_COMMANDS) {
-      const result = run(rootDirectory, command.executable, [...command.args], command.stage);
-      if (result === 0 || (result && typeof result === 'object' && result.status === 0)) {
-        continue;
+    const cleanupCommonJsScope = createPrivateEngineCommonJsTestScope(rootDirectory);
+    try {
+      for (const command of ENGINE_COMMANDS) {
+        const result = run(rootDirectory, command.executable, [...command.args], command.stage);
+        if (result === 0 || (result && typeof result === 'object' && result.status === 0)) {
+          continue;
+        }
+        const failureStage = result && typeof result === 'object' ? String(result.failureStage ?? '') : '';
+        const safeStage = /^[a-z0-9-]+$/.test(failureStage)
+          ? failureStage
+          : command.stage + '-failed';
+        throw new Error('engine:' + safeStage);
       }
-      const failureStage = result && typeof result === 'object' ? String(result.failureStage ?? '') : '';
-      const safeStage = /^[a-z0-9-]+$/.test(failureStage)
-        ? failureStage
-        : command.stage + '-failed';
-      throw new Error('engine:' + safeStage);
+      return true;
+    } finally {
+      cleanupCommonJsScope();
     }
-    return true;
   };
 }
 
