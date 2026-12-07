@@ -162,6 +162,11 @@ export function createPrivateNodeProjectsValidator({
   };
 }
 
+export function formatSafePrivateFailure(error) {
+  const value = String(error?.message ?? '');
+  return /^[a-z0-9-]+:[a-z0-9-]+$/.test(value) ? value : 'unknown-stage';
+}
+
 function main() {
   const rootDirectory = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   const validate = createPrivateNodeProjectsValidator({ rootDirectory });
