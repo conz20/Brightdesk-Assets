@@ -19,7 +19,7 @@ function makeValidator(overrides = {}) {
     rustcVersion: 'rustc 1.100.1 (test)',
     cargoVersion: 'cargo 1.100.1 (test)',
     readHead,
-    readFileContents: file => files.get(file) ?? '',
+    readFileContents: file => files.get(String(file).replace(/\\/g, '/')) ?? '',
     run: (directory, executable, args) => { calls.push({directory,executable,args}); return 0; },
     ...overrides
   });
