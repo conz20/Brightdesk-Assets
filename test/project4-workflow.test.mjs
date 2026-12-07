@@ -50,7 +50,6 @@ test('validation push token is Contents-read-only and limited to the approved pr
   assert.ok(step.includes("github.event_name == 'workflow_dispatch' && github.actor == 'conz20'"));
   assert.ok(step.includes('Brightdesk-AI'));
   assert.ok(step.includes('Brightdesk-Developer-Tools'));
-  assert.ok(step.includes('Brightdesk-Release-Tools'));
   assert.ok(step.includes('Brightdesk-Type-Preview'));
   assert.doesNotMatch(step, /Brightdesk-Engine/);
   assert.ok(step.includes('permission-contents: read'));
@@ -73,15 +72,10 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   const rustAi = workflowStep('Check out exact Brightdesk-AI PR #39 Rust source');
   const pr18 = workflowStep('Check out private Developer Tools PR #18');
   const pr19 = workflowStep('Check out private Developer Tools PR #19');
-  const releaseTools = workflowStep('Check out Release Tools PR #10');
   const typePreview = workflowStep('Check out Type Preview PR #11');
   assert.ok(ai);
-  assert.ok(releaseTools);
+  assert.equal(workflowStep('Check out Release Tools PR #10'), null);
   assert.ok(typePreview);
-  assert.ok(releaseTools.includes('repository: conz20/Brightdesk-Release-Tools'));
-  assert.ok(releaseTools.includes('ref: 39e64f9f9c104b7a788240adb01f7d315f137c12'));
-  assert.ok(releaseTools.includes('path: release-tools-pr10'));
-  assert.ok(releaseTools.includes('persist-credentials: false'));
   assert.ok(typePreview.includes('repository: conz20/Brightdesk-Type-Preview'));
   assert.ok(typePreview.includes('ref: e008e865ef33099105290ba72d9cecb16fe8727e'));
   assert.ok(typePreview.includes('path: type-preview-pr11'));
@@ -471,21 +465,6 @@ test('Brightdesk-AI PR #39 exact source README freshness is checked before Rust 
   assert.ok(workflow.indexOf(step) < workflow.indexOf(workflowStep('Validate Brightdesk-AI PR #39 Rust native engine')));
 });
 
-
-test('Release Tools PR #10 is validated on its exact head with Node.js 26.14.0', () => {
-  const checkout = workflowStep('Check out Release Tools PR #10');
-  const runtime = workflowStep('Set up Release Tools PR #10 Node.js 26.14.0');
-  const checks = workflowStep('Run Release Tools PR #10 exact-head checks');
-  assert.ok(checkout);
-  assert.ok(runtime);
-  assert.ok(checks);
-  assert.ok(checkout.includes('ref: 39e64f9f9c104b7a788240adb01f7d315f137c12'));
-  assert.ok(runtime.includes('node-version: "26.14.0"'));
-  assert.ok(checks.includes('npm test -- --test-reporter=tap'));
-  assert.ok(checks.includes('release-manifest.schema.json'));
-  assert.ok(checks.includes('no third-party package dependencies'));
-  assert.doesNotMatch(checks, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
-});
 
 test('Type Preview PR #11 runs Node verification and conditional Linux Fontconfig native acceptance', () => {
   const checkout = workflowStep('Check out Type Preview PR #11');
