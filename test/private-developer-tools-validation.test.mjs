@@ -199,7 +199,7 @@ test('dashboard PR #18 validator runs locked install, runtime, syntax and tests 
 });
 
 test('Voice Rust capture compiler errors are safely classified by diagnostic code', () => {
-  assert.ok(workflow.includes("grep -Eq 'error\\\\[E[0-9]+\\\\]'"));
-  assert.ok(workflow.includes("grep -Eo 'error\\\\[E[0-9]+\\\\]'"));
-  assert.ok(workflow.includes("sed 's/error\\\\[/Rust compiler diagnostic /; s/\\\\]//'"));
+  assert.ok(workflow.includes("grep -Eq 'error\\[E[0-9]+\\]'"));
+  assert.ok(workflow.includes("grep -Eo 'error\\[E[0-9]+\\]'"));
+  assert.ok(workflow.includes("sed 's/error\\[/Rust compiler diagnostic /; s/\\]//'"));
 });
