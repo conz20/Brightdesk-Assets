@@ -60,7 +60,8 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
   if (errorCode === 'ENOENT' || /cl\.exe[^\n]*(?:not found|not recognized)/i.test(output)) {
     return 'windows-command-not-found';
   }
-  if (/fatal error C1083: Cannot open include file:\s*['"]winrt\/[^'"]+['"]/i.test(output)) {
+  if (/fatal error C1083: Cannot open include file:/i.test(output)
+      && /winrt[\\/]/i.test(output)) {
     return 'windows-winrt-headers-missing';
   }
   if (/fatal error C1083: Cannot open include file:\s*['"](?:windows|winspool|windns)\.h['"]/i.test(output)) {
