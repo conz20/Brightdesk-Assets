@@ -37,6 +37,21 @@ function createValidator(overrides = {}) {
   return { validator, calls, readValues };
 }
 
+test('dedicated Archives-only workflow is owner-only and reads only the exact private Archives PR head', () => {
+  const workflow = fs.readFileSync(
+    new URL('../.github/workflows/archives-pr41-validation.yml', import.meta.url),
+    'utf8'
+  );
+  assert.match(workflow, /branches:[\\s\\S]*automation\\/developer-tools-cross-platform-2026-12-03/);
+  assert.match(workflow, /github\\.actor == 'conz20'/);
+  assert.match(workflow, /runs-on: ubuntu-latest/);
+  assert.match(workflow, /repository: conz20\\/Brightdesk-Archives/);
+  assert.match(workflow, new RegExp('ref: ' + SHA));
+  assert.match(workflow, /permission-contents: read/);
+  assert.doesNotMatch(workflow, /permission-contents: write|workflow_dispatch|schedule:/);
+  assert.match(workflow, /run: node scripts\\/validate-private-archives\\.mjs/);
+});
+
 test('validates the exact Archives PR commit, Node/Python selectors and existing quality commands', () => {
   const { validator, calls } = createValidator();
   assert.equal(validator(), true);
