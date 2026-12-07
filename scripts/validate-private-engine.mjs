@@ -9,7 +9,7 @@ const NODE_VERSION = 'v26.14.0';
 const RUST_VERSION = '1.100.1';
 
 export const ENGINE_COMMANDS = Object.freeze([
-  Object.freeze({ stage: 'hunspell-upstream-build-tests', executable: 'node', args: ['--test', 'tests/hunspell-upstream-build.test.js'] }),
+  Object.freeze({ stage: 'hunspell-upstream-build-tests', executable: 'node', args: ['--test', '--test-reporter=tap', 'tests/hunspell-upstream-build.test.js'] }),
   Object.freeze({ stage: 'native-addon-platform-tests', executable: 'node', args: ['--test', 'tests/native-addon-platform.test.js'] }),
   Object.freeze({ stage: 'cross-platform-workflow-policy-tests', executable: 'node', args: ['--test', 'tests/cross-platform-workflow.test.js'] }),
   Object.freeze({ stage: 'rust-format-check', executable: 'cargo', args: ['fmt', '--all', '--', '--check'] }),
@@ -79,8 +79,14 @@ function runCommand(directory, executable, args, stage = 'command') {
       failureStage = 'hunspell-upstream-build-revision-check';
     } else if (/not ok\\s+2\\b|Brightdesk compiles the complete Hunspell 1\\.7\\.6 C\\+\\+14 library source set/.test(output)) {
       failureStage = 'hunspell-upstream-build-source-set';
+    } else if (/not ok\\s+1\\b/i.test(output)) {
+      failureStage = 'hunspell-upstream-build-revision-check';
+    } else if (/not ok\\s+2\\b/i.test(output)) {
+      failureStage = 'hunspell-upstream-build-source-set';
     } else if (/ERR_TEST_FAILURE|AssertionError|not ok\\s+\\d+/i.test(output)) {
       failureStage = 'hunspell-upstream-build-test-assertion';
+    } else if (/Cannot find module|Cannot find package|ERR_MODULE_NOT_FOUND/i.test(output)) {
+      failureStage = 'hunspell-upstream-build-test-module';
     } else if (result.error?.code) {
       const code = String(result.error.code).toLowerCase().replace(/[^a-z0-9-]/g, '');
       failureStage = 'hunspell-upstream-build-process-' + (code || 'error');
