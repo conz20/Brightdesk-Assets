@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PRIVATE_NODE_PROJECTS,
-  createPrivateNodeProjectsValidator
+  createPrivateNodeProjectsValidator,
+  formatSafePrivateFailure
 } from '../scripts/validate-private-node-projects.mjs';
 
 const HEADS = {
@@ -157,4 +158,10 @@ test('runs Voice Rust validation on the exact PR head with the pinned Rust toolc
   assert.match(workflow, /cargo fmt --all -- --check/);
   assert.match(workflow, /cargo test --workspace --all-features --locked/);
   assert.match(workflow, /cargo clippy --workspace --all-targets --all-features --locked -- -D warnings/);
+});
+
+test('formats only safe private project and stage identifiers', () => {
+  assert.equal(formatSafePrivateFailure(new Error('notes:lockfile-verification')), 'notes:lockfile-verification');
+  assert.equal(formatSafePrivateFailure(new Error('/private/path/secret value')), 'unknown-stage');
+  assert.equal(formatSafePrivateFailure(new Error('token=secret')), 'unknown-stage');
 });

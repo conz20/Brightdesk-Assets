@@ -170,8 +170,9 @@ function main() {
       const label = PRIVATE_NODE_PROJECTS.find(item => item.id === id)?.label ?? 'Private project';
       process.stdout.write('Private ' + label + ' validation passed.\n');
     }
-  } catch {
-    console.error('Private Node project validation failed. Private diagnostics withheld.');
+  } catch (error) {
+    const safeStage = formatSafePrivateFailure(error);
+    console.error('Private Node project validation failed at ' + safeStage + '. Private diagnostics withheld.');
     process.exitCode = 1;
   }
 }
