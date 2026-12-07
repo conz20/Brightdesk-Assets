@@ -108,6 +108,12 @@ export function summarizeAudit(report, cliExitCode) {
     'Audit complete: ' + (report.complete ? 'yes — no mismatches or unknowns' : 'no — findings require review')
   ];
   for (const item of report.repositories.filter(entry =>
+    ['consistent', 'not-applicable'].includes(entry.status)).sort((a, b) =>
+    a.repository.localeCompare(b.repository))) {
+    const label = item.status === 'consistent' ? 'consistent' : 'not-applicable';
+    lines.push(item.repository + ': ' + label + ' (' + item.checkCount + ' checks)');
+  }
+  for (const item of report.repositories.filter(entry =>
     ['mismatch', 'incomplete', 'unavailable'].includes(entry.status)).sort((a, b) =>
     a.repository.localeCompare(b.repository))) {
     lines.push(item.repository + ': ' + item.status
@@ -115,13 +121,17 @@ export function summarizeAudit(report, cliExitCode) {
     if (item.status === 'unavailable') {
       const categories = [...new Set((Array.isArray(item.warnings) ? item.warnings : [])
         .filter(warning => typeof warning === 'string'
-          && (SAFE_WARNING_KINDS.has(warning) || /^http-[1-5]\d{2}$/.test(warning))))].sort();
+          && (SAFE_WARNING_KINDS.has(warning) || /^http-[1-5]\\d{2}$/.test(warning))))].sort();
       lines.push('  Availability categories: ' + (categories.length ? categories.join(', ') : 'unspecified'));
     }
     const checkTypes = [...new Set((item.checks ?? [])
       .filter(check => check && check.status !== 'pass' && typeof check.id === 'string')
       .map(check => check.id))].sort();
     if (checkTypes.length) lines.push('  Check types: ' + checkTypes.join(', '));
+    const unknownTypes = [...new Set((item.checks ?? [])
+      .filter(check => check && check.status === 'unknown' && typeof check.id === 'string')
+      .map(check => check.id))].sort();
+    if (unknownTypes.length) lines.push('  Unknown check types: ' + unknownTypes.join(', '));
   }
   lines.push('Private file paths, version values, source contents and raw API errors are intentionally omitted.');
   return lines.join('\n') + '\n';
