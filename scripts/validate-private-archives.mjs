@@ -1,0 +1,112 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const EXPECTED_SHA = '8ca6a9cbee731965ac8843910444564c6b0b8525';
+const NODE_VERSION = 'v26.14.0';
+const PYTHON_VERSION = 'Python 3.15.2';
+
+export const ARCHIVE_COMMANDS = Object.freeze([
+  Object.freeze({ stage: 'bash-syntax', executable: 'bash', args: ['-n', 'scripts/brightdesk-archive/sync.sh'] }),
+  Object.freeze({ stage: 'history-helper-syntax', executable: 'node', args: ['--check', 'scripts/brightdesk-archive/append-version-history.js'] }),
+  Object.freeze({ stage: 'version-control-helper-syntax', executable: 'node', args: ['--check', 'scripts/brightdesk-archive/version-control.js'] }),
+  Object.freeze({ stage: 'javascript-regression-tests', executable: 'node', args: ['--test', 'tests/brightdesk-archive-sync.test.js', 'tests/brightdesk-archive-history.test.js', 'tests/brightdesk-archive-version-control.test.js'] }),
+  Object.freeze({ stage: 'python-regression-tests', executable: 'python3', args: ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'] })
+]);
+
+function readGitHead(directory) {
+  const result = spawnSync('git', ['-C', directory, 'rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+    timeout: 15_000,
+    stdio: ['ignore', 'pipe', 'ignore']
+  });
+  return result.error || result.status !== 0 ? '' : String(result.stdout ?? '').trim();
+}
+
+function readVersionFile(filePath) {
+  try {
+    return fs.readFileSync(filePath, 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+function readPythonVersion() {
+  const result = spawnSync('python3', ['--version'], {
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+    timeout: 15_000,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  if (result.error || result.status !== 0) return '';
+  return String(result.stdout || result.stderr || '').trim();
+}
+
+function runCommand(directory, executable, args) {
+  const result = spawnSync(executable, args, {
+    cwd: directory,
+    shell: false,
+    windowsHide: true,
+    timeout: 15 * 60 * 1000,
+    stdio: 'ignore'
+  });
+  return result.error || result.status !== 0 ? 1 : 0;
+}
+
+export function createPrivateArchivesValidator({
+  rootDirectory,
+  commitSha = EXPECTED_SHA,
+  nodeVersion = process.version,
+  pythonVersion = readPythonVersion(),
+  readHead = readGitHead,
+  readVersion = readVersionFile,
+  execute = runCommand
+} = {}) {
+  if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
+    throw new TypeError('A validation root directory is required.');
+  }
+  if (typeof commitSha !== 'string' || !/^[a-f0-9]{40}$/i.test(commitSha)) {
+    throw new TypeError('commitSha must be a valid Git SHA.');
+  }
+  if (typeof readHead !== 'function' || typeof readVersion !== 'function' || typeof execute !== 'function') {
+    throw new TypeError('readHead, readVersion and execute callbacks are required.');
+  }
+
+  return function validatePrivateArchives() {
+    if (commitSha !== EXPECTED_SHA || readHead(rootDirectory) !== EXPECTED_SHA) {
+      throw new Error('archives:revision-mismatch');
+    }
+    if (nodeVersion !== NODE_VERSION) throw new Error('archives:node-runtime-mismatch');
+    if (pythonVersion !== PYTHON_VERSION) throw new Error('archives:python-runtime-mismatch');
+    if (readVersion(path.join(rootDirectory, '.node-version')) !== '26.14.0'
+        || readVersion(path.join(rootDirectory, '.nvmrc')) !== '26.14.0'
+        || readVersion(path.join(rootDirectory, '.python-version')) !== '3.15.2') {
+      throw new Error('archives:selector-mismatch');
+    }
+    for (const command of ARCHIVE_COMMANDS) {
+      if (execute(rootDirectory, command.executable, [...command.args]) !== 0) {
+        throw new Error('archives:' + command.stage);
+      }
+    }
+    return true;
+  };
+}
+
+function main() {
+  const rootDirectory = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  try {
+    createPrivateArchivesValidator({ rootDirectory })();
+    process.stdout.write('Private Archives validation passed.\n');
+  } catch {
+    console.error('Private Archives validation failed. Private diagnostics withheld.');
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}

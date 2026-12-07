@@ -111,7 +111,8 @@ test('keeps private checkouts pinned to exact PR heads with Contents-read-only a
     'Brightdesk-Fonts',
     'Brightdesk-Release-Tools',
     'Brightdesk-Localization',
-    'Brightdesk-Type-Preview'
+    'Brightdesk-Type-Preview',
+    'Brightdesk-Archives'
   ]) {
     assert.ok(token.includes(name), 'missing scoped repository: ' + name);
   }

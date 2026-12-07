@@ -51,6 +51,7 @@ jobs:
             Brightdesk-Release-Tools
             Brightdesk-Localization
             Brightdesk-Type-Preview
+            Brightdesk-Archives
           permission-contents: read
 
       # Refreshed 7 December 2026 to pin the current exact PR #19 head.
@@ -113,6 +114,16 @@ jobs:
           path: private-type-preview
           persist-credentials: false
 
+      - name: Check out exact private Archives PR #41
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Archives
+          ref: 8ca6a9cbee731965ac8843910444564c6b0b8525
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-archives
+          persist-credentials: false
+
       - name: Set up Python from the private repository pin
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
         with:
@@ -126,6 +137,10 @@ jobs:
       - name: Validate private Common Libraries and Fonts PRs without publishing diagnostics
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-node-projects.mjs
+
+      - name: Validate private Archives PR #41 without publishing diagnostics
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-archives.mjs
 
       # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The summary reports check categories only, not private paths or version values.
       - name: Create short-lived read-only token for the 29-repository audit
