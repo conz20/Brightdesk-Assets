@@ -208,3 +208,25 @@ test('safe Printing stage reporter preserves compiler identifiers but rejects pr
     'printing:unknown'
   );
 });
+
+
+test('classifies C2338 by safe Windows Runtime header or project source location only', () => {
+  assert.equal(
+    classifyWindowsNativeBuildFailure({
+      stderr: "C:\\agent\\_work\\private\\winrt\\base.h(37): error C2338: This is only for weak ref support"
+    }),
+    'windows-cpp-weak-ref-disabled-C2338-line-37'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({
+      stderr: "C:\\agent\\_work\\private\\native\\windows\\ipp-printer-discovery.cpp(165): error C2338: static assertion failed"
+    }),
+    'windows-cpp-source-error-C2338-line-165'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({
+      stderr: "C:\\agent\\_work\\private\\winrt\\Windows.Foundation.h(91): error C2338: static assertion failed"
+    }),
+    'windows-cpp-winrt-header-error-C2338-line-91'
+  );
+});
