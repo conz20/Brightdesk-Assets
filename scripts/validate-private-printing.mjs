@@ -71,7 +71,7 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
     return 'windows-sdk-libraries-missing';
   }
   if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
-    const diagnostic = /(?:^|[\r\n])[^\r\n]*[\\/ ]?([^\\/\r\n]+)\((\d+)(?:,\d+)?\):\s*(?:fatal )?error (C\d{4})\b[^\r\n]*/i.exec(output);
+    const diagnostic = /([^\\/\r\n]+)\\((\\d+)(?:,\\d+)?\\):\\s*(?:fatal )?error (C\\d{4})\\b/i.exec(output);
     const compilerError = diagnostic?.[3]
       ?? /\b(?:fatal )?error (C\d{4})\b/i.exec(output)?.[1];
     const fileName = diagnostic?.[1]?.toLowerCase() ?? '';
