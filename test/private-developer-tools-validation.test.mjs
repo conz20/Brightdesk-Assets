@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '672e78e56534b62cfdfd482262ceb2fda2059d14';
+const expectedSha = 'd1790b6f58335f8202faafd3ba710477b0c4c1a3';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
 
 test('private validator is owner-only and runs only on its dedicated push branch', () => {
@@ -156,7 +156,7 @@ test('live portfolio audit is Ubuntu-only and uses the temporary read-only token
 });
 
 
-const expectedDashboardSha = '2f88a24ddc40c7bac1175a131e2aaebd252390cf';
+const expectedDashboardSha = '6a8eb80afc40f211baf7e7805c3601dbdc7c12df';
 const dashboardValidator = readFileSync(
   new URL('../scripts/validate-private-developer-tools-pr18.ps1', import.meta.url),
   'utf8'
