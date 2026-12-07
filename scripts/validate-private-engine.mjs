@@ -53,15 +53,34 @@ function readFile(filePath) {
   }
 }
 
-function runCommand(directory, executable, args) {
+function runCommand(directory, executable, args, stage = 'command') {
   const result = spawnSync(executable, args, {
     cwd: directory,
+    encoding: 'utf8',
     shell: false,
     windowsHide: true,
     timeout: 30 * 60 * 1000,
-    stdio: 'ignore'
+    maxBuffer: 8 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe']
   });
-  return result.error || result.status !== 0 ? 1 : 0;
+  if (!result.error && result.status === 0) return 0;
+
+  // Diagnostics stay in runner memory. Only a fixed, reviewed stage identifier
+  // can leave the private validation process.
+  let failureStage = /^[a-z0-9-]+$/.test(stage) ? stage + '-failed' : 'command-failed';
+  if (stage === 'hunspell-upstream-build-tests') {
+    const diagnostics = String(result.stdout ?? '') + '\\n' + String(result.stderr ?? '');
+    if (diagnostics.includes('Brightdesk pins the selected Hunspell source version and immutable revision')) {
+      failureStage = 'hunspell-upstream-build-revision-check';
+    } else if (diagnostics.includes('Brightdesk compiles the complete Hunspell 1.7.6 C++14 library source set')) {
+      failureStage = 'hunspell-upstream-build-source-set';
+    } else if (/ERR_TEST_FAILURE|AssertionError/.test(diagnostics)) {
+      failureStage = 'hunspell-upstream-build-test-assertion';
+    } else {
+      failureStage = 'hunspell-upstream-build-test-unknown';
+    }
+  }
+  return { status: 1, failureStage };
 }
 
 export function createPrivateEngineValidator({
@@ -133,9 +152,15 @@ export function createPrivateEngineValidator({
     }
 
     for (const command of ENGINE_COMMANDS) {
-      if (run(rootDirectory, command.executable, [...command.args]) !== 0) {
-        throw new Error('engine:' + command.stage);
+      const result = run(rootDirectory, command.executable, [...command.args], command.stage);
+      if (result === 0 || (result && typeof result === 'object' && result.status === 0)) {
+        continue;
       }
+      const failureStage = result && typeof result === 'object' ? String(result.failureStage ?? '') : '';
+      const safeStage = /^[a-z0-9-]+$/.test(failureStage)
+        ? failureStage
+        : command.stage + '-failed';
+      throw new Error('engine:' + safeStage);
     }
     return true;
   };
