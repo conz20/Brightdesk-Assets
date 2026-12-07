@@ -9,6 +9,7 @@ const PYTHON_VERSION = 'Python 3.15.2';
 
 export const ARCHIVE_COMMANDS = Object.freeze([
   Object.freeze({ stage: 'bash-syntax', executable: 'bash', args: ['-n', 'scripts/brightdesk-archive/sync.sh'] }),
+  Object.freeze({ stage: 'archive-sync-test-syntax', executable: 'node', args: ['--check', 'tests/brightdesk-archive-sync.test.js'] }),
   Object.freeze({ stage: 'history-helper-syntax', executable: 'node', args: ['--check', 'scripts/brightdesk-archive/append-version-history.js'] }),
   Object.freeze({ stage: 'version-control-helper-syntax', executable: 'node', args: ['--check', 'scripts/brightdesk-archive/version-control.js'] }),
   Object.freeze({ stage: 'archive-sync-regression-tests', executable: 'node', args: ['--test', 'tests/brightdesk-archive-sync.test.js'] }),
@@ -67,8 +68,18 @@ function runCommand(directory, executable, args) {
         ?? String((output.match(/^not ok \d+/gm) ?? []).length);
       const errorCode = String(result.error?.code ?? 'none').replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
       const signal = String(result.signal ?? 'none').replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+      const category = output.includes('ERR_MODULE_NOT_FOUND') || output.includes('Cannot find module')
+        ? 'module-not-found'
+        : output.includes('ERR_REQUIRE_ESM') || output.includes('require is not defined')
+          ? 'module-format'
+          : output.includes('AssertionError') || output.includes('not ok ')
+            ? 'assertion-failure'
+            : output.includes('SyntaxError')
+              ? 'syntax-error'
+              : output.length ? 'test-runner-error' : 'no-output';
       process.stdout.write('Private Archives JavaScript test summary: ' + tests
-        + ' tests; ' + failed + ' failed; exit=' + String(result.status ?? 'null')
+        + ' tests; ' + failed + ' failed; category=' + category
+        + '; outputBytes=' + output.length + '; exit=' + String(result.status ?? 'null')
         + '; signal=' + signal + '; processError=' + errorCode + '. Raw output withheld.\\n');
     }
     return 1;
