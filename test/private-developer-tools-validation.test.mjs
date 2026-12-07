@@ -224,7 +224,7 @@ test('Voice Rust diagnostics expose a source line number without exposing privat
 });
 
 
-test('Voice audio input configuration test reports only safe failure names and counts', () => {
+test('Voice audio input configuration test reports only safe failure names and counts', async () => {
   const marker = '- name: Test Voice Rust audio-input-config';
   const start = workflow.indexOf(marker);
   const end = workflow.indexOf('- name:', start + 10);
