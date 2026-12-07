@@ -85,6 +85,7 @@ test('counts diagnostics separately while de-duplicating their identifiers', () 
     unclassifiedCount: 1,
     codes: ['clippy::needless_return'],
     lineNumbers: [],
-    fileLineKeys: []
+    fileLineKeys: [],
+    diagnosticKeys: []
   });
 });
