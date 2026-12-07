@@ -48,6 +48,9 @@ jobs:
             Brightdesk-Developer-Tools
             Brightdesk-Printing
             Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Notes
+            Brightdesk-Voice
             Brightdesk-Fonts
             Brightdesk-Release-Tools
             Brightdesk-Localization
@@ -157,6 +160,36 @@ jobs:
           path: private-developer-tools-pr18
           persist-credentials: false
 
+      - name: Check out exact private Common Actions PR #14
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Common-Actions
+          ref: 2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-common-actions
+          persist-credentials: false
+
+      - name: Check out exact private Notes PR #51
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Notes
+          ref: 7d0540461bf269243a64653128f7044ef0a42a53
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-notes
+          persist-credentials: false
+
+      - name: Check out exact private Voice PR #34
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Voice
+          ref: b364db25dc148c8993a2eb69834610d8f7556895
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-voice
+          persist-credentials: false
+
       - name: Set up Python from the private repository pin
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
         with:
@@ -211,7 +244,7 @@ jobs:
       - name: Validate private Archives PR #41 without publishing diagnostics
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-archives.mjs
-      - name: Install pinned Rust 1.100.1 for private Engine checks
+      - name: Install pinned Rust 1.100.1 for private Engine and Voice checks
         if: matrix.os == 'ubuntu-latest'
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
@@ -221,6 +254,18 @@ jobs:
       - name: Validate private Engine PR #17 native Linux checks
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-engine.mjs
+
+      - name: Validate private Voice PR #34 Rust checks on GitHub-hosted Linux
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b364db25dc148c8993a2eb69834610d8f7556895"
+          rustc --version | grep -F 'rustc 1.100.1 '
+          cargo fmt --all -- --check
+          cargo test --workspace --all-features --locked
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Validate private Printing PR #6 Node tests on Linux
         if: matrix.os == 'ubuntu-latest'

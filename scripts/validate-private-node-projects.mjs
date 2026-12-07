@@ -18,6 +18,34 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     ])
   }),
   Object.freeze({
+    id: 'common-actions',
+    label: 'Common Actions',
+    checkoutPath: 'private-common-actions',
+    expectedSha: '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
+      Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),
+      Object.freeze({ stage: 'syntax-check', executable: 'npm', args: ['run', 'check'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
+      Object.freeze({ stage: 'action-contract-verification', executable: 'npm', args: ['run', 'verify'] }),
+      Object.freeze({ stage: 'readme-visual-validation', executable: 'npm', args: ['run', 'validate:readme-visuals'] })
+    ])
+  }),
+  Object.freeze({
+    id: 'notes',
+    label: 'Notes',
+    checkoutPath: 'private-notes',
+    expectedSha: '7d0540461bf269243a64653128f7044ef0a42a53',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'lockfile-verification', executable: 'npm', args: ['run', 'lock:verify'] }),
+      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
+      Object.freeze({ stage: 'licence-verification', executable: 'npm', args: ['run', 'verify:licenses'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
+      Object.freeze({ stage: 'release-preflight', executable: 'npm', args: ['run', 'release:preflight'] }),
+      Object.freeze({ stage: 'high-severity-dependency-audit', executable: 'npm', args: ['audit', '--audit-level=high'] })
+    ])
+  }),
+  Object.freeze({
     id: 'fonts',
     label: 'Fonts',
     checkoutPath: 'private-fonts',
@@ -62,6 +90,18 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
       Object.freeze({ stage: 'node-quality-suite', executable: 'npm', args: ['run', 'verify'] })
     ])
   })
+  Object.freeze({
+    id: 'voice',
+    label: 'Voice',
+    checkoutPath: 'private-voice',
+    expectedSha: 'b364db25dc148c8993a2eb69834610d8f7556895',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'language-catalogue-validation', executable: 'npm', args: ['run', 'validate:languages'] }),
+      Object.freeze({ stage: 'model-pack-validation', executable: 'npm', args: ['run', 'validate:model-packs'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
+      Object.freeze({ stage: 'workflow-policy-validation', executable: 'bash', args: ['scripts/check-workflow-policy.sh'] })
+    ])
+  }),
 ]);
 
 function readGitHead(directory) {

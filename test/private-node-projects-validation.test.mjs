@@ -10,7 +10,10 @@ const HEADS = {
   'private-fonts': '4c6bcde0020aeae135b8e739a8d76d720dd5db39',
   'private-release-tools': '39e64f9f9c104b7a788240adb01f7d315f137c12',
   'private-localization': '5736d8885f06af50c2a30e50748a8c96b200ba42',
-  'private-type-preview': 'e008e865ef33099105290ba72d9cecb16fe8727e'
+  'private-type-preview': 'e008e865ef33099105290ba72d9cecb16fe8727e',
+  'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
+  'private-notes': '7d0540461bf269243a64653128f7044ef0a42a53',
+  'private-voice': 'b364db25dc148c8993a2eb69834610d8f7556895'
 };
 
 function checkoutName(directory) {
@@ -30,7 +33,7 @@ test('validates exact private Node project revisions with their reviewed quality
   });
 
   assert.deepEqual(validator(), [
-    'common-libs', 'fonts', 'release-tools', 'localization', 'type-preview'
+    'common-libs', 'common-actions', 'notes', 'fonts', 'release-tools', 'localization', 'type-preview', 'voice'
   ]);
   const actual = calls.map(call => [
     checkoutName(call.directory), call.command, call.args
@@ -40,6 +43,12 @@ test('validates exact private Node project revisions with their reviewed quality
     ['private-common-libs', 'npm', ['run', 'check:node']],
     ['private-common-libs', 'npm', ['run', 'check']],
     ['private-common-libs', 'npm', ['test']],
+    ['private-common-actions', 'npm', ['ci', '--no-audit', '--no-fund']],
+    ['private-common-actions', 'npm', ['run', 'check:node']],
+    ['private-common-actions', 'npm', ['run', 'check']],
+    ['private-common-actions', 'npm', ['test']],
+    ['private-common-actions', 'npm', ['run', 'verify']],
+    ['private-common-actions', 'npm', ['run', 'validate:readme-visuals']],
     ['private-fonts', 'npm', ['ci', '--no-audit', '--no-fund']],
     ['private-fonts', 'npm', ['run', 'check:node']],
     ['private-fonts', 'npm', ['run', 'check']],
@@ -51,10 +60,20 @@ test('validates exact private Node project revisions with their reviewed quality
     ['private-release-tools', 'npm', ['test']],
     ['private-localization', 'npm', ['run', 'check:catalogue']],
     ['private-localization', 'npm', ['test']],
+    ['private-notes', 'npm', ['run', 'lock:verify']],
+    ['private-notes', 'npm', ['ci', '--no-audit', '--no-fund']],
+    ['private-notes', 'npm', ['run', 'verify:licenses']],
+    ['private-notes', 'npm', ['test']],
+    ['private-notes', 'npm', ['run', 'release:preflight']],
+    ['private-notes', 'npm', ['audit', '--audit-level=high']],
     ['private-type-preview', 'npm', ['ci', '--no-audit', '--no-fund']],
-    ['private-type-preview', 'npm', ['run', 'verify']]
+    ['private-type-preview', 'npm', ['run', 'verify']],
+    ['private-voice', 'npm', ['run', 'validate:languages']],
+    ['private-voice', 'npm', ['run', 'validate:model-packs']],
+    ['private-voice', 'npm', ['test']],
+    ['private-voice', 'bash', ['scripts/check-workflow-policy.sh']]
   ]);
-  assert.equal(PRIVATE_NODE_PROJECTS.length, 5);
+  assert.equal(PRIVATE_NODE_PROJECTS.length, 8);
 });
 
 test('fails closed when a private checkout is not the exact reviewed commit', () => {
@@ -108,6 +127,9 @@ test('keeps private checkouts pinned to exact PR heads with Contents-read-only a
   for (const name of [
     'Brightdesk-Developer-Tools',
     'Brightdesk-Common-Libs',
+    'Brightdesk-Common-Actions',
+    'Brightdesk-Notes',
+    'Brightdesk-Voice',
     'Brightdesk-Fonts',
     'Brightdesk-Release-Tools',
     'Brightdesk-Localization',
@@ -122,4 +144,17 @@ test('keeps private checkouts pinned to exact PR heads with Contents-read-only a
   for (const sha of Object.values(HEADS)) assert.ok(workflow.includes(sha));
   assert.match(workflow, /if: matrix\.os == 'ubuntu-latest'[\s\S]*?validate-private-node-projects\.mjs/);
   assert.match(workflow, /persist-credentials:\s*false/);
+});
+test('runs Voice Rust validation on the exact PR head with the pinned Rust toolchain', async () => {
+  const { readFileSync } = await import('node:fs');
+  const workflow = readFileSync(
+    new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
+    'utf8'
+  );
+  assert.ok(workflow.includes('b364db25dc148c8993a2eb69834610d8f7556895'));
+  assert.match(workflow, /working-directory:\s*private-voice/);
+  assert.match(workflow, /rustc --version \| grep -F 'rustc 1\.100\.1 '/);
+  assert.match(workflow, /cargo fmt --all -- --check/);
+  assert.match(workflow, /cargo test --workspace --all-features --locked/);
+  assert.match(workflow, /cargo clippy --workspace --all-targets --all-features --locked -- -D warnings/);
 });
