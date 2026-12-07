@@ -66,12 +66,13 @@ function runCommand(directory, executable, args) {
 
 function classifyPrerequisiteFailure(output) {
   const text = String(output ?? '');
-  if (text.includes('Node.js') || text.includes('node-runtime-mismatch')) return 'build-prerequisites-node';
+  if (/Node\\.js\\s+\\S+\\s+is required;\\s+found\\s+\\S+/i.test(text)) return 'build-prerequisites-node';
   if (text.includes('rustc --version')) return 'build-prerequisites-rustc';
   if (text.includes('cargo --version')) return 'build-prerequisites-cargo';
   if (text.includes('Rust and Cargo toolchain')) return 'build-prerequisites-rust-version';
   if (text.includes('Cargo.lock')) return 'build-prerequisites-cargo-lock';
-  if (text.includes('vendor/hunspell') || text.includes('vendor\\hunspell') || text.includes('Hunspell')) return 'build-prerequisites-hunspell';
+  if (text.includes('vendor/hunspell') || text.includes('vendor\\\\hunspell') || text.includes('Hunspell')) return 'build-prerequisites-hunspell';
+  if (text.includes('ENOENT')) return 'build-prerequisites-executable-missing';
   return 'build-prerequisites-unknown';
 }
 
