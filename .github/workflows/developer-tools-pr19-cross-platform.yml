@@ -333,10 +333,23 @@ jobs:
           )
           for index in "${!test_names[@]}"; do
             case_number="$(printf '%02d' "$((index + 1))")"
-            if cargo test -p brightdesk-voice-audio --all-features --test capture --locked -- "${test_names[$index]}" --exact >/dev/null 2>&1; then
+            log_file="$(mktemp)"
+            if cargo test -p brightdesk-voice-audio --all-features --test capture --locked -- "${test_names[$index]}" --exact >"$log_file" 2>&1; then
               printf 'Voice capture case %s passed.\n' "$case_number"
+              rm -f "$log_file"
             else
-              printf 'Voice capture case %s failed.\n' "$case_number" >&2
+              if grep -Eq 'error\\[E[0-9]+\\]' "$log_file"; then
+                grep -Eo 'error\\[E[0-9]+\\]' "$log_file" | sort -u | sed 's/error\\[/Rust compiler diagnostic /; s/\\]//'
+              elif grep -q 'test result: FAILED' "$log_file"; then
+                printf 'Voice capture case %s reached a test assertion and failed.\n' "$case_number" >&2
+              elif grep -q 'no test target named' "$log_file"; then
+                printf 'Voice capture integration target was not found.\n' >&2
+              elif grep -q 'lock file needs to be updated' "$log_file"; then
+                printf 'Voice Cargo lockfile is out of date.\n' >&2
+              else
+                printf 'Voice capture case %s failed before a test result; private diagnostics withheld.\n' "$case_number" >&2
+              fi
+              rm -f "$log_file"
               exit 1
             fi
           done
