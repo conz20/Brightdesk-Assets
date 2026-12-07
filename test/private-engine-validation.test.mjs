@@ -11,6 +11,17 @@ function makeValidator(overrides = {}) {
     ['/runner/private-engine/.node-version', '26.14.0'],
     ['/runner/private-engine/.nvmrc', '26.14.0'],
     ['/runner/private-engine/Cargo.lock', '# test lockfile\\n'],
+    ['/runner/private-engine/scripts/verify-build-prerequisites.js', [
+      "const EXPECTED_NODE = '26.14.0';",
+      "const EXPECTED_RUST = '1.100.1';",
+      "const EXPECTED_HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';",
+      "if (process.versions.node !== EXPECTED_NODE)",
+      "run('rustc', ['--version'])",
+      "run('cargo', ['--version'])",
+      "fs.statSync('Cargo.lock')",
+      "run('git', ['ls-files', '--error-unmatch', 'Cargo.lock'])",
+      "run('git', ['-C', 'vendor/hunspell', 'rev-parse', 'HEAD'])"
+    ].join('\\n')],
     ['/runner/private-engine/rust-toolchain.toml', '[toolchain]\\nchannel = "1.100.1"\\n']
   ]);
   const readHead = (root, target) => target ? HUNSPELL : HEAD;
@@ -33,6 +44,15 @@ test('validates exact Engine source, Rust/Node selectors and native Linux qualif
   assert.equal(validator(),true);
   assert.deepEqual(calls.map(x=>[x.executable,x.args]),ENGINE_COMMANDS.map(x=>[x.executable,[...x.args]]));
   assert.ok(calls.every(x=>x.directory==='/runner/private-engine'));
+});
+
+test('fails closed when the private build-prerequisite contract drifts from approved checks', () => {
+  const changed = makeValidator();
+  changed.files.set(
+    '/runner/private-engine/scripts/verify-build-prerequisites.js',
+    "const EXPECTED_NODE = '24.22.2';"
+  );
+  assert.throws(() => changed.validator(), /engine:prerequisite-contract-mismatch/);
 });
 
 test('fails closed when the Engine checkout or Hunspell submodule is not the reviewed commit', () => {
