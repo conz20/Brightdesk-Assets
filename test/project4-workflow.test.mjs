@@ -366,7 +366,7 @@ test('daily Project #4 schedule stays read-only and manual dispatch remains opt-
   assert.ok(monitor.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(monitor.includes(PROJECT4_DRY_RUN_EXPRESSION));
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /^PROJECT4_DRY_RUN:\s*\$\{\{\s*!\s*\(/);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'schedule'/);
+  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'schedule'/);
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'workflow_dispatch' && inputs.apply == true/);
   assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event.comment.body == '\/project4 apply'/);
   assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
