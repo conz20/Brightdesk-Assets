@@ -71,7 +71,8 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
     return 'windows-sdk-libraries-missing';
   }
   if (/\b(?:fatal )?error C\d{4}\b/i.test(output)) {
-    return 'windows-cpp-compile-failed';
+    const compilerError = /\b(?:fatal )?error (C\d{4})\b/i.exec(output);
+    return compilerError ? 'windows-cpp-error-' + compilerError[1].toUpperCase() : 'windows-cpp-compile-failed';
   }
   if (/\berror LNK\d{4}\b/i.test(output)) {
     return 'windows-link-failed';
