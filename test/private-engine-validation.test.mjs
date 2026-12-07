@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ENGINE_COMMANDS, createPrivateEngineValidator } from '../scripts/validate-private-engine.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { ENGINE_COMMANDS, createPrivateEngineCommonJsTestScope, createPrivateEngineValidator } from '../scripts/validate-private-engine.mjs';
 
 const HEAD = 'b3707fe5c3990f3e91d89e25df44eadd01591e72';
 const HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';
@@ -65,6 +68,34 @@ function makeValidator(overrides = {}) {
   });
   return {validator,calls,files};
 }
+
+test('creates and cleans a temporary CommonJS scope inside the private Engine checkout', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-engine-commonjs-'));
+  try {
+    const cleanup = createPrivateEngineCommonJsTestScope(root);
+    const manifest = path.join(root, 'package.json');
+    assert.deepEqual(JSON.parse(fs.readFileSync(manifest, 'utf8')), { type: 'commonjs' });
+    cleanup();
+    assert.equal(fs.existsSync(manifest), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('preserves an existing private Engine package manifest', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-engine-existing-package-'));
+  const manifest = path.join(root, 'package.json');
+  const original = JSON.stringify({ type: 'module', private: true });
+  try {
+    fs.writeFileSync(manifest, original, 'utf8');
+    const cleanup = createPrivateEngineCommonJsTestScope(root);
+    assert.equal(fs.readFileSync(manifest, 'utf8'), original);
+    cleanup();
+    assert.equal(fs.readFileSync(manifest, 'utf8'), original);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('validates exact Engine source, Rust/Node selectors and native Linux qualification commands', () => {
   const {validator,calls}=makeValidator();
