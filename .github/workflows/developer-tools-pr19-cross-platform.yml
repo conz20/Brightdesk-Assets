@@ -127,7 +127,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Type-Preview
-          ref: e008e865ef33099105290ba72d9cecb16fe8727e
+          ref: c1272076d1ddb98a656adb1ae9a491547e1e394f
           token: ${{ steps.private-read.outputs.token }}
           path: private-type-preview
           persist-credentials: false
