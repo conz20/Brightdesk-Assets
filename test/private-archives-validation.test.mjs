@@ -9,8 +9,14 @@ const SHA = 'aa8f5c35a6dd7843a988e66c2763013fc9ae0a19';
 test('public validation workflow and private checkout validator use the same current Archives PR head', () => {
   const validator = fs.readFileSync(new URL('../scripts/validate-private-archives.mjs', import.meta.url), 'utf8');
   const workflow = fs.readFileSync(new URL('../.github/workflows/archives-pr41-validation.yml', import.meta.url), 'utf8');
+  const combinedWorkflow = fs.readFileSync(
+    new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
+    'utf8'
+  );
   assert.ok(validator.includes("const EXPECTED_SHA = '" + SHA + "'"));
   assert.ok(workflow.includes('ref: ' + SHA));
+  assert.ok(combinedWorkflow.includes('repository: conz20/Brightdesk-Archives'));
+  assert.ok(combinedWorkflow.includes('ref: ' + SHA));
 });
 
 
