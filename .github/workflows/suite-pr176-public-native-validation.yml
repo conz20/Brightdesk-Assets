@@ -1,0 +1,183 @@
+name: Brightdesk Suite PR 176 public native validation
+
+on:
+  push:
+    branches:
+      - automation/suite-pr176-public-native-validation-2026-12-07
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-suite-pr176-public-native-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate exact Brightdesk Suite PR 176 native head
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/suite-pr176-public-native-validation-2026-12-07'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up exact public harness Node.js runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Verify public harness and regression tests
+        run: |
+          set -Eeuo pipefail
+          test "$(node --version)" = "v26.14.0"
+          npm test
+
+      - name: Create short-lived read-only token for Brightdesk Suite only
+        id: suite-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-suite
+          permission-contents: read
+
+      - name: Check out exact private Brightdesk Suite PR 176 head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-suite
+          ref: eecaad3f4d1bd67dfb258e1fc02266f7eaff3f36
+          token: ${{ steps.suite-read.outputs.token }}
+          path: private-suite
+          persist-credentials: false
+
+      - name: Set up approved Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Verify private checkout identity and exact toolchains
+        working-directory: private-suite
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "eecaad3f4d1bd67dfb258e1fc02266f7eaff3f36"
+          test "$(node --version)" = "v26.14.0"
+          rustc --version | grep -F "1.100.1" >/dev/null
+          cargo --version | grep -F "1.100.1" >/dev/null
+          echo "Private Suite checkout identity and approved toolchains verified."
+
+      - name: Install exact locked private Suite dependencies
+        working-directory: private-suite
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          log="$RUNNER_TEMP/brightdesk-suite-npm-ci.log"
+          if npm ci --no-audit --no-fund >"$log" 2>&1; then
+            rm -f "$log"
+            echo "Private Suite dependency installation passed."
+          else
+            code=$?
+            rm -f "$log"
+            echo "::error::Private Suite dependency installation failed (exit $code; private details withheld)."
+            exit "$code"
+          fi
+
+      - name: Validate every Rust workspace and build the native libraries
+        working-directory: private-suite
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          private_stage() {
+            local name="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-suite-${name}.log"
+            local code=0
+            "$@" >"$log" 2>&1 || code=$?
+            rm -f "$log"
+            if [ "$code" -ne 0 ]; then
+              echo "::error::Private Suite validation failed: $name (exit $code; details withheld)."
+              return "$code"
+            fi
+            echo "Private Suite validation passed: $name"
+          }
+
+          manifests=(rust/Cargo.toml)
+          for directory in Brightdesk-*; do
+            manifest="$directory/rust/Cargo.toml"
+            if [ -f "$manifest" ]; then
+              manifests+=("$manifest")
+            fi
+          done
+
+          index=0
+          for manifest in "${manifests[@]}"; do
+            index=$((index + 1))
+            private_stage "rust-$index-format" cargo fmt --manifest-path "$manifest" --all -- --check
+            private_stage "rust-$index-clippy" cargo clippy --manifest-path "$manifest" --workspace --all-targets --locked -- -D warnings
+            private_stage "rust-$index-tests" cargo test --manifest-path "$manifest" --workspace --locked
+            private_stage "rust-$index-release-build" cargo build --manifest-path "$manifest" --workspace --release --locked
+          done
+
+      - name: Verify Electron main process syntax
+        working-directory: private-suite
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          log="$RUNNER_TEMP/brightdesk-suite-main-syntax.log"
+          if node --check src/main.js >"$log" 2>&1; then
+            rm -f "$log"
+            echo "Private Suite main-process syntax passed."
+          else
+            code=$?
+            rm -f "$log"
+            echo "::error::Private Suite main-process syntax failed (exit $code; details withheld)."
+            exit "$code"
+          fi
+
+      - name: Build the exact private Suite Node-API addon
+        working-directory: private-suite
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          log="$RUNNER_TEMP/brightdesk-suite-native-build.log"
+          if npm run native:build >"$log" 2>&1; then
+            rm -f "$log"
+            echo "Private Suite Node-API build passed."
+          else
+            code=$?
+            rm -f "$log"
+            echo "::error::Private Suite Node-API build failed (exit $code; private details withheld)."
+            exit "$code"
+          fi
+
+      - name: Test the required native Node-API module and provider bridge
+        working-directory: private-suite
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          log="$RUNNER_TEMP/brightdesk-suite-native-tests.log"
+          if node --test test/rust-engine.test.mjs test/embedding-bridge.test.mjs >"$log" 2>&1; then
+            rm -f "$log"
+            echo "Private Suite native Node-API and provider bridge tests passed."
+          else
+            code=$?
+            rm -f "$log"
+            echo "::error::Private Suite native tests failed (exit $code; private details withheld)."
+            exit "$code"
+          fi
+
+      - name: Report final private validation result
+        if: always()
+        run: |
+          echo "Validation target: Brightdesk-suite PR 176 exact head eecaad3f4d1bd67dfb258e1fc02266f7eaff3f36"
+          echo "Runner: GitHub-hosted macos-latest"
+          echo "Private repository access: Contents read only; checkout credentials not persisted"
+          echo "Private command output and build logs are not published."
