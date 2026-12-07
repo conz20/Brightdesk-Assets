@@ -32,7 +32,9 @@ test('validates exact Common Libraries and Fonts revisions with their repository
     ['test'],
     ['run', 'verify']
   ]);
-  assert.ok(calls.every(call => /private-(?:common-libs|fonts)$/.test(call.directory.replace(/\\\\/g, '/'))));
+  assert.ok(calls.every(call =>
+    call.directory.endsWith('private-common-libs') || call.directory.endsWith('private-fonts')
+  ));
 });
 
 test('fails closed when a private checkout is not the exact reviewed commit', () => {
