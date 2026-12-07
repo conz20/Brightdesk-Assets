@@ -47,7 +47,21 @@ test('private access is read-only and product artifacts are limited to lockfiles
   assert.ok(tokenStep.includes('permission-contents: read'));
   assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\s*write|permission-(?:issues|pull-requests):/);
   assert.match(tokenStep, /actions\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
-  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|permission-contents:\s*write|upload-artifact/i);
+  const artifactStart = workflow.indexOf('- name: Upload verified To Do and Workspace lockfiles and reports');
+  assert.ok(artifactStart >= 0);
+  const artifactEnd = workflow.indexOf('\n      - name:', artifactStart + 1);
+  const artifactBlock = workflow.slice(artifactStart, artifactEnd < 0 ? workflow.length : artifactEnd);
+  assert.match(artifactBlock, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+  assert.match(artifactBlock, /retention-days:\s*2/);
+  for (const allowedPath of [
+    'private-todo/package-lock.json',
+    'private-todo/reports/release/latest.json',
+    'private-todo/reports/release/latest.md',
+    'private-workspace/package-lock.json',
+    'private-workspace/reports/release/latest.json',
+    'private-workspace/reports/release/latest.md'
+  ]) assert.ok(artifactBlock.includes(allowedPath));
+  assert.doesNotMatch(artifactBlock, /\.log|\.tap|\.env|private-key|token/);
 });
 
 test('private checkout is pinned to the reviewed SHA and does not persist credentials', () => {
@@ -59,7 +73,7 @@ test('private checkout is pinned to the reviewed SHA and does not persist creden
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 14);
+  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 16);
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });
