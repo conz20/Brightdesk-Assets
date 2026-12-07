@@ -22,6 +22,7 @@ export function createArchivesCommonJsTestScope(rootDirectory) {
   if (typeof rootDirectory !== 'string' || !rootDirectory.trim()) {
     throw new TypeError('A validation root directory is required.');
   }
+  if (!fs.existsSync(rootDirectory)) return () => {};
   const packagePath = path.join(rootDirectory, 'package.json');
   if (fs.existsSync(packagePath)) return () => {};
   const content = JSON.stringify({ type: 'commonjs' }, null, 2) + '\n';
