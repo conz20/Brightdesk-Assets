@@ -46,6 +46,7 @@ jobs:
           owner: conz20
           repositories: |
             Brightdesk-Developer-Tools
+            Brightdesk-Printing
             Brightdesk-Common-Libs
             Brightdesk-Fonts
             Brightdesk-Release-Tools
@@ -63,6 +64,16 @@ jobs:
           ref: 7c999818212267e3c1872d9ba4e3a377aab715a5
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
+          persist-credentials: false
+
+      # Current exact Brightdesk-Printing PR #6 head; read-only private checkout.
+      - name: Check out exact private Printing PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Printing
+          ref: d57f525f9f8b559db10694024b2a587994093adb
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-printing
           persist-credentials: false
 
       - name: Check out exact private Common Libraries PR #15
@@ -142,6 +153,43 @@ jobs:
         with:
           python-version-file: private-developer-tools/.python-version
 
+      - name: Install pinned Swift 6.4.3 using official Swiftly
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/swiftly.pkg"
+          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error https://download.swift.org/swiftly/darwin/swiftly.pkg --output "$package"
+          pkgutil --check-signature "$package"
+          installer -pkg "$package" -target CurrentUserHomeDirectory
+          "$HOME/.swiftly/bin/swiftly" init --quiet-shell-followup --assume-yes --skip-install
+          source "$HOME/.swiftly/env.sh"
+          swiftly install --use 6.4.3 --assume-yes
+          source "$HOME/.swiftly/env.sh"
+          hash -r
+          swift --version | grep -F 'Apple Swift version 6.4.3'
+          printf '%s\\n' "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
+          rm -f "$package"
+
+      - name: Install checksum-verified PowerShell 7.7.0
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip'
+          $archive = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0-win-x64.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = '7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'
+          if ($actual -ne $expected) { throw 'PowerShell 7.7.0 checksum verification failed.' }
+          Expand-Archive -Path $archive -DestinationPath $destination -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $destination
+          $env:PATH = "$destination;$env:PATH"
+          $version = (& (Join-Path $destination 'pwsh.exe') --version).Trim()
+          if ($version -ne 'PowerShell 7.7.0') { throw 'PowerShell 7.7.0 runtime verification failed.' }
+          Remove-Item -LiteralPath $archive -Force
+
       - name: Validate the private revision without publishing diagnostics
         shell: pwsh
         env:
@@ -165,6 +213,26 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-engine.mjs
 
+      - name: Validate private Printing PR #6 Node tests on Linux
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-printing.mjs
+
+      - name: Validate private Printing PR #6 Swift native helper on macOS
+        if: matrix.os == 'macos-latest'
+        run: node scripts/validate-private-printing.mjs
+
+      - name: Validate private Printing PR #6 PowerShell and C++ native helper on Windows
+        if: matrix.os == 'windows-latest'
+        shell: cmd
+        run: |
+          @echo off
+          set "VSWHERE=%ProgramFiles(x86)%\\Microsoft Visual Studio\\Installer\\vswhere.exe"
+          if not exist "%VSWHERE%" exit /b 1
+          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\\Common7\\Tools\\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
+          if errorlevel 1 exit /b 1
+          node scripts/validate-private-printing.mjs
 
       # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The summary reports check categories only, not private paths or version values.
       - name: Create short-lived read-only token for the 29-repository audit
