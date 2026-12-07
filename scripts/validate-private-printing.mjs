@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const PRINTING_EXPECTED_SHA = '9585c771d20a34c18c0224d4e187bc1e721b53f8';
+export const PRINTING_EXPECTED_SHA = '3e8c843ebc0415c0b5fbeb012392a50c6a116552';
 const NODE_VERSION = 'v26.14.0';
 const SWIFT_VERSION = '6.4.3';
 const POWERSHELL_VERSION = '7.7.0';
