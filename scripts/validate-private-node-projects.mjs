@@ -32,20 +32,6 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     ])
   }),
   Object.freeze({
-    id: 'notes',
-    label: 'Notes',
-    checkoutPath: 'private-notes',
-    expectedSha: '7d0540461bf269243a64653128f7044ef0a42a53',
-    commands: Object.freeze([
-      Object.freeze({ stage: 'lockfile-verification', executable: 'npm', args: ['run', 'lock:verify'] }),
-      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
-      Object.freeze({ stage: 'licence-verification', executable: 'npm', args: ['run', 'verify:licenses'] }),
-      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
-      Object.freeze({ stage: 'release-preflight', executable: 'npm', args: ['run', 'release:preflight'] }),
-      Object.freeze({ stage: 'high-severity-dependency-audit', executable: 'npm', args: ['audit', '--audit-level=high'] })
-    ])
-  }),
-  Object.freeze({
     id: 'fonts',
     label: 'Fonts',
     checkoutPath: 'private-fonts',
@@ -78,6 +64,20 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     commands: Object.freeze([
       Object.freeze({ stage: 'catalogue-validation', executable: 'npm', args: ['run', 'check:catalogue'] }),
       Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] })
+    ])
+  }),
+  Object.freeze({
+    id: 'notes',
+    label: 'Notes',
+    checkoutPath: 'private-notes',
+    expectedSha: '7d0540461bf269243a64653128f7044ef0a42a53',
+    commands: Object.freeze([
+      Object.freeze({ stage: 'lockfile-verification', executable: 'npm', args: ['run', 'lock:verify'] }),
+      Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
+      Object.freeze({ stage: 'licence-verification', executable: 'npm', args: ['run', 'verify:licenses'] }),
+      Object.freeze({ stage: 'node-test-suite', executable: 'npm', args: ['test'] }),
+      Object.freeze({ stage: 'release-preflight', executable: 'npm', args: ['run', 'release:preflight'] }),
+      Object.freeze({ stage: 'high-severity-dependency-audit', executable: 'npm', args: ['audit', '--audit-level=high'] })
     ])
   }),
   Object.freeze({
