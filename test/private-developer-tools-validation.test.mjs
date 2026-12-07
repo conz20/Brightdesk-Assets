@@ -197,3 +197,9 @@ test('dashboard PR #18 validator runs locked install, runtime, syntax and tests 
   assert.match(dashboardValidator, /Remove-Item\s+-LiteralPath\s+\$logDirectory\s+-Recurse\s+-Force/);
   assert.doesNotMatch(dashboardValidator, /Get-Content|Write-Output\s+.*logPath|GITHUB_TOKEN|private-read/);
 });
+
+test('Voice Rust capture compiler errors are safely classified by diagnostic code', () => {
+  assert.ok(workflow.includes("grep -Eq 'error\\\\[E[0-9]+\\\\]'"));
+  assert.ok(workflow.includes("grep -Eo 'error\\\\[E[0-9]+\\\\]'"));
+  assert.ok(workflow.includes("sed 's/error\\\\[/Rust compiler diagnostic /; s/\\\\]//'"));
+});
