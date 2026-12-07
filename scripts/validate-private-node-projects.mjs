@@ -97,7 +97,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'type-preview',
     label: 'Type Preview',
     checkoutPath: 'private-type-preview',
-    expectedSha: 'e008e865ef33099105290ba72d9cecb16fe8727e',
+    expectedSha: 'c1272076d1ddb98a656adb1ae9a491547e1e394f',
     commands: Object.freeze([
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'node-quality-suite', executable: 'npm', args: ['run', 'verify'] })
