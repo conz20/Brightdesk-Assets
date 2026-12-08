@@ -214,3 +214,5 @@ jobs:
         shell: bash
         run: |
           rm -f rustfmt-private.log clippy-private.log rust-tests-private.log native-build-private.log node-tests-private.tap
+          rm -f "$RUNNER_TEMP"/brightdesk-ai-platform-node-*.tap
+          rm -f "$RUNNER_TEMP"/brightdesk-ai-platform-node-full.tap
