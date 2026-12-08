@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '39c72a08596de09829859f6ff718520338ccf06d';
+const expectedSha = '9b67be9b57d5675f445d9c56a7f273c95b692520';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
@@ -229,6 +229,18 @@ test('reserved-name metadata failures are limited to safe fixed categories', asy
 
 
 test('OFL licence-validation categories are allowed without exposing private catalogue details', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-reserved-name-condition-missing).'),
+    'release-staged-package-manifest-generation-catalogue-ofl-reserved-name-condition-missing'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-required-text-missing).'),
+    'release-staged-package-manifest-generation-catalogue-ofl-required-text-missing'
+  );
+});
+
+test('OFL Reserved Font Name clause failures are distinct from other required OFL text failures', async () => {
   const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
   assert.equal(
     classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-reserved-name-condition-missing).'),
