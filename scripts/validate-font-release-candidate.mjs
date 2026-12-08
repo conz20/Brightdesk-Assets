@@ -85,6 +85,8 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'catalogue-reserved-name-flag-invalid',
   'catalogue-face-details-reserved-names-invalid',
   'catalogue-face-details-reserved-names-duplicate',
+  'catalogue-ofl-reserved-name-condition-missing',
+  'catalogue-ofl-required-text-missing',
   'source-import-validation'
 ]);
 const SAFE_PROCESS_SIGNALS = new Set([
