@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const EXPECTED_FONTS_SHA = '6872a85c075d36b12e114c9c20351e8ee449db3d';
+export const EXPECTED_FONTS_SHA = 'd9b91bbd02a350091c519c4a8b5d7c76d40fcd99';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
@@ -124,7 +124,9 @@ export function classifySafeReleaseFailure(diagnostic) {
       const stage = line.slice(0, markerIndex).toLowerCase();
       const category = line.slice(markerIndex + marker.length, closeIndex).toLowerCase();
       if (RELEASE_FAILURE_STAGES.has(stage)) {
-        if (RELEASE_FAILURE_CATEGORIES.has(category)) {
+        const safeOflSourceCategory =
+          /^catalogue-ofl-reserved-name-condition-missing-(?:google-[a-z0-9-]{1,48}|(?:cascadia|skeena|other)-source-unidentified)$/.test(category);
+        if (RELEASE_FAILURE_CATEGORIES.has(category) || safeOflSourceCategory) {
           return 'release-' + stage + '-' + category;
         }
         return 'release-' + stage + '-unclassified';
