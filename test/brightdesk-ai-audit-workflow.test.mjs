@@ -43,8 +43,10 @@ test("AI audit follows the existing daily monitor instead of adding a second sch
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /workflows:\s*\n\s*- Brightdesk Project 4 daily monitor/);
   assert.match(workflow, /types:\s*\n\s*- completed/);
+  assert.match(workflow, /github\.event\.workflow_run\.path == '\\.github\\/workflows\\/brightdesk-project4-monitor\\.yml'/);
   assert.match(workflow, /github\.event\.workflow_run\.event == 'schedule'/);
   assert.match(workflow, /github\.event\.workflow_run\.head_branch == 'main'/);
+  assert.match(workflow, /github\.actor == 'conz20'/);
   assert.doesNotMatch(workflow, /^\s*schedule:/m);
   assert.match(workflow, /branches:\s*\n\s*- automation\/brightdesk-ai-live-audit/);
   assert.match(workflow, /github\.event_name == 'push'/);
