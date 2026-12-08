@@ -265,10 +265,10 @@ test("the short-lived token verifies Contents read access for all 29 repositorie
   assert.ok(start >= 0 && end > start);
   const step = workflow.slice(start, end);
   const repositoryBlock = step.split("repositories=(")[1]?.split(")")[0] ?? "";
-  const repositories = repositoryBlock.trim().split(/\\s+/).filter(Boolean);
+  const repositories = repositoryBlock.trim().split(/\s+/).filter(Boolean);
   assert.deepEqual(repositories, expectedRepositories);
   const privateBlock = step.split("private_repositories=(")[1]?.split(")")[0] ?? "";
-  const privateRepositories = privateBlock.trim().split(/\\s+/).filter(Boolean);
+  const privateRepositories = privateBlock.trim().split(/\s+/).filter(Boolean);
   const expectedPrivateRepositories = [
     "Brightdesk-AI", "Brightdesk-Notes", "Brightdesk-Lists",
     "Brightdesk-Fonts", "Brightdesk-Localization", "Brightdesk-Engine",
