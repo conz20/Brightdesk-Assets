@@ -117,7 +117,7 @@ test('private Node test failures expose only aggregate TAP diagnostics', () => {
   assert.equal(failure.message, 'printing:node-test-suite-failed');
   assert.equal(failure.safeSummary,
     'Printing Node tests failed; tests=4; passed=3; failed=1; case ordinals: 3; assertion lines: 88; error types: AssertionError; exit=1.');
-  assert.doesNotMatch(failure.safeSummary, /PRIVATE_PRINTING_TEST_NAME|private assertion body|private-printer|test\\//);
+  assert.doesNotMatch(failure.safeSummary, /PRIVATE_PRINTING_TEST_NAME|private assertion body|private-printer|test\//);
 });
 
 test('validates Swift 6.4.3 and builds the macOS native discovery helper', () => {
