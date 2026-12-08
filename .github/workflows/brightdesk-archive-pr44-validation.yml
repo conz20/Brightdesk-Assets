@@ -1,0 +1,86 @@
+name: Brightdesk Archives PR #44 public validation
+
+on:
+  push:
+    branches:
+      - automation/archive-pr44-public-validation-20261208
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-archive-pr44-public-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate exact Archives PR #44 revision on hosted Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create short-lived read-only Archives token
+        id: archive-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Archives
+          permission-contents: read
+
+      - name: Check out exact Archives PR #44 revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Archives
+          ref: 4f6b353e3e76f2194a24d851cf089f57c454d73e
+          token: ${{ steps.archive-token.outputs.token }}
+          path: archives
+          persist-credentials: false
+
+      - name: Verify exact source and runtime versions
+        working-directory: archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="4f6b353e3e76f2194a24d851cf089f57c454d73e"
+          [[ "$actual" == "$expected" ]] || { echo "Archives exact-head checkout mismatch."; exit 1; }
+          [[ "$(cat .node-version)" == "26.14.0" ]] || { echo "Archive Node version file mismatch."; exit 1; }
+          [[ "$(cat .python-version)" == "3.15.2" ]] || { echo "Archive Python version file mismatch."; exit 1; }
+          echo "Exact Archives PR #44 source revision verified."
+
+      - name: Set up approved Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Set up approved Python 3.15.2
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
+        with:
+          python-version-file: archives/.python-version
+
+      - name: Check Git LFS availability and shell syntax
+        working-directory: archives
+        run: |
+          git lfs version
+          bash -n scripts/brightdesk-archive/sync.sh
+          node --check scripts/brightdesk-archive/append-version-history.js
+
+      - name: Run Archive mirror, history and version-control regression tests
+        working-directory: archives
+        run: node --test tests/brightdesk-archive-sync.test.js tests/brightdesk-archive-history.test.js tests/brightdesk-archive-version-control.test.js
+
+      - name: Run Archive artwork and portfolio regression tests
+        working-directory: archives
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Report validation boundary
+        run: |
+          echo "This public run validates the exact README-only PR and Archive source tests."
+          echo "It does not run the private Archives mirror workflow, test its private key, create a backup, or perform a restore."
