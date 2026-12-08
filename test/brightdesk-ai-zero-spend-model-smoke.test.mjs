@@ -37,6 +37,14 @@ test("private Brightdesk-AI checkout uses one short-lived read-only token", () =
   assert.match(checkout, /ref: \$\{\{/);
 });
 
+test("every third-party workflow action is pinned to an immutable commit SHA", () => {
+  const actions = [...workflow.matchAll(/^\\s*uses:\\s*([^\\s#]+).*$/gm)].map(match => match[1]);
+  assert.ok(actions.length >= 4);
+  for (const action of actions) {
+    assert.match(action, /@[a-f0-9]{40}$/);
+  }
+});
+
 test("local Qwen model binaries are pinned by revision and SHA-256", () => {
   assert.match(workflow, /llama-b10343-bin-ubuntu-x64\.tar\.gz/);
   assert.match(workflow, /LLAMA_SHA256="[a-f0-9]{64}"/);
