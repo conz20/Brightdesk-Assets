@@ -223,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
           actual_sha="$(git rev-parse HEAD | tr -d '\\r\\n')"
-          expected_sha="14888e3661259d74cb5acc7a91944b2cfed2defb"
+          expected_sha="9565490bdd70afdf80c8b229a5b8518181ab4108"
           if [[ "$actual_sha" != "$expected_sha" ]]; then
             printf 'Release Tools exact checkout mismatch: actual length=%s; expected length=%s; actual=%s; expected=%s.\\n' "${#actual_sha}" "${#expected_sha}" "$actual_sha" "$expected_sha"
             exit 1
