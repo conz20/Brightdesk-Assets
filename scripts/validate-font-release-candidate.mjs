@@ -103,6 +103,12 @@ export function classifySafeReleaseFailure(diagnostic) {
 
   if (prefixIndex >= 0) {
     const line = text.slice(prefixIndex + prefix.length).split(String.fromCharCode(10), 1)[0];
+    if (line.startsWith('pinned Google Fonts source is missing')) {
+      return 'google-source-missing';
+    }
+    if (line.startsWith('output must be a child of the repository root')) {
+      return 'release-output-path-invalid';
+    }
     const markerIndex = line.indexOf(marker);
     const closeIndex = line.lastIndexOf(')');
     if (markerIndex > 0 && closeIndex > markerIndex + marker.length) {
@@ -125,6 +131,20 @@ export function classifySafeReleaseFailure(diagnostic) {
         }
       }
     }
+  }
+
+  if (/Google Fonts import: cannot read Google Fonts submodule revision:/i.test(text)) {
+    return 'google-source-revision-unreadable';
+  }
+  if (/Google Fonts import: Google Fonts source revision [a-f0-9]+ does not match pinned revision [a-f0-9]+/i.test(text)) {
+    return 'google-source-revision-mismatch';
+  }
+  if (/Google Fonts import:/i.test(text)) {
+    return 'google-source-validation-unclassified';
+  }
+  const filesystemCode = /\\b(ENOENT|ENOTDIR|EACCES|EIO|EMFILE|ENFILE|ENOMEM|ENOBUFS|ETIMEDOUT)\\b/.exec(text);
+  if (filesystemCode) {
+    return 'release-filesystem-' + filesystemCode[1].toLowerCase();
   }
 
   const spawnErrorCode = String(details.spawnErrorCode ?? '').toUpperCase();
