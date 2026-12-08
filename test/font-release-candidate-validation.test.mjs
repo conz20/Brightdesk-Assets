@@ -74,9 +74,9 @@ test('validator runs complete repository and release checks and builds the packa
     "['ci', '--no-audit', '--no-fund']",
     "['run', 'check:node']",
     "['run', 'check']",
-    "['test', '--', '--test-reporter=tap']",
+    "['test', '--', '--test-reporter=tap', '--test-concurrency=1']",
     "['run', 'check:release']",
-    "['run', 'test:release', '--', '--test-reporter=tap']",
+    "['run', 'test:release', '--', '--test-reporter=tap', '--test-concurrency=1']",
     "['scripts/import-release-0.1.0.mjs']",
     "['run', 'verify:release-generated']",
     "['run', 'verify']"
@@ -148,7 +148,7 @@ test('new release importer failures preserve only the allowlisted stage when the
 });
 
 test('repository and release regression tests run before the large pinned source checkout', () => {
-  const releaseTests = validator.indexOf("['run', 'test:release', '--', '--test-reporter=tap']");
+  const releaseTests = validator.indexOf("['run', 'test:release', '--', '--test-reporter=tap', '--test-concurrency=1']");
   const sourceCheckout = validator.indexOf("['submodule', 'update', '--init', '--depth', '1'");
   assert.ok(releaseTests >= 0);
   assert.ok(sourceCheckout > releaseTests);
