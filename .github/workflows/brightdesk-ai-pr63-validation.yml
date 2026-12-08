@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 77d7e9b92793d7403899038c3d2da4a491a5a1a5
+          ref: 64565c4819508535c99e3d6786d5ba305c3bff0f
           token: ${{ steps.ai-read-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="77d7e9b92793d7403899038c3d2da4a491a5a1a5"
+          expected="64565c4819508535c99e3d6786d5ba305c3bff0f"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Brightdesk-AI exact-head checkout mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js version mismatch."; exit 1; }
