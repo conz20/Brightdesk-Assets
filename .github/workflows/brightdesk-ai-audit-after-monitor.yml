@@ -245,6 +245,7 @@ jobs:
             exit 1
           fi
       # The private auditor spaces Search reads by 3.5 seconds and other REST reads by 750 ms.
+      # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       - name: Run the live read-only 29-repository audit privately
         working-directory: brightdesk-ai
         env:
