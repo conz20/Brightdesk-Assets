@@ -150,7 +150,6 @@ export function classifySafeReleaseFailure(diagnostic) {
   if (filesystemCode) {
     return 'release-filesystem-' + filesystemCode.toLowerCase();
   }
-  }
 
   const spawnErrorCode = String(details.spawnErrorCode ?? '').toUpperCase();
   if (SAFE_SPAWN_ERROR_CODES.has(spawnErrorCode)) {
