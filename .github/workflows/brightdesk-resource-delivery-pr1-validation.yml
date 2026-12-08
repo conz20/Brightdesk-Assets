@@ -65,44 +65,48 @@ jobs:
           node-version: 26.14.0
           package-manager-cache: false
 
-      - name: Run full exact-runtime verification with private failure-stage reporting
+      - name: Isolate private test-file failures without publishing test details
         working-directory: resource-delivery
         shell: bash
         run: |
           set -euo pipefail
-          log_file="$RUNNER_TEMP/brightdesk-resource-delivery-pr1-verify.log"
-          if npm run verify > "$log_file" 2>&1; then
-            tests="$(grep -E '^(ℹ tests |# tests )' "$log_file" | tail -n 1 | awk '{print $3}' || true)"
-            passed="$(grep -E '^(ℹ pass |# pass )' "$log_file" | tail -n 1 | awk '{print $3}' || true)"
-            failed="$(grep -E '^(ℹ fail |# fail )' "$log_file" | tail -n 1 | awk '{print $3}' || true)"
-            skipped="$(grep -E '^(ℹ skipped |# skipped )' "$log_file" | tail -n 1 | awk '{print $3}' || true)"
-            printf 'Resource Delivery PR #1 verification passed on exact head. Tests: %s; passed: %s; failed: %s; skipped: %s.\n' "${tests:-not-reported}" "${passed:-not-reported}" "${failed:-not-reported}" "${skipped:-not-reported}"
-            printf '%s\\n' '## Resource Delivery PR #1 exact-head validation' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Result: passed' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Exact PR head: `83fcb16289d3bc7e8e4c45876285d365eeaffc31`' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Base ancestry: verified' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Runtime: Node.js 26.14.0' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Command: `npm run verify`' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' "- Tests: ${tests:-not-reported}; passed: ${passed:-not-reported}; failed: ${failed:-not-reported}; skipped: ${skipped:-not-reported}" >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Runner: public GitHub-hosted Ubuntu 24.04' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Raw private test output: retained only on the temporary runner; not published or uploaded' >> "$GITHUB_STEP_SUMMARY"
+          log_file="$RUNNER_TEMP/brightdesk-resource-delivery-pr1-test.log"
+          if npm run check:node > "$log_file" 2>&1 && npm run check > "$log_file" 2>&1; then
+            printf '%s\\n' 'Resource Delivery Node.js runtime and source syntax checks passed.'
           else
-            result=$?
-            stage_line="$(grep -E '^> @brightdesk/resource-delivery@[0-9A-Za-z.+-]+ (check:node|check|test)$' "$log_file" | tail -n 1 || true)"
-            stage="${stage_line##* }"
-            [[ -n "$stage" ]] || stage="verify-wrapper"
-            failure_count="$(grep -E '^(ℹ fail |# fail )' "$log_file" | tail -n 1 | awk '{print $3}' || true)"
-            printf 'Resource Delivery PR #1 verification failed during stage: %s. Private test names, assertions and logs were withheld.\\n' "$stage"
-            printf '%s\\n' '## Resource Delivery PR #1 exact-head validation' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' 'Resource Delivery runtime or source syntax checks failed; private output withheld.'
+            exit 1
+          fi
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          if (( ${#test_files[@]} == 0 )); then
+            printf '%s\\n' 'Resource Delivery has no discoverable test files.'
+            exit 1
+          fi
+          failed_buckets=()
+          for index in "${!test_files[@]}"; do
+            tap_log="$RUNNER_TEMP/brightdesk-resource-delivery-test-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$tap_log" 2>&1; then
+              :
+            else
+              failure_count="$(grep -c '^not ok ' "$tap_log" || true)"
+              failed_buckets+=("$((index + 1)):${failure_count:-unknown}")
+            fi
+          done
+          if (( ${#failed_buckets[@]} > 0 )); then
+            printf 'Resource Delivery test-file group(s) failed: %s. Test names, file paths and diagnostics withheld.\\n' "$(IFS=,; echo "${failed_buckets[*]}")"
+            printf '%s\\n' '## Resource Delivery PR #1 isolated test result' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '- Result: failed' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '- Exact PR head: `83fcb16289d3bc7e8e4c45876285d365eeaffc31`' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' "- Failed stage: `$stage`" >> "$GITHUB_STEP_SUMMARY"
-            if [[ "$stage" == "test" && "$failure_count" =~ ^[0-9]+$ ]]; then
-              printf '%s\\n' "- Failing test count: $failure_count" >> "$GITHUB_STEP_SUMMARY"
-            fi
-            printf '%s\\n' '- Runtime: Node.js 26.14.0' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Private test names, assertions and raw logs: withheld from public logs and not uploaded' >> "$GITHUB_STEP_SUMMARY"
-            exit "$result"
+            printf '%s\\n' "- Failed test-file group numbers (sorted): ${failed_buckets[*]}" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' '- Private test names, paths, assertions and logs: withheld' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          combined_log="$RUNNER_TEMP/brightdesk-resource-delivery-combined-tests.tap"
+          if npm test > "$combined_log" 2>&1; then
+            printf '%s\\n' 'All isolated Resource Delivery test files and the combined Node test suite passed.'
+          else
+            printf '%s\\n' 'Individual test-file runs passed, but the combined Resource Delivery Node test suite failed. Private diagnostics withheld.'
+            printf '%s\\n' '- Combined suite result: failed; individual test-file runs passed' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
