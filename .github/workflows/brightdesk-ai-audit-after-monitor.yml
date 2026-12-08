@@ -79,6 +79,37 @@ jobs:
             Brightdesk-Resource-Delivery
           permission-contents: read
 
+      - name: Mask private AI checkout identifiers before checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
+          BRIGHTDESK_AI_REF: ${{ github.event_name == 'workflow_run' && 'main' || 'docs/separate-readme-security-policy' }}
+        run: |
+          set -euo pipefail
+          printf '::add-mask::%s\\n' 'conz20/Brightdesk-AI'
+          printf '::add-mask::%s\\n' 'brightdesk-ai'
+          if [[ "$BRIGHTDESK_AI_REF" != "main" ]]; then
+            printf '::add-mask::%s\\n' "$BRIGHTDESK_AI_REF"
+          fi
+
+          response_file="$RUNNER_TEMP/brightdesk-ai-private-head.json"
+          curl --fail --silent --show-error \
+            --get \
+            --data-urlencode "sha=$BRIGHTDESK_AI_REF" \
+            --data-urlencode "per_page=1" \
+            --header "Accept: application/vnd.github+json" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/conz20/Brightdesk-AI/commits" > "$response_file"
+
+          source_sha="$(node -e 'const data=JSON.parse(require("node:fs").readFileSync(0,"utf8")); process.stdout.write(data?.[0]?.sha ?? "");' < "$response_file")"
+          rm -f "$response_file"
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Private Brightdesk-AI checkout revision could not be resolved safely."
+            exit 1
+          }
+          printf '::add-mask::%s\\n' "$source_sha"
+
       - name: Check out the private Brightdesk-AI source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
