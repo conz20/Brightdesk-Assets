@@ -72,7 +72,7 @@ test("scheduled audit selects the correct branch and checks out the exact masked
   const maskStep = workflow.slice(maskIndex, checkoutIndex);
   const checkout = workflow.slice(checkoutIndex, workflow.indexOf("- name: Set up Node.js", checkoutIndex));
   assert.match(maskStep, /id: private-head/);
-  assert.ok(maskStep.includes("github.event_name == 'workflow_run' && 'main'"));
+  assert.ok(maskStep.includes("(github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'main'"));
   assert.ok(maskStep.includes("docs/separate-readme-security-policy") ||
     maskStep.includes("fix/audit-avoid-duplicate-pr-inventory") ||
     maskStep.includes("fix/audit-rate-limit-reset-delay"));
@@ -240,5 +240,5 @@ test("the read-only portfolio audit supports an owner-initiated manual run on ma
   const cleanupStart = workflow.indexOf("- name: Remove private audit output and diagnostics", auditStart);
   assert.ok(auditStart >= 0 && cleanupStart > auditStart);
   assert.match(workflow.slice(auditStart, cleanupStart), /if: github\.event_name == 'workflow_run' \|\| github\.event_name == 'workflow_dispatch'/);
-  assert.match(workflow, /github\.actor == 'conz20' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /github\.actor == 'conz20'\s*&&\s*github\.ref == 'refs\/heads\/main'/);
 });
