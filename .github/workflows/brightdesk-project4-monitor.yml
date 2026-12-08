@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - automation/project4-public-runner
+      - automation/validate-release-tools-pr12-2026-12-08
       - main
     paths:
       - .github/workflows/brightdesk-project4-monitor.yml
@@ -36,7 +37,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
+    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/automation/validate-release-tools-pr12-2026-12-08' && github.event_name == 'push' && github.actor == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -51,6 +52,17 @@ jobs:
           repositories: |
             Brightdesk-AI
             Brightdesk-Developer-Tools
+          permission-contents: read
+
+      - name: Create short-lived Release Tools read token for PR #12 validation
+        if: github.ref == 'refs/heads/automation/validate-release-tools-pr12-2026-12-08' && github.event_name == 'push' && github.actor == github.repository_owner
+        id: release-tools-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Release-Tools
           permission-contents: read
 
       - name: Create short-lived portfolio read token for main monitoring
@@ -128,6 +140,16 @@ jobs:
           path: developer-tools-pr19
           persist-credentials: false
 
+      - name: Check out exact private Release Tools PR #12 source
+        if: github.ref == 'refs/heads/automation/validate-release-tools-pr12-2026-12-08' && github.event_name == 'push' && github.actor == github.repository_owner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Release-Tools
+          ref: 1a4e3e4fc0df7c68fc1a67d5216412aabcc396ce
+          token: ${{ steps.release-tools-token.outputs.token }}
+          path: release-tools-pr12
+          persist-credentials: false
+
       - name: Report exact private PR heads validated
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         shell: bash
@@ -186,6 +208,46 @@ jobs:
         with:
           node-version: "26.14.0"
           package-manager-cache: false
+
+      - name: Set up Release Tools PR #12 pinned Node.js runtime
+        if: github.ref == 'refs/heads/automation/validate-release-tools-pr12-2026-12-08' && github.event_name == 'push' && github.actor == github.repository_owner
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+          package-manager-cache: false
+
+      - name: Validate Release Tools PR #12 manifest builder with redacted diagnostics
+        if: github.ref == 'refs/heads/automation/validate-release-tools-pr12-2026-12-08' && github.event_name == 'push' && github.actor == github.repository_owner
+        working-directory: release-tools-pr12
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="1a4e3e4fc0df7c68fc1a67d5216412aabcc396ce"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Release Tools PR #12 checkout did not match the pinned exact revision.'; exit 1; }
+          actual_node="$(node --version)"
+          [[ "$actual_node" == "v26.13.1" ]] || { printf '%s\\n' 'Release Tools PR #12 Node.js runtime mismatch.'; exit 1; }
+          if node --input-type=module -e 'import { readFileSync } from "node:fs"; const p = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(p.dependencies ?? {}).length || Object.keys(p.devDependencies ?? {}).length || Object.keys(p.optionalDependencies ?? {}).length) process.exit(1);'; then
+            printf '%s\\n' 'Release Tools PR #12 has no third-party package dependencies; dependency installation safely skipped.'
+          else
+            printf '%s\\n' 'Release Tools PR #12 declares dependencies without a reviewed install path; refusing implicit installation.'
+            exit 1
+          fi
+          for source in scripts/release-audit-core.mjs scripts/manifest-reader.mjs scripts/release-audit.mjs scripts/release-manifest-builder.mjs test/manifest-builder.test.mjs; do
+            node --check "$source" >/dev/null 2>&1 || { printf '%s\\n' 'Release Tools PR #12 JavaScript syntax check failed; private diagnostics withheld.'; exit 1; }
+          done
+          node -e 'JSON.parse(require("node:fs").readFileSync("schemas/release-manifest.schema.json", "utf8")); JSON.parse(require("node:fs").readFileSync("schemas/release-manifest-input.schema.json", "utf8"))' >/dev/null 2>&1 || { printf '%s\\n' 'Release Tools PR #12 schema JSON validation failed.'; exit 1; }
+          test_log="$RUNNER_TEMP/release-tools-pr12-tests.tap"
+          if npm test -- --test-reporter=tap > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Release Tools PR #12 full Node test suite passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            failure_count="$(grep -c '^not ok ' "$test_log" || true)"
+            printf 'Release Tools PR #12 full Node test suite failed: %s failed tests. Private test names, paths and diagnostics withheld.\\n' "${failure_count:-${failed:-unknown}}"
+            exit 1
+          fi
 
       - name: Set up Brightdesk-AI Node.js 24.22.2 for monitor execution
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) || github.ref == 'refs/heads/main'
