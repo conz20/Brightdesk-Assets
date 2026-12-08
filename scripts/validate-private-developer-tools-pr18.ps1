@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$expectedSha = 'b8004b0403ac840517ff2308d060aa683f020228'
+$expectedSha = 'f01801f1696d2ba368fcfdff1b55fc8381b90a4d'
 $providedSha = $env:BRIGHTDESK_EXPECTED_DASHBOARD_SHA
 $privateRepoPath = Join-Path $PSScriptRoot '../private-developer-tools-pr18'
 $logDirectory = Join-Path $env:RUNNER_TEMP ('brightdesk-devtools-pr18-' + [Guid]::NewGuid().ToString('N'))
