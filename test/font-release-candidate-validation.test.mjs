@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = 'bd343ba764a3d2fdbd30abf3fc223c87259ddd21';
+const expectedSha = '13974685b011ac6ca08ea41961739f4cba42d0ee';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
