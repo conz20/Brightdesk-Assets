@@ -145,7 +145,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Release-Tools
-          ref: b67cf37eae32b6f7cd40c8c93592117de1b7dfce
+          ref: feat/strict-release-manifest-generation-2026-12-08
           token: ${{ steps.release-tools-token.outputs.token }}
           path: release-tools-pr12
           persist-credentials: false
