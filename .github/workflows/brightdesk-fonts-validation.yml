@@ -108,6 +108,7 @@ jobs:
           run_stage locked-dependency-install npm ci --no-audit --no-fund
           run_stage runtime-check npm run check:node
           run_stage syntax-check npm run check
+          run_stage focused-font-catalogue-tests node --test test/font-catalogue.test.mjs
           run_stage full-test-suite npm test -- --test-reporter=tap
           run_stage release-syntax npm run check:release
           run_stage release-tests npm run test:release
