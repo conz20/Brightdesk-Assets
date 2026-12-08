@@ -74,11 +74,18 @@ test("scheduled audit selects the correct branch and checks out the exact masked
   assert.match(maskStep, /id: private-head/);
   assert.ok(maskStep.includes("github.event_name == 'workflow_run' && 'main'"));
   assert.ok(maskStep.includes("docs/separate-readme-security-policy"));
+  assert.match(maskStep, /git ls-remote/);
   assert.ok(maskStep.includes("source_sha=%s"));
   assert.ok(maskStep.includes("$GITHUB_OUTPUT"));
   assert.ok(checkout.includes("ref: ${{ steps.private-head.outputs.source_sha }}"));
   assert.ok(workflow.includes("repository: conz20/Brightdesk-AI"));
   assert.ok(workflow.includes("persist-credentials: false"));
+});
+
+test("every third-party action in the audit workflow is pinned to an immutable commit SHA", () => {
+  const actions = [...workflow.matchAll(/^\s*uses:\s*([^\s#]+).*$/gm)].map(match => match[1]);
+  assert.ok(actions.length >= 3);
+  for (const action of actions) assert.match(action, /@[a-f0-9]{40}$/);
 });
 
 test("the GitHub App token is limited to Contents read for exactly the 29 approved repositories", () => {
