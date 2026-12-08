@@ -74,6 +74,8 @@ test("all third-party actions are pinned to immutable commit SHAs", () => {
 test("native-test failures report only counts, ordinals and assertion line numbers", () => {
   assert.match(workflow, /const failed = output\.filter\(line => \/\^not ok/);
   assert.match(workflow, /const locations = output\.filter\(line => \/location:\/\.test\(line\)/);
+  assert.match(workflow, /const stackLines = output\.filter/);
+  assert.match(workflow, /const stackLocations = stackLines\.map/);
   assert.match(workflow, /test case ordinal\(s\)/);
   assert.match(workflow, /assertion line\(s\)/);
   assert.match(workflow, /Private names and paths withheld/);
