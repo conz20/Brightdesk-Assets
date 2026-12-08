@@ -254,6 +254,14 @@ test('classifies Windows native build failures without exposing compiler diagnos
     'windows-helper-smoke-test-failed'
   );
   assert.equal(
+    classifyWindowsNativeBuildFailure({ stdout: 'BRIGHTDESK_PRINTING_BUILD_STAGE:windows-sdk-verified' }),
+    'windows-stage-windows-sdk-verified'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stdout: 'BRIGHTDESK_PRINTING_BUILD_STAGE:native-compile-started\\nBRIGHTDESK_PRINTING_BUILD_STAGE:native-compile-started' }),
+    'windows-stage-native-compile-started'
+  );
+  assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "unclassified private failure at C:\\private\\source" }),
     'windows-native-build-failed'
   );
