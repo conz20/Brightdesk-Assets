@@ -38,6 +38,22 @@ test("summarizes TAP failures without exposing private test names or paths", () 
   assert.doesNotMatch(safe, /private test title|private-suite|other-suite/);
 });
 
+test("extracts assertion line numbers from absolute Unix and Windows file paths without exposing paths", () => {
+  const output = [
+    "not ok 1 - private test title",
+    "  stack: file:///home/runner/work/private-printing/test/private-suite.test.mjs:88:9",
+    "  stack: C:\\\\runner\\\\_work\\\\private-printing\\\\test\\\\windows-suite.test.js:17:3",
+    "# tests 1",
+    "# pass 0",
+    "# fail 1"
+  ].join("\\n");
+  const summary = summarizeTapOutput(output);
+  assert.deepEqual(summary.assertionLines, [17, 88]);
+  const safe = formatSafePrivateTestSummary(summary, 1, "Printing tests");
+  assert.match(safe, /assertion lines: 17,88/);
+  assert.doesNotMatch(safe, /private-suite|windows-suite|file:\\/\\/|C:\\\\/);
+});
+
 test("formats a passing TAP summary without exposing test names", () => {
   const summary = summarizeTapOutput([
     "TAP version 13",
