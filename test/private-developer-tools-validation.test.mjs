@@ -12,7 +12,7 @@ const validator = readFileSync(
 );
 
 const expectedSha = '5def5122b83a3744c78c58ab3bddd312962fb8da';
-const expectedVoiceSha = '90c70cb7437f42efcc0f7f5fc8cb42580e265396';
+const expectedVoiceSha = 'ad16ef2ae88370e689d92adc5f0fa8223945df87';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
 
 test('private validator is owner-only and runs only on its dedicated push branch', () => {
@@ -287,14 +287,16 @@ test('Voice audio input configuration test reports only safe failure names and c
   assert.doesNotMatch(step, /cargo test|cat |tee |upload-artifact/);
 });
 
-test('Voice PR #34 checkout uses its exact current head with the recognizer ambiguity regression fix', () => {
-  const checkoutStart = workflow.indexOf('- name: Check out exact private Voice PR #34');
+test('Voice checkout uses the latest merged main snapshot rather than the superseded PR head', () => {
+  const checkoutStart = workflow.indexOf('- name: Check out merged Brightdesk Voice main snapshot');
   const checkoutEnd = workflow.indexOf('- name:', checkoutStart + 10);
   assert.ok(checkoutStart >= 0);
   const checkout = workflow.slice(checkoutStart, checkoutEnd);
   assert.ok(checkout.includes('ref: ' + expectedVoiceSha));
   assert.ok(checkout.includes('repository: conz20/Brightdesk-Voice'));
+  assert.ok(checkout.includes('repository: conz20/Brightdesk-Voice'));
   assert.ok(checkout.includes('persist-credentials: false'));
+  assert.ok(workflow.includes('Verify merged Brightdesk Voice main snapshot'));
   assert.ok(workflow.includes('git rev-parse HEAD'));
   assert.ok(workflow.includes(expectedVoiceSha));
 });
