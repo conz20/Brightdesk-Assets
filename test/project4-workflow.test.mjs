@@ -88,7 +88,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(typePreview.includes('persist-credentials: false'));
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7'));
+  assert.ok(rustAi.includes('ref: b7f1ed77c0573b765fde9793cdb6aa532476b45e'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -355,7 +355,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
   assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="b7f1ed77c0573b765fde9793cdb6aa532476b45e"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
@@ -504,6 +504,23 @@ test('Type Preview PR #11 runs Node verification and conditional Linux Fontconfi
   assert.doesNotMatch(checks, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
+test('Project #4 validates the latest Fonts PR #6 head without exposing private test diagnostics', () => {
+  const checkout = workflowStep('Check out exact Brightdesk Fonts PR #6 head');
+  const validation = workflowStep('Verify Brightdesk Fonts exact-head source and package');
+  assert.ok(checkout);
+  assert.ok(validation);
+  assert.ok(checkout.includes('ref: 43ba25e69ad14ebaf41499f810aba2ab1fa68eb2'));
+  assert.ok(checkout.includes('path: brightdesk-fonts-pr6'));
+  assert.ok(validation.includes('expected_sha="43ba25e69ad14ebaf41499f810aba2ab1fa68eb2"'));
+  assert.ok(validation.includes('node --version'));
+  assert.ok(validation.includes('run_stage full-test-suite npm test'));
+  assert.ok(validation.includes('run_stage release-tests npm run test:release'));
+  assert.ok(validation.includes('run_stage pinned-google-microsoft-package-build npm run import:release-0.1.0'));
+  assert.ok(validation.includes('run_stage generated-package-verification npm run verify:release-generated'));
+  assert.ok(validation.includes('run_stage seed-catalogue-verification npm run verify'));
+  assert.doesNotMatch(validation, /grep -E|cat "\\$log"|tee .*\.log/);
+});
+
 test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits aggregate-only diagnostics', () => {
   const checkout = workflowStep('Check out exact Brightdesk-AI PR #39 Rust source');
   const revisions = workflowStep('Report exact private PR heads validated');
@@ -513,9 +530,9 @@ test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits a
   assert.ok(revisions);
   assert.ok(audit);
   assert.ok(ecosystemToken);
-  assert.ok(checkout.includes('ref: ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7'));
+  assert.ok(checkout.includes('ref: b7f1ed77c0573b765fde9793cdb6aa532476b45e'));
   assert.ok(checkout.includes('path: brightdesk-ai-pr39-rust'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="b7f1ed77c0573b765fde9793cdb6aa532476b45e"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(audit.includes('working-directory: brightdesk-ai-pr39-rust'));
   assert.ok(audit.includes('BRIGHTDESK_ECOSYSTEM_READ:'));
