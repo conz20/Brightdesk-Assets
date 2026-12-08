@@ -618,9 +618,11 @@ jobs:
 
   ai-read-only-audit:
     name: Run private Brightdesk-AI audit on a hosted runner
+    needs: monitor
     if: >-
-      (github.ref == 'refs/heads/automation/brightdesk-ai-live-audit' && github.event_name == 'push') ||
-      (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
+      always() &&
+      ((github.ref == 'refs/heads/automation/brightdesk-ai-live-audit' && github.event_name == 'push') ||
+      (github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
