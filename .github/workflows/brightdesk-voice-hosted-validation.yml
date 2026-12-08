@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: 53c237cf8aae9c23b8e1053c087be9e9900470f8
+          ref: b57bdf69871408dc2d73b10ab8b5caa21b3c2f68
           token: ${{ steps.voice-token.outputs.token }}
           path: voice
           persist-credentials: false
@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
-          expected="53c237cf8aae9c23b8e1053c087be9e9900470f8"
+          expected="b57bdf69871408dc2d73b10ab8b5caa21b3c2f68"
           [[ "$actual" == "$expected" ]] || { echo "Brightdesk Voice exact-head mismatch."; exit 1; }
           echo "Brightdesk Voice exact source revision verified."
 
