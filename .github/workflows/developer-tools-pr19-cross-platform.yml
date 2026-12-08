@@ -205,12 +205,12 @@ jobs:
           path: private-notes
           persist-credentials: false
 
-      - name: Check out exact private Voice PR #34
+      - name: Check out merged Brightdesk Voice main snapshot
         if: matrix.os == 'ubuntu-latest'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: 90c70cb7437f42efcc0f7f5fc8cb42580e265396
+          ref: ad16ef2ae88370e689d92adc5f0fa8223945df87
           token: ${{ steps.private-read.outputs.token }}
           path: private-voice
           persist-credentials: false
@@ -308,11 +308,11 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-engine.mjs
 
-      - name: Verify exact Voice PR #34 revision
+      - name: Verify merged Brightdesk Voice main snapshot
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-voice
         shell: bash
-        run: test "$(git rev-parse HEAD)" = "90c70cb7437f42efcc0f7f5fc8cb42580e265396"
+        run: test "$(git rev-parse HEAD)" = "ad16ef2ae88370e689d92adc5f0fa8223945df87"
 
       - name: Verify Voice Rust 1.100.1 runtime
         if: matrix.os == 'ubuntu-latest'
