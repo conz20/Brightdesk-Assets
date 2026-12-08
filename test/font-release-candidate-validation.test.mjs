@@ -96,3 +96,24 @@ test('private font package files and diagnostics are not uploaded or retained', 
   assert.ok(validator.includes('fs.rmSync(GENERATED_ROOT, { recursive: true, force: true })'));
   assert.doesNotMatch(validator, /GITHUB_TOKEN|BRIGHTDESK_GITHUB_APP_PRIVATE_KEY/);
 });
+
+test('release import diagnostics have a dedicated safe-category classifier', async () => {
+  assert.match(validator, /export function classifySafeReleaseFailure/);
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: google-fonts stage failed (source-import-validation).'),
+    'release-google-fonts-source-import-validation'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: microsoft-skeena-indigenous stage failed (microsoft-skeena-reserved-name-mismatch).'),
+    'release-microsoft-skeena-indigenous-microsoft-skeena-reserved-name-mismatch'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: only 1,872 Google Fonts families passed; at least 1,900 are required.'),
+    'google-family-count-1872-below-1900'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('arbitrary private path /runner/private/font.ttf and private family name'),
+    'release-import-unknown'
+  );
+});
