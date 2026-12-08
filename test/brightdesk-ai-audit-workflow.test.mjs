@@ -249,3 +249,29 @@ test("the read-only portfolio audit supports an owner-initiated manual run on ma
   assert.match(workflow.slice(auditStart, cleanupStart), /if:\s*>-\s*github\.event_name == 'workflow_run'\s*\|\|\s*github\.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /github\.actor == 'conz20'\s*&&\s*github\.ref == 'refs\/heads\/main'/);
 });
+
+test("the short-lived token verifies Contents read access for all 29 repositories and all 16 private repositories", () => {
+  const start = workflow.indexOf("- name: Verify read-only Contents access across all 29 approved repositories");
+  const end = workflow.indexOf("- name: Mask private AI checkout identifiers before checkout", start);
+  assert.ok(start >= 0 && end > start);
+  const step = workflow.slice(start, end);
+  const repositoryBlock = step.split("repositories=(")[1]?.split(")")[0] ?? "";
+  const repositories = repositoryBlock.split("\n").map(line => line.trim()).filter(Boolean);
+  assert.deepEqual(repositories, expectedRepositories);
+  const privateBlock = step.split("private_repositories=(")[1]?.split(")")[0] ?? "";
+  const privateRepositories = privateBlock.split("\n").map(line => line.trim()).filter(Boolean);
+  const expectedPrivateRepositories = [
+    "Brightdesk-AI", "Brightdesk-Notes", "Brightdesk-Lists",
+    "Brightdesk-Fonts", "Brightdesk-Localization", "Brightdesk-Engine",
+    "Brightdesk-Common-Libs", "Brightdesk-Common-Actions",
+    "Brightdesk-Developer-Tools", "Brightdesk-Release-Tools",
+    "Brightdesk-Services", "Brightdesk-Type-Preview", "Brightdesk-Printing",
+    "Brightdesk-Voice", "Brightdesk-Archives", "Brightdesk-Resource-Delivery"
+  ];
+  assert.deepEqual(privateRepositories, expectedPrivateRepositories);
+  assert.match(step, /\/contents"/);
+  assert.match(step, /status.*200/s);
+  assert.match(step, /private_readable/);
+  assert.match(step, /all %s repositories readable/);
+  assert.match(step, /all %s private repositories/);
+});
