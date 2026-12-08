@@ -188,11 +188,11 @@ export function classifySafeReleaseFailure(diagnostic) {
   if (SAFE_PROCESS_SIGNALS.has(signal)) {
     return 'release-process-signal-' + signal.toLowerCase();
   }
+  if (!text.trim()) return 'release-process-empty-output';
   const exitCode = details.exitCode;
   if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
     return 'release-process-exit-' + exitCode;
   }
-  if (!text.trim()) return 'release-process-empty-output';
   return diagnostic && typeof diagnostic === 'object' ? 'release-process-unclassified-output' : 'release-import-unknown';
 }
 
