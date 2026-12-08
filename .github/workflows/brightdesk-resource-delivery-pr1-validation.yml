@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Resource-Delivery
-          ref: 44acb68d1e9a9c2cf2835c809ffbf0f4d481ceca
+          ref: 86860b0111842fdaffb646449156f5935a6efd90
           token: ${{ steps.resource-token.outputs.token }}
           path: resource-delivery
           fetch-depth: 0
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           actual_head="$(git -C resource-delivery rev-parse HEAD)"
-          expected_head="44acb68d1e9a9c2cf2835c809ffbf0f4d481ceca"
+          expected_head="86860b0111842fdaffb646449156f5935a6efd90"
           expected_base="a01e62e450f72ba02033ba1e52db21f77f845740"
           [[ "$actual_head" == "$expected_head" ]] || {
             printf '%s\n' 'Resource Delivery checkout did not match the pinned PR #1 head.'
@@ -100,7 +100,7 @@ jobs:
             printf '%s\\n' '## Resource Delivery PR #1 isolated test result' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '- Result: failed' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Exact PR head: `44acb68d1e9a9c2cf2835c809ffbf0f4d481ceca`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' '- Exact PR head: `86860b0111842fdaffb646449156f5935a6efd90`' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' "- Failed test-file group numbers (sorted): ${failed_buckets[*]}" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '- Private test names, paths, assertions and logs: withheld' >> "$GITHUB_STEP_SUMMARY"
             exit 1
