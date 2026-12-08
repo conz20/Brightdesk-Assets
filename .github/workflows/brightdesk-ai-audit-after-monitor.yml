@@ -219,18 +219,18 @@ jobs:
           passed_buckets=0
           for index in "${!test_files[@]}"; do
             test_log="$RUNNER_TEMP/brightdesk-ai-node-bucket-${index}.tap"
+            spec_log="$RUNNER_TEMP/brightdesk-ai-node-bucket-${index}.spec"
             if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
               passed_buckets=$((passed_buckets + 1))
             else
               failed_buckets=$((failed_buckets + 1))
-              spec_log="$RUNNER_TEMP/brightdesk-ai-node-bucket-${index}.spec"
               node --test --test-reporter=spec "${test_files[$index]}" > "$spec_log" 2>&1 || true
               failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
               failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$spec_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
               error_codes="$(grep -Eo '\\[ERR_[A-Z0-9_]+\\]' "$spec_log" | tr -d '[]' | sort -u | paste -sd, - || true)"
               error_names="$(grep -Eo 'AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error' "$spec_log" | sort -u | paste -sd, - || true)"
               failure_types="$(grep -Eo 'failureType: [A-Za-z_]+' "$test_log" | sed 's/.*: //' | sort -u | paste -sd, - || true)"
-              printf 'Brightdesk-AI isolated Node test bucket %02d failed; cases: %s; assertion lines: %s; error codes: %s; error types: %s; failure types: %s. Private names, values and paths withheld.\n' "$index" "${failure_ids:-not-available}" "${failure_lines:-not-available}" "${error_codes:-not-available}" "${error_names:-not-available}" "${failure_types:-not-available}"
+              printf 'Brightdesk-AI isolated Node test bucket %02d failed; cases: %s; assertion lines: %s; error codes: %s; error types: %s; failure types: %s. Private names, values and paths withheld.\\n' "$index" "${failure_ids:-not-available}" "${failure_lines:-not-available}" "${error_codes:-not-available}" "${error_names:-not-available}" "${failure_types:-not-available}"
             fi
             rm -f "$test_log" "$spec_log"
           done
