@@ -153,3 +153,23 @@ test('repository and release regression tests run before the large pinned source
   assert.ok(releaseTests >= 0);
   assert.ok(sourceCheckout > releaseTests);
 });
+
+test('release preflight exposes only safe pinned-source and filesystem categories', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: pinned Google Fonts source is missing.'),
+    'google-source-missing'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Google Fonts import: cannot read Google Fonts submodule revision: secret path withheld'),
+    'google-source-revision-unreadable'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Google Fonts import: Google Fonts source revision 1234567890abcdef does not match pinned revision fedcba0987654321.'),
+    'google-source-revision-mismatch'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Error: ENOENT: private path withheld'),
+    'release-filesystem-enoent'
+  );
+});
