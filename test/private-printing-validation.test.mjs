@@ -47,20 +47,18 @@ function makeValidator(platform = 'linux', overrides = {}) {
   return { validator, calls, files };
 }
 
-test('hosted native validation installs approved Swift and PowerShell runtimes safely', () => {
+test('Developer Tools workflow keeps Printing native builds on their approved paths', () => {
   const workflow = fs.readFileSync(
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
   );
-  assert.ok(workflow.includes('swiftly install --use 6.4.3'));
-  assert.ok(workflow.includes('PowerShell-7.7.0-win-x64.zip'));
-  assert.ok(workflow.includes('7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'));
-  assert.ok(workflow.includes('VsDevCmd.bat'));
-  assert.ok(workflow.includes("if: matrix.os == 'macos-latest'"));
-  assert.ok(workflow.includes("if: matrix.os == 'windows-latest'"));
+  assert.ok(workflow.includes('- name: Validate private Printing PR #6 Node tests on Linux'));
+  assert.equal(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'), false);
+  assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
+  assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
 });
 
-test('public hosted workflow validates exact private Printing PR head with Contents-read-only access', () => {
+test('public hosted workflow validates exact private Printing PR head with Contents-read-only access on Ubuntu', () => {
   const workflow = fs.readFileSync(
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
@@ -72,11 +70,15 @@ test('public hosted workflow validates exact private Printing PR head with Conte
   assert.ok(workflow.includes('permission-contents: read'));
   assert.equal(workflow.includes('permission-contents: write'), false);
   assert.equal(workflow.includes('runs-on: self-hosted'), false);
-  assert.ok(workflow.includes('swiftly install --use 6.4.3'));
-  assert.ok(workflow.includes('PowerShell-7.7.0-win-x64.zip'));
-  assert.ok(workflow.includes('7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'));
-  assert.ok(workflow.includes('VsDevCmd.bat'));
-  assert.ok(workflow.includes('node scripts/validate-private-printing.mjs'));
+  const marker = '- name: Validate private Printing PR #6 Node tests on Linux';
+  const start = workflow.indexOf(marker);
+  const end = workflow.indexOf('\\n      - name:', start + marker.length);
+  assert.ok(start >= 0);
+  const step = workflow.slice(start, end < 0 ? workflow.length : end);
+  assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
+  assert.ok(step.includes('node scripts/validate-private-printing.mjs'));
+  assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
+  assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
 });
 
 test('pins private Printing validation to the exact current PR 6 head', () => {
