@@ -1,0 +1,113 @@
+name: Brightdesk Font Consumer PR validation
+
+on:
+  push:
+    branches:
+      - automation/fonts-products-validation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-font-consumers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-font-consumers:
+    name: Validate ${{ matrix.label }} font integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Pages
+            repository: conz20/Brightdesk-Pages
+            ref: 62d196f3aa7b0624d052c78065b32149670e6fa4
+            test: tests/font-assets.test.js
+          - label: Sheets
+            repository: conz20/Brightdesk-Sheets
+            ref: 53e7f9b63b186a27c5e1b7f0b9d014c469b752cf
+            test: tests/font-assets.test.js
+          - label: Decks
+            repository: conz20/Brightdesk-Decks
+            ref: 83ce3914baf55e6d42eabad8a24399efc08a4e6a
+            test: tests/font-assets.test.js
+          - label: Notes
+            repository: conz20/Brightdesk-Notes
+            ref: d85504f10d823dcd8a41a19ce99c7d2124dac3e8
+            test: tests/font-assets.test.js
+          - label: Database
+            repository: conz20/Brightdesk-Database
+            ref: c530d9ede3949c526f9813fa955f7a4bd7028614
+            test: tests/font-assets.test.js
+          - label: Forms
+            repository: conz20/Brightdesk-Forms
+            ref: 99e9b3466c0d33b491b889d728b34f776fa799a3
+            test: tests/font-assets.test.js
+          - label: Lists
+            repository: conz20/Brightdesk-Lists
+            ref: 1ec7e77162bb1084f23a300199269c14524d6af7
+            test: tests/fonts.test.js
+          - label: Planner
+            repository: conz20/Brightdesk-Planner
+            ref: 6b68cfef98077da2e4e7c6e36294a3b1d5c92017
+            test: tests/fonts.test.js
+          - label: To Do
+            repository: conz20/Brightdesk-To-Do
+            ref: cbee65df4d0ef577a1df1af9603756a2c6d43522
+            test: tests/fonts.test.js
+          - label: Workspace
+            repository: conz20/Brightdesk-Workspace
+            ref: a436e145acd5436354651946e63b0e466c710879
+            test: tests/fonts.test.js
+          - label: Design System
+            repository: conz20/Brightdesk-Design-System
+            ref: 64da482582392f53da671ea7c4f2c6af0624d6ef
+            test: tests/font-picker.test.js
+          - label: Type Preview
+            repository: conz20/Brightdesk-Type-Preview
+            ref: 138183956564705fe5c5353c767b070f2b443e60
+            test: test/font-catalogue.test.mjs
+          - label: Brightdesk Suite
+            repository: conz20/Brightdesk-suite
+            ref: b31b46a065c67b849094813eef93928a6d6575c3
+            test: tests/font-library-runtime.test.js tests/font-library.test.js tests/font-package-import.test.js
+
+    steps:
+      - name: Create short-lived read-only source token
+        id: source-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Pages,Brightdesk-Sheets,Brightdesk-Decks,Brightdesk-Notes,Brightdesk-Database,Brightdesk-Forms,Brightdesk-Lists,Brightdesk-Planner,Brightdesk-To-Do,Brightdesk-Workspace,Brightdesk-Design-System,Brightdesk-Type-Preview,Brightdesk-suite
+          permission-contents: read
+
+      - name: Check out exact font integration PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          token: ${{ steps.source-token.outputs.token }}
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Run exact-head font integration tests
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="${{ matrix.ref }}"
+          [[ "$actual" == "$expected" ]] || { echo "Exact PR head mismatch for ${{ matrix.label }}."; exit 1; }
+          node --version
+          node --test ${{ matrix.test }}
