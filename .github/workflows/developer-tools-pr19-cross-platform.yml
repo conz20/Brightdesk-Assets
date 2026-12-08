@@ -301,7 +301,7 @@ jobs:
           run_private_stage() {
             stage="$1"
             shift
-            log="$RUNNER_TEMP/notes-pr51-\${stage}.log"
+            log="$RUNNER_TEMP/notes-pr51-${stage}.log"
             if "$@" > "$log" 2>&1; then
               printf 'Notes PR #51 passed: %s.\n' "$stage"
             else
@@ -316,11 +316,11 @@ jobs:
           if npm test -- --test-reporter=tap > "$test_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
-            printf 'Notes PR #51 Node tests passed: %s; failed: %s. Test names withheld.\n' "\${passed:-unknown}" "\${failed:-unknown}"
+            printf 'Notes PR #51 Node tests passed: %s; failed: %s. Test names withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
             failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
             ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
-            printf 'Notes PR #51 Node tests failed: %s; test case IDs: %s. Private diagnostics withheld.\n' "\${failed:-unknown}" "\${ids:-not-available}"
+            printf 'Notes PR #51 Node tests failed: %s; test case IDs: %s. Private diagnostics withheld.\n' "${failed:-unknown}" "${ids:-not-available}"
             exit 1
           fi
           run_private_stage release-preflight npm run release:preflight
