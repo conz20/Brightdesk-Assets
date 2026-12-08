@@ -28,7 +28,7 @@ jobs:
             node_version: "26.14.0"
           - label: Sheets
             repository: conz20/Brightdesk-Sheets
-            ref: 53e7f9b63b186a27c5e1b7f0b9d014c469b752cf
+            ref: d59f8e7c5956cfe59f8c3d9e782f5d3c492da2a3
             node_version: "26.14.0"
           - label: Decks
             repository: conz20/Brightdesk-Decks
