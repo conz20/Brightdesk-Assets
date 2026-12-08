@@ -518,7 +518,7 @@ test('Project #4 validates the latest Fonts PR #6 head without exposing private 
   assert.ok(validation.includes('run_stage pinned-google-microsoft-package-build npm run import:release-0.1.0'));
   assert.ok(validation.includes('run_stage generated-package-verification npm run verify:release-generated'));
   assert.ok(validation.includes('run_stage seed-catalogue-verification npm run verify'));
-  assert.doesNotMatch(validation, /grep -E|cat "\\$log"|tee .*\.log/);
+  assert.doesNotMatch(validation, /grep -E|cat "\$log"|tee .*\.log/);
 });
 
 test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits aggregate-only diagnostics', () => {
