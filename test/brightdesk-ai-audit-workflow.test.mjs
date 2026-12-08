@@ -172,3 +172,10 @@ test("the read-only portfolio sweep has enough hosted-runner time for conservati
   assert.match(workflow, /timeout-minutes: 90/);
   assert.doesNotMatch(workflow, /runs-on: self-hosted/);
 });
+
+
+test("the hosted audit documents its names-free aggregate PR failure diagnostics", () => {
+  assert.match(workflow, /aggregate counts and scrubbed names-free PR error patterns/);
+  assert.match(workflow, /BRIGHTDESK_AUDIT_SUMMARY/);
+  assert.doesNotMatch(workflow, /cat brightdesk-ai\/brightdesk-audit-report\.md|upload-artifact/);
+});
