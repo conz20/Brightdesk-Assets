@@ -21,7 +21,7 @@ test("private Brightdesk-AI checkout uses one short-lived read-only token", () =
     workflow.indexOf("- name: Create short-lived Contents-read token"),
     workflow.indexOf("- name: Mask private checkout identifiers")
   );
-  assert.match(tokenStep, /repositories:\s*\n\s*Brightdesk-AI/);
+  assert.ok(tokenStep.includes("repositories: |\n            Brightdesk-AI"));
   assert.match(tokenStep, /permission-contents: read/);
   assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|permission-(issues|pull-requests|checks|statuses|actions):/);
   const maskIndex = workflow.indexOf("- name: Mask private checkout identifiers");
