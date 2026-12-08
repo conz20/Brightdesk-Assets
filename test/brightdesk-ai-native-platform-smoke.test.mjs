@@ -79,9 +79,9 @@ test("native-test failures report only counts, ordinals and assertion line numbe
   assert.ok(workflow.includes("const errorCodes = output.map"));
   assert.ok(workflow.includes("const errorNames = output.map"));
   assert.ok(workflow.includes("const failureTypes = output.map"));
-  assert.ok(workflow.includes("error code(s): " + safeCodes"));
-  assert.ok(workflow.includes("error type(s): " + safeNames"));
-  assert.ok(workflow.includes("failure type(s): " + safeFailureTypes"));
+  assert.ok(workflow.includes('"; error code(s): " + safeCodes'));
+  assert.ok(workflow.includes('"; error type(s): " + safeNames'));
+  assert.ok(workflow.includes('"; failure type(s): " + safeFailureTypes'));
   assert.match(workflow, /test case ordinal\(s\)/);
   assert.match(workflow, /assertion line\(s\)/);
   assert.match(workflow, /Private names and paths withheld/);
