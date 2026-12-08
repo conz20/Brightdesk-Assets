@@ -259,6 +259,7 @@ jobs:
       # The private auditor uses a conservative 1.5-second interval between read-only Contents and Git-data requests.
       # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       # Metadata failures also report only the endpoint stage and rate-limit header category.
+# Owner-requested one-off read-only audit trigger; no Project #4 or repository writes.
       - name: Run the live read-only 29-repository audit privately
         if: >-
           github.event_name == 'workflow_run' ||
