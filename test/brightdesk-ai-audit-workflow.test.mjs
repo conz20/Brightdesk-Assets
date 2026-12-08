@@ -116,19 +116,20 @@ test("private reports stay on the ephemeral runner and only aggregate counts are
 });
 
 
-test("the private AI checkout is verified against its resolved immutable SHA before tests run", () => {
+test("the private AI checkout consumes the exact masked immutable revision", () => {
+  const maskIndex = workflow.indexOf("- name: Mask private AI checkout identifiers before checkout");
   const checkoutIndex = workflow.indexOf("- name: Check out the private Brightdesk-AI source");
-  const verifyIndex = workflow.indexOf("- name: Verify exact private Brightdesk-AI revision");
   const nodeIndex = workflow.indexOf("- name: Set up Node.js", checkoutIndex);
-  assert.ok(checkoutIndex >= 0);
-  assert.ok(verifyIndex > checkoutIndex);
-  assert.ok(nodeIndex > verifyIndex);
-  const verifyStep = workflow.slice(verifyIndex, nodeIndex);
-  assert.match(verifyStep, /git rev-parse HEAD/);
-  assert.match(verifyStep, /EXPECTED_SOURCE_SHA/);
-  assert.match(verifyStep, /Exact private Brightdesk-AI source revision verified/);
+  assert.ok(maskIndex >= 0 && maskIndex < checkoutIndex && nodeIndex > checkoutIndex);
+  const maskStep = workflow.slice(maskIndex, checkoutIndex);
+  const checkout = workflow.slice(checkoutIndex, nodeIndex);
+  assert.match(maskStep, /id: private-head/);
+  assert.match(maskStep, /git ls-remote/);
+  assert.ok(maskStep.includes("source_sha=%s"));
+  assert.ok(maskStep.includes("$GITHUB_OUTPUT"));
+  assert.ok(checkout.includes("ref: ${{ steps.private-head.outputs.source_sha }}"));
+  assert.ok(checkout.includes("persist-credentials: false"));
 });
-
 
 test("the workflow verifies the checked-out private AI commit against the resolved SHA before running tests", () => {
   const checkoutIndex = workflow.indexOf("- name: Check out the private Brightdesk-AI source");
