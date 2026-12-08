@@ -78,6 +78,7 @@ jobs:
             Brightdesk-Archives
             Brightdesk-Resource-Delivery
           permission-contents: read
+          permission-pull-requests: read
 
       - name: Mask private AI checkout identifiers before checkout
         id: private-head
