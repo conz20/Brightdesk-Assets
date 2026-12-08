@@ -211,3 +211,7 @@ The first recorded scheduled execution was [#47734050894](https://github.com/con
 ### First live dry-run — 4 December 2026
 
 The first protected-main run [47197495129](https://github.com/conz20/Brightdesk-Assets/actions/runs/47197495129) successfully minted the short-lived portfolio token, checked out the private monitor source, and started Node.js 26.14.0 and Brightdesk-AI's Node.js 24.22.2 runtime. The monitor then failed closed with a GitHub permission denial. Both token variables were injected; no Project #4 mutation occurred. A follow-up change requests only the read-only Checks and Commit statuses access required by the aggregate PR check rollup and improves the safe error category so the next dry-run can identify the exact denied operation.
+
+## Project #4 board reconciliation
+
+The Project #4 monitor is scheduled for 8:07 a.m. Australia/Sydney each day. This proposed change applies reviewed updates to the existing board only on the protected `main` schedule. Main-branch pushes and feature-branch validation stay read-only. Manual updates require the repository owner to start the workflow on `main` and explicitly set `apply` to true; the default remains false. No issue-comment command can write to the board.
