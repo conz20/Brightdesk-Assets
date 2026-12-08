@@ -773,6 +773,12 @@ jobs:
         run: |
           if npm run audit > "$RUNNER_TEMP/brightdesk-ai-audit-private.log" 2>&1; then
             if [[ -s brightdesk-audit-report.md ]]; then
+              summary_line="$(grep '^BRIGHTDESK_AUDIT_SUMMARY ' "$RUNNER_TEMP/brightdesk-ai-audit-private.log" | tail -n 1 || true)"
+              if [[ -z "$summary_line" ]]; then
+                echo "Brightdesk-AI audit did not emit its required names-free summary; treating this as incomplete."
+                exit 1
+              fi
+              printf '%s\n' "$summary_line"
               echo "Brightdesk-AI live read-only portfolio audit passed its completeness gate."
               echo "The detailed audit report remained on the ephemeral runner and was not uploaded or printed."
             else
@@ -780,7 +786,10 @@ jobs:
               exit 1
             fi
           else
-            if [[ -s brightdesk-audit-report.md ]]; then
+            summary_line="$(grep '^BRIGHTDESK_AUDIT_SUMMARY ' "$RUNNER_TEMP/brightdesk-ai-audit-private.log" | tail -n 1 || true)"
+            if [[ -n "$summary_line" ]]; then
+              printf '%s\n' "$summary_line"
+            elif [[ -s brightdesk-audit-report.md ]]; then
               node --input-type=module -e '
                 import { readFileSync } from "node:fs";
                 const report = readFileSync("brightdesk-audit-report.md", "utf8");
