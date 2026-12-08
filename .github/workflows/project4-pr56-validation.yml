@@ -1,0 +1,29 @@
+name: Brightdesk Project #4 reconciliation proposal tests
+
+on:
+  push:
+    branches:
+      - automation/project4-pr56-validation-20261208
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out proposal
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up approved Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - name: Run Project #4 workflow safety regression tests
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v26.14.0"
+          node --test test/project4-workflow.test.mjs
