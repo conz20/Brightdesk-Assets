@@ -63,6 +63,46 @@ function safeCount(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+const RELEASE_FAILURE_STAGES = new Set([
+  'google-fonts',
+  'microsoft-cascadia-code',
+  'microsoft-skeena-indigenous',
+  'family-combination',
+  'staged-catalogue-verification',
+  'staged-package-manifest-verification'
+]);
+const RELEASE_FAILURE_CATEGORIES = new Set([
+  'catalogue-face-detail-reserved-name-mismatch',
+  'catalogue-reserved-name-flag-mismatch',
+  'microsoft-cascadia-reserved-name-mismatch',
+  'microsoft-skeena-reserved-name-mismatch',
+  'reserved-name-validation',
+  'source-import-validation'
+]);
+
+export function classifySafeReleaseFailure(diagnostic) {
+  const text = String(diagnostic ?? '');
+  const staged = /Brightdesk 0\\.1\\.0 font import: ([a-z0-9-]+) stage failed \\(([a-z0-9-]+)\\)\\./i.exec(text);
+  if (staged) {
+    const stage = staged[1].toLowerCase();
+    const category = staged[2].toLowerCase();
+    if (RELEASE_FAILURE_STAGES.has(stage) && RELEASE_FAILURE_CATEGORIES.has(category)) {
+      return 'release-' + stage + '-' + category;
+    }
+    return 'release-import-unknown';
+  }
+
+  const familyCount = /only ([0-9][0-9,]*) Google Fonts families passed; at least ([0-9][0-9,]*) are required/i.exec(text);
+  if (familyCount) {
+    const actual = Number(familyCount[1].replaceAll(',', ''));
+    const minimum = Number(familyCount[2].replaceAll(',', ''));
+    if (Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && actual < minimum) {
+      return 'google-family-count-' + actual + '-below-' + minimum;
+    }
+  }
+  return 'release-import-unknown';
+}
+
 export function validateFontReleaseCandidate({
   privateRoot = PRIVATE_ROOT,
   expectedSha = EXPECTED_FONTS_SHA,
@@ -83,7 +123,13 @@ export function validateFontReleaseCandidate({
   const invoke = (stage, executable, args, timeoutMs) => {
     try {
       return executeCommand(privateRoot, executable, args, timeoutMs);
-    } catch {
+    } catch (error) {
+      if (stage === 'release-package-build') {
+        const safeFailure = classifySafeReleaseFailure(
+          String(error?.stderr ?? '') + '\\n' + String(error?.stdout ?? '')
+        );
+        fail(safeFailure);
+      }
       fail(stage);
     }
   };
