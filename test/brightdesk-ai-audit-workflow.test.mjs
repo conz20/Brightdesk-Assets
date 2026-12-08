@@ -221,14 +221,14 @@ test("push validation runs source tests only unless the owner explicitly request
   const cleanupStart = workflow.indexOf("- name: Remove private audit output and diagnostics", auditStart);
   assert.ok(auditStart >= 0 && cleanupStart > auditStart);
   const auditStep = workflow.slice(auditStart, cleanupStart);
-  assert.match(workflow, /group:\\s*brightdesk-ai-read-only-audit-\\$\\{\\{\\s*github\\.event_name\\s*\\}\\}/);
-  assert.match(auditStep, /if:\\s*>-/);
-  assert.match(auditStep, /github\\.event_name == 'workflow_run'/);
-  assert.match(auditStep, /github\\.event_name == 'workflow_dispatch'/);
-  assert.match(auditStep, /github\\.event_name == 'push'[\\s\\S]*contains\\(github\\.event\\.head_commit\\.message, '\\[run-portfolio-audit\\]'\\)/);
-  assert.match(auditStep, /github\\.actor == 'conz20'/);
-  assert.match(auditStep, /refs\\/heads\\/automation\\/brightdesk-ai-live-audit/);
-  assert.doesNotMatch(workflow, /^\\s*schedule:/m);
+  assert.match(workflow, /group:\s*brightdesk-ai-read-only-audit-\$\{\{\s*github\.event_name\s*\}\}/);
+  assert.match(auditStep, /if:\s*>-/);
+  assert.match(auditStep, /github\.event_name == 'workflow_run'/);
+  assert.match(auditStep, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(auditStep, /github\.event_name == 'push'[\s\S]*contains\(github\.event\.head_commit\.message, '\[run-portfolio-audit\]'\)/);
+  assert.match(auditStep, /github\.actor == 'conz20'/);
+  assert.match(auditStep, /refs\/heads\/automation\/brightdesk-ai-live-audit/);
+  assert.doesNotMatch(workflow, /^\s*schedule:/m);
 });
 
 
