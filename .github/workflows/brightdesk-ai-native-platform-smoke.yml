@@ -1,5 +1,7 @@
 name: Brightdesk AI native platform smoke
 
+# Owner-requested cross-platform validation of the reconciled Brightdesk-AI PR #39 branch.
+
 on:
   workflow_dispatch:
   push:
