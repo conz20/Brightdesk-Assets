@@ -166,3 +166,9 @@ test("live portfolio audit runs only after passing native-required tests and rem
 test("the follow-on workflow documents conservative portfolio API pacing", () => {
   assert.match(workflow, /spaces Search reads by 3\.5 seconds and other REST reads by 750 ms/);
 });
+
+
+test("the read-only portfolio sweep has enough hosted-runner time for conservative API pacing", () => {
+  assert.match(workflow, /timeout-minutes: 90/);
+  assert.doesNotMatch(workflow, /runs-on: self-hosted/);
+});
