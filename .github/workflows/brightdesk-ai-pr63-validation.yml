@@ -1,4 +1,4 @@
-name: Brightdesk AI PR #64 exact-head validation # refreshed after Actions read token availability check
+name: Brightdesk AI PR #64 exact-head validation
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: brightdesk-ai-pr63-exact-validation
+  group: brightdesk-ai-pr64-exact-validation
   cancel-in-progress: false
 
 jobs:
@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 64565c4819508535c99e3d6786d5ba305c3bff0f
+          ref: 627ae94e69f73c681dec2a8b930578e66ad6b599
           token: ${{ steps.ai-read-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="64565c4819508535c99e3d6786d5ba305c3bff0f"
+          expected="627ae94e69f73c681dec2a8b930578e66ad6b599"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Brightdesk-AI exact-head checkout mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js version mismatch."; exit 1; }
