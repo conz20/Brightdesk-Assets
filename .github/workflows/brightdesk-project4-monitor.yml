@@ -1112,7 +1112,7 @@ jobs:
               printf 'Brightdesk Fonts PR #6 stage passed: %s.\\n' "$stage"
             else
               printf 'Brightdesk Fonts PR #6 stage failed: %s.\\n' "$stage"
-              grep -E 'Brightdesk 0[.]1[.]0 font import:|Font catalogue:|AssertionError|Error:' "$log" | tail -n 5 || true
+              printf '%s\\n' 'Private Fonts validation details withheld from public logs.'
               exit 1
             fi
           }
