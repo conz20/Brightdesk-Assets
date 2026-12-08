@@ -245,6 +245,6 @@ test("the read-only portfolio audit supports an owner-initiated manual run on ma
   const auditStart = workflow.indexOf("- name: Run the live read-only 29-repository audit privately");
   const cleanupStart = workflow.indexOf("- name: Remove private audit output and diagnostics", auditStart);
   assert.ok(auditStart >= 0 && cleanupStart > auditStart);
-  assert.match(workflow.slice(auditStart, cleanupStart), /if: github\.event_name == 'workflow_run' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(workflow.slice(auditStart, cleanupStart), /if:\s*>-\s*github\.event_name == 'workflow_run'\s*\|\|\s*github\.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /github\.actor == 'conz20'\s*&&\s*github\.ref == 'refs\/heads\/main'/);
 });
