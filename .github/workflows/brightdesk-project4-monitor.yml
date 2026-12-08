@@ -576,7 +576,7 @@ jobs:
           audit_log="$RUNNER_TEMP/brightdesk-ecosystem-audit-private.log"
           npm run audit > "$audit_log" 2>&1
           result=$?
-          safe_summary="$(grep -E '^BRIGHTDESK_AUDIT_SUMMARY \\{' "$audit_log" | tail -n 1 || true)"
+          safe_summary="$(grep '^BRIGHTDESK_AUDIT_SUMMARY {' "$audit_log" | tail -n 1 || true)"
           if [[ -n "$safe_summary" ]]; then
             printf '%s\\n' "$safe_summary"
           else
