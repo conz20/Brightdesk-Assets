@@ -1033,7 +1033,7 @@ jobs:
           mkdir -p "$spool"
           sudo systemctl start cups
           ippeveprinter --version >/dev/null
-          ippeveprinter -roff -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
             >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
           printer_pid=$!
           cleanup() {
