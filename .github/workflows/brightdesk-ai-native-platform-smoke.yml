@@ -170,18 +170,26 @@ jobs:
               passed_buckets=$((passed_buckets + 1))
             else
               failed_buckets=$((failed_buckets + 1))
-              node --input-type=module - "$test_log" "$index" <<'NODE'
+              spec_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.spec"
+              node --test --test-reporter=spec "${test_files[$index]}" > "$spec_log" 2>&1 || true
+              node --input-type=module - "$test_log" "$spec_log" "$index" <<'NODE'
           import { readFileSync } from "node:fs";
-          const [logPath, bucket] = process.argv.slice(2);
+          const [logPath, specLogPath, bucket] = process.argv.slice(2);
           const output = readFileSync(logPath, "utf8").split(/\r?\n/);
+          const specOutput = readFileSync(specLogPath, "utf8").split(/\r?\n/);
+          const specText = specOutput.join("\n");
+          const specErrorCodes = [...new Set([...specText.matchAll(/\[([A-Z][A-Z0-9_]+)\]/g)].map(match => match[1]).filter(code => code.startsWith("ERR_")))];
+          const specErrorNames = [...new Set([...specText.matchAll(/\b(AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error)\b/g)].map(match => match[1]))];
+          const specStackLines = specOutput.filter(line => /at .*?\((?:file:\/\/\/|[A-Za-z]:\\|\/).*[/\\]test[/\\].*:\d+:\d+\)/.test(line));
+          const specLineNumbers = specStackLines.map(line => line.match(/:(\d+):\d+\)?\s*$/)?.[1]).filter(Boolean);
           const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
           const locations = output.filter(line => /location:/.test(line))
             .map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
           const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
           const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
-          const lineNumbers = [...new Set([...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
-          const errorCodes = output.map(line => line.match(/^\s*code:\s*['"]?([A-Z][A-Z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
-          const errorNames = output.map(line => line.match(/^\s*name:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const lineNumbers = [...new Set(specLineNumbers.length ? specLineNumbers : [...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const errorCodes = specErrorCodes.length ? specErrorCodes : output.map(line => line.match(/^\s*code:\s*['"]?([A-Z][A-Z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const errorNames = specErrorNames.length ? specErrorNames : output.map(line => line.match(/^\s*name:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
           const failureTypes = output.map(line => line.match(/^\s*failureType:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
           const safeCodes = [...new Set(errorCodes)].join(",") || "not-available";
           const safeNames = [...new Set(errorNames)].join(",") || "not-available";
@@ -195,7 +203,7 @@ jobs:
             ". Private test names and paths withheld.");
           NODE
             fi
-            rm -f "$test_log"
+            rm -f "$test_log" "$spec_log"
           done
           if (( failed_buckets > 0 )); then
             printf 'Brightdesk-AI isolated Node tests on ${{ matrix.platform }}: %s bucket(s) passed; %s bucket(s) failed.\n' "$passed_buckets" "$failed_buckets"
