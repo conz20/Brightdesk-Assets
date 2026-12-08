@@ -148,7 +148,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: refs/pull/18/head
+          ref: b6bfe220b666402a6aaaef3aedfbf799292d13cc
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr18
           persist-credentials: false
@@ -168,7 +168,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: refs/pull/20/head
+          ref: 50b857ab139eb093b2561f7721acb1352f94197c
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr20
           persist-credentials: false
@@ -217,6 +217,12 @@ jobs:
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
           pr20_sha="$(git -C developer-tools-pr20 rev-parse HEAD)"
+          expected_pr18_sha="b6bfe220b666402a6aaaef3aedfbf799292d13cc"
+          expected_pr19_sha="5def5122b83a3744c78c58ab3bddd312962fb8da"
+          expected_pr20_sha="50b857ab139eb093b2561f7721acb1352f94197c"
+          [[ "$pr18_sha" == "$expected_pr18_sha" ]] || { printf '%s\\n' 'Developer Tools PR #18 checkout did not match the reconciled exact revision.'; exit 1; }
+          [[ "$pr19_sha" == "$expected_pr19_sha" ]] || { printf '%s\\n' 'Developer Tools PR #19 checkout did not match the reviewed exact revision.'; exit 1; }
+          [[ "$pr20_sha" == "$expected_pr20_sha" ]] || { printf '%s\\n' 'Developer Tools PR #20 checkout did not match the reconciled exact revision.'; exit 1; }
           release_tools_sha="$(git -C release-tools-pr10 rev-parse HEAD)"
           type_preview_sha="$(git -C type-preview-pr11 rev-parse HEAD)"
           expected_release_tools_sha="39e64f9f9c104b7a788240adb01f7d315f137c12"
