@@ -68,6 +68,21 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
   if (/Visual Studio could not initialize its x64 compiler environment/i.test(output)) {
     return 'windows-vs-environment-init-failed';
   }
+  if (/Microsoft C\+\+ Build Tools and the Windows SDK are required/i.test(output)) {
+    return 'windows-vswhere-not-found';
+  }
+  if (/The Visual Studio environment did not select an MSVC toolset/i.test(output)) {
+    return 'windows-vctools-path-missing';
+  }
+  if (/The Visual Studio developer environment did not expose cl\.exe/i.test(output)) {
+    return 'windows-msvc-compiler-not-found';
+  }
+  if (/The Visual Studio developer environment did not expose link\.exe/i.test(output)) {
+    return 'windows-msvc-linker-not-found';
+  }
+  if (/The Visual Studio environment did not select a Windows SDK/i.test(output)) {
+    return 'windows-sdk-environment-not-selected';
+  }
   if (/Visual Studio did not initialize the required x64-hosted, x64-target compiler environment/i.test(output)) {
     return 'windows-vs-architecture-mismatch';
   }
