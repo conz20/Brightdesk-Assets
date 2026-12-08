@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Archives
-          ref: 9eb1efdb040a23705adb584fcc54a7f94fdb0f86
+          ref: c4dfc6a986fcbf682b4f8fdb1c8dde839bb6b7ba
           token: ${{ steps.archive-token.outputs.token }}
           path: brightdesk-archives
           persist-credentials: false
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="9eb1efdb040a23705adb584fcc54a7f94fdb0f86"
+          expected="c4dfc6a986fcbf682b4f8fdb1c8dde839bb6b7ba"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Archives exact-head checkout mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js runtime mismatch."; exit 1; }
