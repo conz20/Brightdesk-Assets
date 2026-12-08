@@ -273,7 +273,7 @@ export function validateFontReleaseCandidate({
         const safeFailure = classifySafeReleaseFailure(error);
         fail(safeFailure);
       }
-      if (stage === 'full-test-suite' || stage === 'release-test-suite') {
+      if (stage === 'focused-release-profile-test' || stage === 'full-test-suite' || stage === 'release-test-suite') {
         const output = String(error.stdout ?? '') + String.fromCharCode(10) + String(error.stderr ?? '');
         fail(stage, summarizeSafePrivateTestFailure(output));
       }
@@ -284,6 +284,7 @@ export function validateFontReleaseCandidate({
   invoke('locked-dependency-install', 'npm', ['ci', '--no-audit', '--no-fund'], 20 * 60 * 1000);
   invoke('node-version-check', 'npm', ['run', 'check:node']);
   invoke('full-syntax-check', 'npm', ['run', 'check']);
+  invoke('focused-release-profile-test', 'node', ['--test', '--test-reporter=tap', '--test-concurrency=1', 'test/release-profile.test.mjs'], 10 * 60 * 1000);
   invoke('full-test-suite', 'npm', ['test', '--', '--test-reporter=tap', '--test-concurrency=1'], 30 * 60 * 1000);
   invoke('release-syntax-check', 'npm', ['run', 'check:release']);
   invoke('release-test-suite', 'npm', ['run', 'test:release', '--', '--test-reporter=tap', '--test-concurrency=1'], 30 * 60 * 1000);
