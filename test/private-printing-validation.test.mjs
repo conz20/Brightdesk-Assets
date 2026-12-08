@@ -107,7 +107,7 @@ test('private Node test failures expose only aggregate TAP diagnostics', () => {
     '# tests 4',
     '# pass 3',
     '# fail 1'
-  ].join('\\n');
+  ].join('\n');
   const { validator } = makeValidator('linux', {
     run: () => ({ status: 1, stdout: tap, stderr: '' })
   });
@@ -126,7 +126,7 @@ test('validates Swift 6.4.3 and builds the macOS native discovery helper', () =>
   const result = validator();
   assert.ok(result.includes('macos-native-build'));
   assert.deepEqual(calls.map(x => [x.executable, x.args]), [
-    [process.execPath, ['--test']],
+    [process.execPath, ['--test', '--test-reporter=tap']],
     ['npm', ['run', 'build:macos-discovery']]
   ]);
 });
@@ -136,7 +136,7 @@ test('validates PowerShell 7.7.0 and the Windows C++ native helper', () => {
   const result = validator();
   assert.ok(result.includes('windows-native-build'));
   assert.deepEqual(calls.map(x => [x.executable, x.args]), [
-    [process.execPath, ['--test']],
+    [process.execPath, ['--test', '--test-reporter=tap']],
     ['pwsh', ['-NoProfile', '-Command', 'npm run build:windows-discovery']]
   ]);
 });
