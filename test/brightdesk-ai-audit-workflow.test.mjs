@@ -214,3 +214,13 @@ test("portfolio token includes only read-only Contents access", async () => {
   assert.match(tokenStep, /permission-contents: read/);
   assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|permission-(issues|pull-requests|checks|statuses|actions):/);
 });
+
+
+test("push validation runs source tests without duplicating the scheduled 29-repository portfolio sweep", () => {
+  const auditStart = workflow.indexOf("- name: Run the live read-only 29-repository audit privately");
+  const cleanupStart = workflow.indexOf("- name: Remove private audit output and diagnostics", auditStart);
+  assert.ok(auditStart >= 0 && cleanupStart > auditStart);
+  const auditStep = workflow.slice(auditStart, cleanupStart);
+  assert.match(workflow, /group:\s*brightdesk-ai-read-only-audit-\$\{\{\s*github\.event_name\s*\}\}/);
+  assert.match(auditStep, /if:\s*github\.event_name == 'workflow_run'/);
+});
