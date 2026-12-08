@@ -282,3 +282,27 @@ test('public hosted workflow verifies Linux CUPS with a local virtual IPP printe
   assert.ok(step.includes('lpoptions'));
   assert.ok(step.includes('trap cleanup EXIT'));
 });
+
+
+test('runs exact-head Printing validation in an isolated hosted job with read-only access', () => {
+  const workflow = fs.readFileSync(
+    new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
+    'utf8'
+  );
+  const start = workflow.indexOf('  printing-exact-head:');
+  assert.ok(start >= 0);
+  const job = workflow.slice(start);
+  assert.ok(job.includes('name: Verify Brightdesk Printing PR #6 on isolated hosted runners'));
+  assert.ok(job.includes('runs-on: $' + '{{ matrix.os }}'));
+  assert.ok(job.includes('os: [ubuntu-latest, macos-latest, windows-latest]'));
+  assert.ok(job.includes('ref: ' + SHA));
+  assert.ok(job.includes('repositories: Brightdesk-Printing'));
+  assert.ok(job.includes('permission-contents: read'));
+  assert.doesNotMatch(job, /permission-[a-z-]+:\s*write/);
+  assert.ok(job.includes('persist-credentials: false'));
+  assert.ok(job.includes('Validate private Printing PR #6 native macOS helper'));
+  assert.ok(job.includes('Validate private Printing PR #6 native Windows helper'));
+  assert.ok(job.includes('Verify Linux CUPS queue and IPP capabilities with a virtual printer'));
+  assert.ok(job.includes('ippeveprinter -roff'));
+  assert.equal(job.includes('needs:'), false);
+});
