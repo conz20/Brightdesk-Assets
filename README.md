@@ -267,3 +267,8 @@ The exact-head run on AI PR #39 head `d0d71d392db52a45118e33418c06410021553947` 
 ### 8 December 2026 — Brightdesk-AI CI evidence reporting boundary
 
 The current Linux validation pin is Brightdesk-AI PR #39 at exact head `b4072f50e826c8662f1263b8d7390d798d8e726e`, including the explicit report lines for CI evidence not collected by the Contents: read-only audit. This source change does not request Actions, Checks or Commit statuses permissions. The validation branch remains read-only; the protected-main portfolio token and Project #4 board step are skipped. No permission expansion or board access is part of this run.
+
+
+### 8 December 2026 — Brightdesk-AI CI-evidence boundary test correction
+
+The public Linux validator is refreshed to Brightdesk-AI PR #39 exact head `5fc40810a8f95b3283dcd9f8df23b1c9258634a3`. This revision corrects the expected wording for the explicit CI-evidence boundary in the read-only audit report. Actions, Checks and Commit statuses remain unrequested; the report records these categories as not collected. The validation branch remains read-only and the main-only Project #4 board step remains skipped.
