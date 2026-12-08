@@ -493,6 +493,50 @@ jobs:
         working-directory: private-todo
         run: npm audit --audit-level=high >/dev/null 2>&1
 
+      - name: Diagnose To Do npm audit with names-safe summary
+        if: always() && matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/todo-npm-audit.json"
+          audit_status=0
+          npm audit --json > "$report" 2>/dev/null || audit_status=$?
+          node --input-type=commonjs - "$report" "$audit_status" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const auditStatus = Number(process.argv[3]);
+          const counts = report.metadata?.vulnerabilities ?? {};
+          const packages = Object.entries(report.vulnerabilities ?? {});
+          const advisoryIds = new Set();
+          let fixAvailable = false;
+          for (const [, item] of packages) {
+            if (item.fixAvailable) fixAvailable = true;
+            for (const via of item.via ?? []) {
+              if (via && typeof via === 'object' && typeof via.url === 'string') {
+                const match = via.url.match(/(?:GHSA-[A-Za-z0-9-]+|CVE-\\d{4}-\\d+)/i);
+                if (match) advisoryIds.add(match[0]);
+              }
+            }
+          }
+          if (report.error) {
+            const code = String(report.error.code || 'unknown').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+            process.stdout.write('To Do npm audit could not complete; audit error code: ' + (code || 'unknown') + '; exit: ' + auditStatus + '.\\n');
+          } else {
+            process.stdout.write(
+              'To Do npm audit summary: critical=' + (counts.critical ?? 0) +
+              ', high=' + (counts.high ?? 0) +
+              ', moderate=' + (counts.moderate ?? 0) +
+              ', low=' + (counts.low ?? 0) +
+              ', affectedPackages=' + packages.length +
+              ', fixAvailable=' + (fixAvailable ? 'yes' : 'no') +
+              ', advisoryIds=' + ([...advisoryIds].sort().join(',') || 'not-returned') +
+              ', exit=' + auditStatus + '.\\n'
+            );
+          }
+          NODE
+
       - name: Verify exact Workspace PR #35 revision
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-workspace
