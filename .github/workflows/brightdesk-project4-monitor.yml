@@ -751,7 +751,7 @@ jobs:
           BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
         shell: bash
         run: |
-          if npm test > "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" 2>&1; then
+          if npm test -- --test-reporter=tap > "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
             failed="$(sed -n 's/^# fail //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
             printf 'Brightdesk-AI Node tests passed: %s; failed: %s. Private test names withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
@@ -759,7 +759,7 @@ jobs:
             failed="$(sed -n 's/^# fail //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
             failure_ids="$(grep -E '^not ok [0-9]+' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | awk '{print $3}' | paste -sd, - || true)"
             failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-            printf 'Brightdesk-AI Node tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names, file paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            printf 'Brightdesk-AI Node tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names, file paths and diagnostics withheld.\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
 
