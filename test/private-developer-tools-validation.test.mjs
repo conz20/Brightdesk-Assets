@@ -298,7 +298,7 @@ test('Voice checkout uses the latest merged main snapshot rather than the supers
   assert.ok(workflow.includes(expectedVoiceSha));
 });
 
-test('keeps Printing native builds out of the Developer Tools hosted matrix', () => {
+test('validates Printing native helpers only on their matching GitHub-hosted platforms', () => {
   const marker = '- name: Validate private Printing PR #6 Node tests on Linux';
   const start = workflow.indexOf(marker);
   const end = workflow.indexOf('\n      - name:', start + marker.length);
@@ -306,9 +306,11 @@ test('keeps Printing native builds out of the Developer Tools hosted matrix', ()
   const step = workflow.slice(start, end < 0 ? workflow.length : end);
   assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
   assert.ok(step.includes('node scripts/validate-private-printing.mjs'));
-  assert.equal(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'), false);
-  assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
-  assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
+  assert.ok(workflow.includes('runs-on: ${{ matrix.os }}'));
+  assert.ok(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'));
+  assert.ok(workflow.includes('Validate private Printing PR #6 native macOS helper'));
+  assert.ok(workflow.includes('Validate private Printing PR #6 native Windows helper'));
+  assert.doesNotMatch(workflow, /runs-on:\s*\[self-hosted/);
 });
 
 
