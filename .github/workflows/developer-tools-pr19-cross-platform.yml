@@ -178,7 +178,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Notes
-          ref: 8d7561b18f8520fc3d51eeb6b6298a70cd293193
+          ref: 0ba524d5dc3de89e1b3ec083d7d1f9a5ee901fd1
           token: ${{ steps.private-read.outputs.token }}
           path: private-notes
           persist-credentials: false
