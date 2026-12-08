@@ -145,7 +145,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Release-Tools
-          ref: 1a4e3e4fc0df7c68fc1a67d5216412aabcc396ce
+          ref: b7ead917729c3e7426d70c361bfbec576781767a
           token: ${{ steps.release-tools-token.outputs.token }}
           path: release-tools-pr12
           persist-credentials: false
@@ -223,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="1a4e3e4fc0df7c68fc1a67d5216412aabcc396ce"
+          expected_sha="b7ead917729c3e7426d70c361bfbec576781767a"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Release Tools PR #12 checkout did not match the pinned exact revision.'; exit 1; }
           actual_node="$(node --version)"
           [[ "$actual_node" == "v26.13.1" ]] || { printf '%s\\n' 'Release Tools PR #12 Node.js runtime mismatch.'; exit 1; }
