@@ -278,7 +278,7 @@ test("the short-lived token verifies Contents read access for all 29 repositorie
     "Brightdesk-Voice", "Brightdesk-Archives", "Brightdesk-Resource-Delivery"
   ];
   assert.deepEqual(privateRepositories, expectedPrivateRepositories);
-  assert.match(step, /\/contents"/);
+  assert.match(step, /\/contents\/README\.md"/);
   assert.match(step, /status.*200/s);
   assert.match(step, /private_readable/);
   assert.match(step, /all %s repositories readable/);
