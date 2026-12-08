@@ -188,7 +188,7 @@ export function classifySafeReleaseFailure(diagnostic) {
   if (SAFE_PROCESS_SIGNALS.has(signal)) {
     return 'release-process-signal-' + signal.toLowerCase();
   }
-  if (!text.trim()) return 'release-process-empty-output';
+  if (!text.trim() && details.exitCode === 1) return 'release-process-empty-output';
   const exitCode = details.exitCode;
   if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
     return 'release-process-exit-' + exitCode;
