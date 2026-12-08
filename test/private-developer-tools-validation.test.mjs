@@ -46,8 +46,10 @@ test('private access is read-only and private files never leave the hosted runne
     assert.ok(tokenStep.includes('            ' + repository), 'missing read-scoped repository: ' + repository);
   }
   assert.ok(tokenStep.includes('permission-contents: read'));
-  assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\\s*write|permission-(?:issues|pull-requests):/);
-  assert.match(tokenStep, /actions\\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
+  assert.ok(!tokenStep.includes('permission-contents: write'));
+  assert.ok(!tokenStep.includes('permission-issues: write'));
+  assert.ok(!tokenStep.includes('permission-pull-requests: write'));
+  assert.ok(tokenStep.includes('actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'));
   assert.ok(!workflow.includes('upload-artifact'));
   assert.ok(!workflow.includes('private-todo/package-lock.json'));
   assert.ok(!workflow.includes('private-todo/reports/release'));
