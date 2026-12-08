@@ -197,25 +197,30 @@ The Project board is user-owned. The existing `BRIGHTDESK_PROJECT_TOKEN` is a cl
 
 ### Current protected-main status — 8 December 2026
 
-Brightdesk-Assets PR [#54](https://github.com/conz20/Brightdesk-Assets/pull/54) merged to `main` on 8 December 2026 at 01:49:08 UTC as commit `3694b792a4f0c4f2319603ec6e0e33ecf2e32437`. The merged workflow `.github/workflows/brightdesk-project4-monitor.yml` is active and configures one daily run at **08:07 Australia/Sydney**.
+Brightdesk-Assets PR [#54](https://github.com/conz20/Brightdesk-Assets/pull/54) merged the read-only safety boundary on 8 December. The subsequent bounded reconciliation change, PR [#59](https://github.com/conz20/Brightdesk-Assets/pull/59), merged on 8 December 2026 at 03:01:42 UTC as commit `a6a73089a6ec1c14785a9fe28c1f8ec929865d06`.
 
-The current main schedule is configured to apply the bounded reconciliation at **08:07 Australia/Sydney**. Push-triggered runs remain dry-run; manual workflow dispatch defaults to dry-run unless the owner explicitly selects `apply=true` on protected `main`. There is no issue-comment apply trigger, Actions write permission or schedule self-reenable path. The first scheduled run under this new configuration has not yet been verified. Do not claim any board mutations until a successful scheduled or explicitly approved manual run reports them.
+The single protected-main workflow remains scheduled for **08:07 Australia/Sydney** and has these trigger rules:
 
-The latest successful protected-main execution is push-triggered run [#327](https://github.com/conz20/Brightdesk-Assets/actions/runs/47965741149), which ran against the exact main commit above. It completed successfully on GitHub-hosted Ubuntu and reported:
+- Scheduled runs on protected `main` run the capped daily reconciliation.
+- Main pushes and all feature-branch validation runs are dry-run only.
+- Manual dispatch defaults to dry-run; a one-off write requires the owner to explicitly set `apply=true` on protected `main`.
+- There is no issue-comment apply trigger, Actions: write permission or schedule self-reenable path.
+- The 50-operation cap, fail-closed source-inventory checks, existing board-only target and no-guess Priority rule remain in force.
+
+The schedule has not yet been observed completing on the current workflow revision. The next configured occurrence is **9 December 2026 at 08:07 Australia/Sydney**. Do not claim board changes until GitHub records a successful scheduled run and the resulting report confirms completed mutations.
+
+The latest successful protected-main execution is push-triggered [run #361](https://github.com/conz20/Brightdesk-Assets/actions/runs/47976010475), against exact Assets main `6e5b82c3e7fc91f20f7dc231216356beeec24d70`. It completed on GitHub-hosted Ubuntu in **dry-run** mode and reported:
 
 - **29 repositories checked.**
-- **481 open issues and pull requests.**
-- **87 unlinked branches ahead of their default branches.**
-- **628 existing Project cards** and **25 missing cards**.
-- **17 proposed changes**, representing **49 planned card/field mutations**.
-- **9 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
-- **0 missing Workstream values**. Blank Priority values were not guessed; the report identified **628 missing Priority values** for owner review.
+- **495 open issues and pull requests.**
+- **628 existing Project cards** and **47 missing cards**.
+- **17 proposed changes**, representing **49 planned operations**.
+- **31 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
+- **0 missing Workstream values**. The monitor reported **628 blank Priority values** and left them unchanged rather than guessing.
 
-Run #327 was triggered by the push that merged PR #54, at approximately 12:51 p.m. Australia/Sydney. It was not a scheduled-event run. The workflow change merged after the 8:07 a.m. schedule slot on 8 December, and no scheduled event for the new main revision has yet been verified. The next configured daily slot is **9 December 2026 at 8:07 a.m. Australia/Sydney**; its execution remains unverified until GitHub records the scheduled run.
+Run #361 was triggered by a push, so its zero mutations are expected and it is not proof of the daily scheduled write path. The earlier 7 December scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) completed 10 mutations across four reported changes on an earlier workflow revision. That is historical evidence only and does not grant permission for additional writes or justify rollback of later owner edits.
 
-The first recorded scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) occurred on 7 December 2026 at 1:12 p.m. Australia/Sydney and completed **10 Project mutations across four reported changes** on an earlier write-enabled workflow revision. This is historical evidence, not permission for future writes. No automatic rollback was attempted because reversing those changes could overwrite later owner edits.
-
-Open proposals: [PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) covers optional read-only Actions evidence; [PR #59](https://github.com/conz20/Brightdesk-Assets/pull/59) proposes the bounded daily board reconciliation. Both remain drafts until validation is complete. The earlier reconciliation draft PR #56 is being superseded by PR #59.
+[PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) remains a draft proposal for additional read-only Actions evidence. It cannot complete the portfolio workflow-run/artifact inventory until the installed GitHub App has Actions: read across the 29 repositories; the current installation does not grant that permission. [PR #56](https://github.com/conz20/Brightdesk-Assets/pull/56) was closed unmerged as superseded by merged PR #59. The current default-branch reconciliation workflow is active; it is not a draft proposal.
 
 ### First live dry-run — 4 December 2026
 
