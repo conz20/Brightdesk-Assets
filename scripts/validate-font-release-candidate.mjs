@@ -30,7 +30,35 @@ const SAFE_TEST_ERROR_TYPES = Object.freeze([
 export function summarizeSafePrivateTestFailure(output) {
   const text = String(output ?? '').slice(0, 2 * 1024 * 1024);
   const count = label => {
-    const match = new RegExp('^# ' + label + ' ([0-9]+)
+    const match = new RegExp('^# ' + label + ' ([0-9]+)$', 'm').exec(text);
+    return match ? match[1] : 'unknown';
+  };
+  const ordinals = [...new Set([...text.matchAll(/^not ok ([0-9]+)\b/gm)].map(match => match[1]))]
+    .slice(0, 20);
+  const assertionLines = new Set();
+  for (const line of text.split(/\r?\n/)) {
+    if (!/^\s+at\s/.test(line) && !/\blocation:/.test(line)) continue;
+    const match = /:(\d+):\d+\)?$/.exec(line.trim());
+    if (match) assertionLines.add(match[1]);
+    if (assertionLines.size >= 20) break;
+  }
+  const errorTypes = SAFE_TEST_ERROR_TYPES.filter(type =>
+    text.split(/\r?\n/).some(line =>
+      line.includes("name: '" + type + "'") ||
+      line.includes(type + ':') ||
+      line.includes(type + ' [')
+    )
+  );
+  return [
+    'tests=' + count('tests'),
+    'passed=' + count('pass'),
+    'failed=' + count('fail'),
+    'skipped=' + count('skipped'),
+    'failure_ordinals=' + (ordinals.join(',') || 'none'),
+    'assertion_lines=' + ([...assertionLines].join(',') || 'none'),
+    'error_types=' + (errorTypes.join(',') || 'none')
+  ].join('; ');
+}
 
 function execute(directory, executable, args, timeoutMs = 15 * 60 * 1000) {
   const result = spawnSync(executable, args, {
@@ -606,6 +634,10 @@ export function validateFontReleaseCandidate({
         const safeFailure = classifySafeReleaseFailure(error);
         fail(safeFailure);
       }
+      if (stage === 'full-test-suite' || stage === 'release-test-suite') {
+        const output = String(error.stdout ?? '') + String.fromCharCode(10) + String(error.stderr ?? '');
+        fail(stage, summarizeSafePrivateTestFailure(output));
+      }
       fail(stage);
     }
   };
@@ -709,7 +741,11 @@ function main() {
     const stage = /^[a-z0-9-]+$/.test(String(error?.stage ?? ''))
       ? error.stage
       : 'unknown-stage';
-    console.error('Fonts 0.1.0 validation failed at ' + stage + '. Private diagnostics withheld.');
+    const safeSummary = typeof error?.safeSummary === 'string' &&
+      /^[a-z0-9=; ,_-]+$/.test(error.safeSummary)
+      ? ' ' + error.safeSummary
+      : '';
+    console.error('Fonts 0.1.0 validation failed at ' + stage + '.' + safeSummary + ' Private diagnostics withheld.');
     process.exitCode = 1;
   } finally {
     try {
