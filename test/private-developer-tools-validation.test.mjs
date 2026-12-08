@@ -29,13 +29,17 @@ test('the hosted test matrix uses only standard Linux, Windows and macOS runners
   assert.match(workflow, /fail-fast:\s*false/);
 });
 
-test('public validator tests run before the private read token is created', () => {
-  const publicTestIndex = workflow.indexOf('- name: Test the public validation harness before private access');
+test('Printing-specific syntax and regression checks run before private read access', () => {
+  const syntaxIndex = workflow.indexOf('- name: Check Printing validator and test syntax');
+  const publicTestIndex = workflow.indexOf('- name: Test Printing-specific public validation before private access');
   const privateTokenIndex = workflow.indexOf('- name: Create short-lived read-only private repository token');
-  assert.ok(publicTestIndex >= 0);
+  assert.ok(syntaxIndex >= 0);
+  assert.ok(publicTestIndex > syntaxIndex);
   assert.ok(privateTokenIndex > publicTestIndex);
-  assert.match(workflow, /run:\s*npm test/);
+  const publicStep = workflow.slice(publicTestIndex, privateTokenIndex);
+  assert.match(publicStep, /node --test test\\/private-printing-validation\\.test\\.mjs/);
 });
+
 test('private access is read-only and private files never leave the hosted runner', () => {
   const tokenStep = workflow.slice(
     workflow.indexOf('- name: Create short-lived read-only private repository token'),
