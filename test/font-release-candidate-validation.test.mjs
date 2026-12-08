@@ -133,3 +133,16 @@ test('non-text release failures expose only allow-listed process metadata', asyn
     'release-process-exit-137'
   );
 });
+
+
+test('new release importer failures preserve only the allowlisted stage when the category is unknown', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: google-fonts stage failed (new-unrecognised-private-category).'),
+    'release-google-fonts-unclassified'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('arbitrary private path /runner/private/font.ttf and private family name'),
+    'release-import-unknown'
+  );
+});
