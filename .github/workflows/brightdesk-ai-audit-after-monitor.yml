@@ -244,7 +244,7 @@ jobs:
             "; error type(s): " + (errorNames.join(",") || "not-available") +
             "; failure type(s): " + (failureTypes.join(",") || "not-available") +
             ". Private test names and file paths withheld.");
-              
+          NODE
             rm -f "$test_log" "$spec_log"
           done
           if (( failed_buckets > 0 )); then
