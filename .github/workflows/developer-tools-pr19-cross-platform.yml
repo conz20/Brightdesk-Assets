@@ -706,7 +706,7 @@ jobs:
           mkdir -p "$spool"
           sudo systemctl start cups
           ippeveprinter --version >/dev/null
-          ippeveprinter -roff -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
             >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
           printer_pid=$!
           cleanup() {
@@ -1048,9 +1048,21 @@ jobs:
               ready=1
               break
             fi
+            if ! kill -0 "$printer_pid" 2>/dev/null; then
+              if wait "$printer_pid"; then
+                printer_exit=0
+              else
+                printer_exit=$?
+              fi
+              printf 'Virtual IPP printer exited before opening its listener; exit=%s.\n' "$printer_exit"
+              exit 1
+            fi
             sleep 1
           done
-          test "$ready" -eq 1
+          if [ "$ready" -ne 1 ]; then
+            printf '%s\n' 'Virtual IPP printer remained running but did not open the expected listener.'
+            exit 1
+          fi
           sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
           lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
           capabilities="$(lpoptions -p "$queue" -l 2>"$RUNNER_TEMP/brightdesk-cups-capabilities.log")"
