@@ -275,3 +275,39 @@ test('OFL no-RFN missing-term diagnostics expose only a safe clause and public s
     'release-staged-package-manifest-generation-catalogue-ofl-required-text-missing-unclassified-source-unidentified'
   );
 });
+
+test('private test failure summaries expose counts and numeric markers only', async () => {
+  const { summarizeSafePrivateTestFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  const privateOutput = [
+    'TAP version 13',
+    'not ok 7 - PRIVATE_FONT_FAMILY_AND_TEST_TITLE',
+    "  error: 'private diagnostic text and /private/font/family/path.ttf'",
+    "  name: 'AssertionError'",
+    '  stack: |',
+    '    at TestContext.<anonymous> (test/private-font-family.test.mjs:88:9)',
+    'not ok 9 - PRIVATE_SECOND_TEST_TITLE',
+    "  error: 'another private message'",
+    "  name: 'TypeError'",
+    '  stack: |',
+    '    at TestContext.<anonymous> (test/private-import.test.mjs:144:3)',
+    '# tests 30',
+    '# pass 28',
+    '# fail 2',
+    '# skipped 0'
+  ].join('\\n');
+  const summary = summarizeSafePrivateTestFailure(privateOutput);
+  assert.equal(
+    summary,
+    'tests=30; passed=28; failed=2; skipped=0; failure_ordinals=7,9; assertion_lines=88,144; error_types=AssertionError,TypeError'
+  );
+  assert.doesNotMatch(summary, /PRIVATE_FONT|PRIVATE_SECOND|font-family|private diagnostic|private message|private\.mjs|font\/family|\.ttf/);
+});
+
+test('full repository and release test failures use the bounded private diagnostic summary', () => {
+  assert.match(validator, /stage === 'full-test-suite' \|\| stage === 'release-test-suite'/);
+  assert.match(validator, /summarizeSafePrivateTestFailure/);
+  assert.match(validator, /safeSummary/);
+  assert.match(validator, /Private diagnostics withheld/);
+  assert.doesNotMatch(validator, /console\\.error\\([^\\n]*(?:stdout|stderr|error\\.message)/);
+});
+
