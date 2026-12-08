@@ -88,7 +88,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(typePreview.includes('persist-credentials: false'));
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: b7f1ed77c0573b765fde9793cdb6aa532476b45e'));
+  assert.ok(rustAi.includes('ref: 2b6de40050496f31bc146ed2662a2b949a6d7d03'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -355,7 +355,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
   assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="b7f1ed77c0573b765fde9793cdb6aa532476b45e"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="2b6de40050496f31bc146ed2662a2b949a6d7d03"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
@@ -519,6 +519,15 @@ test('Project #4 validates the latest Fonts PR #6 head without exposing private 
   assert.ok(validation.includes('run_stage generated-package-verification npm run verify:release-generated'));
   assert.ok(validation.includes('run_stage seed-catalogue-verification npm run verify'));
   assert.doesNotMatch(validation, /grep -E|cat "\$log"|tee .*\.log/);
+  assert.ok(validation.includes('failure_category="stage-command-failed"'));
+  assert.ok(validation.includes('failure_category="minimum-google-family-count"'));
+  assert.ok(validation.includes('failure_category="family-identity-collision"'));
+  assert.ok(validation.includes('failure_category="duplicate-font-binary"'));
+  assert.ok(validation.includes('failure_category="reserved-font-name-mismatch"'));
+  assert.ok(validation.includes('failure_category="license-text-validation"'));
+  assert.ok(validation.includes('failure_category="font-details-mismatch"'));
+  assert.ok(validation.includes('Private Fonts validation details withheld from public logs.'));
+  assert.doesNotMatch(validation, /grep .*\| tail|cat "\$log"/);
 });
 
 test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits aggregate-only diagnostics', () => {
@@ -530,9 +539,9 @@ test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits a
   assert.ok(revisions);
   assert.ok(audit);
   assert.ok(ecosystemToken);
-  assert.ok(checkout.includes('ref: b7f1ed77c0573b765fde9793cdb6aa532476b45e'));
+  assert.ok(checkout.includes('ref: 2b6de40050496f31bc146ed2662a2b949a6d7d03'));
   assert.ok(checkout.includes('path: brightdesk-ai-pr39-rust'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="b7f1ed77c0573b765fde9793cdb6aa532476b45e"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="2b6de40050496f31bc146ed2662a2b949a6d7d03"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(audit.includes('working-directory: brightdesk-ai-pr39-rust'));
   assert.ok(audit.includes('BRIGHTDESK_ECOSYSTEM_READ:'));
