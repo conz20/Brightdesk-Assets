@@ -159,9 +159,29 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: f01801f1696d2ba368fcfdff1b55fc8381b90a4d
+          ref: b6bfe220b666402a6aaaef3aedfbf799292d13cc
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr18
+          persist-credentials: false
+
+      - name: Check out exact private Codex skill PR #20
+        id: codex-pr20-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 50b857ab139eb093b2561f7721acb1352f94197c
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools-pr20
+          persist-credentials: false
+
+      - name: Check out exact private issue-triage PR #21
+        id: issue-pr21-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 4c28cab2bb3d6a1983935ba989635f512c2e2bd5
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools-pr21
           persist-credentials: false
 
       - name: Check out exact private Common Actions PR #14
@@ -572,18 +592,39 @@ jobs:
           audit_status=$?
           set -e
           node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"
-      - name: Set up Node.js 24.22.2 for dashboard PR #18
+      - name: Set up Node.js 26.14.0 for dashboard PR #18
         if: always() && steps.dashboard-pr18-checkout.outcome == 'success'
         id: dashboard-pr18-node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 24.22.2
+          node-version: 26.14.0
           package-manager-cache: false
 
       - name: Validate dashboard PR #18 without publishing private diagnostics
         if: always() && steps.dashboard-pr18-checkout.outcome == 'success' && steps.dashboard-pr18-node.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: f01801f1696d2ba368fcfdff1b55fc8381b90a4d
+          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: b6bfe220b666402a6aaaef3aedfbf799292d13cc
         run: ./scripts/validate-private-developer-tools-pr18.ps1
 
+      - name: Validate Codex skill PR #20 without publishing private diagnostics
+        if: always() && steps.codex-pr20-checkout.outcome == 'success'
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_SKILL_SHA: 50b857ab139eb093b2561f7721acb1352f94197c
+        run: ./scripts/validate-private-developer-tools-pr20.ps1
+
+      - name: Set up Node.js 26.14.0 for issue-triage PR #21
+        if: always() && steps.issue-pr21-checkout.outcome == 'success'
+        id: issue-pr21-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Validate issue-triage PR #21 without publishing private diagnostics
+        if: always() && steps.issue-pr21-checkout.outcome == 'success' && steps.issue-pr21-node.outcome == 'success'
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_ISSUE_SHA: 4c28cab2bb3d6a1983935ba989635f512c2e2bd5
+        run: ./scripts/validate-private-developer-tools-pr21.ps1
