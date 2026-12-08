@@ -263,8 +263,7 @@ jobs:
           fi
           if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
           audit_log="$RUNNER_TEMP/brightdesk-npm-audit.json"
-          cleanup_audit_report() { rm -f "$audit_log"; }
-          trap cleanup_audit_report EXIT
+          trap 'rm -f "$audit_log"' EXIT
           set +e
           npm audit --json --audit-level=high >"$audit_log" 2>/dev/null
           audit_status=$?
