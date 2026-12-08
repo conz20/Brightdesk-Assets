@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
   # Owner-branch validation uses the same job and the same read-only scope.
   # The validation push path is limited to this owner-controlled branch.
+  # Owner-authorized one-off live audit request for 8 December 2026.
   push:
     branches:
       - automation/brightdesk-ai-live-audit
