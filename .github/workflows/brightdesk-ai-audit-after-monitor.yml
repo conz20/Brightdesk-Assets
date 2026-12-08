@@ -426,3 +426,5 @@ jobs:
 
 # Validation pushes run the AI source-test suite without starting the full portfolio scan.
 # Blob-read failures must emit only the allowlisted, names-free endpoint/rate-limit signature.
+
+# This source-validation pass checks the current Brightdesk-AI PR #39 branch head; it does not request a live portfolio scan.
