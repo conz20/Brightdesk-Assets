@@ -88,7 +88,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(typePreview.includes('persist-credentials: false'));
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: 68a14ae1fefe54efd2c3377108396cc30bd958c2'));
+  assert.ok(rustAi.includes('ref: ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -355,7 +355,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
   assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="68a14ae1fefe54efd2c3377108396cc30bd958c2"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
@@ -513,9 +513,9 @@ test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits a
   assert.ok(revisions);
   assert.ok(audit);
   assert.ok(ecosystemToken);
-  assert.ok(checkout.includes('ref: 68a14ae1fefe54efd2c3377108396cc30bd958c2'));
+  assert.ok(checkout.includes('ref: ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7'));
   assert.ok(checkout.includes('path: brightdesk-ai-pr39-rust'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="68a14ae1fefe54efd2c3377108396cc30bd958c2"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="ef2ac79a7a6db7bcdce927c911cc256d5f1dfce7"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(audit.includes('working-directory: brightdesk-ai-pr39-rust'));
   assert.ok(audit.includes('BRIGHTDESK_ECOSYSTEM_READ:'));
