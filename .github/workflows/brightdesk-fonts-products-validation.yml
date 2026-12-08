@@ -25,7 +25,7 @@ jobs:
         include:
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
-            ref: 432ddee89693e683e7eb6325a270c9a446d0b391
+            ref: e467f55b16979b4bd0ccee446556f04c4e6ddcea
             node_version: "24.22.2"
 
     steps:
