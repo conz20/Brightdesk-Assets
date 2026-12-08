@@ -79,6 +79,7 @@ test("native-test failures report only counts, ordinals and assertion line numbe
   assert.ok(workflow.includes("const errorCodes = output.map"));
   assert.ok(workflow.includes("const errorNames = output.map"));
   assert.ok(workflow.includes("const failureTypes = output.map"));
+  assert.ok(workflow.includes("--test-reporter=spec"));
   assert.ok(workflow.includes('"; error code(s): " + safeCodes'));
   assert.ok(workflow.includes('"; error type(s): " + safeNames'));
   assert.ok(workflow.includes('"; failure type(s): " + safeFailureTypes'));
