@@ -258,7 +258,7 @@ test('Voice PR #34 checkout uses its exact current head with the recognizer ambi
 test('keeps Printing native builds out of the Developer Tools hosted matrix', () => {
   const marker = '- name: Validate private Printing PR #6 Node tests on Linux';
   const start = workflow.indexOf(marker);
-  const end = workflow.indexOf('\\n      - name:', start + marker.length);
+  const end = workflow.indexOf('\n      - name:', start + marker.length);
   assert.ok(start >= 0);
   const step = workflow.slice(start, end < 0 ? workflow.length : end);
   assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
