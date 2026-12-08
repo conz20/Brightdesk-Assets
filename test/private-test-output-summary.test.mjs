@@ -42,16 +42,19 @@ test("extracts assertion line numbers from absolute Unix and Windows file paths 
   const output = [
     "not ok 1 - private test title",
     "  stack: file:///home/runner/work/private-printing/test/private-suite.test.mjs:88:9",
-    "  stack: C:\\\\runner\\\\_work\\\\private-printing\\\\test\\\\windows-suite.test.js:17:3",
+    "  stack: C:\\runner\\_work\\private-printing\\test\\windows-suite.test.js:17:3",
     "# tests 1",
     "# pass 0",
     "# fail 1"
-  ].join("\\n");
+  ].join("\n");
   const summary = summarizeTapOutput(output);
   assert.deepEqual(summary.assertionLines, [17, 88]);
   const safe = formatSafePrivateTestSummary(summary, 1, "Printing tests");
   assert.match(safe, /assertion lines: 17,88/);
-  assert.doesNotMatch(safe, /private-suite|windows-suite|file:\\/\\/|C:\\\\/);
+  assert.ok(!safe.includes("private-suite"));
+  assert.ok(!safe.includes("windows-suite"));
+  assert.ok(!safe.includes("file:///"));
+  assert.ok(!safe.includes("C:\\"));
 });
 
 test("formats a passing TAP summary without exposing test names", () => {
