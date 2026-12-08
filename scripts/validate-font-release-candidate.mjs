@@ -82,22 +82,30 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
 
 export function classifySafeReleaseFailure(diagnostic) {
   const text = String(diagnostic ?? '');
-  const staged = /Brightdesk 0\\.1\\.0 font import: ([a-z0-9-]+) stage failed \\(([a-z0-9-]+)\\)\\./i.exec(text);
-  if (staged) {
-    const stage = staged[1].toLowerCase();
-    const category = staged[2].toLowerCase();
-    if (RELEASE_FAILURE_STAGES.has(stage) && RELEASE_FAILURE_CATEGORIES.has(category)) {
-      return 'release-' + stage + '-' + category;
-    }
-    return 'release-import-unknown';
-  }
+  const prefix = 'Brightdesk 0.1.0 font import: ';
+  const marker = ' stage failed (';
+  const prefixIndex = text.indexOf(prefix);
 
-  const familyCount = /only ([0-9][0-9,]*) Google Fonts families passed; at least ([0-9][0-9,]*) are required/i.exec(text);
-  if (familyCount) {
-    const actual = Number(familyCount[1].replaceAll(',', ''));
-    const minimum = Number(familyCount[2].replaceAll(',', ''));
-    if (Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && actual < minimum) {
-      return 'google-family-count-' + actual + '-below-' + minimum;
+  if (prefixIndex >= 0) {
+    const line = text.slice(prefixIndex + prefix.length).split('\n', 1)[0];
+    const markerIndex = line.indexOf(marker);
+    const closeIndex = line.lastIndexOf(')');
+    if (markerIndex > 0 && closeIndex > markerIndex + marker.length) {
+      const stage = line.slice(0, markerIndex).toLowerCase();
+      const category = line.slice(markerIndex + marker.length, closeIndex).toLowerCase();
+      if (RELEASE_FAILURE_STAGES.has(stage) && RELEASE_FAILURE_CATEGORIES.has(category)) {
+        return 'release-' + stage + '-' + category;
+      }
+    }
+    if (line.startsWith('only ')) {
+      const countMatch = line.match(/^only ([0-9][0-9,]*) Google Fonts families passed; at least ([0-9][0-9,]*) are required/);
+      if (countMatch) {
+        const actual = Number(countMatch[1].replaceAll(',', ''));
+        const minimum = Number(countMatch[2].replaceAll(',', ''));
+        if (Number.isSafeInteger(actual) && Number.isSafeInteger(minimum) && actual < minimum) {
+          return 'google-family-count-' + actual + '-below-' + minimum;
+        }
+      }
     }
   }
   return 'release-import-unknown';
