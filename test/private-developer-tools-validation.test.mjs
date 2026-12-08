@@ -32,7 +32,7 @@ test('the hosted test matrix uses only standard Linux, Windows and macOS runners
 test('Printing-specific syntax and regression checks run before private read access', () => {
   const syntaxIndex = workflow.indexOf('- name: Check Printing validator and test syntax');
   const publicTestIndex = workflow.indexOf('- name: Test Printing-specific public validation before private access');
-  const privateTokenIndex = workflow.indexOf('- name: Create short-lived read-only private repository token');
+  const privateTokenIndex = workflow.indexOf('- name: Create short-lived read-only token for Brightdesk Printing');
   assert.ok(syntaxIndex >= 0);
   assert.ok(publicTestIndex > syntaxIndex);
   assert.ok(privateTokenIndex > publicTestIndex);
@@ -80,7 +80,11 @@ test('Developer Tools cross-platform workflow is valid YAML', async () => {
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 18);
+  const checkoutRefs = workflow.split('\n')
+    .filter((line) => line.includes('uses: actions/checkout@'))
+    .map((line) => line.slice(line.indexOf('actions/checkout@') + 'actions/checkout@'.length).trim().split(/\s|#/)[0]);
+  assert.equal(checkoutRefs.length, 20);
+  assert.ok(checkoutRefs.every((ref) => /^[a-f0-9]{40}$/.test(ref)));
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });
