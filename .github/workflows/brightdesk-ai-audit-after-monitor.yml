@@ -111,6 +111,19 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Verify exact private Brightdesk-AI source revision
+        working-directory: brightdesk-ai
+        env:
+          EXPECTED_SOURCE_SHA: ${{ steps.private-head.outputs.source_sha }}
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          [[ "$actual_sha" == "$EXPECTED_SOURCE_SHA" ]] || {
+            echo "Private Brightdesk-AI checkout did not match the resolved source revision."
+            exit 1
+          }
+          echo "Exact private Brightdesk-AI source revision verified; SHA withheld."
+
       - name: Set up Node.js 26.14.0
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
