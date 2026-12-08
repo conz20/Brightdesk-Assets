@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { formatSafePrivateTestSummary, summarizeTapOutput } from './summarize-private-test-output.mjs';
 
-export const PRINTING_EXPECTED_SHA = 'd7413560b39964239b80adedd73a8afb6e3993c2';
+export const PRINTING_EXPECTED_SHA = 'ee23807a3af0d881b14aa18290495744a5ad2ab9';
 const NODE_VERSION = 'v26.14.0';
 const SWIFT_VERSION = '6.4.3';
 const POWERSHELL_VERSION = '7.7.0';
