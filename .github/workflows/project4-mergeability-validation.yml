@@ -1,0 +1,82 @@
+name: "Brightdesk-AI Project 4 mergeability validation"
+
+on:
+  push:
+    branches:
+      - automation/project4-mergeability-validation-20261208
+    paths:
+      - .github/workflows/project4-mergeability-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project4-mergeability-validation
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Validate exact Brightdesk-AI source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived read-only Brightdesk-AI token
+        id: ai-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-AI
+          permission-contents: read
+
+      - name: Check out the exact Brightdesk-AI revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 80883a40d32eb1bd4b498e089dc02bbb32729bf8
+          token: ${{ steps.ai-token.outputs.token }}
+          path: brightdesk-ai
+          persist-credentials: false
+
+      - name: Set up the repository-pinned Node.js runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+
+      - name: Run focused Project 4 monitor tests with redacted output
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/project4-focused.tap"
+          if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            printf 'Focused Project 4 monitor tests passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            cases="$(grep -Eo '^not ok [0-9]+' "$output" | awk '{print $3}' | paste -sd, - || true)"
+            printf 'Focused Project 4 monitor tests failed: %s failure(s); case ordinal(s): %s. Private names and diagnostics withheld.\n' "${failed:-unknown}" "${cases:-unknown}"
+            exit 1
+          fi
+
+      - name: Run full Brightdesk-AI Node suite with redacted output
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/project4-full.tap"
+          if npm test -- --test-reporter=tap > "$output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            printf 'Full Brightdesk-AI Node suite passed: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$output" | tail -n 1)"
+            cases="$(grep -Eo '^not ok [0-9]+' "$output" | awk '{print $3}' | paste -sd, - || true)"
+            printf 'Full Brightdesk-AI Node suite failed: %s failure(s); case ordinal(s): %s. Private names and diagnostics withheld.\n' "${failed:-unknown}" "${cases:-unknown}"
+            exit 1
+          fi
