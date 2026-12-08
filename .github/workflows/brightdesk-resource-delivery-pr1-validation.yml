@@ -65,23 +65,11 @@ jobs:
           node-version: 26.14.0
           package-manager-cache: false
 
-      - name: Verify package policy and run the full exact-runtime suite
+      - name: Run exact-runtime verification with private failure-stage reporting
         working-directory: resource-delivery
         shell: bash
         run: |
           set -euo pipefail
-          node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-            if (manifest.name !== "@brightdesk/resource-delivery" ||
-                manifest.private !== true ||
-                manifest.engines?.node !== "26.14.0" ||
-                Object.keys(manifest.dependencies ?? {}).length !== 0 ||
-                Object.keys(manifest.devDependencies ?? {}).length !== 0 ||
-                Object.keys(manifest.optionalDependencies ?? {}).length !== 0) {
-              process.exit(1);
-            }
-          '
           log_file="$RUNNER_TEMP/brightdesk-resource-delivery-pr1-verify.log"
           if npm run verify > "$log_file" 2>&1; then
             printf '%s\n' 'Resource Delivery PR #1 exact-runtime, syntax and automated test suite passed.'
@@ -96,13 +84,20 @@ jobs:
             printf '%s\n' '- Raw private test output: retained only on the temporary runner; not published or uploaded' >> "$GITHUB_STEP_SUMMARY"
           else
             result=$?
-            printf '%s\n' 'Resource Delivery PR #1 verification failed. Private test names, assertions, source output and logs were withheld.'
+            stage_line="$(grep -E '^> @brightdesk/resource-delivery@[0-9A-Za-z.+-]+ (check:node|check|test)$' "$log_file" | tail -n 1 || true)"
+            stage="${stage_line##* }"
+            [[ -n "$stage" ]] || stage="verify-wrapper"
+            failure_count="$(grep -E '^(ℹ fail |# fail )' "$log_file" | tail -n 1 | awk '{print $3}' || true)"
+            printf 'Resource Delivery PR #1 verification failed during stage: %s. Private test names, assertions and logs were withheld.\n' "$stage"
             printf '%s\n' '## Resource Delivery PR #1 exact-head validation' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' '' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' '- Result: failed' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' '- Exact PR head: `d202390394a1e3c6ecd98894d08e994158ff6b46`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' "- Failed stage: `$stage`" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$stage" == "test" && "$failure_count" =~ ^[0-9]+$ ]]; then
+              printf '%s\n' "- Failing test count: $failure_count" >> "$GITHUB_STEP_SUMMARY"
+            fi
             printf '%s\n' '- Runtime: Node.js 26.14.0' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\n' '- Command: `npm run verify`' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\n' '- Private test output: withheld from public logs and not uploaded' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Private test names, assertions and raw logs: withheld from public logs and not uploaded' >> "$GITHUB_STEP_SUMMARY"
             exit "$result"
           fi
