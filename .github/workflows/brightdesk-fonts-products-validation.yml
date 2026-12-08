@@ -24,52 +24,42 @@ jobs:
           - label: Pages
             repository: conz20/Brightdesk-Pages
             ref: 62d196f3aa7b0624d052c78065b32149670e6fa4
-            test: tests/font-assets.test.js
             node_version: "26.14.0"
           - label: Sheets
             repository: conz20/Brightdesk-Sheets
             ref: 53e7f9b63b186a27c5e1b7f0b9d014c469b752cf
-            test: tests/font-assets.test.js
             node_version: "26.14.0"
           - label: Decks
             repository: conz20/Brightdesk-Decks
             ref: 83ce3914baf55e6d42eabad8a24399efc08a4e6a
-            test: tests/font-assets.test.js
             node_version: "26.14.0"
           - label: Notes
             repository: conz20/Brightdesk-Notes
             ref: d85504f10d823dcd8a41a19ce99c7d2124dac3e8
-            test: tests/font-assets.test.js
             node_version: "26.14.0"
           - label: Database
             repository: conz20/Brightdesk-Database
             ref: c530d9ede3949c526f9813fa955f7a4bd7028614
-            test: tests/font-assets.test.js
             node_version: "26.14.0"
           - label: Forms
             repository: conz20/Brightdesk-Forms
             ref: 99e9b3466c0d33b491b889d728b34f776fa799a3
-            test: tests/font-assets.test.js
             node_version: "26.14.0"
           - label: Lists
             repository: conz20/Brightdesk-Lists
             ref: 1ec7e77162bb1084f23a300199269c14524d6af7
-            test: tests/fonts.test.js
             node_version: "26.14.0"
           - label: Planner
             repository: conz20/Brightdesk-Planner
             ref: 6b68cfef98077da2e4e7c6e36294a3b1d5c92017
-            test: tests/fonts.test.js
             node_version: "26.14.0"
           - label: To Do
             repository: conz20/Brightdesk-To-Do
             ref: cbee65df4d0ef577a1df1af9603756a2c6d43522
-            test: tests/fonts.test.js
             node_version: "26.14.0"
           - label: Workspace
             repository: conz20/Brightdesk-Workspace
             ref: a436e145acd5436354651946e63b0e466c710879
-            test: tests/fonts.test.js
             node_version: "26.14.0"
           - label: Design System
             repository: conz20/Brightdesk-Design-System
@@ -83,8 +73,7 @@ jobs:
             node_version: "26.14.0"
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
-            ref: 1c5ef532b42191acb62b25142cdb2cc321270c79
-            test: tests/font-library-runtime.test.js tests/font-library.test.js tests/font-package-import.test.js
+            ref: e7d49fe56f8bca88c7b49e088efa22701aa70cca
             node_version: "24.22.2"
 
     steps:
@@ -98,6 +87,15 @@ jobs:
           repositories: Brightdesk-Pages,Brightdesk-Sheets,Brightdesk-Decks,Brightdesk-Notes,Brightdesk-Database,Brightdesk-Forms,Brightdesk-Lists,Brightdesk-Planner,Brightdesk-To-Do,Brightdesk-Workspace,Brightdesk-Design-System,Brightdesk-Type-Preview,Brightdesk-suite
           permission-contents: read
 
+      - name: Mask private source identifiers before checkout
+        shell: bash
+        env:
+          SOURCE_REPOSITORY: ${{ matrix.repository }}
+          SOURCE_REF: ${{ matrix.ref }}
+        run: |
+          printf '::add-mask::%s\\n' "$SOURCE_REPOSITORY"
+          printf '::add-mask::%s\\n' "$SOURCE_REF"
+
       - name: Check out exact font integration PR head
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,24 +106,54 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Set up Node.js 26.14.0
+      - name: Set up the repository-pinned Node.js runtime
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node_version }}
           package-manager-cache: false
 
-      - name: Run exact-head font integration tests
+      - name: Run redacted exact-head font integration verification
         working-directory: source
         shell: bash
+        env:
+          CONSUMER_LABEL: ${{ matrix.label }}
+          CONSUMER_VERIFY_MODE: ${{ matrix.verify || 'focused' }}
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           expected="${{ matrix.ref }}"
-          [[ "$actual" == "$expected" ]] || { echo "Exact PR head mismatch for ${{ matrix.label }}."; exit 1; }
-          node --version
-          if [[ "${{ matrix.verify || 'focused' }}" == "full" ]]; then
-            npm ci --no-audit --no-fund
-            npm run verify
+          [[ "$actual" == "$expected" ]] || { echo "FAIL: $CONSUMER_LABEL exact-head verification failed."; exit 1; }
+          [[ "$(node --version)" == "v${{ matrix.node_version }}" ]] || { echo "FAIL: $CONSUMER_LABEL Node.js runtime mismatch."; exit 1; }
+
+          log="$RUNNER_TEMP/brightdesk-font-consumer-verification.log"
+          if [[ "$CONSUMER_VERIFY_MODE" == "full" ]]; then
+            if npm ci --no-audit --no-fund > "$log" 2>&1 && npm run verify >> "$log" 2>&1; then
+              passed="$(awk '/^[[:space:]]*ℹ pass / { value=$3 } /^#[[:space:]]*pass / { value=$2 } END { print value+0 }' "$log")"
+              tests="$(awk '/^[[:space:]]*ℹ tests / { value=$3 } /^#[[:space:]]*tests / { value=$2 } END { print value+0 }' "$log")"
+              failed="$(awk '/^[[:space:]]*ℹ fail / { value=$3 } /^#[[:space:]]*fail / { value=$2 } END { print value+0 }' "$log")"
+              printf 'PASS: %s full verification (tests=%s, passed=%s, failed=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "$tests" "$passed" "$failed"
+            else
+              printf 'FAIL: %s full verification failed. Private diagnostics withheld.\\n' "$CONSUMER_LABEL"
+              exit 1
+            fi
           else
-            node --test ${{ matrix.test }}
+            mapfile -t font_test_files < <(find test tests -type f -name '*font*test*' -print 2>/dev/null | LC_ALL=C sort)
+            if (( ${#font_test_files[@]} == 0 )); then
+              printf 'FAIL: %s focused font test discovery failed. Private paths withheld.\\n' "$CONSUMER_LABEL"
+              exit 1
+            fi
+            if node --test "${font_test_files[@]}" > "$log" 2>&1; then
+              passed="$(awk '/^[[:space:]]*ℹ pass / { value=$3 } /^#[[:space:]]*pass / { value=$2 } END { print value+0 }' "$log")"
+              tests="$(awk '/^[[:space:]]*ℹ tests / { value=$3 } /^#[[:space:]]*tests / { value=$2 } END { print value+0 }' "$log")"
+              failed="$(awk '/^[[:space:]]*ℹ fail / { value=$3 } /^#[[:space:]]*fail / { value=$2 } END { print value+0 }' "$log")"
+              printf 'PASS: %s focused font verification (tests=%s, passed=%s, failed=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "$tests" "$passed" "$failed"
+            else
+              failures="$(grep -c '^not ok ' "$log" || true)"
+              printf 'FAIL: %s focused font verification failed (failure-count=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "${failures:-unknown}"
+              exit 1
+            fi
           fi
+      - name: Remove private verification diagnostics
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP"/brightdesk-font-consumer-*.log
