@@ -37,8 +37,8 @@ export function summarizeSafePrivateTestFailure(output) {
     .slice(0, 20);
   const assertionLines = new Set();
   for (const line of text.split(/\r?\n/)) {
-    const isTestStack = /^\s+at\s/.test(line) && /[\\/]test[\\/][^\\/\\s]+\.test\.[cm]?js/.test(line);
-    const isTestLocation = /\blocation:/.test(line) && /[\\/]test[\\/][^\\/\\s]+\.test\.[cm]?js/.test(line);
+    const isTestStack = /^\s+at\s/.test(line) && /(?:^|[\\/(])test[\\/][^\\/\\s]+\.test\.[cm]?js/.test(line);
+    const isTestLocation = /\blocation:/.test(line) && /(?:^|[\\/(])test[\\/][^\\/\\s]+\.test\.[cm]?js/.test(line);
     if (!isTestStack && !isTestLocation) continue;
     const match = /:(\d+):\d+/.exec(line);
     if (match) assertionLines.add(match[1]);
