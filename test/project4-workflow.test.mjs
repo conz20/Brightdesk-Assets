@@ -88,7 +88,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(typePreview.includes('persist-credentials: false'));
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: 8e9f05fad414b91d8a1b1506a4883ea0763eb422'));
+  assert.ok(rustAi.includes('ref: 68a14ae1fefe54efd2c3377108396cc30bd958c2'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -355,7 +355,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
   assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="8e9f05fad414b91d8a1b1506a4883ea0763eb422"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="68a14ae1fefe54efd2c3377108396cc30bd958c2"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
@@ -502,4 +502,28 @@ test('Type Preview PR #11 runs Node verification and conditional Linux Fontconfi
   assert.ok(checks.includes('libfontconfig.so.1'));
   assert.ok(checks.includes('native acceptance skipped'));
   assert.doesNotMatch(checks, /npm ci|npm install|BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
+});
+
+test('Project #4 pins the latest Brightdesk-AI PR #39 audit revision and emits aggregate-only diagnostics', () => {
+  const checkout = workflowStep('Check out exact Brightdesk-AI PR #39 Rust source');
+  const revisions = workflowStep('Report exact private PR heads validated');
+  const audit = workflowStep('Run the read-only 29-repository ecosystem audit');
+  const ecosystemToken = workflowStep('Create short-lived read-only ecosystem audit token');
+  assert.ok(checkout);
+  assert.ok(revisions);
+  assert.ok(audit);
+  assert.ok(ecosystemToken);
+  assert.ok(checkout.includes('ref: 68a14ae1fefe54efd2c3377108396cc30bd958c2'));
+  assert.ok(checkout.includes('path: brightdesk-ai-pr39-rust'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="68a14ae1fefe54efd2c3377108396cc30bd958c2"'));
+  assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
+  assert.ok(audit.includes('working-directory: brightdesk-ai-pr39-rust'));
+  assert.ok(audit.includes('BRIGHTDESK_ECOSYSTEM_READ:'));
+  assert.ok(audit.includes("grep '^BRIGHTDESK_AUDIT_SUMMARY {' "));
+  assert.ok(audit.includes('safe_summary='));
+  assert.ok(audit.includes('"$safe_summary"'));
+  assert.doesNotMatch(audit, /cat "\$audit_log"|tee .*audit_log|cat .*brightdesk-audit-report/);
+  assert.ok(ecosystemToken.includes('permission-contents: read'));
+  assert.doesNotMatch(ecosystemToken, /permission-(issues|pull-requests):/);
+  assert.doesNotMatch(ecosystemToken, /permission-(contents|issues|pull-requests): write/);
 });
