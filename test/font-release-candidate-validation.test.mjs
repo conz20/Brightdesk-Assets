@@ -74,7 +74,7 @@ test('validator runs complete repository and release checks and builds the packa
     "['ci', '--no-audit', '--no-fund']",
     "['run', 'check:node']",
     "['run', 'check']",
-    "['test']",
+    "['test', '--', '--test-reporter=tap']",
     "['run', 'check:release']",
     "['run', 'test:release']",
     "['scripts/import-release-0.1.0.mjs']",
