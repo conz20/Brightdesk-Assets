@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const workflow = await readFile(
+  new URL("../.github/workflows/brightdesk-ai-audit-after-monitor.yml", import.meta.url),
+  "utf8"
+);
+
+const expectedRepositories = [
+  "Brightdesk-suite",
+  "Brightdesk-Pages",
+  "Brightdesk-Sheets",
+  "Brightdesk-Decks",
+  "Brightdesk-Notes",
+  "Brightdesk-Database",
+  "Brightdesk-Forms",
+  "Brightdesk-AI",
+  "Brightdesk-Lists",
+  "Brightdesk-Planner",
+  "Brightdesk-To-Do",
+  "Brightdesk-Workspace",
+  "Brightdesk-Fonts",
+  "Brightdesk-Localization",
+  "Brightdesk-Engine",
+  "Brightdesk-Design-System",
+  "Brightdesk-Common-Libs",
+  "Brightdesk-Common-Actions",
+  "Brightdesk-Developer-Tools",
+  "Brightdesk-Extensions",
+  "Brightdesk-Wiki",
+  "Brightdesk-Release-Tools",
+  "Brightdesk-Services",
+  "Brightdesk-Type-Preview",
+  "Brightdesk-Assets",
+  "Brightdesk-Printing",
+  "Brightdesk-Voice",
+  "Brightdesk-Archives",
+  "Brightdesk-Resource-Delivery"
+];
+
+test("AI audit follows the existing daily monitor instead of adding a second schedule", () => {
+  assert.match(workflow, /workflow_run:/);
+  assert.match(workflow, /workflows:\s*\n\s*- Brightdesk Project 4 daily monitor/);
+  assert.match(workflow, /types:\s*\n\s*- completed/);
+  assert.match(workflow, /github\.event\.workflow_run\.event == 'schedule'/);
+  assert.match(workflow, /github\.event\.workflow_run\.head_branch == 'main'/);
+  assert.doesNotMatch(workflow, /^\s*schedule:/m);
+  assert.match(workflow, /branches:\s*\n\s*- automation\/brightdesk-ai-live-audit/);
+  assert.match(workflow, /github\.event_name == 'push'/);
+});
+
+test("scheduled audit checks out Brightdesk-AI main; validation checks out the reviewed draft branch", () => {
+  assert.match(
+    workflow,
+    /ref: \$\{\{ github\.event_name == 'workflow_run' && 'main' \|\| 'docs\/separate-readme-security-policy' \}\}/
+  );
+  assert.match(workflow, /repository: conz20\/Brightdesk-AI/);
+  assert.match(workflow, /persist-credentials: false/);
+});
+
+test("the GitHub App token is limited to Contents read for exactly the 29 approved repositories", () => {
+  const allowlist = workflow.split("          repositories: |")[1]?.split("          permission-contents: read")[0] ?? "";
+  const requested = allowlist.split("\n").slice(1).map(line => line.trim()).filter(Boolean);
+  assert.deepEqual(requested, expectedRepositories);
+  assert.equal(requested.length, 29);
+  assert.match(workflow, /permission-contents: read/);
+  assert.doesNotMatch(workflow, /permission-[a-z-]+: write/);
+  assert.doesNotMatch(workflow, /permission-(issues|pull-requests|checks|statuses|actions):/);
+  assert.match(workflow, /permissions:\s*contents: read/);
+});
+
+test("the AI audit cannot access or mutate the Project #4 board", () => {
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|PROJECT4_DRY_RUN|project-board-monitor|issue_comment/);
+  assert.doesNotMatch(workflow, /permission-(issues|pull-requests|checks|statuses|actions):/);
+  assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
+});
+
+test("private reports stay on the ephemeral runner and only aggregate counts are printed", () => {
+  assert.match(workflow, /npm run audit/);
+  assert.match(workflow, /BRIGHTDESK_AUDIT_SUMMARY /);
+  assert.match(workflow, /summary_line=/);
+  assert.match(workflow, /The detailed audit report remained on the ephemeral runner/);
+  assert.match(workflow, /rm -f brightdesk-ai\/brightdesk-audit-report\.md/);
+  assert.match(workflow, /rm -f "\$RUNNER_TEMP"\/brightdesk-ai-\*\.log/);
+  assert.doesNotMatch(workflow, /upload-artifact|actions\/upload-artifact|cat brightdesk-ai\/brightdesk-audit-report\.md/);
+});
