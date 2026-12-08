@@ -14,7 +14,7 @@ const HEADS = {
   'private-type-preview': 'c1272076d1ddb98a656adb1ae9a491547e1e394f',
   'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
   'private-notes': '15c129c106a1fb732add321f7cf66dd7616d2363',
-  'private-voice': '90c70cb7437f42efcc0f7f5fc8cb42580e265396'
+  'private-voice': 'ad16ef2ae88370e689d92adc5f0fa8223945df87'
 };
 
 function checkoutName(directory) {
@@ -159,7 +159,7 @@ test('keeps private checkouts pinned to exact PR heads with Contents-read-only a
   assert.match(workflow, /if: matrix\.os == 'ubuntu-latest'[\s\S]*?validate-private-node-projects\.mjs/);
   assert.match(workflow, /persist-credentials:\s*false/);
 });
-test('pins the private Node project validator to the same exact Voice PR head', async () => {
+test('pins the private Node project validator to the merged Voice main snapshot', async () => {
   const { readFileSync } = await import('node:fs');
   const validator = readFileSync(
     new URL('../scripts/validate-private-node-projects.mjs', import.meta.url),
@@ -168,13 +168,13 @@ test('pins the private Node project validator to the same exact Voice PR head', 
   assert.ok(validator.includes("expectedSha: '" + HEADS['private-voice'] + "'"));
 });
 
-test('runs Voice Rust validation on the exact PR head with the pinned Rust toolchain', async () => {
+test('runs Voice Rust validation on the merged Voice main snapshot with the pinned Rust toolchain', async () => {
   const { readFileSync } = await import('node:fs');
   const workflow = readFileSync(
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
   );
-  assert.ok(workflow.includes('90c70cb7437f42efcc0f7f5fc8cb42580e265396'));
+  assert.ok(workflow.includes('ad16ef2ae88370e689d92adc5f0fa8223945df87'));
   assert.match(workflow, /working-directory:\s*private-voice/);
   assert.match(workflow, /rustc --version \| grep -F 'rustc 1\.100\.1 '/);
   assert.match(workflow, /cargo fmt --all -- --check/);
