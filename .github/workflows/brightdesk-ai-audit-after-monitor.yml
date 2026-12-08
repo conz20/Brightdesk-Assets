@@ -351,7 +351,7 @@ jobs:
       # The private auditor uses a conservative 1.5-second interval between read-only Contents and Git-data requests.
       # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       # Metadata failures also report only the endpoint stage and rate-limit header category.
-# Owner-requested one-off read-only audit trigger; no Project #4 or repository writes.
+# Owner-requested one-off read-only audit trigger; no Project #4 or repository writes. A single explicit owner marker requests the live sweep.
 # Ordinary validation pushes skip the scan; live runs are limited to the scheduled-success event, the owner-only main manual route, or the one exact owner marker commit below.
 # The token step separately verifies root README Contents-read access for all 29 repositories, including the 16 private repositories; only aggregate counts are logged.
 # On the owner-only validation branch, the live sweep requires the explicit commit-subject marker.
