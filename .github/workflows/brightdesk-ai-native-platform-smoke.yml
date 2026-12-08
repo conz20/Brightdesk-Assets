@@ -168,6 +168,7 @@ jobs:
           passed_buckets=0
           for index in "${!test_files[@]}"; do
             test_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.tap"
+            spec_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.spec"
             if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
               passed_buckets=$((passed_buckets + 1))
             else
