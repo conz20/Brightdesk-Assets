@@ -89,8 +89,7 @@ jobs:
       - name: Record installation token issue time for bounded retries
         shell: bash
         run: |
-          printf 'BRIGHTDESK_ECOSYSTEM_TOKEN_ISSUED_AT_MS=%s\\n' \"$(( $(date +%s) * 1000 ))\" >> \"$GITHUB_ENV\"
-
+          echo "BRIGHTDESK_ECOSYSTEM_TOKEN_ISSUED_AT_MS=$(( $(date +%s) * 1000 ))" >> "$GITHUB_ENV"
       - name: Verify read-only Contents access across all 29 approved repositories
         shell: bash
         env:
