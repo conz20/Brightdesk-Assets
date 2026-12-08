@@ -91,6 +91,65 @@ jobs:
         run: |
           printf 'BRIGHTDESK_ECOSYSTEM_TOKEN_ISSUED_AT_MS=%s\\n' \"$(( $(date +%s) * 1000 ))\" >> \"$GITHUB_ENV\"
 
+      - name: Verify read-only Contents access across all 29 approved repositories
+        shell: bash
+        env:
+          GH_TOKEN: \${{ steps.ecosystem-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          repositories=(
+            Brightdesk-suite Brightdesk-Pages Brightdesk-Sheets Brightdesk-Decks
+            Brightdesk-Notes Brightdesk-Database Brightdesk-Forms Brightdesk-AI
+            Brightdesk-Lists Brightdesk-Planner Brightdesk-To-Do Brightdesk-Workspace
+            Brightdesk-Fonts Brightdesk-Localization Brightdesk-Engine Brightdesk-Design-System
+            Brightdesk-Common-Libs Brightdesk-Common-Actions Brightdesk-Developer-Tools
+            Brightdesk-Extensions Brightdesk-Wiki Brightdesk-Release-Tools
+            Brightdesk-Services Brightdesk-Type-Preview Brightdesk-Assets
+            Brightdesk-Printing Brightdesk-Voice Brightdesk-Archives Brightdesk-Resource-Delivery
+          )
+          private_repositories=(
+            Brightdesk-AI Brightdesk-Notes Brightdesk-Lists Brightdesk-Fonts
+            Brightdesk-Localization Brightdesk-Engine Brightdesk-Common-Libs
+            Brightdesk-Common-Actions Brightdesk-Developer-Tools Brightdesk-Release-Tools
+            Brightdesk-Services Brightdesk-Type-Preview Brightdesk-Printing
+            Brightdesk-Voice Brightdesk-Archives Brightdesk-Resource-Delivery
+          )
+
+          readable=0
+          private_readable=0
+          failed=0
+          for index in "\${!repositories[@]}"; do
+            repository="\${repositories[$index]}"
+            status="$(curl --silent --location --output /dev/null --write-out '%{http_code}' \
+              --header "Accept: application/vnd.github+json" \
+              --header "Authorization: Bearer \${GH_TOKEN}" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/conz20/\${repository}/contents/README.md")" || status="000"
+            if [[ "$status" == "200" ]]; then
+              readable=$((readable + 1))
+              for private_repository in "\${private_repositories[@]}"; do
+                if [[ "$repository" == "$private_repository" ]]; then
+                  private_readable=$((private_readable + 1))
+                  break
+                fi
+              done
+            else
+              failed=$((failed + 1))
+            fi
+            if (( index + 1 < \${#repositories[@]} )); then
+              sleep 1.5
+            fi
+          done
+
+          printf 'Contents read verification: %s of %s repositories readable; %s of %s private repositories readable.\\n' \
+            "$readable" "\${#repositories[@]}" "$private_readable" "\${#private_repositories[@]}"
+          if (( failed > 0 )) || (( readable != \${#repositories[@]} )) || (( private_readable != \${#private_repositories[@]} )); then
+            echo "Read-only repository access verification failed; repository names and individual HTTP responses withheld."
+            exit 1
+          fi
+          printf 'Verified Contents read access: all %s repositories readable; all %s private repositories readable.\\n' \
+            "$readable" "$private_readable"
+
       - name: Mask private AI checkout identifiers before checkout
         id: private-head
         shell: bash
