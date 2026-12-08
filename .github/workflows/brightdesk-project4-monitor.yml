@@ -222,9 +222,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          actual_sha="$(git rev-parse HEAD)"
+          actual_sha="$(git rev-parse HEAD | tr -d '\\r\\n')"
           expected_sha="b67cf37eae32b6f7cd40c8c9357497de1b7dfce"
-          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Release Tools PR #12 checkout did not match the pinned exact revision.'; exit 1; }
+          if [[ "$actual_sha" != "$expected_sha" ]]; then
+            printf 'Release Tools exact checkout mismatch: actual length=%s; expected length=%s; actual=%s; expected=%s.\\n' "${#actual_sha}" "${#expected_sha}" "$actual_sha" "$expected_sha"
+            exit 1
+          fi
           actual_node="$(node --version)"
           [[ "$actual_node" == "v26.13.1" ]] || { printf '%s\\n' 'Release Tools PR #12 Node.js runtime mismatch.'; exit 1; }
           if node --input-type=module -e 'import { readFileSync } from "node:fs"; const p = JSON.parse(readFileSync("package.json", "utf8")); if (Object.keys(p.dependencies ?? {}).length || Object.keys(p.devDependencies ?? {}).length || Object.keys(p.optionalDependencies ?? {}).length) process.exit(1);'; then
