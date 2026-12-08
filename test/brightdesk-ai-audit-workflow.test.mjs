@@ -74,7 +74,8 @@ test("scheduled audit selects the correct branch and checks out the exact masked
   assert.match(maskStep, /id: private-head/);
   assert.ok(maskStep.includes("github.event_name == 'workflow_run' && 'main'"));
   assert.ok(maskStep.includes("docs/separate-readme-security-policy") ||
-    maskStep.includes("fix/audit-avoid-duplicate-pr-inventory"));
+    maskStep.includes("fix/audit-avoid-duplicate-pr-inventory") ||
+    maskStep.includes("fix/audit-rate-limit-reset-delay"));
   assert.match(maskStep, /git ls-remote/);
   assert.ok(maskStep.includes("source_sha=%s"));
   assert.ok(maskStep.includes("$GITHUB_OUTPUT"));
