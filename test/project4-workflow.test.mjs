@@ -444,8 +444,8 @@ test("protected-main workflow edits launch a read-only run while other main push
 
 
 test('Project #4 activity evidence uses optional read-only Actions access and the last-success token', () => {
-  assert.ok(workflow.includes('permissions:\\n  actions: read\\n  contents: read'));
-  assert.doesNotMatch(workflow, /actions:\\s*write/);
+  assert.ok(workflow.includes('permissions:\n  actions: read\n  contents: read'));
+  assert.doesNotMatch(workflow, /actions:\s*write/);
   const actionsToken = workflowStep('Create optional short-lived portfolio Actions-read token');
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(actionsToken);
