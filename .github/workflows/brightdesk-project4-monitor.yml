@@ -364,6 +364,32 @@ jobs:
           run_private_stage clippy cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
           run_private_stage rust-tests cargo test --manifest-path rust/Cargo.toml --workspace --locked
           run_private_stage linux-node-api-build npm run native:build
+
+          # Isolate test-file failures and expose only ordinal/line diagnostics.
+          # Never print private test names, paths, TAP output or raw assertions.
+          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
+          if (( ${#test_files[@]} == 0 )); then
+            printf '%s\\n' 'Brightdesk-AI PR #39 has no discoverable test files.'
+            exit 1
+          fi
+          failed_buckets=0
+          for index in "${!test_files[@]}"; do
+            bucket_log="$RUNNER_TEMP/brightdesk-ai-pr39-rust-bucket-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$bucket_log" 2>&1; then
+              :
+            else
+              failed_buckets=$((failed_buckets + 1))
+              failure_ids="$(grep -E '^not ok [0-9]+' "$bucket_log" | awk '{print $3}' | paste -sd, -)"
+              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$bucket_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              printf 'Brightdesk-AI PR #39 isolated test bucket %02d failed; case ordinal(s): %s; assertion line(s): %s. Private test names, filenames and diagnostics withheld.\\n' "$index" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            fi
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI PR #39 isolated Node tests found %s failing test-file bucket(s).\\n' "$failed_buckets"
+            exit 1
+          fi
+          printf 'Brightdesk-AI PR #39 isolated Node test files passed: %s; failed buckets: 0.\\n' "${#test_files[@]}"
+
           native_log="$RUNNER_TEMP/brightdesk-ai-pr39-rust-native-node-tests.tap"
           if BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test -- --test-reporter=tap > "$native_log" 2>&1; then
             passed="$(sed -n 's/^# pass //p' "$native_log" | tail -n 1)"
