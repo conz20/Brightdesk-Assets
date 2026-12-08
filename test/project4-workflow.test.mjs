@@ -356,7 +356,7 @@ test('Project #4 remains the only board monitor and the separate AI audit is rea
   assert.notEqual(runIndex, -1);
   assert.ok(aiJobIndex > runIndex);
   const aiJob = workflow.slice(aiJobIndex);
-  assert.match(aiJob, /permissions:\\s*contents: read/);
+  assert.match(aiJob, /permissions:\s*contents: read/);
   assert.match(aiJob, /permission-contents: read/);
   assert.doesNotMatch(aiJob, /BRIGHTDESK_PROJECT_TOKEN|project-board-monitor|PROJECT4_DRY_RUN|PROJECT4_APPLY/);
   assert.doesNotMatch(aiJob, /permission-[a-z-]+: write/);
