@@ -76,7 +76,7 @@ test('validator runs complete repository and release checks and builds the packa
     "['run', 'check']",
     "['test', '--', '--test-reporter=tap']",
     "['run', 'check:release']",
-    "['run', 'test:release']",
+    "['run', 'test:release', '--', '--test-reporter=tap']",
     "['scripts/import-release-0.1.0.mjs']",
     "['run', 'verify:release-generated']",
     "['run', 'verify']"
@@ -285,6 +285,8 @@ test('private test failure summaries expose counts and numeric markers only', as
     "  name: 'AssertionError'",
     '  stack: |',
     '    at TestContext.<anonymous> (test/private-font-family.test.mjs:88:9)',
+    '    at async TestContext.<anonymous> (node:internal/modules/runner:897:14)',
+    "  location: 'file:///private/private-fonts/test/private-font-family.test.mjs:93:6'",
     'not ok 9 - PRIVATE_SECOND_TEST_TITLE',
     "  error: 'another private message'",
     "  name: 'TypeError'",
@@ -298,7 +300,7 @@ test('private test failure summaries expose counts and numeric markers only', as
   const summary = summarizeSafePrivateTestFailure(privateOutput);
   assert.equal(
     summary,
-    'tests=30; passed=28; failed=2; skipped=0; failure_ordinals=7,9; assertion_lines=88,144; error_types=AssertionError,TypeError'
+    'tests=30; passed=28; failed=2; skipped=0; failure_ordinals=7,9; assertion_lines=88,93,144; error_types=AssertionError,TypeError'
   );
   assert.doesNotMatch(summary, /PRIVATE_FONT|PRIVATE_SECOND|font-family|private diagnostic|private message|private\.mjs|font\/family|\.ttf/);
 });
