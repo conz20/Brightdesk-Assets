@@ -82,25 +82,6 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'reserved-name-validation',
   'source-import-validation'
 ]);
-const RELEASE_PROCESS_SIGNALS = new Set([
-  'SIGABRT',
-  'SIGBUS',
-  'SIGILL',
-  'SIGKILL',
-  'SIGSEGV',
-  'SIGTERM'
-]);
-const RELEASE_PROCESS_SPAWN_CODES = new Set([
-  'EACCES',
-  'EMFILE',
-  'ENFILE',
-  'ENOMEM',
-  'ENOBUFS',
-  'ENOENT',
-  'ETIMEDOUT',
-  'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'
-]);
-
 const SAFE_PROCESS_SIGNALS = new Set([
   'SIGABRT', 'SIGALRM', 'SIGBUS', 'SIGFPE', 'SIGHUP', 'SIGILL',
   'SIGINT', 'SIGKILL', 'SIGPIPE', 'SIGQUIT', 'SIGSEGV', 'SIGTERM',
@@ -115,13 +96,13 @@ export function classifySafeReleaseFailure(diagnostic) {
   const details = diagnostic && typeof diagnostic === 'object'
     ? diagnostic
     : { stderr: String(diagnostic ?? '') };
-  const text = String(details.stderr ?? '') + '\\n' + String(details.stdout ?? '');
+  const text = String(details.stderr ?? '') + String.fromCharCode(10) + String(details.stdout ?? '');
   const prefix = 'Brightdesk 0.1.0 font import: ';
   const marker = ' stage failed (';
   const prefixIndex = text.indexOf(prefix);
 
   if (prefixIndex >= 0) {
-    const line = text.slice(prefixIndex + prefix.length).split('\\n', 1)[0];
+    const line = text.slice(prefixIndex + prefix.length).split(String.fromCharCode(10), 1)[0];
     const markerIndex = line.indexOf(marker);
     const closeIndex = line.lastIndexOf(')');
     if (markerIndex > 0 && closeIndex > markerIndex + marker.length) {
@@ -147,18 +128,18 @@ export function classifySafeReleaseFailure(diagnostic) {
   }
 
   const spawnErrorCode = String(details.spawnErrorCode ?? '').toUpperCase();
-  if (RELEASE_PROCESS_SPAWN_CODES.has(spawnErrorCode)) {
+  if (SAFE_SPAWN_ERROR_CODES.has(spawnErrorCode)) {
     return 'release-process-spawn-' + spawnErrorCode.toLowerCase();
   }
   const signal = String(details.signal ?? '').toUpperCase();
-  if (RELEASE_PROCESS_SIGNALS.has(signal)) {
+  if (SAFE_PROCESS_SIGNALS.has(signal)) {
     return 'release-process-signal-' + signal.toLowerCase();
   }
   const exitCode = details.exitCode;
   if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
     return 'release-process-exit-' + exitCode;
   }
-  return 'release-import-unknown';
+  return diagnostic && typeof diagnostic === 'object' ? 'release-process-unknown' : 'release-import-unknown';
 }
 
 export function validateFontReleaseCandidate({
