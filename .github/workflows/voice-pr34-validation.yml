@@ -59,7 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="90c70cb7437f42efcc0f7f5fc8cb42580e265396"
+          expected="f2be7e6f86a2f55ec4365903e209a740f20fe8a2"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Voice exact-head checkout mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js version mismatch."; exit 1; }
