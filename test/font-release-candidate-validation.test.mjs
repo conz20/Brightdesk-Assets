@@ -173,3 +173,11 @@ test('release preflight exposes only safe pinned-source and filesystem categorie
     'release-filesystem-enoent'
   );
 });
+
+test('unknown child-process diagnostics reveal only standard JavaScript error kinds', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(classifySafeReleaseFailure('TypeError: private details withheld'), 'release-process-type-error');
+  assert.equal(classifySafeReleaseFailure('ReferenceError: private details withheld'), 'release-process-reference-error');
+  assert.equal(classifySafeReleaseFailure('RangeError: private details withheld'), 'release-process-range-error');
+  assert.equal(classifySafeReleaseFailure('AssertionError: private details withheld'), 'release-process-assertion-error');
+});
