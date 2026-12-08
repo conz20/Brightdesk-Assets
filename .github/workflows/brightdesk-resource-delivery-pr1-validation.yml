@@ -1,0 +1,108 @@
+name: Brightdesk Resource Delivery exact PR #1 validation
+
+on:
+  push:
+    branches:
+      - automation/brightdesk-resource-delivery-pr1-validation
+    paths:
+      - .github/workflows/brightdesk-resource-delivery-pr1-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-resource-delivery-pr1-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate private Resource Delivery PR #1
+    if: github.actor == 'conz20'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived read-only token for Resource Delivery only
+        id: resource-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-Resource-Delivery
+          permission-contents: read
+
+      - name: Check out the exact private Resource Delivery PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Resource-Delivery
+          ref: d202390394a1e3c6ecd98894d08e994158ff6b46
+          token: ${{ steps.resource-token.outputs.token }}
+          path: resource-delivery
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify exact PR head and base ancestry
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_head="$(git -C resource-delivery rev-parse HEAD)"
+          expected_head="d202390394a1e3c6ecd98894d08e994158ff6b46"
+          expected_base="a01e62e450f72ba02033ba1e52db21f77f845740"
+          [[ "$actual_head" == "$expected_head" ]] || {
+            printf '%s\n' 'Resource Delivery checkout did not match the pinned PR #1 head.'
+            exit 1
+          }
+          git -C resource-delivery cat-file -e "${expected_base}^{commit}"
+          git -C resource-delivery merge-base --is-ancestor "$expected_base" "$actual_head"
+          printf 'Exact Resource Delivery PR #1 head and base ancestry verified: %s\n' "$actual_head"
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Verify package policy and run the full exact-runtime suite
+        working-directory: resource-delivery
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+            if (manifest.name !== "@brightdesk/resource-delivery" ||
+                manifest.private !== true ||
+                manifest.engines?.node !== "26.14.0" ||
+                Object.keys(manifest.dependencies ?? {}).length !== 0 ||
+                Object.keys(manifest.devDependencies ?? {}).length !== 0 ||
+                Object.keys(manifest.optionalDependencies ?? {}).length !== 0) {
+              process.exit(1);
+            }
+          '
+          log_file="$RUNNER_TEMP/brightdesk-resource-delivery-pr1-verify.log"
+          if npm run verify > "$log_file" 2>&1; then
+            printf '%s\n' 'Resource Delivery PR #1 exact-runtime, syntax and automated test suite passed.'
+            printf '%s\n' '## Resource Delivery PR #1 exact-head validation' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Result: passed' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Exact PR head: `d202390394a1e3c6ecd98894d08e994158ff6b46`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Base ancestry: verified' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Runtime: Node.js 26.14.0' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Command: `npm run verify`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Runner: public GitHub-hosted Ubuntu 24.04' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Raw private test output: retained only on the temporary runner; not published or uploaded' >> "$GITHUB_STEP_SUMMARY"
+          else
+            result=$?
+            printf '%s\n' 'Resource Delivery PR #1 verification failed. Private test names, assertions, source output and logs were withheld.'
+            printf '%s\n' '## Resource Delivery PR #1 exact-head validation' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Result: failed' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Exact PR head: `d202390394a1e3c6ecd98894d08e994158ff6b46`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Runtime: Node.js 26.14.0' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Command: `npm run verify`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '- Private test output: withheld from public logs and not uploaded' >> "$GITHUB_STEP_SUMMARY"
+            exit "$result"
+          fi
