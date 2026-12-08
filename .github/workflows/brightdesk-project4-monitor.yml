@@ -1009,67 +1009,6 @@ jobs:
             printf 'Brightdesk-AI PR #28 full Node test suite failed; failures: %s; case id(s): %s; assertion line(s): %s. Private test names, paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
-      - name: Check out Brightdesk Fonts PR #6 exact source
-        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: conz20/Brightdesk-Fonts
-          ref: 47ab72025f895c5bfb36bf1bb8c59970754be9ac
-          token: ${{ steps.ecosystem-audit-token.outputs.token }}
-          path: brightdesk-fonts-pr6
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Verify Brightdesk Fonts PR #6 exact source revision
-        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
-        working-directory: brightdesk-fonts-pr6
-        shell: bash
-        run: |
-          actual_sha="$(git rev-parse HEAD)"
-          expected_sha="47ab72025f895c5bfb36bf1bb8c59970754be9ac"
-          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Brightdesk Fonts PR #6 checkout did not match the pinned revision.'; exit 1; }
-          printf 'Brightdesk Fonts PR #6 exact source revision: %s.\\n' "$actual_sha"
-
-      - name: Set up Brightdesk Fonts PR #6 Node.js 26.14.0
-        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "26.14.0"
-          package-manager-cache: false
-
-      - name: Run Brightdesk Fonts PR #6 full release validation
-        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
-        working-directory: brightdesk-fonts-pr6
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\\n' 'Brightdesk Fonts Node.js runtime mismatch.'; exit 1; }
-          run_stage() {
-            local stage="$1"
-            shift
-            local log="$RUNNER_TEMP/brightdesk-fonts-pr6-${stage}.log"
-            if "$@" > "$log" 2>&1; then
-              printf 'Brightdesk Fonts PR #6 stage passed: %s.\\n' "$stage"
-            else
-              printf 'Brightdesk Fonts PR #6 stage failed: %s. Detailed diagnostics withheld.\\n' "$stage"
-              exit 1
-            fi
-          }
-          run_stage pinned-source-checkout git submodule update --init --depth 1 vendor/google-fonts vendor/microsoft-cascadia-code vendor/microsoft-skeena
-          run_stage dependency-install npm ci --no-audit --no-fund
-          run_stage runtime-check npm run check:node
-          run_stage syntax-check npm run check
-          run_stage full-test-suite npm test
-          run_stage release-syntax npm run check:release
-          run_stage release-tests npm run test:release
-          run_stage pinned-google-microsoft-package-build npm run import:release-0.1.0
-          run_stage generated-package-verification npm run verify:release-generated
-          run_stage repository-seed-catalogue-verification npm run verify
-          printf '%s\\n' 'Brightdesk Fonts PR #6 completed all source, test, import and generated-package validation stages.'
-          if [[ -f generated/google-fonts-0.1.0/manifest.json ]]; then
-            node --input-type=module -e 'import {readFileSync} from "node:fs"; const m=JSON.parse(readFileSync("generated/google-fonts-0.1.0/manifest.json","utf8")); console.log("Generated package summary: "+m.familyCount+" families, "+m.fileCount+" font files.");'
-          fi
-
       # This step executes only merged, protected main-branch code. The Project
       # token has write-capable project scope and is never exposed to draft PR code.
       - name: Run the Project #4 monitor on the protected main branch
@@ -1082,3 +1021,70 @@ jobs:
           PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
+
+  fonts-validation:
+    name: Validate Brightdesk Fonts PR #6
+    if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Create short-lived read-only Brightdesk Fonts token
+        id: fonts-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Fonts
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Fonts PR #6 head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Fonts
+          ref: 47ab72025f895c5bfb36bf1bb8c59970754be9ac
+          token: ${{ steps.fonts-token.outputs.token }}
+          path: brightdesk-fonts-pr6
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Brightdesk Fonts Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Verify Brightdesk Fonts exact-head source and package
+        working-directory: brightdesk-fonts-pr6
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_sha="47ab72025f895c5bfb36bf1bb8c59970754be9ac"
+          actual_sha="$(git rev-parse HEAD)"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Brightdesk Fonts checkout did not match the pinned PR #6 head.'; exit 1; }
+          [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\\n' 'Brightdesk Fonts Node.js runtime mismatch.'; exit 1; }
+          run_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-fonts-pr6-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Brightdesk Fonts PR #6 stage passed: %s.\\n' "$stage"
+            else
+              printf 'Brightdesk Fonts PR #6 stage failed: %s.\\n' "$stage"
+              grep -E 'Brightdesk 0[.]1[.]0 font import:|Font catalogue:|AssertionError|Error:' "$log" | tail -n 5 || true
+              exit 1
+            fi
+          }
+          run_stage pinned-google-and-microsoft-source-checkout git submodule update --init --depth 1 vendor/google-fonts vendor/microsoft-cascadia-code vendor/microsoft-skeena
+          run_stage locked-dependency-install npm ci --no-audit --no-fund
+          run_stage runtime-check npm run check:node
+          run_stage syntax-check npm run check
+          run_stage full-test-suite npm test
+          run_stage release-syntax npm run check:release
+          run_stage release-tests npm run test:release
+          run_stage pinned-google-microsoft-package-build npm run import:release-0.1.0
+          run_stage generated-package-verification npm run verify:release-generated
+          run_stage seed-catalogue-verification npm run verify
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const m=JSON.parse(readFileSync("generated/google-fonts-0.1.0/manifest.json","utf8")); console.log("Generated package summary: "+m.familyCount+" families, "+m.fileCount+" font files.");'
+          printf 'Brightdesk Fonts PR #6 exact-head validation passed for %s.\\n' "$actual_sha"
+
