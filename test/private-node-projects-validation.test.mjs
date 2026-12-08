@@ -8,7 +8,7 @@ import {
 
 const HEADS = {
   'private-common-libs': 'de249c5147bc33b6f8f73b32eee1669a3c8d2a29',
-  'private-fonts': '46a1bae54a5f079b648c3b945918d52ea65727d9',
+  'private-fonts': 'f156e372a3fbe903b99db4e8a02e87ee4d79851d',
   'private-release-tools': '39e64f9f9c104b7a788240adb01f7d315f137c12',
   'private-localization': '5736d8885f06af50c2a30e50748a8c96b200ba42',
   'private-type-preview': 'c1272076d1ddb98a656adb1ae9a491547e1e394f',
