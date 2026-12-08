@@ -193,7 +193,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 2b6de40050496f31bc146ed2662a2b949a6d7d03
+          ref: 4baf1d0543691b2018e7c197ee1662a353a996c0
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai-pr39-rust
           fetch-depth: 0
@@ -225,7 +225,7 @@ jobs:
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
           expected_ai_sha="8218f04d37b625cfd0f652ef6d16604fa8b39e89"
-          expected_rust_ai_sha="2b6de40050496f31bc146ed2662a2b949a6d7d03"
+          expected_rust_ai_sha="4baf1d0543691b2018e7c197ee1662a353a996c0"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
@@ -1083,7 +1083,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Fonts
-          ref: 43ba25e69ad14ebaf41499f810aba2ab1fa68eb2
+          ref: 92f7f0709ad92aeb3afc93f74fdb75117dc81dbb
           token: ${{ steps.fonts-token.outputs.token }}
           path: brightdesk-fonts-pr6
           fetch-depth: 1
@@ -1100,7 +1100,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_sha="43ba25e69ad14ebaf41499f810aba2ab1fa68eb2"
+          expected_sha="92f7f0709ad92aeb3afc93f74fdb75117dc81dbb"
           actual_sha="$(git rev-parse HEAD)"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Brightdesk Fonts checkout did not match the pinned PR #6 head.'; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\\n' 'Brightdesk Fonts Node.js runtime mismatch.'; exit 1; }
