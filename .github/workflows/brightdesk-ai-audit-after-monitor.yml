@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: brightdesk-ai-read-only-audit
+  group: brightdesk-ai-read-only-audit-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -253,6 +253,7 @@ jobs:
       # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       # Metadata failures also report only the endpoint stage and rate-limit header category.
       - name: Run the live read-only 29-repository audit privately
+        if: github.event_name == 'workflow_run'
         working-directory: brightdesk-ai
         env:
           GITHUB_OWNER: conz20
