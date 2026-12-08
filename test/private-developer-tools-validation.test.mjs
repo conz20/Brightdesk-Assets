@@ -254,3 +254,10 @@ test('Voice PR #34 checkout uses its exact current head with the recognizer ambi
   assert.ok(workflow.includes('git rev-parse HEAD'));
   assert.ok(workflow.includes(expectedVoiceSha));
 });
+
+test('keeps Printing native builds out of the Developer Tools hosted matrix', () => {
+  assert.match(workflow, /Validate private Printing PR #6 Node tests on Linux[\\s\\S]*?if: matrix\\.os == 'ubuntu-latest'/);
+  assert.doesNotMatch(workflow, /Install pinned Swift 6\\.4\\.3 using official Swiftly/);
+  assert.doesNotMatch(workflow, /Validate private Printing PR #6 Swift native helper on macOS/);
+  assert.doesNotMatch(workflow, /Validate private Printing PR #6 PowerShell and C\\+\\+ native helper on Windows/);
+});
