@@ -262,7 +262,22 @@ jobs:
             fi
           fi
           if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
-          run_private_check high-severity-dependency-audit npm audit --audit-level=high
+          audit_log="$RUNNER_TEMP/brightdesk-npm-audit.json"
+          cleanup_audit_report() { rm -f "$audit_log"; }
+          trap cleanup_audit_report EXIT
+          set +e
+          npm audit --json --audit-level=high >"$audit_log" 2>/dev/null
+          audit_status=$?
+          set -e
+          if ! node "$GITHUB_WORKSPACE/scripts/summarize-private-npm-audit.mjs" "$audit_log" "$audit_status" "High severity dependency audit"; then
+            echo "Dependency audit summary failed; private details withheld."
+            exit 1
+          fi
+          rm -f "$audit_log"
+          trap - EXIT
+          if [[ "$audit_status" -ne 0 ]]; then
+            exit "$audit_status"
+          fi
 
       - name: Upload only regenerated lockfiles for owner-reviewed branch update
         if: always() && (steps.lock-refresh.outputs.refreshed == 'true' || steps.exact-checks.outputs.refreshed == 'true')
