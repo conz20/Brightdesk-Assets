@@ -308,6 +308,8 @@ test('full repository and release test failures use the bounded private diagnost
   assert.match(validator, /summarizeSafePrivateTestFailure/);
   assert.match(validator, /safeSummary/);
   assert.match(validator, /Private diagnostics withheld/);
-  assert.doesNotMatch(validator, /console\\.error\\([^\\n]*(?:stdout|stderr|error\\.message)/);
+  assert.equal(validator.includes('console.error(error.stdout'), false);
+  assert.equal(validator.includes('console.error(error.stderr'), false);
+  assert.equal(validator.includes('console.error(error.message'), false);
 });
 
