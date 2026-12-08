@@ -172,6 +172,10 @@ test("Node test failures use shell-only private diagnostics without a heredoc", 
   const nodeStep = workflow.slice(nodeStart, auditStart);
   assert.match(nodeStep, /--test-reporter=spec/);
   assert.match(nodeStep, /error_codes=/);
+  assert.ok(nodeStep.includes(String.raw`grep -Eo '\\[ERR_[A-Z0-9_]+\\]'`));
+  assert.ok(nodeStep.includes(String.raw`sed -n 's/^not ok \\([0-9][0-9]*\\).*/\\1/p'`));
+  assert.ok(nodeStep.includes(String.raw`withheld.\\n'`));
+  assert.ok(!nodeStep.includes(String.raw`withheld.\\\\n'`));
   assert.match(nodeStep, /error_names=/);
   assert.match(nodeStep, /failure_types=/);
   assert.match(nodeStep, /error codes: %s; error types: %s; failure types: %s/);
