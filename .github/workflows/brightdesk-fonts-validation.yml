@@ -62,7 +62,7 @@ jobs:
               echo "PASS: $stage"
             else
               failure_category="stage-command-failed"
-              if [[ "$stage" == "focused-font-catalogue-tests" || "$stage" == "full-test-suite" || "$stage" == "release-tests" ]]; then
+              if [[ "$stage" == "focused-font-catalogue-tests" || "$stage" == "focused-release-profile-tests" || "$stage" == "full-test-suite" || "$stage" == "release-tests" ]]; then
                 if grep -Eiq 'complete OFL Reserved Font Name condition' "$log"; then
                   failure_category="ofl-complete-licence-regression"
                 elif grep -Eiq 'complete Ubuntu Font Licence Propagate definition' "$log"; then
@@ -119,7 +119,7 @@ jobs:
               fi
               if [[ "$stage" == "focused-font-catalogue-tests" || "$stage" == "full-test-suite" || "$stage" == "release-tests" ]]; then
                 failure_ids="$(grep -E '^not ok [0-9]+' "$log" | awk '{print $3}' | paste -sd, - || true)"
-                failure_lines="$(grep -Eo 'font-catalogue[.]test[.]mjs:[0-9]+:[0-9]+' "$log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+                failure_lines="$(grep -Eo '(font-catalogue|release-profile)[.]test[.]mjs:[0-9]+:[0-9]+' "$log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
                 printf 'FAIL: %s (safe category: %s; test ordinals: %s; assertion lines: %s). Private names and diagnostics withheld.\\n' "$stage" "$failure_category" "${failure_ids:-none}" "${failure_lines:-none}"
               else
               printf 'FAIL: %s (safe category: %s). Private diagnostics withheld.\n' "$stage" "$failure_category"
@@ -133,6 +133,7 @@ jobs:
           run_stage runtime-check npm run check:node
           run_stage syntax-check npm run check
           run_stage focused-font-catalogue-tests node --test test/font-catalogue.test.mjs
+          run_stage focused-release-profile-tests node --test test/release-profile.test.mjs
           run_stage full-test-suite npm test -- --test-reporter=tap
           run_stage release-syntax npm run check:release
           run_stage release-tests npm run test:release
