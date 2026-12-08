@@ -672,7 +672,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: docs/separate-readme-security-policy
+          ref: c80c824d6a3b2d2912ac11c8996c9aa4dc6fc394
           token: ${{ steps.ecosystem-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 1
@@ -783,6 +783,45 @@ jobs:
             echo "Brightdesk-AI live read-only portfolio audit did not pass its completeness gate; private diagnostics withheld."
             exit 1
           fi
+
+      - name: Summarise audit gaps without exposing private repository details
+        if: always()
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "brightdesk-audit-report.md";
+          if (!existsSync(path)) {
+            console.log("Sanitised audit summary: no report was produced.");
+            process.exit(0);
+          }
+          const report = readFileSync(path, "utf8");
+          const rows = [...report.matchAll(/^- \\*\\*[^*]+\\*\\* — ([a-z-]+):/gm)];
+          const counts = new Map();
+          for (const match of rows) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+          const statusSummary = [...counts].sort(([a], [b]) => a.localeCompare(b))
+            .map(([status, count]) => status + "=" + count).join(", ") || "no repository rows";
+          const prStatuses = [...report.matchAll(/^  - pull request inventory=([a-z-]+)/gm)]
+            .map(match => match[1]);
+          const prCounts = new Map();
+          for (const status of prStatuses) prCounts.set(status, (prCounts.get(status) ?? 0) + 1);
+          const prSummary = [...prCounts].sort(([a], [b]) => a.localeCompare(b))
+            .map(([status, count]) => status + "=" + count).join(", ") || "no PR inventory rows";
+          const http = new Map();
+          for (const match of report.matchAll(/HTTP (\\d{3})/g)) http.set(match[1], (http.get(match[1]) ?? 0) + 1);
+          const httpSummary = [...http].sort(([a], [b]) => a.localeCompare(b))
+            .map(([status, count]) => status + "=" + count).join(", ") || "none";
+          const rateLimitMentions = (report.match(/rate[- ]limit|abuse protection/gi) ?? []).length;
+          const readmeCaptured = (report.match(/README semantic review=manual-review-required/g) ?? []).length;
+          const readmeIncomplete = (report.match(/root README evidence=(?!captured)/g) ?? []).length;
+          console.log("Sanitised audit summary (repository names, PR titles, paths and source details withheld):");
+          console.log("Repository statuses: " + statusSummary + " (rows=" + rows.length + ")");
+          console.log("Pull-request inventory statuses: " + prSummary);
+          console.log("HTTP status counts: " + httpSummary);
+          console.log("Rate-limit/abuse-protection references: " + rateLimitMentions);
+          console.log("Root README evidence: captured=" + readmeCaptured + "; incomplete=" + readmeIncomplete);
+          NODE
 
       - name: Remove private audit output and diagnostics
         if: always()
