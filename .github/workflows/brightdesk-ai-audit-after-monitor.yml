@@ -226,25 +226,25 @@ jobs:
               spec_log="$RUNNER_TEMP/brightdesk-ai-node-bucket-${index}.spec"
               node --test --test-reporter=spec "${test_files[$index]}" > "$spec_log" 2>&1 || true
               node --input-type=module - "$test_log" "$spec_log" "$index" <<'NODE'
-              import { readFileSync } from "node:fs";
-              const [tapPath, specPath, bucket] = process.argv.slice(2);
-              const tap = readFileSync(tapPath, "utf8").split(/\r?\n/);
-              const spec = readFileSync(specPath, "utf8").split(/\r?\n/);
-              const failed = tap.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
-              const specText = spec.join("\n");
-              const errorCodes = [...new Set([...specText.matchAll(/\[(ERR_[A-Z0-9_]+)\]/g)].map(match => match[1]))];
-              const errorNames = [...new Set([...specText.matchAll(/\b(AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error)\b/g)].map(match => match[1]))];
-              const stackLines = spec.filter(line => /at .*?\((?:file:\/\/\/|[A-Za-z]:\\|\/).*[/\\]test[/\\].*:\d+:\d+\)/.test(line));
-              const lineNumbers = [...new Set(stackLines.map(line => line.match(/:(\d+):\d+\)?\s*$/)?.[1]).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
-              const failureTypes = tap.map(line => line.match(/^\s*failureType:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
-              console.log("Brightdesk-AI isolated Node test bucket " + bucket +
-                " failed; test case ordinal(s): " + (failed.join(",") || "not-available") +
-                "; assertion line(s): " + (lineNumbers.join(",") || "not-available") +
-                "; error code(s): " + (errorCodes.join(",") || "not-available") +
-                "; error type(s): " + (errorNames.join(",") || "not-available") +
-                "; failure type(s): " + (failureTypes.join(",") || "not-available") +
-                ". Private test names and file paths withheld.");
-              NODE
+          import { readFileSync } from "node:fs";
+          const [tapPath, specPath, bucket] = process.argv.slice(2);
+          const tap = readFileSync(tapPath, "utf8").split(/\r?\n/);
+          const spec = readFileSync(specPath, "utf8").split(/\r?\n/);
+          const failed = tap.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
+          const specText = spec.join("\n");
+          const errorCodes = [...new Set([...specText.matchAll(/\[(ERR_[A-Z0-9_]+)\]/g)].map(match => match[1]))];
+          const errorNames = [...new Set([...specText.matchAll(/\b(AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error)\b/g)].map(match => match[1]))];
+          const stackLines = spec.filter(line => /at .*?\((?:file:\/\/\/|[A-Za-z]:\\|\/).*[/\\]test[/\\].*:\d+:\d+\)/.test(line));
+          const lineNumbers = [...new Set(stackLines.map(line => line.match(/:(\d+):\d+\)?\s*$/)?.[1]).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
+          const failureTypes = tap.map(line => line.match(/^\s*failureType:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          console.log("Brightdesk-AI isolated Node test bucket " + bucket +
+            " failed; test case ordinal(s): " + (failed.join(",") || "not-available") +
+            "; assertion line(s): " + (lineNumbers.join(",") || "not-available") +
+            "; error code(s): " + (errorCodes.join(",") || "not-available") +
+            "; error type(s): " + (errorNames.join(",") || "not-available") +
+            "; failure type(s): " + (failureTypes.join(",") || "not-available") +
+            ". Private test names and file paths withheld.");
+              
             rm -f "$test_log" "$spec_log"
           done
           if (( failed_buckets > 0 )); then
