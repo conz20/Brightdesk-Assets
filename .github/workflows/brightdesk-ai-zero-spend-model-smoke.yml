@@ -42,6 +42,7 @@ jobs:
           permission-contents: read
 
       - name: Mask private checkout identifiers before checkout logs
+        id: private-head
         shell: bash
         env:
           GH_TOKEN: ${{ steps.ai-token.outputs.token }}
