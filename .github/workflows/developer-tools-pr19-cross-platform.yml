@@ -67,7 +67,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 7ac126079025220ef550afd5216aa452b1041d96
+          ref: 264d5a3e07db64dc7808f465ec3c58989aadc2dd
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -263,7 +263,7 @@ jobs:
       - name: Validate the private revision without publishing diagnostics
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_SHA: 7ac126079025220ef550afd5216aa452b1041d96
+          BRIGHTDESK_EXPECTED_SHA: 264d5a3e07db64dc7808f465ec3c58989aadc2dd
         run: ./scripts/validate-private-developer-tools.ps1
       - name: Validate private Common Libraries and Fonts PRs without publishing diagnostics
         if: matrix.os == 'ubuntu-latest'
