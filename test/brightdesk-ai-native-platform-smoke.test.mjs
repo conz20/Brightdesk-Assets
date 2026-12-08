@@ -71,11 +71,11 @@ test("all third-party actions are pinned to immutable commit SHAs", () => {
 });
 
 
-test("Windows native-test failures report only counts, ordinals and assertion line numbers", () => {
-  assert.match(workflow, /failed=\\"\$\(sed -n 's\/\^# fail \/p'/);
-  assert.match(workflow, /failure_ids=/);
-  assert.match(workflow, /failure_lines=/);
+test("native-test failures report only counts, ordinals and assertion line numbers", () => {
+  assert.match(workflow, /const failed = output\.filter\(line => \/\^not ok/);
+  assert.match(workflow, /const locations = output\.filter\(line => \/location:\/\.test\(line\)/);
   assert.match(workflow, /test case ordinal\(s\)/);
   assert.match(workflow, /assertion line\(s\)/);
-  assert.match(workflow, /Private test names and file paths withheld/);
+  assert.match(workflow, /Private names and paths withheld/);
+  assert.doesNotMatch(workflow, /console\.log\(.*(?:test name|private path|raw output)/i);
 });
