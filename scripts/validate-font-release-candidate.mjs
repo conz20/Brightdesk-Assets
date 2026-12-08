@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const EXPECTED_FONTS_SHA = '3204c167a887b14486d3d9cab78a73f62fddd254';
+export const EXPECTED_FONTS_SHA = 'c2b0695a074d8d7f16edd47bc576aa4b15fafa55';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
@@ -126,7 +126,9 @@ export function classifySafeReleaseFailure(diagnostic) {
       if (RELEASE_FAILURE_STAGES.has(stage)) {
         const safeOflSourceCategory =
           /^catalogue-ofl-reserved-name-condition-missing-(?:google-[a-z0-9-]{1,48}|(?:cascadia|skeena|other)-source-unidentified)$/.test(category);
-        if (RELEASE_FAILURE_CATEGORIES.has(category) || safeOflSourceCategory) {
+        const safeOflRequiredTermCategory =
+          /^catalogue-ofl-required-text-missing-(?:title|version|preamble|definitions|permission-and-conditions|termination|disclaimer|grant-of-permission|warranty-disclaimer|separate-sale-restriction|bundling-and-notice-condition|contributor-promotion-restriction|same-license-redistribution-condition|unclassified)-(?:google-[a-z0-9-]{1,48}|source-unidentified)$/.test(category);
+        if (RELEASE_FAILURE_CATEGORIES.has(category) || safeOflSourceCategory || safeOflRequiredTermCategory) {
           return 'release-' + stage + '-' + category;
         }
         return 'release-' + stage + '-unclassified';
