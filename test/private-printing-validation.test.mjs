@@ -210,6 +210,30 @@ test('classifies Windows native build failures without exposing compiler diagnos
     'windows-command-not-found'
   );
   assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'Visual Studio could not initialize its x64 compiler environment' }),
+    'windows-vs-environment-init-failed'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'Visual Studio did not initialize the required x64-hosted, x64-target compiler environment' }),
+    'windows-vs-architecture-mismatch'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The selected x64 MSVC compiler is not the compiler on PATH: expected C:\\private\\cl.exe' }),
+    'windows-msvc-compiler-path-mismatch'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The selected Windows SDK include directory is not in the compiler search path: C:\\private\\sdk' }),
+    'windows-sdk-include-path-missing'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The selected Windows SDK is missing um\\Windows.h.' }),
+    'windows-sdk-component-missing'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The Windows printer discovery helper did not start successfully.' }),
+    'windows-helper-smoke-test-failed'
+  );
+  assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: "unclassified private failure at C:\\private\\source" }),
     'windows-native-build-failed'
   );
