@@ -260,7 +260,13 @@ jobs:
       # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       # Metadata failures also report only the endpoint stage and rate-limit header category.
       - name: Run the live read-only 29-repository audit privately
-        if: github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch'
+        if: >-
+          github.event_name == 'workflow_run' ||
+          github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'push' &&
+           github.actor == 'conz20' &&
+           github.ref == 'refs/heads/automation/brightdesk-ai-live-audit' &&
+           contains(github.event.head_commit.message, '[run-portfolio-audit]'))
         working-directory: brightdesk-ai
         env:
           GITHUB_OWNER: conz20
