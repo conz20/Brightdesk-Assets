@@ -25,42 +25,52 @@ jobs:
             repository: conz20/Brightdesk-Pages
             ref: 62d196f3aa7b0624d052c78065b32149670e6fa4
             test: tests/font-assets.test.js
+            node_version: "26.14.0"
           - label: Sheets
             repository: conz20/Brightdesk-Sheets
             ref: 53e7f9b63b186a27c5e1b7f0b9d014c469b752cf
             test: tests/font-assets.test.js
+            node_version: "26.14.0"
           - label: Decks
             repository: conz20/Brightdesk-Decks
             ref: 83ce3914baf55e6d42eabad8a24399efc08a4e6a
             test: tests/font-assets.test.js
+            node_version: "26.14.0"
           - label: Notes
             repository: conz20/Brightdesk-Notes
             ref: d85504f10d823dcd8a41a19ce99c7d2124dac3e8
             test: tests/font-assets.test.js
+            node_version: "26.14.0"
           - label: Database
             repository: conz20/Brightdesk-Database
             ref: c530d9ede3949c526f9813fa955f7a4bd7028614
             test: tests/font-assets.test.js
+            node_version: "26.14.0"
           - label: Forms
             repository: conz20/Brightdesk-Forms
             ref: 99e9b3466c0d33b491b889d728b34f776fa799a3
             test: tests/font-assets.test.js
+            node_version: "26.14.0"
           - label: Lists
             repository: conz20/Brightdesk-Lists
             ref: 1ec7e77162bb1084f23a300199269c14524d6af7
             test: tests/fonts.test.js
+            node_version: "26.14.0"
           - label: Planner
             repository: conz20/Brightdesk-Planner
             ref: 6b68cfef98077da2e4e7c6e36294a3b1d5c92017
             test: tests/fonts.test.js
+            node_version: "26.14.0"
           - label: To Do
             repository: conz20/Brightdesk-To-Do
             ref: cbee65df4d0ef577a1df1af9603756a2c6d43522
             test: tests/fonts.test.js
+            node_version: "26.14.0"
           - label: Workspace
             repository: conz20/Brightdesk-Workspace
             ref: a436e145acd5436354651946e63b0e466c710879
             test: tests/fonts.test.js
+            node_version: "26.14.0"
           - label: Design System
             repository: conz20/Brightdesk-Design-System
             ref: 8b67a7407e37fb2bb3e86807ef59e5e1d1a0d92b
@@ -71,7 +81,7 @@ jobs:
             verify: full
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
-            ref: f27daab4d0f75cb1dfe8f9b75afba5613fe87c20
+            ref: 1c5ef532b42191acb62b25142cdb2cc321270c79
             test: tests/font-library-runtime.test.js tests/font-library.test.js tests/font-package-import.test.js
 
     steps:
@@ -98,7 +108,7 @@ jobs:
       - name: Set up Node.js 26.14.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.14.0"
+          node-version: ${{ matrix.node_version }}
           package-manager-cache: false
 
       - name: Run exact-head font integration tests
