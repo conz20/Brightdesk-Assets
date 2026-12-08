@@ -142,9 +142,14 @@ export function classifySafeReleaseFailure(diagnostic) {
   if (/Google Fonts import:/i.test(text)) {
     return 'google-source-validation-unclassified';
   }
-  const filesystemCode = /\\b(ENOENT|ENOTDIR|EACCES|EIO|EMFILE|ENFILE|ENOMEM|ENOBUFS|ETIMEDOUT)\\b/.exec(text);
+  const filesystemCodes = [
+    'ENOENT', 'ENOTDIR', 'EACCES', 'EIO', 'EMFILE',
+    'ENFILE', 'ENOMEM', 'ENOBUFS', 'ETIMEDOUT'
+  ];
+  const filesystemCode = filesystemCodes.find(code => text.includes(code));
   if (filesystemCode) {
-    return 'release-filesystem-' + filesystemCode[1].toLowerCase();
+    return 'release-filesystem-' + filesystemCode.toLowerCase();
+  }
   }
 
   const spawnErrorCode = String(details.spawnErrorCode ?? '').toUpperCase();
