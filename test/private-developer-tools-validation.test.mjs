@@ -48,9 +48,11 @@ test('private access is read-only and private files never leave the hosted runne
   assert.ok(tokenStep.includes('permission-contents: read'));
   assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\\s*write|permission-(?:issues|pull-requests):/);
   assert.match(tokenStep, /actions\\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
-  assert.doesNotMatch(workflow, /actions\\/upload-artifact|upload-artifact/);
-  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/package-lock\\.json/);
-  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/reports\\/release/);
+  assert.ok(!workflow.includes('upload-artifact'));
+  assert.ok(!workflow.includes('private-todo/package-lock.json'));
+  assert.ok(!workflow.includes('private-todo/reports/release'));
+  assert.ok(!workflow.includes('private-workspace/package-lock.json'));
+  assert.ok(!workflow.includes('private-workspace/reports/release'));
 });
 test('private checkout is pinned to the reviewed SHA and does not persist credentials', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedSha));
