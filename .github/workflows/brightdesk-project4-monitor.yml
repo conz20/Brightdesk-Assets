@@ -16,6 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -87,6 +88,47 @@ jobs:
           permission-pull-requests: read
           permission-checks: read
           permission-statuses: read
+
+      - name: Create optional short-lived portfolio Actions-read token
+        if: github.ref == 'refs/heads/main'
+        id: monitor-actions-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-suite
+            Brightdesk-Pages
+            Brightdesk-Sheets
+            Brightdesk-Decks
+            Brightdesk-Notes
+            Brightdesk-Database
+            Brightdesk-Forms
+            Brightdesk-AI
+            Brightdesk-Lists
+            Brightdesk-Planner
+            Brightdesk-To-Do
+            Brightdesk-Workspace
+            Brightdesk-Fonts
+            Brightdesk-Localization
+            Brightdesk-Engine
+            Brightdesk-Design-System
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Developer-Tools
+            Brightdesk-Extensions
+            Brightdesk-Wiki
+            Brightdesk-Release-Tools
+            Brightdesk-Services
+            Brightdesk-Type-Preview
+            Brightdesk-Assets
+            Brightdesk-Printing
+            Brightdesk-Voice
+            Brightdesk-Archives
+            Brightdesk-Resource-Delivery
+          permission-actions: read
 
       - name: Check out the private monitor source for branch validation
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
@@ -609,6 +651,8 @@ jobs:
         env:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          BRIGHTDESK_ACTIONS_READ: ${{ steps.monitor-actions-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
           # Deliberately fixed: no scheduled, dispatch or comment path can write to Project #4.
           PROJECT4_DRY_RUN: "true"
