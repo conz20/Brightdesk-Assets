@@ -84,7 +84,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
-          BRIGHTDESK_AI_REF: ${{ github.event_name == 'workflow_run' && 'main' || 'fix/audit-rate-limit-reset-delay' }}
+          BRIGHTDESK_AI_REF: ${{ github.event_name == 'workflow_run' && 'main' || 'docs/separate-readme-security-policy' }}
         run: |
           set -euo pipefail
           printf '::add-mask::%s\n' 'conz20/Brightdesk-AI'
