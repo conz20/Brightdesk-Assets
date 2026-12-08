@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '54f692bca1c6e929dd16451741eaf7f5e508f463';
+const expectedSha = 'cbfee3ca7e614fb50c95881489330b97fa717598';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
@@ -211,6 +211,31 @@ test('the first package-manifest generation check has a safe named failure stage
   assert.ok(validator.includes("release-' + stage + '-'"));
 });
 
+
+test('generated catalogue and package-manifest validation groups are safely exposed', () => {
+  const categories = [
+    'catalogue-reserved-name-validation',
+    'catalogue-license-validation',
+    'catalogue-face-metadata-validation',
+    'catalogue-source-metadata-validation',
+    'catalogue-asset-integrity-validation',
+    'catalogue-structure-validation',
+    'catalogue-family-metadata-validation',
+    'catalogue-validation-unclassified',
+    'package-manifest-path-validation',
+    'package-manifest-count-validation',
+    'package-manifest-content-validation',
+    'package-manifest-validation-unclassified'
+  ];
+  for (const category of categories) {
+    assert.equal(
+      classifySafeReleaseFailure(
+        'Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (' + category + ').'
+      ),
+      'release-staged-package-manifest-generation-' + category
+    );
+  }
+});
 
 test('reserved-name metadata failures are limited to safe fixed categories', async () => {
   const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
