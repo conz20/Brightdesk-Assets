@@ -151,6 +151,20 @@ export function classifySafeReleaseFailure(diagnostic) {
     return 'release-filesystem-' + filesystemCode.toLowerCase();
   }
 
+  const runtimeErrorKinds = [
+    ['TypeError', 'type-error'],
+    ['ReferenceError', 'reference-error'],
+    ['RangeError', 'range-error'],
+    ['SyntaxError', 'syntax-error'],
+    ['AssertionError', 'assertion-error'],
+    ['Error', 'runtime-error']
+  ];
+  for (const [name, category] of runtimeErrorKinds) {
+    if (text.includes(name + ':') || text.includes(name + ' [')) {
+      return 'release-process-' + category;
+    }
+  }
+
   const spawnErrorCode = String(details.spawnErrorCode ?? '').toUpperCase();
   if (SAFE_SPAWN_ERROR_CODES.has(spawnErrorCode)) {
     return 'release-process-spawn-' + spawnErrorCode.toLowerCase();
