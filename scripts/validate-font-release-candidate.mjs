@@ -379,7 +379,7 @@ function main() {
       ? error.stage
       : 'unknown-stage';
     const safeSummary = typeof error?.safeSummary === 'string' &&
-      /^[a-z0-9=; ,_-]+$/.test(error.safeSummary)
+      /^[A-Za-z0-9=; ,_-]+$/.test(error.safeSummary)
       ? ' ' + error.safeSummary
       : '';
     console.error('Fonts 0.1.0 validation failed at ' + stage + '.' + safeSummary + ' Private diagnostics withheld.');
