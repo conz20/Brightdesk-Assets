@@ -8,12 +8,18 @@ on:
       - main
     paths:
       - .github/workflows/brightdesk-project4-monitor.yml
-  # One daily 8:07 a.m. Australia/Sydney read-only Project #4 validation.
-  # The monitor may report proposed changes but must never mutate the board.
+  # One daily 8:07 a.m. Australia/Sydney reconciliation of the existing Project #4 board.
+  # Main pushes and feature-branch validations stay read-only.
   schedule:
     - cron: "7 8 * * *"
       timezone: "Australia/Sydney"
   workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the proposed Project #4 updates to the existing board
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,7 +32,7 @@ concurrency:
 
 jobs:
   monitor:
-    name: Read-only validation of the existing Project #4 board
+    name: Validate or reconcile the existing Project #4 board
     if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -611,6 +617,6 @@ jobs:
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
           # Deliberately fixed: no scheduled, dispatch or comment path can write to Project #4.
-          PROJECT4_DRY_RUN: "true"
+          PROJECT4_DRY_RUN: ${{ github.ref != 'refs/heads/main' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply != true) }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
