@@ -183,7 +183,7 @@ test("the hosted audit documents its names-free aggregate PR failure diagnostics
 });
 
 
-test("portfolio token includes only read-only Contents and Pull Requests access", async () => {
+test("portfolio token includes only read-only Contents access", async () => {
   const contents = await readFile(
     new URL("../.github/workflows/brightdesk-ai-audit-after-monitor.yml", import.meta.url),
     "utf8"
@@ -193,6 +193,5 @@ test("portfolio token includes only read-only Contents and Pull Requests access"
   assert.ok(tokenStart >= 0 && checkoutStart > tokenStart);
   const tokenStep = contents.slice(tokenStart, checkoutStart);
   assert.match(tokenStep, /permission-contents: read/);
-  assert.match(tokenStep, /permission-pull-requests: read/);
-  assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|permission-(issues|checks|statuses|actions):/);
+  assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|permission-(issues|pull-requests|checks|statuses|actions):/);
 });
