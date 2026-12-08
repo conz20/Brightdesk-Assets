@@ -756,7 +756,10 @@ jobs:
             failed="$(sed -n 's/^# fail //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
             printf 'Brightdesk-AI Node tests passed: %s; failed: %s. Private test names withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
           else
-            echo "Brightdesk-AI Node tests failed; private diagnostics withheld."
+            failed="$(sed -n 's/^# fail //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Brightdesk-AI Node tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names, file paths and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
 
