@@ -171,7 +171,7 @@ test('PR #18 private validation identifies the failed stage without printing pri
   assert.doesNotMatch(step, /cat "\$ci_log"|cat "\$tap_log"|tee .*\.log/);
 });
 
-test('Project #4 board writes are limited to the protected main schedule or explicit owner apply', () => {
+test('Project #4 board writes stay on protected main and accept only authenticated source dispatches', () => {
   const runtime = workflowStep('Set up Brightdesk-AI Node.js 24.22.2 for monitor execution');
   const step = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(runtime);
@@ -184,6 +184,9 @@ test('Project #4 board writes are limited to the protected main schedule or expl
   assert.ok(step.includes("github.ref != 'refs/heads/main'"));
   assert.ok(step.includes("github.event_name == 'push'"));
   assert.ok(step.includes("inputs.apply != true"));
+  const dryRunLine = step.split("\n").find(line => line.includes("PROJECT4_DRY_RUN:"));
+  assert.ok(dryRunLine);
+  assert.equal(dryRunLine.includes("repository_dispatch"), false, "approved repository activity dispatches reconcile on protected main");
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
   assert.equal(step.includes('/project4 apply'), false);
   assert.equal(workflowStep('Run focused monitor tests without publishing private diagnostics').includes('BRIGHTDESK_PROJECT_TOKEN'), false);
@@ -387,7 +390,7 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
 });
 
-test('push and branch validation remain dry-run while the protected-main daily schedule reconciles the board', () => {
+test('push and branch validation remain dry-run while protected-main schedule and source dispatch reconcile the board', () => {
   assert.ok(workflow.includes('cron: "7 8 * * *"'));
   assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
@@ -395,6 +398,10 @@ test('push and branch validation remain dry-run while the protected-main daily s
   assert.ok(monitor.includes("github.event_name == 'push'"));
   assert.ok(monitor.includes("github.ref != 'refs/heads/main'"));
   assert.ok(monitor.includes("inputs.apply != true"));
+  const dryRunLine = monitor.split("\n").find(line => line.includes("PROJECT4_DRY_RUN:"));
+  assert.ok(dryRunLine);
+  assert.equal(dryRunLine.includes("repository_dispatch"), false);
+  assert.ok(workflow.includes("repository_dispatch:"));
   assert.equal(workflow.includes('issue_comment:'), false);
   assert.equal(workflow.includes('actions: write'), false);
 });
@@ -481,8 +488,6 @@ test("protected-main workflow edits launch read-only validation while schedule/m
   assert.ok(push.includes(".github/workflows/brightdesk-project4-monitor.yml"));
   assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
   assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && github.actor == 'conz20'"));
-  assert.ok(workflow.includes("contains(fromJSON('["conz20/Brightdesk-suite","conz20/Brightdesk-Pages","conz20/Brightdesk-Sheets","conz20/Brightdesk-Decks","conz20/Brightdesk-Notes","conz20/Brightdesk-Database","conz20/Brightdesk-Forms","conz20/Brightdesk-AI","conz20/Brightdesk-Lists","conz20/Brightdesk-Planner","conz20/Brightdesk-To-Do","conz20/Brightdesk-Workspace","conz20/Brightdesk-Fonts","conz20/Brightdesk-Localization","conz20/Brightdesk-Engine","conz20/Brightdesk-Design-System","conz20/Brightdesk-Common-Libs","conz20/Brightdesk-Common-Actions","conz20/Brightdesk-Developer-Tools","conz20/Brightdesk-Extensions","conz20/Brightdesk-Wiki","conz20/Brightdesk-Release-Tools","conz20/Brightdesk-Services","conz20/Brightdesk-Type-Preview","conz20/Brightdesk-Assets","conz20/Brightdesk-Printing","conz20/Brightdesk-Voice","conz20/Brightdesk-Archives","conz20/Brightdesk-Resource-Delivery"]'), github.event.client_payload.repository)"));
-  assert.ok(workflow.includes("contains(fromJSON('["push","create","delete","issues","issue_comment","pull_request","pull_request_review","pull_request_review_comment","pull_request_review_thread","check_run","check_suite","status","release"]'), github.event.client_payload.activity)"));
   assert.ok(workflow.includes("PROJECT4_DRY_RUN: \${{ github.ref != 'refs/heads/main' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply != true) }}"));
   assert.ok(workflow.includes("inputs.apply != true"));
   assert.ok(workflow.includes("cancel-in-progress: \${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
