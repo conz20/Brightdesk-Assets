@@ -85,7 +85,7 @@ test('Developer Tools cross-platform workflow is valid YAML', async () => {
 });
 
 test('all workflow actions use reviewed immutable release SHAs', () => {
-  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 16);
+  assert.equal((workflow.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) ?? []).length, 18);
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
 });
@@ -229,7 +229,7 @@ const issueTriageValidator = readFileSync(
 
 test('Codex skill PR #20 is pinned to the reconciled exact head on all three platforms', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedCodexSkillSha));
-  assert.match(workflow, /BRIGHTDESK_EXPECTED_SKILL_SHA:\\s*/);
+  assert.match(workflow, /BRIGHTDESK_EXPECTED_SKILL_SHA:\s*/);
   assert.match(workflow, /validate-private-developer-tools-pr20\.ps1/);
   assert.match(workflow, /os:\s*\[ubuntu-latest,\s*windows-latest,\s*macos-latest\]/);
   assert.ok(codexSkillValidator.includes(expectedCodexSkillSha));
@@ -241,7 +241,7 @@ test('Codex skill PR #20 is pinned to the reconciled exact head on all three pla
 
 test('issue-triage PR #21 is pinned and runs the Node 26.14.0 checks on all three platforms', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedIssueTriageSha));
-  assert.match(workflow, /BRIGHTDESK_EXPECTED_ISSUE_SHA:\\s*/);
+  assert.match(workflow, /BRIGHTDESK_EXPECTED_ISSUE_SHA:\s*/);
   assert.match(workflow, /validate-private-developer-tools-pr21\.ps1/);
   assert.match(workflow, /node-version:\s*26\.14\.0/);
   assert.ok(issueTriageValidator.includes(expectedIssueTriageSha));
