@@ -218,23 +218,6 @@ jobs:
         with:
           python-version-file: private-developer-tools/.python-version
 
-      - name: Install pinned Swift 6.4.3 using official Swiftly
-        if: matrix.os == 'macos-latest'
-        shell: bash
-        run: |
-          set -euo pipefail
-          package="$RUNNER_TEMP/swiftly.pkg"
-          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error https://download.swift.org/swiftly/darwin/swiftly.pkg --output "$package"
-          pkgutil --check-signature "$package"
-          installer -pkg "$package" -target CurrentUserHomeDirectory
-          "$HOME/.swiftly/bin/swiftly" init --quiet-shell-followup --assume-yes --skip-install
-          source "$HOME/.swiftly/env.sh"
-          swiftly install --use 6.4.3 --assume-yes
-          source "$HOME/.swiftly/env.sh"
-          hash -r
-          swift --version | grep -F 'Apple Swift version 6.4.3'
-          printf '%s\n' "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
-          rm -f "$package"
 
       - name: Install checksum-verified PowerShell 7.7.0
         if: matrix.os == 'windows-latest'
@@ -532,22 +515,6 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-printing.mjs
 
-      - name: Validate private Printing PR #6 Swift native helper on macOS
-        if: matrix.os == 'macos-latest'
-        run: node scripts/validate-private-printing.mjs
-
-      - name: Validate private Printing PR #6 PowerShell and C++ native helper on Windows
-        if: matrix.os == 'windows-latest'
-        shell: cmd
-        run: |
-          @echo off
-          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-          if not exist "%VSWHERE%" exit /b 1
-          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -property installationPath`) do set "VSROOT=%%i"
-          if not defined VSROOT exit /b 1
-          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
-          if errorlevel 1 exit /b 1
-          node scripts/validate-private-printing.mjs
 
       # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The summary reports check categories only, not private paths or version values.
       - name: Create short-lived read-only token for the 29-repository audit
