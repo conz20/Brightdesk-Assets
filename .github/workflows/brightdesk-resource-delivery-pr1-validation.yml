@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Resource-Delivery
-          ref: a058c07bda9954ee531f121b0080a42ea0ab35b7
+          ref: aa08e2d28c2fc1a46a7493fd6d37f3df135cadfd
           token: ${{ steps.resource-token.outputs.token }}
           path: resource-delivery
           fetch-depth: 0
@@ -65,7 +65,7 @@ jobs:
         working-directory: resource-delivery
         shell: bash
         env:
-          EXPECTED_HEAD: a058c07bda9954ee531f121b0080a42ea0ab35b7
+          EXPECTED_HEAD: aa08e2d28c2fc1a46a7493fd6d37f3df135cadfd
           EXPECTED_BASE: a01e62e450f72ba02033ba1e52db21f77f845740
           VALIDATION_PLATFORM: ${{ matrix.platform }}
         run: |
