@@ -224,3 +224,9 @@ test("push validation runs source tests without duplicating the scheduled 29-rep
   assert.match(workflow, /group:\s*brightdesk-ai-read-only-audit-\$\{\{\s*github\.event_name\s*\}\}/);
   assert.match(auditStep, /if:\s*github\.event_name == 'workflow_run'/);
 });
+
+
+test("scheduled portfolio audit runs only after the existing Project #4 monitor succeeds", () => {
+  const auditJob = workflow.slice(workflow.indexOf("  audit:"));
+  assert.match(auditJob, /github\.event\.workflow_run\.conclusion == 'success'/);
+});
