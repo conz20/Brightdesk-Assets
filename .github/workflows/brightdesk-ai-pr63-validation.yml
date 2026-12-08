@@ -1,9 +1,9 @@
-name: Brightdesk AI PR #63 exact-head validation
+name: Brightdesk AI PR #64 exact-head validation
 
 on:
   push:
     branches:
-      - automation/project4-pr63-validation-20261208
+      - automation/project4-pr64-validation-20261208
 
 permissions:
   contents: read
@@ -45,11 +45,11 @@ jobs:
           # The installed App allowlist is the approved 29-repository portfolio.
           permission-actions: read
 
-      - name: Check out exact Brightdesk-AI PR #63 source
+      - name: Check out exact Brightdesk-AI PR #64 source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 8218f04d37b625cfd0f652ef6d16604fa8b39e89
+          ref: 71737b73c0280e3243f03544db5c19bd5bfa59f6
           token: ${{ steps.ai-read-token.outputs.token }}
           path: brightdesk-ai
           persist-credentials: false
@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="8218f04d37b625cfd0f652ef6d16604fa8b39e89"
+          expected="71737b73c0280e3243f03544db5c19bd5bfa59f6"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Brightdesk-AI exact-head checkout mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js version mismatch."; exit 1; }
@@ -124,14 +124,50 @@ jobs:
             exit 1
           fi
 
-      - name: Report optional Actions permission state
-        if: always()
+      - name: Verify read-only Actions access across all 29 repositories
+        if: steps.actions-read-token.outcome == 'success'
         shell: bash
         env:
-          ACTIONS_READ_OUTCOME: ${{ steps.actions-read-token.outcome }}
+          ACTIONS_READ_TOKEN: ${{ steps.actions-read-token.outputs.token }}
         run: |
-          if [[ "$ACTIONS_READ_OUTCOME" == "success" ]]; then
-            echo "Portfolio Actions: read token creation succeeded. Full 29-repository access still requires the read-only end-to-end collector check."
-          else
-            echo "Portfolio Actions: read token is not available. Workflow/artifact inventory remains permission-blocked; no source or Project writes were attempted."
-          fi
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const repositories = [
+            "Brightdesk-suite", "Brightdesk-Pages", "Brightdesk-Sheets", "Brightdesk-Decks",
+            "Brightdesk-Notes", "Brightdesk-Database", "Brightdesk-Forms", "Brightdesk-AI",
+            "Brightdesk-Lists", "Brightdesk-Planner", "Brightdesk-To-Do", "Brightdesk-Workspace",
+            "Brightdesk-Fonts", "Brightdesk-Localization", "Brightdesk-Engine", "Brightdesk-Design-System",
+            "Brightdesk-Common-Libs", "Brightdesk-Common-Actions", "Brightdesk-Developer-Tools",
+            "Brightdesk-Extensions", "Brightdesk-Wiki", "Brightdesk-Release-Tools", "Brightdesk-Services",
+            "Brightdesk-Type-Preview", "Brightdesk-Assets", "Brightdesk-Printing", "Brightdesk-Voice",
+            "Brightdesk-Archives", "Brightdesk-Resource-Delivery"
+          ];
+          const endpoints = ["actions/runs?per_page=1", "actions/artifacts?per_page=1"];
+          let successful = 0;
+          const failures = [];
+          for (const repository of repositories) {
+            for (const endpoint of endpoints) {
+              const response = await fetch(`https://api.github.com/repos/conz20/${repository}/${endpoint}`, {
+                headers: {
+                  Authorization: `Bearer ${process.env.ACTIONS_READ_TOKEN}`,
+                  Accept: "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28"
+                }
+              });
+              if (!response.ok) {
+                failures.push(response.status);
+              } else {
+                successful += 1;
+              }
+            }
+          }
+          console.log(`Actions read-only access checks passed: ${successful}/58; failed: ${failures.length}.`);
+          if (failures.length) process.exit(1);
+          NODE
+
+      - name: Require Actions read permission for complete portfolio coverage
+        if: steps.actions-read-token.outcome != 'success'
+        shell: bash
+        run: |
+          echo "Actions: read is not granted to the installed GitHub App. Full 29-repository run and artifact inventory remains blocked."
+          exit 1
