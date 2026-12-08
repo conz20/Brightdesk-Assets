@@ -1,4 +1,4 @@
-name: Brightdesk Fonts PR validation
+name: Brightdesk Fonts PR validation (exact head)
 
 on:
   push:
