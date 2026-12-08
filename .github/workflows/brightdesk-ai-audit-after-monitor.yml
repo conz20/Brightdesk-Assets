@@ -24,7 +24,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: brightdesk-ai-read-only-audit-${{ github.event_name }}-${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[run-portfolio-audit]') && 'live-audit' || 'validation' }}
+  # Serialize all real full-audit entry points together; ordinary branch validation stays separate.
+  group: brightdesk-ai-read-only-audit-${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-portfolio-audit]'))) && 'live-audit' || 'validation' }}
   cancel-in-progress: false
 
 jobs:
