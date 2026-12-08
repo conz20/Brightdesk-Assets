@@ -279,7 +279,10 @@ test('public hosted workflow verifies Linux CUPS with a local virtual IPP printe
   assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
   assert.ok(step.includes('ippeveprinter'));
   assert.ok(step.includes('lpadmin'));
-  assert.ok(step.includes('lpoptions'));
+  assert.ok(step.includes('ipptool -tv'));
+  assert.ok(step.includes('get-printer-attributes.test'));
+  assert.ok(step.includes('ipp-versions-supported'));
+  assert.ok(step.includes('document-format-supported'));
   assert.ok(step.includes('trap cleanup EXIT'));
 });
 
