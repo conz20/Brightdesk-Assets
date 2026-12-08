@@ -80,6 +80,7 @@ jobs:
           permission-contents: read
 
       - name: Mask private AI checkout identifiers before checkout
+        id: private-head
         shell: bash
         env:
           GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
@@ -109,12 +110,13 @@ jobs:
             exit 1
           }
           printf '::add-mask::%s\n' "$source_sha"
+          printf 'source_sha=%s\n' "$source_sha" >> "$GITHUB_OUTPUT"
 
       - name: Check out the private Brightdesk-AI source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: ${{ github.event_name == 'workflow_run' && 'main' || 'docs/separate-readme-security-policy' }}
+          ref: ${{ steps.private-head.outputs.source_sha }}
           token: ${{ steps.ecosystem-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 1
