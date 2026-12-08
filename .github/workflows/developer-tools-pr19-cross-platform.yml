@@ -200,7 +200,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Notes
-          ref: 15c129c106a1fb732add321f7cf66dd7616d2363
+          ref: 5714853bda4de1d7dda3c2956c71a171659116c7
           token: ${{ steps.private-read.outputs.token }}
           path: private-notes
           persist-credentials: false
@@ -288,6 +288,43 @@ jobs:
       - name: Validate private Common Libraries and Fonts PRs without publishing diagnostics
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-node-projects.mjs
+
+      - name: Validate exact Brightdesk Notes PR #51 on GitHub-hosted Ubuntu
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_sha="5714853bda4de1d7dda3c2956c71a171659116c7"
+          [[ "$(git rev-parse HEAD)" == "$expected_sha" ]] || { printf '%s\n' 'Notes PR #51 checkout SHA mismatch.'; exit 1; }
+          [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\n' 'Notes Node.js 26.14.0 runtime mismatch.'; exit 1; }
+          run_private_stage() {
+            stage="$1"
+            shift
+            log="$RUNNER_TEMP/notes-pr51-\${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Notes PR #51 passed: %s.\n' "$stage"
+            else
+              printf 'Notes PR #51 failed: %s. Private diagnostics withheld.\n' "$stage"
+              exit 1
+            fi
+          }
+          run_private_stage lock-verify npm run lock:verify
+          run_private_stage dependency-install npm ci --no-audit --no-fund
+          run_private_stage licence-check npm run verify:licenses
+          test_log="$RUNNER_TEMP/notes-pr51-tests.tap"
+          if npm test -- --test-reporter=tap > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Notes PR #51 Node tests passed: %s; failed: %s. Test names withheld.\n' "\${passed:-unknown}" "\${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
+            printf 'Notes PR #51 Node tests failed: %s; test case IDs: %s. Private diagnostics withheld.\n' "\${failed:-unknown}" "\${ids:-not-available}"
+            exit 1
+          fi
+          run_private_stage release-preflight npm run release:preflight
+          run_private_stage high-severity-dependency-audit npm audit --audit-level=high
 
       - name: Diagnose current Fonts PR #6 tests with names-free output
         if: always() && matrix.os == 'ubuntu-latest'
