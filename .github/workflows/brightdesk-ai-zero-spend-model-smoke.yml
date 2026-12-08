@@ -1,0 +1,256 @@
+name: Brightdesk AI zero-spend local model smoke
+
+on:
+  workflow_dispatch:
+  # One owner-only validation run on the dedicated PR branch.
+  push:
+    branches:
+      - automation/brightdesk-ai-live-audit
+    paths:
+      - .github/workflows/brightdesk-ai-zero-spend-model-smoke.yml
+      - test/brightdesk-ai-zero-spend-model-smoke.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-ai-zero-spend-model-smoke
+  cancel-in-progress: false
+
+jobs:
+  local-models:
+    name: Verify local Qwen chat and embeddings without a paid model API
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') ||
+      (github.event_name == 'push' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/automation/brightdesk-ai-live-audit')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived Contents-read token for Brightdesk-AI
+        id: ai-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+          permission-contents: read
+
+      - name: Mask private checkout identifiers before checkout logs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ai-token.outputs.token }}
+          BRIGHTDESK_AI_REF: ${{ github.event_name == 'workflow_dispatch' && 'main' || 'docs/separate-readme-security-policy' }}
+        run: |
+          set -euo pipefail
+          printf '::add-mask::%s\n' 'conz20/Brightdesk-AI'
+          printf '::add-mask::%s\n' 'brightdesk-ai'
+          if [[ "$BRIGHTDESK_AI_REF" != "main" ]]; then
+            printf '::add-mask::%s\n' "$BRIGHTDESK_AI_REF"
+          fi
+          response_file="$RUNNER_TEMP/brightdesk-ai-private-head.json"
+          curl --fail --silent --show-error --get \
+            --data-urlencode "sha=$BRIGHTDESK_AI_REF" \
+            --data-urlencode "per_page=1" \
+            --header "Accept: application/vnd.github+json" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/conz20/Brightdesk-AI/commits" > "$response_file"
+          source_sha="$(node -e 'const data=JSON.parse(require("node:fs").readFileSync(0,"utf8")); process.stdout.write(data?.[0]?.sha ?? "");' < "$response_file")"
+          rm -f "$response_file"
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Private Brightdesk-AI revision could not be resolved safely."
+            exit 1
+          }
+          printf '::add-mask::%s\n' "$source_sha"
+
+      - name: Check out the private Brightdesk-AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || 'docs/separate-readme-security-policy' }}
+          token: ${{ steps.ai-token.outputs.token }}
+          path: brightdesk-ai
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Install pinned Rust toolchain and build native bridge
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Build the Linux Rust Node-API module
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if npm run native:build > "$RUNNER_TEMP/brightdesk-ai-local-native.log" 2>&1; then
+            echo "Brightdesk-AI native Rust bridge build passed."
+          else
+            echo "Brightdesk-AI native Rust bridge build failed; diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run live local Qwen chat and embedding inference
+        working-directory: brightdesk-ai
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MODEL_DIR="$RUNNER_TEMP/brightdesk-ai-local-model-smoke"
+          WORK_DIR="$MODEL_DIR/llama"
+          LLAMA_ARCHIVE="$MODEL_DIR/llama-b10343-bin-ubuntu-x64.tar.gz"
+          LLAMA_URL="https://github.com/ggml-org/llama.cpp/releases/download/b10343/llama-b10343-bin-ubuntu-x64.tar.gz"
+          LLAMA_SHA256="12d6403e0e1af83e0d4cdf77b54c9eeb776a3bbabd9fb591a12db22dbfd88872"
+          CHAT_MODEL="$MODEL_DIR/Qwen3-4B-Q4_K_M.gguf"
+          CHAT_MODEL_URL="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+          CHAT_MODEL_SHA256="7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+          EMBED_MODEL="$MODEL_DIR/Qwen3-Embedding-0.6B-Q8_0.gguf"
+          EMBED_MODEL_URL="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf"
+          EMBED_MODEL_SHA256="06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+          SERVER_PID=""
+
+          cleanup() {
+            if [[ -n "$SERVER_PID" ]]; then
+              kill "$SERVER_PID" 2>/dev/null || true
+              wait "$SERVER_PID" 2>/dev/null || true
+            fi
+            rm -rf "$MODEL_DIR"
+            rm -f "$RUNNER_TEMP"/brightdesk-ai-local-*.log
+          }
+          stop_server() {
+            if [[ -n "$SERVER_PID" ]]; then
+              kill "$SERVER_PID" 2>/dev/null || true
+              wait "$SERVER_PID" 2>/dev/null || true
+              SERVER_PID=""
+            fi
+          }
+          trap cleanup EXIT
+
+          mkdir -p "$WORK_DIR"
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$LLAMA_URL" --output "$LLAMA_ARCHIVE"
+          printf '%s  %s\n' "$LLAMA_SHA256" "$LLAMA_ARCHIVE" | sha256sum --check --status
+          tar -xzf "$LLAMA_ARCHIVE" -C "$WORK_DIR"
+          LLAMA_SERVER="$(find "$WORK_DIR" -type f -name llama-server -print -quit)"
+          [[ -n "$LLAMA_SERVER" && -f "$LLAMA_SERVER" ]] || {
+            echo "The verified Linux llama.cpp archive did not contain llama-server."
+            exit 1
+          }
+          chmod +x "$LLAMA_SERVER"
+          while IFS= read -r library_file; do
+            library_dir="$(dirname "$library_file")"
+            export LD_LIBRARY_PATH="$library_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          done < <(find "$WORK_DIR" -type f -name '*.so' -print | sort -u)
+
+          # Live chat inference through the actual Brightdesk coordinator.
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$CHAT_MODEL_URL" --output "$CHAT_MODEL"
+          printf '%s  %s\n' "$CHAT_MODEL_SHA256" "$CHAT_MODEL" | sha256sum --check --status
+          "$LLAMA_SERVER" --model "$CHAT_MODEL" --alias "brightdesk-qwen3-local" --host 127.0.0.1 --port 8080 --ctx-size 2048 --threads 2 --n-gpu-layers 0 -np 1 > "$MODEL_DIR/chat-server.log" 2>&1 &
+          SERVER_PID="$!"
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:8080/health >/dev/null; then ready=true; break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          [[ "$ready" == "true" ]] || {
+            echo "The local Qwen chat server did not become ready; diagnostics withheld."
+            exit 1
+          }
+          if ! node --input-type=module > "$RUNNER_TEMP/brightdesk-ai-local-chat.log" 2>&1 <<'NODE'
+          import assert from "node:assert/strict";
+          import { createLocalQwenProvider } from "./scripts/local-qwen-provider.mjs";
+          import { createModelCoordinator } from "./scripts/model-coordinator.mjs";
+
+          const provider = createLocalQwenProvider({ enabled: true });
+          const coordinator = createModelCoordinator({
+            providers: [provider],
+            policy: { enabledProviders: [provider.id], zeroSpend: true },
+            idFactory: () => "local-qwen-zero-spend-smoke"
+          });
+          const result = await coordinator.collaborate({
+            task: "Give a short confirmation that the local model is responding.",
+            input: "This is a public, non-sensitive live smoke test. Reply briefly.",
+            dataClass: "public"
+          });
+          assert.equal(result.status, "completed");
+          assert.equal(result.results.length, 1);
+          assert.equal(result.results[0].model, "brightdesk-qwen3-local");
+          assert.equal(typeof result.results[0].output, "string");
+          assert.ok(result.results[0].output.trim().length > 0);
+          const blocked = await coordinator.collaborate({
+            task: "This private task must not be sent to any provider.",
+            input: "Synthetic private test marker.",
+            dataClass: "private"
+          });
+          assert.equal(blocked.status, "blocked-by-policy");
+          NODE
+          then
+            echo "Live local Qwen chat inference failed; model output and diagnostics withheld."
+            exit 1
+          fi
+          stop_server
+          rm -f "$CHAT_MODEL" "$MODEL_DIR/chat-server.log"
+          echo "Live local Qwen chat inference through the zero-spend coordinator passed."
+
+          # Live embedding inference through the native Rust normalization bridge.
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$EMBED_MODEL_URL" --output "$EMBED_MODEL"
+          printf '%s  %s\n' "$EMBED_MODEL_SHA256" "$EMBED_MODEL" | sha256sum --check --status
+          "$LLAMA_SERVER" --model "$EMBED_MODEL" --alias "brightdesk-qwen3-embedding-0.6b" --embedding --pooling last --embd-normalize -1 --host 127.0.0.1 --port 8081 --ctx-size 4096 --threads 2 --n-gpu-layers 0 -np 1 > "$MODEL_DIR/embedding-server.log" 2>&1 &
+          SERVER_PID="$!"
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:8081/health >/dev/null; then ready=true; break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          [[ "$ready" == "true" ]] || {
+            echo "The local Qwen embedding server did not become ready; diagnostics withheld."
+            exit 1
+          }
+          if ! node --input-type=module > "$RUNNER_TEMP/brightdesk-ai-local-embedding.log" 2>&1 <<'NODE'
+          import assert from "node:assert/strict";
+          import { createLocalQwenEmbeddingProvider } from "./scripts/local-qwen-embedding-provider.mjs";
+          import { createEmbeddingBridge } from "./scripts/embedding-bridge.mjs";
+
+          const provider = createLocalQwenEmbeddingProvider({ enabled: true });
+          const query = await provider.embed(
+            "Find the function that validates an authentication token.",
+            { purpose: "query" }
+          );
+          assert.equal(query.length, 1024);
+          assert.ok(query.every(Number.isFinite));
+          const bridge = createEmbeddingBridge(provider);
+          const normalized = await bridge.embed(
+            "export function validateToken(token) { return token && token.length > 10; }"
+          );
+          assert.equal(normalized.length, query.length);
+          const magnitude = Math.sqrt(normalized.reduce((sum, value) => sum + value * value, 0));
+          assert.ok(Math.abs(magnitude - 1) < 1e-6);
+          NODE
+          then
+            echo "Live local Qwen embedding inference or Rust normalization failed; diagnostics withheld."
+            exit 1
+          fi
+          stop_server
+          echo "Live local Qwen embeddings and native Rust normalization passed (1024 dimensions)."
+
+      - name: Revoke temporary token and remove residual model files
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/brightdesk-ai-local-model-smoke"
+          rm -f "$RUNNER_TEMP"/brightdesk-ai-local-*.log
