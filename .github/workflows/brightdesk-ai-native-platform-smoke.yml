@@ -1,7 +1,7 @@
 name: Brightdesk AI native platform smoke
 
 # Owner-requested cross-platform validation of latest Brightdesk-AI PR #39 head, including CRLF and safe retry-window regression tests.
-# Exact-head run includes the issue-time-aware fail-closed GitHub App retry boundary.
+# Re-run the full Linux, Windows and macOS native-required suite after AI PR #39 wired token issue time into the retry-safety guard.
 
 on:
   workflow_dispatch:
