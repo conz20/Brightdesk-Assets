@@ -74,17 +74,22 @@ jobs:
           node --check scripts/brightdesk-archive/append-version-history.js
 
       - name: Run Archive mirror, history and restore-preparation regression tests
-        working-directory: brightdesk-archives
         shell: bash
         run: |
           set -euo pipefail
+          # The public Assets harness has a parent package.json with type=module.
+          # Copy Archives outside that package scope so its .js CommonJS tests
+          # execute in the same module context as they do in the standalone repo.
+          archive_test_root="$RUNNER_TEMP/brightdesk-archives"
+          cp -a brightdesk-archives "$archive_test_root"
+          cd "$archive_test_root"
           node --test tests/brightdesk-archive-sync.test.js tests/brightdesk-archive-history.test.js tests/brightdesk-archive-version-control.test.js
 
       - name: Run Archive artwork and portfolio record tests
-        working-directory: brightdesk-archives
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/brightdesk-archives"
           python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Run public validation harness tests
