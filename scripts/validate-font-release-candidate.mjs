@@ -7,11 +7,12 @@ export const EXPECTED_FONTS_SHA = '1d1edea3e79a1da78d4d78f85f8954bf76de4f3f';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
-const SOURCE_SUBMODULES = Object.freeze([
-  'vendor/google-fonts',
-  'vendor/microsoft-cascadia-code',
-  'vendor/microsoft-skeena'
+const SOURCE_SUBMODULE_PINS = Object.freeze([
+  Object.freeze({ path: 'vendor/google-fonts', revision: '06bfe0d62a98375cb09c942fa18e68bd32cff057' }),
+  Object.freeze({ path: 'vendor/microsoft-cascadia-code', revision: '56bcca3f2c1e4cb19458954f0e2bb4635960df91' }),
+  Object.freeze({ path: 'vendor/microsoft-skeena', revision: '7d6ea003cd729cc1c54441d2c0406b587dee32da' })
 ]);
+const SOURCE_SUBMODULES = Object.freeze(SOURCE_SUBMODULE_PINS.map(({ path: sourcePath }) => sourcePath));
 const PRIVATE_ROOT = path.resolve('private-fonts');
 const GENERATED_ROOT = path.join(PRIVATE_ROOT, 'generated', 'google-fonts-0.1.0');
 
@@ -237,6 +238,15 @@ export function validateFontReleaseCandidate({
     ['submodule', 'update', '--init', '--depth', '1', ...SOURCE_SUBMODULES],
     60 * 60 * 1000
   );
+  for (const source of SOURCE_SUBMODULE_PINS) {
+    const actualSourceSha = runStage(
+      'source-submodule-checkout',
+      PRIVATE_ROOT,
+      'git',
+      ['-C', source.path, 'rev-parse', 'HEAD']
+    ).trim().toLowerCase();
+    if (actualSourceSha !== source.revision) fail('source-submodule-revision-mismatch');
+  }
   const importOutput = invoke(
     'release-package-build',
     'node',

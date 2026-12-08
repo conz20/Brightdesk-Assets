@@ -190,3 +190,17 @@ test('unknown private package output is reduced to safe catalogue, manifest, mod
   assert.equal(classifySafeReleaseFailure('FATAL ERROR: private detail withheld'), 'release-process-memory-exhausted');
   assert.equal(classifySafeReleaseFailure({exitCode:1,stderr:'',stdout:''}), 'release-process-empty-output');
 });
+
+
+test('release candidate verifies each pinned source submodule after the read-only checkout', () => {
+  const expectedPins = [
+    '06bfe0d62a98375cb09c942fa18e68bd32cff057',
+    '56bcca3f2c1e4cb19458954f0e2bb4635960df91',
+    '7d6ea003cd729cc1c54441d2c0406b587dee32da'
+  ];
+  for (const sha of expectedPins) assert.ok(validator.includes(sha));
+  assert.match(validator, /SOURCE_SUBMODULE_PINS/);
+  assert.match(validator, /source-submodule-checkout/);
+  assert.match(validator, /rev-parse', 'HEAD/);
+  assert.match(validator, /source-submodule-revision-mismatch/);
+});
