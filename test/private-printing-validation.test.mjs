@@ -91,8 +91,33 @@ test('validates Node runtime and runs the source test suite on Linux', () => {
   const result = validator();
   assert.ok(result.includes('node-test-suite'));
   assert.deepEqual(calls.map(x => [x.executable, x.args]), [
-    [process.execPath, ['--test']]
+    [process.execPath, ['--test', '--test-reporter=tap']]
   ]);
+});
+
+test('private Node test failures expose only aggregate TAP diagnostics', () => {
+  const tap = [
+    'TAP version 13',
+    'not ok 3 - PRIVATE_PRINTING_TEST_NAME',
+    "  error: 'private assertion body'",
+    "  name: 'AssertionError'",
+    '  stack: |',
+    '    at TestContext.<anonymous> (test/private-printer.test.mjs:88:9)',
+    '1..4',
+    '# tests 4',
+    '# pass 3',
+    '# fail 1'
+  ].join('\\n');
+  const { validator } = makeValidator('linux', {
+    run: () => ({ status: 1, stdout: tap, stderr: '' })
+  });
+  let failure;
+  try { validator(); } catch (error) { failure = error; }
+  assert.ok(failure);
+  assert.equal(failure.message, 'printing:node-test-suite-failed');
+  assert.equal(failure.safeSummary,
+    'Printing Node tests failed; tests=4; passed=3; failed=1; case ordinals: 3; assertion lines: 88; error types: AssertionError; exit=1.');
+  assert.doesNotMatch(failure.safeSummary, /PRIVATE_PRINTING_TEST_NAME|private assertion body|private-printer|test\\//);
 });
 
 test('validates Swift 6.4.3 and builds the macOS native discovery helper', () => {
