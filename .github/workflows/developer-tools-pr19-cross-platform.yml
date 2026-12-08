@@ -83,22 +83,22 @@ jobs:
           path: private-printing
           persist-credentials: false
 
-      - name: Check out exact private Common Libraries PR #15
+      - name: Check out exact private Common Libraries PR #18
         if: matrix.os == 'ubuntu-latest'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Common-Libs
-          ref: 017bb2374ab211be4db324005f796bbe0d8e4310
+          ref: 081fd3c764cdac26daaf45ab3a5beefc6dc56c9d
           token: ${{ steps.private-read.outputs.token }}
           path: private-common-libs
           persist-credentials: false
 
-      - name: Check out exact private Fonts PR #12
+      - name: Check out exact private Fonts PR #6
         if: matrix.os == 'ubuntu-latest'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Fonts
-          ref: 4c6bcde0020aeae135b8e739a8d76d720dd5db39
+          ref: a10e0203ca278248d3d7d8676eba8a3b7a2ad854
           token: ${{ steps.private-read.outputs.token }}
           path: private-fonts
           persist-credentials: false
@@ -200,7 +200,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Notes
-          ref: 0ba524d5dc3de89e1b3ec083d7d1f9a5ee901fd1
+          ref: 15c129c106a1fb732add321f7cf66dd7616d2363
           token: ${{ steps.private-read.outputs.token }}
           path: private-notes
           persist-credentials: false
