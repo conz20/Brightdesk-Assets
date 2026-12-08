@@ -256,8 +256,14 @@ test('Voice PR #34 checkout uses its exact current head with the recognizer ambi
 });
 
 test('keeps Printing native builds out of the Developer Tools hosted matrix', () => {
-  assert.match(workflow, /Validate private Printing PR #6 Node tests on Linux[\\s\\S]*?if: matrix\\.os == 'ubuntu-latest'/);
-  assert.doesNotMatch(workflow, /Install pinned Swift 6\\.4\\.3 using official Swiftly/);
-  assert.doesNotMatch(workflow, /Validate private Printing PR #6 Swift native helper on macOS/);
-  assert.doesNotMatch(workflow, /Validate private Printing PR #6 PowerShell and C\\+\\+ native helper on Windows/);
+  const marker = '- name: Validate private Printing PR #6 Node tests on Linux';
+  const start = workflow.indexOf(marker);
+  const end = workflow.indexOf('\\n      - name:', start + marker.length);
+  assert.ok(start >= 0);
+  const step = workflow.slice(start, end < 0 ? workflow.length : end);
+  assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
+  assert.ok(step.includes('node scripts/validate-private-printing.mjs'));
+  assert.equal(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'), false);
+  assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
+  assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
 });
