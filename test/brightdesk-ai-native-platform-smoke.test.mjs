@@ -76,6 +76,9 @@ test("native-test failures report only counts, ordinals and assertion line numbe
   assert.match(workflow, /const locations = output\.filter\(line => \/location:\/\.test\(line\)/);
   assert.match(workflow, /const stackLines = output\.filter/);
   assert.match(workflow, /const stackLocations = stackLines\.map/);
+  assert.match(workflow, /const errorCodes = output\\.map/);
+  assert.match(workflow, /const errorNames = output\\.map/);
+  assert.match(workflow, /const failureTypes = output\\.map/);
   assert.match(workflow, /test case ordinal\(s\)/);
   assert.match(workflow, /assertion line\(s\)/);
   assert.match(workflow, /Private names and paths withheld/);
