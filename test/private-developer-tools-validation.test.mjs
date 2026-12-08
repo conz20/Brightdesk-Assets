@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '264d5a3e07db64dc7808f465ec3c58989aadc2dd';
+const expectedSha = 'f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f';
 const expectedVoiceSha = 'ad16ef2ae88370e689d92adc5f0fa8223945df87';
 const expectedToDoSha = '006236a879e159635d5402d5bb5c300777941b50';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
