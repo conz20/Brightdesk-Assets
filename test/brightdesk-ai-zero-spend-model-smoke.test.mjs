@@ -34,11 +34,11 @@ test("private Brightdesk-AI checkout uses one short-lived read-only token", () =
   assert.match(maskStep, /source_sha/);
   const checkout = workflow.slice(checkoutIndex, workflow.indexOf("- name: Set up Node.js",checkoutIndex));
   assert.match(checkout, /persist-credentials: false/);
-  assert.match(checkout, /ref: \$\{\{/);
+  assert.ok(checkout.includes("ref: ${{ steps.private-head.outputs.source_sha }}"));
 });
 
 test("every third-party workflow action is pinned to an immutable commit SHA", () => {
-  const actions = [...workflow.matchAll(/^\\s*uses:\\s*([^\\s#]+).*$/gm)].map(match => match[1]);
+  const actions = [...workflow.matchAll(/^\s*uses:\s*([^\s#]+).*$/gm)].map(match => match[1]);
   assert.ok(actions.length >= 4);
   for (const action of actions) {
     assert.match(action, /@[a-f0-9]{40}$/);
