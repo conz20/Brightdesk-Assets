@@ -9,7 +9,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'common-libs',
     label: 'Common Libraries',
     checkoutPath: 'private-common-libs',
-    expectedSha: '017bb2374ab211be4db324005f796bbe0d8e4310',
+    expectedSha: '081fd3c764cdac26daaf45ab3a5beefc6dc56c9d',
     commands: Object.freeze([
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),
@@ -35,7 +35,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'fonts',
     label: 'Fonts',
     checkoutPath: 'private-fonts',
-    expectedSha: '4c6bcde0020aeae135b8e739a8d76d720dd5db39',
+    expectedSha: 'a10e0203ca278248d3d7d8676eba8a3b7a2ad854',
     commands: Object.freeze([
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),
@@ -70,7 +70,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'notes',
     label: 'Notes',
     checkoutPath: 'private-notes',
-    expectedSha: '0ba524d5dc3de89e1b3ec083d7d1f9a5ee901fd1',
+    expectedSha: '15c129c106a1fb732add321f7cf66dd7616d2363',
     commands: Object.freeze([
       Object.freeze({ stage: 'lockfile-verification', executable: 'npm', args: ['run', 'lock:verify'] }),
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
