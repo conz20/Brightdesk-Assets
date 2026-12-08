@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Fonts
-          ref: 66bb7b80b79582377bd66e5422aac84da57b4c7a
+          ref: 7d3ccf34139e82206fd3ba4408f0877f2650fcaf
           token: ${{ steps.fonts-token.outputs.token }}
           path: brightdesk-fonts-pr6
           fetch-depth: 1
@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_sha="66bb7b80b79582377bd66e5422aac84da57b4c7a"
+          expected_sha="7d3ccf34139e82206fd3ba4408f0877f2650fcaf"
           actual_sha="$(git rev-parse HEAD)"
           [[ "$actual_sha" == "$expected_sha" ]] || { echo "Exact source revision mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js runtime mismatch."; exit 1; }
