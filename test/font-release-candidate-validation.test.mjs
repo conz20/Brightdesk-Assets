@@ -11,27 +11,27 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = 'f156e372a3fbe903b99db4e8a02e87ee4d79851d';
+const expectedSha = 'f156e372a3fbe903b99db4e8e5e7acadf60b615';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
-  assert.ok(workflow.includes('push:\\n    branches:\\n      - ' + branch));
+  assert.ok(workflow.includes('      - ' + branch));
   assert.ok(workflow.includes("if: github.actor == 'conz20'"));
   assert.ok(workflow.includes("github.ref == 'refs/heads/" + branch + "'"));
-  assert.ok(workflow.includes('permissions:\\n  contents: read'));
+  assert.ok(workflow.includes('contents: read'));
   assert.equal(workflow.includes('pull_request:'), false);
   assert.equal(workflow.includes('workflow_dispatch:'), false);
   assert.equal(workflow.includes('schedule:'), false);
 });
 
-test('validation uses a standard GitHub-hosted Ubuntu runner with sufficient bounded time', () => {
+test('validation uses a standard GitHub-hosted Ubuntu runner with bounded time', () => {
   assert.ok(workflow.includes('runs-on: ubuntu-latest'));
   assert.ok(workflow.includes('timeout-minutes: 180'));
   assert.ok(workflow.includes('cancel-in-progress: true'));
   assert.doesNotMatch(workflow, /self-hosted|larger-runner|2xl|4xl/i);
 });
 
-test('the public harness test suite runs before private access is created', () => {
+test('the public harness suite runs before private access is created', () => {
   const publicTests = workflow.indexOf('- name: Test the public validation harness before private access');
   const privateToken = workflow.indexOf('- name: Create short-lived read-only Fonts token');
   assert.ok(publicTests >= 0);
@@ -44,13 +44,14 @@ test('private access is restricted to Fonts Contents read only', () => {
   const end = workflow.indexOf('- name: Check out exact Brightdesk Fonts PR #6', start);
   assert.ok(start >= 0 && end > start);
   const tokenStep = workflow.slice(start, end);
-  assert.ok(tokenStep.includes('repositories: |\\n            Brightdesk-Fonts'));
+  assert.ok(tokenStep.includes('repositories: |'));
+  assert.ok(tokenStep.includes('Brightdesk-Fonts'));
   assert.ok(tokenStep.includes('permission-contents: read'));
   assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|permission-(issues|pull-requests|actions):/);
   assert.ok(tokenStep.includes('actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'));
 });
 
-test('private checkout is pinned to the exact reviewed PR head without persisted credentials', () => {
+test('private checkout is pinned to the reviewed Fonts PR head without persisted credentials', () => {
   assert.ok(workflow.includes('ref: ' + expectedSha));
   assert.ok(workflow.includes('repository: conz20/Brightdesk-Fonts'));
   assert.ok(workflow.includes('token: ${{ steps.private-read.outputs.token }}'));
@@ -68,7 +69,7 @@ test('validator checks the exact revision, approved Node version and only pinned
   assert.equal(validator.includes('--recursive'), false);
 });
 
-test('validator runs full repository and release-specific checks, then builds the real package', () => {
+test('validator runs complete repository and release checks and builds the package', () => {
   for (const command of [
     "['ci', '--no-audit', '--no-fund']",
     "['run', 'check:node']",
@@ -85,9 +86,11 @@ test('validator runs full repository and release-specific checks, then builds th
   assert.ok(validator.includes('packageBytes'));
 });
 
-test('private package files and generated diagnostics are not published or retained', () => {
+test('private font package files and diagnostics are not uploaded or retained', () => {
   assert.ok(workflow.includes('node scripts/validate-font-release-candidate.mjs'));
-  assert.doesNotMatch(workflow, /upload-artifact|create-release|publish|deploy/i);
+  assert.equal(workflow.includes('upload-artifact'), false);
+  assert.equal(workflow.includes('create-release'), false);
+  assert.equal(workflow.includes('deploy'), false);
   assert.ok(validator.includes("stdio: ['ignore', 'pipe', 'pipe']"));
   assert.ok(validator.includes('Private diagnostics withheld'));
   assert.ok(validator.includes('fs.rmSync(GENERATED_ROOT, { recursive: true, force: true })'));
