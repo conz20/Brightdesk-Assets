@@ -1,6 +1,6 @@
 name: Brightdesk AI native platform smoke
 
-# Owner-requested cross-platform validation of the latest Brightdesk-AI PR #39 head, including CRLF, full retry-delay and token-age regression tests.
+# Owner-requested cross-platform validation of the latest Brightdesk-AI PR #39 head, including CRLF, 1,024-file Adobe evidence ceiling, full retry-delay and token-age regression tests.
 # Each controlled validation push reruns Linux, Windows and macOS against the exact private source SHA resolved at job start.
 
 on:
