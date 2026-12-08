@@ -22,13 +22,13 @@ function parseCount(output, label) {
 
 export function summarizeTapOutput(value) {
   const output = typeof value === "string" ? value : "";
-  const failedCaseOrdinals = [...output.matchAll(/^not ok (\\d+)\\b/gm)]
+  const failedCaseOrdinals = [...output.matchAll(new RegExp("^not ok (\\d+)\\b", "gm"))]
     .map(match => Number(match[1]))
     .filter(Number.isSafeInteger);
-  const assertionLines = [...output.matchAll(/(?:^|[\\s(])(?:tests|test)\\/[A-Za-z0-9._/-]+\\.test\\.(?:js|mjs):(\\d+):\\d+/gm)]
+  const assertionLines = [...output.matchAll(new RegExp("(?:^|[\\s(])(?:tests|test)/[A-Za-z0-9._/-]+\\.test\\.(?:js|mjs):(\\d+):\\d+", "gm"))]
     .map(match => Number(match[1]))
     .filter(Number.isSafeInteger);
-  const errorTypes = [...new Set([...output.matchAll(/\\b(AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error|ERR_ASSERTION|ERR_DLOPEN_FAILED|ERR_MODULE_NOT_FOUND|ERR_UNKNOWN_FILE_EXTENSION)\\b/g)]
+  const errorTypes = [...new Set([...output.matchAll(new RegExp("\\b(AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error|ERR_ASSERTION|ERR_DLOPEN_FAILED|ERR_MODULE_NOT_FOUND|ERR_TEST_FAILURE|ERR_UNKNOWN_FILE_EXTENSION)\\b", "g"))]
     .map(match => match[1])
     .filter(value => ERROR_TYPE_ALLOWLIST.has(value)))].sort();
   const uniqueLines = [...new Set(assertionLines)].sort((a, b) => a - b);
