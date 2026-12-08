@@ -245,7 +245,9 @@ jobs:
           else
             failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
             failure_count="$(grep -c '^not ok ' "$test_log" || true)"
-            printf 'Release Tools PR #12 full Node test suite failed: %s failed tests. Private test names, paths and diagnostics withheld.\\n' "${failure_count:-${failed:-unknown}}"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -oE 'test/manifest-builder[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Release Tools PR #12 test failures: %s; case ordinal(s): %s; manifest-builder test line(s): %s. Private names, paths and diagnostics withheld.\\n' "${failure_count:-${failed:-unknown}}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
 
