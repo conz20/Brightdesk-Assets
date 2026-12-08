@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '6872a85c075d36b12e114c9c20351e8ee449db3d';
+const expectedSha = 'd9b91bbd02a350091c519c4a8b5d7c76d40fcd99';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
@@ -249,5 +249,17 @@ test('OFL Reserved Font Name clause failures are distinct from other required OF
   assert.equal(
     classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-required-text-missing).'),
     'release-staged-package-manifest-generation-catalogue-ofl-required-text-missing'
+  );
+});
+
+test('OFL clause diagnostics expose only an allow-listed source class and public slug', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-reserved-name-condition-missing-google-examplefamily).'),
+    'release-staged-package-manifest-generation-catalogue-ofl-reserved-name-condition-missing-google-examplefamily'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-reserved-name-condition-missing-skeena-source-unidentified).'),
+    'release-staged-package-manifest-generation-catalogue-ofl-reserved-name-condition-missing-skeena-source-unidentified'
   );
 });
