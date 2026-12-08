@@ -181,3 +181,12 @@ test('unknown child-process diagnostics reveal only standard JavaScript error ki
   assert.equal(classifySafeReleaseFailure('RangeError: private details withheld'), 'release-process-range-error');
   assert.equal(classifySafeReleaseFailure('AssertionError: private details withheld'), 'release-process-assertion-error');
 });
+
+test('unknown private package output is reduced to safe catalogue, manifest, module, memory or empty-output categories', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(classifySafeReleaseFailure('Font catalogue: private detail withheld'), 'release-catalogue-validation-unclassified');
+  assert.equal(classifySafeReleaseFailure('Brightdesk font package manifest: private detail withheld'), 'release-package-manifest-validation-unclassified');
+  assert.equal(classifySafeReleaseFailure('Error [ERR_MODULE_NOT_FOUND]: private detail withheld'), 'release-process-module-not-found');
+  assert.equal(classifySafeReleaseFailure('FATAL ERROR: private detail withheld'), 'release-process-memory-exhausted');
+  assert.equal(classifySafeReleaseFailure({exitCode:1,stderr:'',stdout:''}), 'release-process-empty-output');
+});
