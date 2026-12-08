@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Fonts
-          ref: 3c8c4e5fa6a20de18e8d0c6c0a6a3b22c1d6486c
+          ref: 66bb7b80b79582377bd66e5422aac84da57b4c7a
           token: ${{ steps.fonts-token.outputs.token }}
           path: brightdesk-fonts-pr6
           fetch-depth: 1
@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_sha="3c8c4e5fa6a20de18e8d0c6c0a6a3b22c1d6486c"
+          expected_sha="66bb7b80b79582377bd66e5422aac84da57b4c7a"
           actual_sha="$(git rev-parse HEAD)"
           [[ "$actual_sha" == "$expected_sha" ]] || { echo "Exact source revision mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js runtime mismatch."; exit 1; }
@@ -61,11 +61,39 @@ jobs:
             if "$@" > "$log" 2>&1; then
               echo "PASS: $stage"
             else
-              echo "FAIL: $stage"
-              echo "Relevant test names and summary:"
-              grep -E '^not ok |^# (tests|suites|pass|fail) |AssertionError|Error:' "$log" | tail -n 80 || true
-              echo "End of diagnostic output:"
-              tail -n 100 "$log" || true
+              failure_category="stage-command-failed"
+              if [[ "$stage" == "full-test-suite" || "$stage" == "release-tests" ]]; then
+                if grep -Eiq 'complete OFL Reserved Font Name condition' "$log"; then
+                  failure_category="ofl-complete-licence-regression"
+                elif grep -Eiq 'complete Ubuntu Font Licence Propagate definition' "$log"; then
+                  failure_category="ufl-complete-licence-regression"
+                elif grep -Eiq 'complete Apache NOTICE-file attribution condition' "$log"; then
+                  failure_category="apache-complete-licence-regression"
+                elif grep -Eiq '^not ok |AssertionError' "$log"; then
+                  failure_category="test-regression"
+                fi
+              elif [[ "$stage" == "pinned-google-microsoft-package-build" || "$stage" == "generated-package-verification" || "$stage" == "repository-seed-catalogue-verification" ]]; then
+                if grep -Eiq 'only [0-9]+ Google Fonts families passed|at least 1900' "$log"; then
+                  failure_category="minimum-google-family-count"
+                elif grep -Eiq 'family identity collision|duplicate font ID' "$log"; then
+                  failure_category="family-identity-collision"
+                elif grep -Eiq 'duplicate font binary|same SHA-256 as' "$log"; then
+                  failure_category="duplicate-font-binary"
+                elif grep -Eiq 'Reserved Font Name|reservedFontName' "$log"; then
+                  failure_category="reserved-font-name-mismatch"
+                elif grep -Eiq 'does not contain .*required for SPDX|complete .*licence|complete .*license' "$log"; then
+                  failure_category="licence-text-validation"
+                elif grep -Eiq 'font-details.json' "$log"; then
+                  failure_category="font-details-mismatch"
+                elif grep -Eiq 'unregistered font asset|font files are missing' "$log"; then
+                  failure_category="unregistered-or-missing-font-asset"
+                elif grep -Eiq 'unsafe|portable local font asset path|symbolic link' "$log"; then
+                  failure_category="unsafe-font-asset-path"
+                elif grep -Eiq 'package manifest|font package' "$log"; then
+                  failure_category="package-manifest-validation"
+                fi
+              fi
+              printf 'FAIL: %s (safe category: %s). Private diagnostics withheld.\n' "$stage" "$failure_category"
               exit 1
             fi
           }
@@ -82,5 +110,11 @@ jobs:
           run_stage repository-seed-catalogue-verification npm run verify
 
           node --input-type=module -e 'import {readFileSync} from "node:fs"; const m=JSON.parse(readFileSync("generated/google-fonts-0.1.0/manifest.json","utf8")); console.log("Generated package: "+m.familyCount+" families, "+m.fileCount+" font files.");'
-          echo "All Brightdesk Fonts PR #6 checks passed on exact source $actual_sha."
+          echo "All Brightdesk Fonts PR #6 checks passed on the exact source revision."
+      - name: Remove private font build output and diagnostics
+        if: always()
+        shell: bash
+        run: |
+          rm -rf brightdesk-fonts-pr6/generated
+          rm -f "$RUNNER_TEMP"/brightdesk-fonts-*.log
 
