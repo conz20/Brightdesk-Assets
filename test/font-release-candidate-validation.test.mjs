@@ -294,7 +294,7 @@ test('private test failure summaries expose counts and numeric markers only', as
     '# pass 28',
     '# fail 2',
     '# skipped 0'
-  ].join('\\n');
+  ].join('\n');
   const summary = summarizeSafePrivateTestFailure(privateOutput);
   assert.equal(
     summary,
