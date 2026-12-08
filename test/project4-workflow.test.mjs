@@ -425,6 +425,16 @@ test('Brightdesk-AI PR #45 validation runs its full Node suite on the pinned run
   assert.doesNotMatch(suite, /cat "\\$full_log"|tee "\\$full_log"/);
 });
 
+test('protected-main monitor receives only its own repository Actions read token for the previous-sweep baseline', () => {
+  const permissions = workflow.slice(workflow.indexOf('  monitor:'), workflow.indexOf('    steps:'));
+  assert.ok(permissions.includes('contents: read'));
+  assert.ok(permissions.includes('actions: read'));
+  assert.doesNotMatch(permissions, /actions:\\s*write/);
+  const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
+  assert.ok(monitor.includes('GITHUB_TOKEN: ${{ github.token }}'));
+  assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /GITHUB_TOKEN/);
+});
+
 test('protected-main portfolio token uses minimal read-only repository and check-rollup permissions', () => {
   const step = workflowStep('Create short-lived portfolio read token for main monitoring');
   assert.ok(step);
