@@ -37,6 +37,24 @@ jobs:
       - name: Test the public validation harness
         run: npm test
 
+      - name: Install checksum-verified PowerShell 7.7.0
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip'
+          $archive = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0-win-x64.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = '7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'
+          if ($actual -ne $expected) { throw 'PowerShell 7.7.0 checksum verification failed.' }
+          Expand-Archive -Path $archive -DestinationPath $destination -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $destination
+          $env:PATH = "$destination;$env:PATH"
+          $version = (& (Join-Path $destination 'pwsh.exe') --version).Trim()
+          if ($version -ne 'PowerShell 7.7.0') { throw 'PowerShell 7.7.0 runtime verification failed.' }
+          Remove-Item -LiteralPath $archive -Force
+
       - name: Create short-lived read-only token for Printing and Type Preview
         id: native-read
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
@@ -53,10 +71,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Printing
-          ref: a3c386604c728b40a61853034b38f5ca7196302e
+          ref: bdf55dcc99b049444d93786de5352d6ff0e87107
           token: ${{ steps.native-read.outputs.token }}
           path: private-printing
           persist-credentials: false
+
+      - name: Verify exact Printing PR #6 revision
+        working-directory: private-printing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne 'bdf55dcc99b049444d93786de5352d6ff0e87107') { throw 'Exact Printing revision check failed.' }
 
       - name: Check out exact Brightdesk Type Preview PR #11
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
@@ -96,10 +122,10 @@ jobs:
           if not defined VSROOT exit /b 1
           call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
           if errorlevel 1 exit /b 1
-          npm test
-          if errorlevel 1 exit /b 1
-          pwsh -NoProfile -ExecutionPolicy Bypass -File tools\build-windows-printer-discovery.ps1
-          if errorlevel 1 exit /b 1
+          npm test > "%RUNNER_TEMP%\printing-node-tests.log" 2>&1
+          if errorlevel 1 (echo Printing Node tests failed; private diagnostics withheld. & exit /b 1)
+          pwsh -NoProfile -ExecutionPolicy Bypass -File tools\build-windows-printer-discovery.ps1 > "%RUNNER_TEMP%\printing-windows-native-build.log" 2>&1
+          if errorlevel 1 (echo Printing Windows native build failed; private diagnostics withheld. & exit /b 1)
 
       - name: Build and test Type Preview Windows DirectWrite helper
         working-directory: private-type-preview
@@ -117,7 +143,7 @@ jobs:
           $cmake = (& cmake --version | Select-Object -First 1).Trim()
           @(
             'Runner: windows-latest'
-            'Printing PR #6: a3c386604c728b40a61853034b38f5ca7196302e'
+            'Printing PR #6: bdf55dcc99b049444d93786de5352d6ff0e87107'
             'Type Preview PR #11: c1272076d1ddb98a656adb1ae9a491547e1e394f'
             'CMake: ' + $cmake
             'MSVC compiler details:'
@@ -217,6 +243,119 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+  linux-printing:
+    name: Verify Printing Linux CUPS and IPP integration
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness
+        run: npm test
+
+      - name: Create short-lived read-only token for Printing
+        id: printing-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Printing
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Printing PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Printing
+          ref: bdf55dcc99b049444d93786de5352d6ff0e87107
+          token: ${{ steps.printing-read.outputs.token }}
+          path: private-printing
+          persist-credentials: false
+
+      - name: Verify exact Printing revision and runtime
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "bdf55dcc99b049444d93786de5352d6ff0e87107"
+          test "$(node --version)" = "v26.14.0"
+          test "$(tr -d '\r\n' < .node-version)" = "26.14.0"
+          test "$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).engines.node")" = "26.14.0"
+          echo "Exact Printing revision and Node.js 26.14.0 verified."
+
+      - name: Install CUPS and software IPP printer utilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes cups cups-client cups-ipp-utils
+
+      - name: Verify Linux CUPS queue and IPP capabilities with a virtual printer
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          queue="BrightdeskVirtualIPP"
+          port="18631"
+          spool="$RUNNER_TEMP/brightdesk-ipp-spool"
+          mkdir -p "$spool"
+          sudo systemctl start cups
+          ippeveprinter --version >/dev/null
+          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+            >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
+          printer_pid=$!
+          cleanup() {
+            sudo lpadmin -x "$queue" >/dev/null 2>&1 || true
+            kill "$printer_pid" >/dev/null 2>&1 || true
+            wait "$printer_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if timeout 1 bash -c "</dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+
+          sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
+          lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
+          capabilities="$(lpoptions -p "$queue" -l 2>"$RUNNER_TEMP/brightdesk-cups-capabilities.log")"
+          test -n "$capabilities"
+          printf '%s\n' "$capabilities" > "$RUNNER_TEMP/brightdesk-cups-capabilities.log"
+          echo "CUPS created and queried a driverless IPP Everywhere queue against the local virtual printer."
+
+      - name: Run Printing Node.js and virtual-printer acceptance tests
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if npm test > "$RUNNER_TEMP/brightdesk-printing-node-tests.log" 2>&1; then
+            echo "Printing Node.js test suite passed on Linux."
+          else
+            echo "Printing Node.js test suite failed on Linux; private diagnostics withheld."
+            exit 1
+          fi
+          if npm run test:virtual-printer > "$RUNNER_TEMP/brightdesk-printing-virtual-tests.log" 2>&1; then
+            echo "Printing virtual-printer acceptance tests passed on Linux."
+          else
+            echo "Printing virtual-printer acceptance tests failed on Linux; private diagnostics withheld."
+            exit 1
+          fi
+
   macos-native:
     name: Verify Printing native macOS Bonjour build
     if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
@@ -251,7 +390,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Printing
-          ref: a3c386604c728b40a61853034b38f5ca7196302e
+          ref: bdf55dcc99b049444d93786de5352d6ff0e87107
           token: ${{ steps.printing-read.outputs.token }}
           path: private-printing
           persist-credentials: false
@@ -278,17 +417,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "a3c386604c728b40a61853034b38f5ca7196302e"
+          test "$(git rev-parse HEAD)" = "bdf55dcc99b049444d93786de5352d6ff0e87107"
           swift --version | tee "$RUNNER_TEMP/brightdesk-swift-version.txt"
           xcodebuild -version | tee "$RUNNER_TEMP/brightdesk-xcode-version.txt"
 
       - name: Build macOS Bonjour helper with Swift 6.4.3
         working-directory: private-printing
-        run: npm run build:macos-discovery
+        run: |
+          if npm run build:macos-discovery > "$RUNNER_TEMP/printing-macos-native-build.log" 2>&1; then
+            echo "Printing macOS universal Bonjour helper build passed."
+          else
+            echo "Printing macOS native build failed; private diagnostics withheld."
+            exit 1
+          fi
 
       - name: Run Printing application and native helper tests
         working-directory: private-printing
-        run: npm test
+        run: |
+          if npm test > "$RUNNER_TEMP/printing-macos-tests.log" 2>&1; then
+            echo "Printing Node.js tests passed on macOS."
+          else
+            echo "Printing Node.js tests failed on macOS; private diagnostics withheld."
+            exit 1
+          fi
 
       - name: Write macOS native toolchain evidence
         shell: bash
@@ -296,7 +447,7 @@ jobs:
           set -euo pipefail
           {
             printf 'Runner: macos-latest\\n'
-            printf 'Printing PR #6: a3c386604c728b40a61853034b38f5ca7196302e\\n'
+            printf 'Printing PR #6: bdf55dcc99b049444d93786de5352d6ff0e87107\\n'
             printf 'Swift: '
             swift --version | head -n 1
             printf 'Xcode: '
