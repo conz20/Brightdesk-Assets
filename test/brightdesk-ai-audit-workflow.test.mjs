@@ -180,7 +180,7 @@ test("Node test failures use shell-only private diagnostics without a heredoc", 
 });
 
 test("the follow-on workflow documents conservative REST API pacing", () => {
-  assert.match(workflow, /conservative shared interval across read-only Contents and Git-data requests/);
+  assert.match(workflow, /conservative 1\.5-second interval between read-only Contents and Git-data requests/);
   assert.match(workflow, /const minimumIntervalMs = 1_500/);
 });
 
