@@ -3,7 +3,7 @@ name: Brightdesk Archives PR #45 public validation
 on:
   push:
     branches:
-      - automation/archive-pr45-public-validation-20261208
+      - automation/archive-pr44-public-validation-20261208
 
 permissions:
   contents: read
