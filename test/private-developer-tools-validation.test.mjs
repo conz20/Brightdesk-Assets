@@ -195,6 +195,10 @@ test('dashboard PR #18 checkout is pinned and uses its Node 24 runtime on all th
   assert.match(workflow, /BRIGHTDESK_EXPECTED_DASHBOARD_SHA:\s*/);
   assert.match(workflow, /node-version:\s*24\.22\.2/);
   assert.match(workflow, /run:\s*\.\/scripts\/validate-private-developer-tools-pr18\.ps1/);
+  assert.match(workflow, /id:\s*dashboard-pr18-checkout/);
+  assert.match(workflow, /id:\s*dashboard-pr18-node/);
+  assert.match(workflow, /if:\s*always\(\)\s*&&\s*steps\.dashboard-pr18-checkout\.outcome\s*==\s*'success'/);
+  assert.match(workflow, /if:\s*always\(\)[^\n]*steps\.dashboard-pr18-node\.outcome\s*==\s*'success'/);
   assert.match(workflow, /os:\s*\[ubuntu-latest,\s*windows-latest,\s*macos-latest\]/);
 });
 
