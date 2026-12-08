@@ -119,6 +119,16 @@ jobs:
           path: developer-tools-pr19
           persist-credentials: false
 
+      - name: Check out private Developer Tools PR #20
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: refs/pull/20/head
+          token: ${{ steps.validation-token.outputs.token }}
+          path: developer-tools-pr20
+          persist-credentials: false
+
       - name: Check out exact Brightdesk-AI PR #39 Rust source
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -162,16 +172,44 @@ jobs:
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
+          pr20_sha="$(git -C developer-tools-pr20 rev-parse HEAD)"
           release_tools_sha="$(git -C release-tools-pr10 rev-parse HEAD)"
           type_preview_sha="$(git -C type-preview-pr11 rev-parse HEAD)"
           expected_release_tools_sha="39e64f9f9c104b7a788240adb01f7d315f137c12"
           expected_type_preview_sha="e008e865ef33099105290ba72d9cecb16fe8727e"
           [[ "$release_tools_sha" == "$expected_release_tools_sha" ]] || { printf '%s\\n' 'Release Tools PR #10 checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$type_preview_sha" == "$expected_type_preview_sha" ]] || { printf '%s\\n' 'Type Preview PR #11 checkout did not match the reviewed exact revision.'; exit 1; }
-          for sha in "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$release_tools_sha" "$type_preview_sha"; do
+          for sha in "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$pr20_sha" "$release_tools_sha" "$type_preview_sha"; do
             [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || { printf '%s\\n' 'A private validation checkout did not resolve to a commit SHA.'; exit 1; }
           done
-          printf 'Private validation revisions: AI=%s; AI PR #39 Rust=%s; Developer Tools PR #18=%s; PR #19=%s; Release Tools PR #10=%s; Type Preview PR #11=%s.\\n' "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$release_tools_sha" "$type_preview_sha"
+          printf 'Private validation revisions: AI=%s; AI PR #39 Rust=%s; Developer Tools PR #18=%s; PR #19=%s; PR #20=%s; Release Tools PR #10=%s; Type Preview PR #11=%s.\\n' "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$pr20_sha" "$release_tools_sha" "$type_preview_sha"
+      - name: Validate Codex skill discovery in Developer Tools PR #20
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: developer-tools-pr20
+        shell: bash
+        run: |
+          set -euo pipefail
+          skill=".agents/skills/brightdesk-engineering/SKILL.md"
+          [[ -f "$skill" ]] || { printf '%s\\n' 'Codex engineering skill manifest is missing.'; exit 1; }
+          [[ "$(sed -n '1p' "$skill")" == "---" ]] || { printf '%s\\n' 'Codex skill frontmatter is invalid.'; exit 1; }
+          [[ "$(sed -n '2p' "$skill")" == "name: brightdesk-engineering" ]] || { printf '%s\\n' 'Codex skill name is invalid.'; exit 1; }
+          description="$(sed -n '3p' "$skill")"
+          [[ "$description" == description:* && "${description#description:}" =~ [^[:space:]] ]] || { printf '%s\\n' 'Codex skill description is missing.'; exit 1; }
+          [[ "$(sed -n '4p' "$skill")" == "---" ]] || { printf '%s\\n' 'Codex skill frontmatter terminator is missing.'; exit 1; }
+          companions=(
+            .github/skills/brightdesk-safe-github-change/SKILL.md
+            .github/skills/code-review/SKILL.md
+            .github/skills/brightdesk-evidence-verification/SKILL.md
+            .github/skills/brightdesk-portfolio-boundaries/SKILL.md
+            .github/skills/brightdesk-assets-and-licensing/SKILL.md
+            .github/skills/brightdesk-accessibility-review/SKILL.md
+            .github/skills/brightdesk-release-readiness/SKILL.md
+          )
+          for companion in "${companions[@]}"; do
+            [[ -f "$companion" ]] || { printf '%s\\n' 'A canonical Brightdesk companion procedure is missing.'; exit 1; }
+            grep -Fq -- "$companion" "$skill" || { printf '%s\\n' 'A canonical companion procedure is not linked by the Codex skill.'; exit 1; }
+          done
+          printf '%s\\n' 'Developer Tools PR #20 Codex skill discovery validation passed: manifest and seven companion procedures present.'
       - name: Verify private Brightdesk-AI README freshness
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         working-directory: brightdesk-ai
