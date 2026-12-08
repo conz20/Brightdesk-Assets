@@ -262,3 +262,8 @@ The public Linux validator has been refreshed to check out the current Brightdes
 ### 8 December 2026 — Brightdesk-AI audit-report regression correction
 
 The exact-head run on AI PR #39 head `d0d71d392db52a45118e33418c06410021553947` reached the native-required Node test step and identified one outdated report assertion: it expected the pull-request inventory line immediately after the repository row. The new root-README evidence line is intentionally reported between those rows. The AI test was corrected to assert both the README evidence status and the pull-request inventory entry. The validation pin is now refreshed to exact AI PR #39 head `016e0cf9cc092cc184602d21f10afb88f82adcd1`; this correction is pending a new run.
+
+
+### 8 December 2026 — Brightdesk-AI CI evidence reporting boundary
+
+The current Linux validation pin is Brightdesk-AI PR #39 at exact head `b4072f50e826c8662f1263b8d7390d798d8e726e`, including the explicit report lines for CI evidence not collected by the Contents: read-only audit. This source change does not request Actions, Checks or Commit statuses permissions. The validation branch remains read-only; the protected-main portfolio token and Project #4 board step are skipped. No permission expansion or board access is part of this run.
