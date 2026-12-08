@@ -423,3 +423,6 @@ jobs:
         run: |
           rm -f brightdesk-ai/brightdesk-audit-report.md
           rm -f "$RUNNER_TEMP"/brightdesk-ai-*.log "$RUNNER_TEMP"/brightdesk-ai-*.tap
+
+# Validation pushes run the AI source-test suite without starting the full portfolio scan.
+# Blob-read failures must emit only the allowlisted, names-free endpoint/rate-limit signature.
