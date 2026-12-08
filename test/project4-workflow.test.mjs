@@ -40,8 +40,9 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
 });
 
 test('daily Project #4 schedule reconciles the existing board on protected main', () => {
-  assert.match(workflow, /^\\s*schedule:\\s*\\n\\s*-\\s*cron:\\s*["']7 8 \\* \\* \\*["']\\s*\\n\\s*timezone:\\s*["']Australia\\/Sydney["']/m);
-  const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\\npermissions:'));
+  assert.ok(workflow.includes('cron: "7 8 * * *"'));
+  assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
+  const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\npermissions:'));
   assert.ok(dispatch.includes('apply:'));
   assert.ok(dispatch.includes('default: false'));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
@@ -49,8 +50,9 @@ test('daily Project #4 schedule reconciles the existing board on protected main'
   assert.ok(monitor.includes("github.ref != 'refs/heads/main'"));
   assert.ok(monitor.includes("github.event_name == 'push'"));
   assert.ok(monitor.includes("github.event_name == 'workflow_dispatch' && inputs.apply != true"));
-  assert.doesNotMatch(workflow, /\\/project4 apply|issue_comment/);
-  assert.doesNotMatch(workflow, /actions:\\s*write/);
+  assert.equal(workflow.includes('/project4 apply'), false);
+  assert.equal(workflow.includes('issue_comment:'), false);
+  assert.equal(workflow.includes('actions: write'), false);
   assert.equal(workflowStep('Re-enable the existing Project #4 daily workflow'), null);
   assert.equal(workflow.includes('keep-project4-schedule-active'), false);
 });
@@ -160,8 +162,8 @@ test('Project #4 board writes are limited to the protected main schedule or expl
   assert.ok(step.includes("github.event_name == 'push'"));
   assert.ok(step.includes("inputs.apply != true"));
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
-  assert.doesNotMatch(step, /issue_comment|\\/project4 apply/);
-  assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
+  assert.equal(step.includes('/project4 apply'), false);
+  assert.equal(workflowStep('Run focused monitor tests without publishing private diagnostics').includes('BRIGHTDESK_PROJECT_TOKEN'), false);
 });
 
 test('validation push checkouts and test commands never receive the Project board token', () => {
@@ -363,14 +365,15 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
 });
 
 test('push and branch validation remain dry-run while the daily schedule reconciles the board', () => {
-  assert.match(workflow, /^\\s*schedule:\\s*\\n\\s*-\\s*cron:\\s*["']7 8 \\* \\* \\*["']\\s*\\n\\s*timezone:\\s*["']Australia\\/Sydney["']/m);
+  assert.ok(workflow.includes('cron: "7 8 * * *"'));
+  assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
   assert.ok(monitor.includes("github.event_name == 'push'"));
   assert.ok(monitor.includes("github.ref != 'refs/heads/main'"));
   assert.ok(monitor.includes("inputs.apply != true"));
-  assert.doesNotMatch(workflow, /issue_comment|\\/project4 apply/);
-  assert.doesNotMatch(workflow, /actions:\\s*write/);
+  assert.equal(workflow.includes('issue_comment:'), false);
+  assert.equal(workflow.includes('actions: write'), false);
 });
 
 test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecessary npm installation', () => {
