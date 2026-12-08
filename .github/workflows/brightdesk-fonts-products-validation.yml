@@ -67,11 +67,11 @@ jobs:
             test: tests/font-picker.test.js
           - label: Type Preview
             repository: conz20/Brightdesk-Type-Preview
-            ref: 138183956564705fe5c5353c767b070f2b443e60
+            ref: bcaf874557a3c2cb74a1926694fce87a2340662a
             test: test/font-catalogue.test.mjs
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
-            ref: b31b46a065c67b849094813eef93928a6d6575c3
+            ref: f27daab4d0f75cb1dfe8f9b75afba5613fe87c20
             test: tests/font-library-runtime.test.js tests/font-library.test.js tests/font-package-import.test.js
 
     steps:
