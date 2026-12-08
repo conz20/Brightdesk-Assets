@@ -156,6 +156,6 @@ test("live portfolio audit runs only after passing native-required tests and rem
   assert.match(auditStep, /BRIGHTDESK_AUDIT_SUMMARY/);
   assert.doesNotMatch(auditStep, /cat brightdesk-audit-report|upload-artifact|GITHUB_STEP_SUMMARY/);
   const cleanupStep = workflow.slice(cleanup);
-  assert.match(cleanupStep, /rm -f brightdesk-ai\/brightdesk-audit-report\.md/);
+  assert.match(cleanupStep, /if: always\(\)/);\n  assert.match(cleanupStep, /rm -f brightdesk-ai\/brightdesk-audit-report\.md/);
   assert.match(cleanupStep, /brightdesk-ai-\*\.log/);
 });
