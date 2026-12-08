@@ -9,7 +9,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'common-libs',
     label: 'Common Libraries',
     checkoutPath: 'private-common-libs',
-    expectedSha: '081fd3c764cdac26daaf45ab3a5beefc6dc56c9d',
+    expectedSha: 'de249c5147bc33b6f8f73b32eee1669a3c8d2a29',
     commands: Object.freeze([
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),

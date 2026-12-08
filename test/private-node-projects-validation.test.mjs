@@ -7,7 +7,7 @@ import {
 } from '../scripts/validate-private-node-projects.mjs';
 
 const HEADS = {
-  'private-common-libs': '081fd3c764cdac26daaf45ab3a5beefc6dc56c9d',
+  'private-common-libs': 'de249c5147bc33b6f8f73b32eee1669a3c8d2a29',
   'private-fonts': 'a10e0203ca278248d3d7d8676eba8a3b7a2ad854',
   'private-release-tools': '39e64f9f9c104b7a788240adb01f7d315f137c12',
   'private-localization': '5736d8885f06af50c2a30e50748a8c96b200ba42',
