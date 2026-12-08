@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const EXPECTED_FONTS_SHA = '00f3bccd043506183e94565a2f65c679bef4b1d3';
+export const EXPECTED_FONTS_SHA = '73e2e0fa12b1f47273cc77d22a970f4930b5a0d7';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
