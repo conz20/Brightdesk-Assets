@@ -128,3 +128,17 @@ test("the private AI checkout is verified against its resolved immutable SHA bef
   assert.match(verifyStep, /EXPECTED_SOURCE_SHA/);
   assert.match(verifyStep, /Exact private Brightdesk-AI source revision verified/);
 });
+
+
+test("the workflow verifies the checked-out private AI commit against the resolved SHA before running tests", () => {
+  const checkoutIndex = workflow.indexOf("- name: Check out the private Brightdesk-AI source");
+  const verifyIndex = workflow.indexOf("- name: Verify exact private Brightdesk-AI source revision");
+  const runtimeIndex = workflow.indexOf("- name: Set up Node.js", checkoutIndex);
+  assert.ok(checkoutIndex >= 0);
+  assert.ok(verifyIndex > checkoutIndex);
+  assert.ok(runtimeIndex > verifyIndex);
+  const verifyStep = workflow.slice(verifyIndex, runtimeIndex);
+  assert.match(verifyStep, /git rev-parse HEAD/);
+  assert.match(verifyStep, /EXPECTED_SOURCE_SHA/);
+  assert.match(verifyStep, /Exact private Brightdesk-AI source revision verified/);
+});
