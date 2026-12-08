@@ -235,7 +235,7 @@ test("push validation runs source tests only unless the owner explicitly request
   assert.match(auditStep, /if:\s*>-/);
   assert.match(auditStep, /github\.event_name == 'workflow_run'/);
   assert.match(auditStep, /github\.event_name == 'workflow_dispatch'/);
-  assert.ok(auditStep.includes("github.sha == 'b582ce652c49a6719fbe416920514e347d17906d'"));
+  assert.ok(!auditStep.includes("github.sha =="));
   assert.ok(auditStep.includes("contains(github.event.head_commit.message, '[run-portfolio-audit]')"));
   assert.match(auditStep, /github\.actor == 'conz20'/);
   assert.match(auditStep, /refs\/heads\/automation\/brightdesk-ai-live-audit/);
