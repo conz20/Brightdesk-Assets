@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Printing
-          ref: d7413560b39964239b80adedd73a8afb6e3993c2
+          ref: ee23807a3af0d881b14aa18290495744a5ad2ab9
           token: ${{ steps.private-read.outputs.token }}
           path: private-printing
           persist-credentials: false
@@ -896,7 +896,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout
         with:
           repository: conz20/Brightdesk-Printing
-          ref: d7413560b39964239b80adedd73a8afb6e3993c2
+          ref: ee23807a3af0d881b14aa18290495744a5ad2ab9
           token: ${{ steps.printing-read.outputs.token }}
           path: private-printing
           persist-credentials: false
@@ -906,7 +906,7 @@ jobs:
         run: |
           set -euo pipefail
           cd private-printing
-          test "$(git rev-parse HEAD)" = "d7413560b39964239b80adedd73a8afb6e3993c2"
+          test "$(git rev-parse HEAD)" = "ee23807a3af0d881b14aa18290495744a5ad2ab9"
           test "$(node --version)" = "v26.14.0"
           test "$(tr -d '\r\n' < .node-version)" = "26.14.0"
           test "$(tr -d '\r\n' < .swift-version)" = "6.4.3"
