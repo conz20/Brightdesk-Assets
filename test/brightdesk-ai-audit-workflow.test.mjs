@@ -114,3 +114,17 @@ test("private reports stay on the ephemeral runner and only aggregate counts are
   assert.match(workflow, /rm -f "\$RUNNER_TEMP"\/brightdesk-ai-\*\.log/);
   assert.doesNotMatch(workflow, /upload-artifact|actions\/upload-artifact|cat brightdesk-ai\/brightdesk-audit-report\.md/);
 });
+
+
+test("the private AI checkout is verified against its resolved immutable SHA before tests run", () => {
+  const checkoutIndex = workflow.indexOf("- name: Check out the private Brightdesk-AI source");
+  const verifyIndex = workflow.indexOf("- name: Verify exact private Brightdesk-AI revision");
+  const nodeIndex = workflow.indexOf("- name: Set up Node.js", checkoutIndex);
+  assert.ok(checkoutIndex >= 0);
+  assert.ok(verifyIndex > checkoutIndex);
+  assert.ok(nodeIndex > verifyIndex);
+  const verifyStep = workflow.slice(verifyIndex, nodeIndex);
+  assert.match(verifyStep, /git rev-parse HEAD/);
+  assert.match(verifyStep, /EXPECTED_SOURCE_SHA/);
+  assert.match(verifyStep, /Exact private Brightdesk-AI source revision verified/);
+});
