@@ -117,7 +117,7 @@ jobs:
                   failure_category="package-manifest-validation"
                 fi
               fi
-              if [[ "$stage" == "focused-font-catalogue-tests" || "$stage" == "full-test-suite" || "$stage" == "release-tests" ]]; then
+              if [[ "$stage" == "focused-font-catalogue-tests" || "$stage" == "focused-release-profile-tests" || "$stage" == "full-test-suite" || "$stage" == "release-tests" ]]; then
                 failure_ids="$(grep -E '^not ok [0-9]+' "$log" | awk '{print $3}' | paste -sd, - || true)"
                 failure_lines="$(grep -Eo '(font-catalogue|release-profile)[.]test[.]mjs:[0-9]+:[0-9]+' "$log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
                 printf 'FAIL: %s (safe category: %s; test ordinals: %s; assertion lines: %s). Private names and diagnostics withheld.\\n' "$stage" "$failure_category" "${failure_ids:-none}" "${failure_lines:-none}"
