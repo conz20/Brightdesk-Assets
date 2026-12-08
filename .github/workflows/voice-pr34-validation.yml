@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: 53e2b42a08a9c5757e735866686c9193f0bd4169
+          ref: 72780ad5aeee2475f6b75e69ea98029367001c31
           token: ${{ steps.voice-read-token.outputs.token }}
           path: brightdesk-voice
           persist-credentials: false
@@ -59,7 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="expected="53e2b42a08a9c5757e735866686c9193f0bd4169""
+          expected="72780ad5aeee2475f6b75e69ea98029367001c31"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Voice exact-head checkout mismatch."; exit 1; }
           [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js version mismatch."; exit 1; }
