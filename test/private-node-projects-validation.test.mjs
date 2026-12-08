@@ -230,6 +230,8 @@ test('refreshes To Do and Workspace lockfiles from exact read-only PR heads on a
   assert.ok(workflow.includes('npm install --package-lock-only --ignore-scripts'));
   assert.ok(workflow.includes('npm run lock:verify'));
   assert.ok(workflow.includes('npm ci --no-audit --no-fund'));
-  assert.doesNotMatch(workflow, /actions\\/upload-artifact|upload-artifact/);
-  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/package-lock\\.json/);
-  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/reports\\/release/);
+  assert.ok(!workflow.includes('upload-artifact'));
+  assert.ok(!workflow.includes('private-todo/package-lock.json'));
+  assert.ok(!workflow.includes('private-todo/reports/release'));
+  assert.ok(!workflow.includes('private-workspace/package-lock.json'));
+  assert.ok(!workflow.includes('private-workspace/reports/release'));
