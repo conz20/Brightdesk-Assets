@@ -84,6 +84,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
+          # Owner validation uses the reviewed AI PR branch; scheduled scans use AI main.
           BRIGHTDESK_AI_REF: ${{ github.event_name == 'workflow_run' && 'main' || 'docs/separate-readme-security-policy' }}
         run: |
           set -euo pipefail
