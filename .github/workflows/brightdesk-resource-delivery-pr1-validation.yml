@@ -1,4 +1,4 @@
-name: Brightdesk Resource Delivery exact PR #1 validation
+name: Brightdesk Resource Delivery exact PR #1 cross-platform validation
 
 on:
   push:
@@ -16,9 +16,21 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate private Resource Delivery PR #1
+    name: Validate private Resource Delivery PR #1 (${{ matrix.platform }})
     if: github.actor == 'conz20'
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      # Allocate one GitHub-hosted runner at a time.
+      max-parallel: 1
+      matrix:
+        include:
+          - platform: Linux (Ubuntu 24.04)
+            runner: ubuntu-24.04
+          - platform: Windows (Server 2025)
+            runner: windows-2025
+          - platform: macOS 26 (Apple Silicon)
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     permissions:
       contents: read
@@ -44,72 +56,40 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify exact PR head and base ancestry
-        shell: bash
-        run: |
-          set -euo pipefail
-          actual_head="$(git -C resource-delivery rev-parse HEAD)"
-          expected_head="86860b0111842fdaffb646449156f5935a6efd90"
-          expected_base="a01e62e450f72ba02033ba1e52db21f77f845740"
-          [[ "$actual_head" == "$expected_head" ]] || {
-            printf '%s\n' 'Resource Delivery checkout did not match the pinned PR #1 head.'
-            exit 1
-          }
-          git -C resource-delivery cat-file -e "${expected_base}^{commit}"
-          git -C resource-delivery merge-base --is-ancestor "$expected_base" "$actual_head"
-          printf 'Exact Resource Delivery PR #1 head and base ancestry verified: %s\n' "$actual_head"
-
       - name: Set up Node.js 26.14.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
           package-manager-cache: false
 
-      - name: Isolate private test-file failures without publishing test details
+      - name: Verify exact commit, runtime, syntax and private tests
         working-directory: resource-delivery
         shell: bash
+        env:
+          EXPECTED_HEAD: 86860b0111842fdaffb646449156f5935a6efd90
+          EXPECTED_BASE: a01e62e450f72ba02033ba1e52db21f77f845740
+          VALIDATION_PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
-          log_file="$RUNNER_TEMP/brightdesk-resource-delivery-pr1-test.log"
-          if npm run check:node > "$log_file" 2>&1 && npm run check > "$log_file" 2>&1; then
-            printf '%s\\n' 'Resource Delivery Node.js runtime and source syntax checks passed.'
-          else
-            printf '%s\\n' 'Resource Delivery runtime or source syntax checks failed; private output withheld.'
+          failed=0
+          actual_head="$(git rev-parse HEAD 2>/dev/null || true)"
+          if [[ "$actual_head" != "$EXPECTED_HEAD" ]]; then
+            failed=1
+          fi
+          if ! git cat-file -e "${EXPECTED_BASE}^{commit}" >/dev/null 2>&1; then
+            failed=1
+          fi
+          if ! git merge-base --is-ancestor "$EXPECTED_BASE" HEAD >/dev/null 2>&1; then
+            failed=1
+          fi
+          # Suppress all private test names, paths, assertions and diagnostics.
+          if ! npm run verify >/dev/null 2>&1; then
+            failed=1
+          fi
+          if [[ "$failed" -ne 0 ]]; then
+            printf '%s\n' "Private Resource Delivery validation failed on $VALIDATION_PLATFORM; private diagnostics withheld."
+            printf '%s\n' "## Resource Delivery PR #1 validation" "" "- Platform: $VALIDATION_PLATFORM" "- Result: failed" "- Exact PR head: $EXPECTED_HEAD" "- Private diagnostics: withheld" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          mapfile -t test_files < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
-          if (( ${#test_files[@]} == 0 )); then
-            printf '%s\\n' 'Resource Delivery has no discoverable test files.'
-            exit 1
-          fi
-          failed_buckets=()
-          for index in "${!test_files[@]}"; do
-            tap_log="$RUNNER_TEMP/brightdesk-resource-delivery-test-${index}.tap"
-            if node --test --test-reporter=tap "${test_files[$index]}" > "$tap_log" 2>&1; then
-              :
-            else
-              failure_ids="$(grep -E '^not ok [0-9]+' "$tap_log" | awk '{print $3}' | paste -sd, - || true)"
-              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-              failure_kinds="$(grep -E "^[[:space:]]+(name|code|operator|failureType):" "$tap_log" | sed -E "s/.*(name|code|operator|failureType):[[:space:]]*'([^']+)'.*/\\1=\\2/" | sort -u | paste -sd, - || true)"
-              reference_messages="$(grep -B3 -E "name: ['\"]ReferenceError['\"]" "$tap_log" | grep -E "error:" | sed -E "s/^.*error:[[:space:]]*['\"]?//; s/['\"]$//" | sed -E 's@/home/runner/[^ ]+@<runner-path>@g; s@[A-Za-z0-9_./-]+[.]mjs:[0-9]+:[0-9]+@<source-location>@g' | cut -c1-140 | sort -u | paste -sd, - || true)"
-              failed_buckets+=("$((index + 1)):tests=${failure_ids:-unknown}:lines=${failure_lines:-unknown}:types=${failure_kinds:-unknown}:reference=${reference_messages:-none}")
-            fi
-          done
-          if (( ${#failed_buckets[@]} > 0 )); then
-            printf 'Resource Delivery test-file group(s) failed: %s. Test names, file paths and diagnostics withheld.\\n' "$(IFS=,; echo "${failed_buckets[*]}")"
-            printf '%s\\n' '## Resource Delivery PR #1 isolated test result' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Result: failed' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Exact PR head: `86860b0111842fdaffb646449156f5935a6efd90`' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' "- Failed test-file group numbers (sorted): ${failed_buckets[*]}" >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Private test names, paths, assertions and logs: withheld' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          combined_log="$RUNNER_TEMP/brightdesk-resource-delivery-combined-tests.tap"
-          if npm test > "$combined_log" 2>&1; then
-            printf '%s\\n' 'All isolated Resource Delivery test files and the combined Node test suite passed.'
-          else
-            printf '%s\\n' 'Individual test-file runs passed, but the combined Resource Delivery Node test suite failed. Private diagnostics withheld.'
-            printf '%s\\n' '- Combined suite result: failed; individual test-file runs passed' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+          printf '%s\n' "Private Resource Delivery checks passed on $VALIDATION_PLATFORM."
+          printf '%s\n' "## Resource Delivery PR #1 validation" "" "- Platform: $VALIDATION_PLATFORM" "- Result: passed" "- Exact PR head: $EXPECTED_HEAD" "- Node.js runtime, source checks and combined test suite: passed" "- Private diagnostics: not published" >> "$GITHUB_STEP_SUMMARY"
