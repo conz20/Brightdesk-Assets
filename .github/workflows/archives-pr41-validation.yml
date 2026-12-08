@@ -92,5 +92,8 @@ jobs:
           cd "$RUNNER_TEMP/brightdesk-archives"
           python -m unittest discover -s tests -p "test_*.py" -v
 
+      - name: Isolate the private Archives checkout from the public harness package scope
+        run: mv brightdesk-archives "$RUNNER_TEMP/brightdesk-archives"
+
       - name: Run public validation harness tests
         run: npm test
