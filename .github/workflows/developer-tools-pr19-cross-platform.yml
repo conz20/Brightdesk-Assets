@@ -230,7 +230,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Workspace
-          ref: 589750c1d5a1f07fc5a967c528312314ca940557
+          ref: 1a38fb03245d07579cadca7e677bfb33d2d525c7
           token: ${{ steps.private-read.outputs.token }}
           path: private-workspace
           persist-credentials: false
@@ -517,7 +517,7 @@ jobs:
       - name: Verify exact Workspace PR #35 revision
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-workspace
-        run: test "$(git rev-parse HEAD)" = "589750c1d5a1f07fc5a967c528312314ca940557"
+        run: test "$(git rev-parse HEAD)" = "1a38fb03245d07579cadca7e677bfb33d2d525c7"
 
       - name: Refresh Workspace Node 26 lockfile
         if: matrix.os == 'ubuntu-latest'
