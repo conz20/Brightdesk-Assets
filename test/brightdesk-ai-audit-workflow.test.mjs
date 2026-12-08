@@ -100,7 +100,8 @@ test("the GitHub App token is limited to Contents read for exactly the 29 approv
 });
 
 test("the AI audit cannot access or mutate the Project #4 board", () => {
-  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|PROJECT4_(?:APPLY|DRY_RUN)|node\\s+scripts\\/project-board-monitor\\.mjs|issue_comment/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|PROJECT4_(?:APPLY|DRY_RUN)|issue_comment/);
+  assert.ok(!workflow.includes("node scripts/project-board-monitor.mjs"));
   assert.doesNotMatch(workflow, /permission-(issues|pull-requests|checks|statuses|actions):/);
   assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
 });
