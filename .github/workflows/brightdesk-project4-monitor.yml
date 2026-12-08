@@ -8,8 +8,11 @@ on:
       - main
     paths:
       - .github/workflows/brightdesk-project4-monitor.yml
+  repository_dispatch:
+    types:
+      - brightdesk_project4_source_activity
   # One daily 8:07 a.m. Australia/Sydney reconciliation of the existing Project #4 board.
-  # Main pushes and feature-branch validations stay read-only.
+  # Main pushes and feature-branch validations stay read-only. Approved source-repository dispatches reconcile on protected main.
   schedule:
     - cron: "7 8 * * *"
       timezone: "Australia/Sydney"
@@ -32,11 +35,11 @@ concurrency:
 
 jobs:
   monitor:
-    name: Validate or reconcile the existing Project #4 board
+    name: Validate, reconcile or receive approved Project #4 repository activity
     permissions:
       contents: read
       actions: read
-    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
+    if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'repository_dispatch' && github.actor == 'conz20' && github.event.action == 'brightdesk_project4_source_activity' && github.event.client_payload.schema_version == 1 && contains(fromJSON('["conz20/Brightdesk-suite","conz20/Brightdesk-Pages","conz20/Brightdesk-Sheets","conz20/Brightdesk-Decks","conz20/Brightdesk-Notes","conz20/Brightdesk-Database","conz20/Brightdesk-Forms","conz20/Brightdesk-AI","conz20/Brightdesk-Lists","conz20/Brightdesk-Planner","conz20/Brightdesk-To-Do","conz20/Brightdesk-Workspace","conz20/Brightdesk-Fonts","conz20/Brightdesk-Localization","conz20/Brightdesk-Engine","conz20/Brightdesk-Design-System","conz20/Brightdesk-Common-Libs","conz20/Brightdesk-Common-Actions","conz20/Brightdesk-Developer-Tools","conz20/Brightdesk-Extensions","conz20/Brightdesk-Wiki","conz20/Brightdesk-Release-Tools","conz20/Brightdesk-Services","conz20/Brightdesk-Type-Preview","conz20/Brightdesk-Assets","conz20/Brightdesk-Printing","conz20/Brightdesk-Voice","conz20/Brightdesk-Archives","conz20/Brightdesk-Resource-Delivery"]'), github.event.client_payload.repository) && contains(fromJSON('["push","create","delete","issues","issue_comment","pull_request","pull_request_review","pull_request_review_comment","pull_request_review_thread","check_run","check_suite","status","release"]'), github.event.client_payload.activity))))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
