@@ -37,8 +37,10 @@ export function summarizeSafePrivateTestFailure(output) {
     .slice(0, 20);
   const assertionLines = new Set();
   for (const line of text.split(/\r?\n/)) {
-    if (!/^\s+at\s/.test(line) && !/\blocation:/.test(line)) continue;
-    const match = /:(\d+):\d+\)?$/.exec(line.trim());
+    const isTestStack = /^\s+at\s/.test(line) && /[\\/]test[\\/][^\\/\\s]+\.test\.[cm]?js/.test(line);
+    const isTestLocation = /\blocation:/.test(line) && /[\\/]test[\\/][^\\/\\s]+\.test\.[cm]?js/.test(line);
+    if (!isTestStack && !isTestLocation) continue;
+    const match = /:(\d+):\d+/.exec(line);
     if (match) assertionLines.add(match[1]);
     if (assertionLines.size >= 20) break;
   }
@@ -284,7 +286,7 @@ export function validateFontReleaseCandidate({
   invoke('full-syntax-check', 'npm', ['run', 'check']);
   invoke('full-test-suite', 'npm', ['test', '--', '--test-reporter=tap'], 30 * 60 * 1000);
   invoke('release-syntax-check', 'npm', ['run', 'check:release']);
-  invoke('release-test-suite', 'npm', ['run', 'test:release'], 30 * 60 * 1000);
+  invoke('release-test-suite', 'npm', ['run', 'test:release', '--', '--test-reporter=tap'], 30 * 60 * 1000);
 
   invoke(
     'pinned-source-checkout',
