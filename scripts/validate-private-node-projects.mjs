@@ -70,7 +70,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'notes',
     label: 'Notes',
     checkoutPath: 'private-notes',
-    expectedSha: '15c129c106a1fb732add321f7cf66dd7616d2363',
+    expectedSha: '5714853bda4de1d7dda3c2956c71a171659116c7',
     commands: Object.freeze([
       Object.freeze({ stage: 'lockfile-verification', executable: 'npm', args: ['run', 'lock:verify'] }),
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
