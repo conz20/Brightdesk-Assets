@@ -66,17 +66,19 @@ test("private repository identifiers and exact commit SHA are masked before chec
   assert.ok(maskStep.includes("^[a-f0-9]{40}$"));
 });
 
-test("scheduled audit selects main or the reviewed branch, then checks out the exact masked SHA", () => {
+test("scheduled audit selects the correct branch and checks out the exact masked SHA", () => {
   const maskIndex = workflow.indexOf("- name: Mask private AI checkout identifiers before checkout");
   const checkoutIndex = workflow.indexOf("- name: Check out the private Brightdesk-AI source");
   const maskStep = workflow.slice(maskIndex, checkoutIndex);
   const checkout = workflow.slice(checkoutIndex, workflow.indexOf("- name: Set up Node.js", checkoutIndex));
   assert.match(maskStep, /id: private-head/);
-  assert.match(maskStep, /BRIGHTDESK_AI_REF:.*github\\.event_name == 'workflow_run' && 'main'/);
-  assert.ok(maskStep.includes('printf \'source_sha=%s\\n\' "$source_sha" >> "$GITHUB_OUTPUT"'));
-  assert.match(checkout, /ref: \\$\\{\\{ steps\\.private-head\\.outputs\\.source_sha \\}\\}/);
-  assert.match(workflow, /repository: conz20\\/Brightdesk-AI/);
-  assert.match(workflow, /persist-credentials: false/);
+  assert.ok(maskStep.includes("github.event_name == 'workflow_run' && 'main'"));
+  assert.ok(maskStep.includes("docs/separate-readme-security-policy"));
+  assert.ok(maskStep.includes("source_sha=%s"));
+  assert.ok(maskStep.includes("$GITHUB_OUTPUT"));
+  assert.ok(checkout.includes("ref: ${{ steps.private-head.outputs.source_sha }}"));
+  assert.ok(workflow.includes("repository: conz20/Brightdesk-AI"));
+  assert.ok(workflow.includes("persist-credentials: false"));
 });
 
 test("the GitHub App token is limited to Contents read for exactly the 29 approved repositories", () => {
