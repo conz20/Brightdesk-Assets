@@ -88,9 +88,33 @@ function Invoke-NodeTestSuite {
                     ForEach-Object { $_.Groups[1].Value } |
                     Sort-Object -Unique
             )
+            $allowedErrorNames = @('AssertionError', 'TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'Error')
+            $allowedErrorCodes = @('ERR_ASSERTION', 'ERR_MODULE_NOT_FOUND', 'ERR_MODULE_RESOLUTION', 'ERR_PACKAGE_PATH_NOT_EXPORTED', 'ERR_REQUIRE_ESM', 'ERR_UNSUPPORTED_DIR_IMPORT', 'ERR_INVALID_ARG_TYPE', 'ENOENT', 'EACCES', 'EPERM', 'EISDIR', 'ENOTDIR')
+            $allowedFailureTypes = @('testCodeFailure', 'hookFailed', 'subtestsFailed', 'testTimeoutFailure', 'cancelledByParent')
+            $errorNames = @(
+                [regex]::Matches($tapText, "(?m)^\s*name:\s*'?([A-Za-z][A-Za-z0-9_]*)") |
+                    ForEach-Object { $_.Groups[1].Value } |
+                    Where-Object { $allowedErrorNames -contains $_ } |
+                    Sort-Object -Unique
+            )
+            $errorCodes = @(
+                [regex]::Matches($tapText, "(?m)^\s*code:\s*'?([A-Z][A-Z0-9_]*)") |
+                    ForEach-Object { $_.Groups[1].Value } |
+                    Where-Object { $allowedErrorCodes -contains $_ } |
+                    Sort-Object -Unique
+            )
+            $failureTypes = @(
+                [regex]::Matches($tapText, "(?m)^\s*failureType:\s*'?([A-Za-z][A-Za-z0-9_]*)") |
+                    ForEach-Object { $_.Groups[1].Value } |
+                    Where-Object { $allowedFailureTypes -contains $_ } |
+                    Sort-Object -Unique
+            )
             if ($caseIds.Count -eq 0) { $caseIds = @('unknown') }
             if ($sourceLines.Count -eq 0) { $sourceLines = @('unavailable') }
-            Write-Output ("Private Node test bucket {0} failed; case IDs: {1}; source lines: {2}. Test names, paths and diagnostics withheld." -f $index, ($caseIds -join ','), ($sourceLines -join ','))
+            if ($errorNames.Count -eq 0) { $errorNames = @('unavailable') }
+            if ($errorCodes.Count -eq 0) { $errorCodes = @('unavailable') }
+            if ($failureTypes.Count -eq 0) { $failureTypes = @('unavailable') }
+            Write-Output ("Private Node test bucket {0} failed; case IDs: {1}; error types: {2}; error codes: {3}; failure types: {4}; source lines: {5}. Test names, paths, values and raw diagnostics withheld." -f $index, ($caseIds -join ','), ($errorNames -join ','), ($errorCodes -join ','), ($failureTypes -join ','), ($sourceLines -join ','))
         }
 
         Remove-Item -LiteralPath $tapLog -Force -ErrorAction SilentlyContinue

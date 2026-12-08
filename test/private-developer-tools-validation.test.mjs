@@ -102,6 +102,12 @@ test('private validation checks exact revisions and versions, then runs locked t
   assert.match(validator, /Invoke-NodeTestSuite/);
   assert.match(validator, /node --test --test-reporter=tap/);
   assert.match(validator, /Private Node test bucket/);
+  assert.match(validator, /allowedErrorNames/);
+  assert.match(validator, /allowedErrorCodes/);
+  assert.match(validator, /allowedFailureTypes/);
+  assert.match(validator, /error types: /);
+  assert.match(validator, /error codes: /);
+  assert.match(validator, /raw diagnostics withheld/);
   assert.match(validator, /npmCommand[\s\S]*?test/);
   assert.match(validator, /python[\s\S]*?unittest[\s\S]*?discover/);
   assert.match(validator, /Invoke-PythonAuditTests/);
