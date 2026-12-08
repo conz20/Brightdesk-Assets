@@ -148,6 +148,11 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
   if (/\berror LNK\d{4}\b/i.test(output)) {
     return 'windows-link-failed';
   }
+  const buildStages = [...output.matchAll(/BRIGHTDESK_PRINTING_BUILD_STAGE:([a-z0-9-]+)/gi)];
+  const lastBuildStage = buildStages.at(-1)?.[1]?.toLowerCase();
+  if (lastBuildStage) {
+    return 'windows-stage-' + lastBuildStage;
+  }
   return 'windows-native-build-failed';
 }
 
