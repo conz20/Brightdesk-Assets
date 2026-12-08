@@ -75,7 +75,10 @@ jobs:
       - name: Preserve the Archive's default CommonJS test scope
         working-directory: archives
         shell: bash
-        run: printf '{"type":"commonjs"}\\n' > package.json
+        run: |
+          cat > package.json <<'EOF'
+          {"type":"commonjs"}
+          EOF
 
       - name: Run Archive mirror, history and version-control regression tests
         working-directory: archives
