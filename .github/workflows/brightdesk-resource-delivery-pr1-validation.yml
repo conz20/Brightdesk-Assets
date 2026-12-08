@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Resource-Delivery
-          ref: 83fcb16289d3bc7e8e4c45876285d365eeaffc31
+          ref: 44acb68d1e9a9c2cf2835c809ffbf0f4d481ceca
           token: ${{ steps.resource-token.outputs.token }}
           path: resource-delivery
           fetch-depth: 0
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           actual_head="$(git -C resource-delivery rev-parse HEAD)"
-          expected_head="83fcb16289d3bc7e8e4c45876285d365eeaffc31"
+          expected_head="44acb68d1e9a9c2cf2835c809ffbf0f4d481ceca"
           expected_base="a01e62e450f72ba02033ba1e52db21f77f845740"
           [[ "$actual_head" == "$expected_head" ]] || {
             printf '%s\n' 'Resource Delivery checkout did not match the pinned PR #1 head.'
@@ -90,7 +90,8 @@ jobs:
             else
               failure_ids="$(grep -E '^not ok [0-9]+' "$tap_log" | awk '{print $3}' | paste -sd, - || true)"
               failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-              failed_buckets+=("$((index + 1)):tests=${failure_ids:-unknown}:lines=${failure_lines:-unknown}")
+              failure_kinds="$(grep -E "^[[:space:]]+(name|code|operator|failureType):" "$tap_log" | sed -E "s/.*(name|code|operator|failureType):[[:space:]]*'([^']+)'.*/\\1=\\2/" | sort -u | paste -sd, - || true)"
+              failed_buckets+=("$((index + 1)):tests=${failure_ids:-unknown}:lines=${failure_lines:-unknown}:types=${failure_kinds:-unknown}")
             fi
           done
           if (( ${#failed_buckets[@]} > 0 )); then
@@ -98,7 +99,7 @@ jobs:
             printf '%s\\n' '## Resource Delivery PR #1 isolated test result' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '- Result: failed' >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\\n' '- Exact PR head: `83fcb16289d3bc7e8e4c45876285d365eeaffc31`' >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' '- Exact PR head: `44acb68d1e9a9c2cf2835c809ffbf0f4d481ceca`' >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' "- Failed test-file group numbers (sorted): ${failed_buckets[*]}" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\\n' '- Private test names, paths, assertions and logs: withheld' >> "$GITHUB_STEP_SUMMARY"
             exit 1
