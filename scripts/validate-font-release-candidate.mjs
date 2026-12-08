@@ -82,6 +82,9 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'microsoft-cascadia-reserved-name-mismatch',
   'microsoft-skeena-reserved-name-mismatch',
   'reserved-name-validation',
+  'catalogue-reserved-name-flag-invalid',
+  'catalogue-face-details-reserved-names-invalid',
+  'catalogue-face-details-reserved-names-duplicate',
   'source-import-validation'
 ]);
 const SAFE_PROCESS_SIGNALS = new Set([
