@@ -171,11 +171,12 @@ test("Node test failures are diagnosed with a private spec log and names-free me
   assert.ok(nodeStart >= 0 && auditStart > nodeStart);
   const nodeStep = workflow.slice(nodeStart, auditStart);
   assert.match(nodeStep, /--test-reporter=spec/);
-  assert.match(nodeStep, /specErrorCodes/);
-  assert.match(nodeStep, /specErrorNames/);
-  assert.match(nodeStep, /specLineNumbers/);
+  assert.match(nodeStep, /const errorCodes/);
+  assert.match(nodeStep, /const errorNames/);
+  assert.match(nodeStep, /const lineNumbers/);
   assert.match(nodeStep, /error code\(s\)/);
   assert.match(nodeStep, /Private test names and file paths withheld/);
+  assert.ok(nodeStep.includes("\n          NODE\n"));
 });
 test("the follow-on workflow documents conservative portfolio API pacing", () => {
   assert.match(workflow, /spaces Search reads by 5 seconds and other REST reads by 1\.5 seconds/);
