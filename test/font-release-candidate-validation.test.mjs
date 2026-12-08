@@ -146,3 +146,10 @@ test('new release importer failures preserve only the allowlisted stage when the
     'release-import-unknown'
   );
 });
+
+test('repository and release regression tests run before the large pinned source checkout', () => {
+  const releaseTests = validator.indexOf("['run', 'test:release']");
+  const sourceCheckout = validator.indexOf("['submodule', 'update', '--init', '--depth', '1'");
+  assert.ok(releaseTests >= 0);
+  assert.ok(sourceCheckout > releaseTests);
+});
