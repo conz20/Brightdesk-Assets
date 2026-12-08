@@ -28,8 +28,11 @@ jobs:
   audit:
     name: Run private Brightdesk-AI audit on a hosted runner
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/automation/brightdesk-ai-live-audit') ||
+      (github.event_name == 'push' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/automation/brightdesk-ai-live-audit') ||
       (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.path == '.github/workflows/brightdesk-project4-monitor.yml' &&
        github.event.workflow_run.event == 'schedule' &&
        github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
