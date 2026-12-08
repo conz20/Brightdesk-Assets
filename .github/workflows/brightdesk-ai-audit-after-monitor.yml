@@ -3,7 +3,7 @@ name: Brightdesk AI read-only portfolio audit
 on:
   # Daily audit runs after the existing Project #4 daily monitor completes.
   # No second cron schedule is introduced.
-  # Adobe evidence scanning is bounded to 512 candidate files, 1 MB per file and 32 MB per repository.
+  # Adobe evidence scanning is bounded to 1,024 candidate files, 1 MB per file and 32 MB per repository.
   workflow_run:
     workflows:
       - Brightdesk Project 4 daily monitor
