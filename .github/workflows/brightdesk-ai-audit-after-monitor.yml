@@ -231,6 +231,7 @@ jobs:
               error_names="$(grep -Eo 'AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error' "$spec_log" | sort -u | paste -sd, - || true)"
               failure_types="$(grep -Eo 'failureType: [A-Za-z_]+' "$test_log" | sed 's/.*: //' | sort -u | paste -sd, - || true)"
               printf 'Brightdesk-AI isolated Node test bucket %02d failed; cases: %s; assertion lines: %s; error codes: %s; error types: %s; failure types: %s. Private names, values and paths withheld.\\n' "$index" "${failure_ids:-not-available}" "${failure_lines:-not-available}" "${error_codes:-not-available}" "${error_names:-not-available}" "${failure_types:-not-available}"
+            fi
             rm -f "$test_log" "$spec_log"
           done
           if (( failed_buckets > 0 )); then
