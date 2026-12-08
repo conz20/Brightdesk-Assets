@@ -165,7 +165,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: b6bfe220b666402a6aaaef3aedfbf799292d13cc
+          ref: 735ca0563ec12fcae6ff671b2b10818a9f675681
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr18
           persist-credentials: false
@@ -175,7 +175,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 50b857ab139eb093b2561f7721acb1352f94197c
+          ref: 296f1549f78adc0cc6265daaebbc97fc5fec4060
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr20
           persist-credentials: false
@@ -185,7 +185,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 4c28cab2bb3d6a1983935ba989635f512c2e2bd5
+          ref: a57e18fecb884d240c28dde8fc08c28f81c781e1
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr21
           persist-credentials: false
@@ -827,14 +827,14 @@ jobs:
         if: always() && steps.dashboard-pr18-checkout.outcome == 'success' && steps.dashboard-pr18-node.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: b6bfe220b666402a6aaaef3aedfbf799292d13cc
+          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: 735ca0563ec12fcae6ff671b2b10818a9f675681
         run: ./scripts/validate-private-developer-tools-pr18.ps1
 
       - name: Validate Codex skill PR #20 without publishing private diagnostics
         if: always() && steps.codex-pr20-checkout.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_SKILL_SHA: 50b857ab139eb093b2561f7721acb1352f94197c
+          BRIGHTDESK_EXPECTED_SKILL_SHA: 296f1549f78adc0cc6265daaebbc97fc5fec4060
         run: ./scripts/validate-private-developer-tools-pr20.ps1
 
       - name: Set up Node.js 26.14.0 for issue-triage PR #21
@@ -849,7 +849,7 @@ jobs:
         if: always() && steps.issue-pr21-checkout.outcome == 'success' && steps.issue-pr21-node.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_ISSUE_SHA: 4c28cab2bb3d6a1983935ba989635f512c2e2bd5
+          BRIGHTDESK_EXPECTED_ISSUE_SHA: a57e18fecb884d240c28dde8fc08c28f81c781e1
         run: ./scripts/validate-private-developer-tools-pr21.ps1
 
 
