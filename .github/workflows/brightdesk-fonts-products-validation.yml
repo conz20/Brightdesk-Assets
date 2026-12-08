@@ -1,5 +1,4 @@
 name: Brightdesk Font Consumer PR validation
-# The other 12 consumers passed in run 48038953363; this short rerun isolates the Suite job and reports TAP failure ordinals only.
 # Uses fixed consumer PR heads; the canonical 0.1.0 package was verified separately at Fonts commit 3763a51ca1f5dec9931def5bbb8aae8670c443e2.
 
 on:
@@ -23,6 +22,56 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - label: Pages
+            repository: conz20/Brightdesk-Pages
+            ref: 62d196f3aa7b0624d052c78065b32149670e6fa4
+            node_version: "26.14.0"
+          - label: Sheets
+            repository: conz20/Brightdesk-Sheets
+            ref: 53e7f9b63b186a27c5e1b7f0b9d014c469b752cf
+            node_version: "26.14.0"
+          - label: Decks
+            repository: conz20/Brightdesk-Decks
+            ref: 83ce3914baf55e6d42eabad8a24399efc08a4e6a
+            node_version: "26.14.0"
+          - label: Notes
+            repository: conz20/Brightdesk-Notes
+            ref: d85504f10d823dcd8a41a19ce99c7d2124dac3e8
+            node_version: "26.14.0"
+          - label: Database
+            repository: conz20/Brightdesk-Database
+            ref: c530d9ede3949c526f9813fa955f7a4bd7028614
+            node_version: "26.14.0"
+          - label: Forms
+            repository: conz20/Brightdesk-Forms
+            ref: 99e9b3466c0d33b491b889d728b34f776fa799a3
+            node_version: "26.14.0"
+          - label: Lists
+            repository: conz20/Brightdesk-Lists
+            ref: 1ec7e77162bb1084f23a300199269c14524d6af7
+            node_version: "26.14.0"
+          - label: Planner
+            repository: conz20/Brightdesk-Planner
+            ref: 6b68cfef98077da2e4e7c6e36294a3b1d5c92017
+            node_version: "26.14.0"
+          - label: To Do
+            repository: conz20/Brightdesk-To-Do
+            ref: cbee65df4d0ef577a1df1af9603756a2c6d43522
+            node_version: "26.14.0"
+          - label: Workspace
+            repository: conz20/Brightdesk-Workspace
+            ref: a436e145acd5436354651946e63b0e466c710879
+            node_version: "26.14.0"
+          - label: Design System
+            repository: conz20/Brightdesk-Design-System
+            ref: 8b67a7407e37fb2bb3e86807ef59e5e1d1a0d92b
+            verify: full
+            node_version: "26.14.0"
+          - label: Type Preview
+            repository: conz20/Brightdesk-Type-Preview
+            ref: c1c47dc336d9d03da769f8036c43e041b8642985
+            verify: full
+            node_version: "26.14.0"
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
             ref: 02efb083b20ccfec638b3f558a6a1177d552d8e5
@@ -103,7 +152,7 @@ jobs:
               failures="$(grep -c '^not ok ' "$log" || true)"
               failure_ordinals="$(awk '$1 == "not" && $2 == "ok" { print $3 }' "$log" | paste -sd, -)"
               if [[ "${failures:-0}" =~ ^[0-9]+$ ]] && (( failures > 0 )); then
-                printf 'FAIL: %s focused font verification failed (failure-count=%s; failure-ordinals=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "$failures" "${failure_ordinals:-unavailable}"
+                printf 'FAIL: %s focused font verification failed (failure-count=%s; failure-ordinals=%s). Private diagnostics withheld.\n' "$CONSUMER_LABEL" "$failures" "\${failure_ordinals:-unavailable}"
               else
                 printf 'FAIL: %s focused font verification failed before a TAP test failure record was produced. Private diagnostics withheld.\\n' "$CONSUMER_LABEL"
               fi
