@@ -347,13 +347,19 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   assert.doesNotMatch(tests + fullSuite + readme, /BRIGHTDESK_PROJECT_TOKEN|BRIGHTDESK_ECOSYSTEM_READ/);
 });
 
-test('Project #4 workflow ends after exactly one protected main-branch monitor step', () => {
+test('Project #4 remains the only board monitor and the separate AI audit is read-only', () => {
   const monitorName = '- name: Run the Project #4 monitor on the protected main branch';
   assert.equal(workflow.split(monitorName).length - 1, 1);
   const runLine = '        run: node scripts/project-board-monitor.mjs';
   const runIndex = workflow.lastIndexOf(runLine);
+  const aiJobIndex = workflow.indexOf('  ai-read-only-audit:');
   assert.notEqual(runIndex, -1);
-  assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
+  assert.ok(aiJobIndex > runIndex);
+  const aiJob = workflow.slice(aiJobIndex);
+  assert.match(aiJob, /permissions:\\s*contents: read/);
+  assert.match(aiJob, /permission-contents: read/);
+  assert.doesNotMatch(aiJob, /BRIGHTDESK_PROJECT_TOKEN|project-board-monitor|PROJECT4_DRY_RUN|PROJECT4_APPLY/);
+  assert.doesNotMatch(aiJob, /permission-[a-z-]+: write/);
 });
 
 test('daily Project #4 monitoring never performs board writes', () => {
