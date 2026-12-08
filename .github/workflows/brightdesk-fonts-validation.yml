@@ -73,11 +73,13 @@ jobs:
                   failure_category="test-regression"
                 fi
               elif [[ "$stage" == "pinned-google-microsoft-package-build" ]]; then
-                if grep -Eiq 'google-fonts stage failed' "$log"; then
+                if grep -Eiq 'only [0-9]+ Google Fonts families passed|at least 1900' "$log"; then
+                  failure_category="minimum-google-family-count"
+                elif grep -Eiq 'google-fonts stage failed|Google Fonts import:|Google Fonts source revision|Google Fonts submodule' "$log"; then
                   failure_category="google-fonts-source-validation"
-                elif grep -Eiq 'microsoft-cascadia-code stage failed' "$log"; then
+                elif grep -Eiq 'microsoft-cascadia-code stage failed|Microsoft font import:|Microsoft licence Reserved Font Names' "$log"; then
                   failure_category="microsoft-cascadia-code-source-validation"
-                elif grep -Eiq 'microsoft-skeena-indigenous stage failed' "$log"; then
+                elif grep -Eiq 'microsoft-skeena-indigenous stage failed|Microsoft Skeena import:|Skeena release download|Skeena archive' "$log"; then
                   failure_category="microsoft-skeena-source-validation"
                 elif grep -Eiq 'staged-catalogue-verification stage failed.*catalogue-face-detail-reserved-name-mismatch' "$log"; then
                   failure_category="catalogue-face-detail-reserved-name-mismatch"
@@ -87,6 +89,12 @@ jobs:
                   failure_category="staged-catalogue-verification"
                 elif grep -Eiq 'family identity collision|duplicate font ID' "$log"; then
                   failure_category="family-identity-collision"
+                elif grep -Eiq 'font-package|package manifest|manifest verification' "$log"; then
+                  failure_category="package-manifest-validation"
+                elif grep -Eiq 'Brightdesk 0.1.0 font import:.*stage failed' "$log"; then
+                  failure_category="source-stage-validation"
+                else
+                  failure_category="release-import-validation"
                 fi
               elif [[ "$stage" == "pinned-google-microsoft-package-build" || "$stage" == "generated-package-verification" || "$stage" == "repository-seed-catalogue-verification" ]]; then
                 if grep -Eiq 'only [0-9]+ Google Fonts families passed|at least 1900' "$log"; then
