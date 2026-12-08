@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enableProject4Workflow, isMainEntryPoint } from '../scripts/keep-project4-schedule-active.mjs';
 
 const workflow = fs.readFileSync(
   new URL('../.github/workflows/brightdesk-project4-monitor.yml', import.meta.url),
   'utf8'
 );
 
-const PROJECT4_DRY_RUN_EXPRESSION = "PROJECT4_DRY_RUN: ${{ !( (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.apply == true) || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && github.event.comment.body == '/project4 apply') ) }}";
+const PROJECT4_DRY_RUN_SETTING = 'PROJECT4_DRY_RUN: "true"';
 
 function workflowStep(name) {
   const start = workflow.indexOf('- name: ' + name);
@@ -17,14 +16,12 @@ function workflowStep(name) {
   return workflow.slice(start, next < 0 ? workflow.length : next);
 }
 
-test('Project #4 workflow permits owner-only validation, manual dispatch, and the exact PR #34 apply command', () => {
-  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.actor == 'conz20' && github.event.comment.user.login == 'conz20' && github.event.issue.number == 34 && github.event.issue.pull_request != null && (github.event.comment.body == '/project4 apply' || github.event.comment.body == '/project4 dry-run'))))";
+test('Project #4 workflow permits owner-only branch validation and read-only main monitoring', () => {
+  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))";
   assert.ok(workflow.includes(expectedJobGuard));
-  assert.ok(workflow.includes("issue_comment:\n    types: [created]"));
-  assert.ok(workflow.includes("github.event.comment.body == '/project4 apply'"));
-  assert.ok(workflow.includes("github.event.comment.body == '/project4 dry-run'"));
-  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
-  assert.ok(workflow.includes("github.event.issue.number == 34"));
+  assert.ok(workflow.includes("workflow_dispatch:"));
+  assert.doesNotMatch(workflow, /^\s*issue_comment:/m);
+  assert.doesNotMatch(workflow, /\/project4 apply|inputs\.apply/);
   assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+-\s+automation\/project4-public-runner/);
   assert.doesNotMatch(workflow, /^\s*(?:pull_request|pull_request_target):/m);
 });
@@ -42,16 +39,16 @@ test('manual feature-branch validation is owner-only, read-only, and has no Proj
   assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
-test('daily Project #4 schedule enables guarded writes while manual dispatch defaults to dry-run', () => {
-  assert.match(workflow, /default:\s*false/);
-  assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
+test('daily Project #4 schedule is read-only and has no write opt-in', () => {
   assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']7 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event_name == 'schedule'/);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event_name == 'workflow_dispatch' && inputs\.apply == true/);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github\.event\.comment\.body == '\/project4 apply'/);
-  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
-  assert.doesNotMatch(workflow, /PROJECT4_ENABLE_DAILY_WRITES/);
-  assert.match(workflow, /PROJECT4_SAFE_PUBLIC_LOGS:\s*["']true["']/);
+  const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
+  assert.ok(monitor);
+  assert.ok(monitor.includes(PROJECT4_DRY_RUN_SETTING));
+  assert.match(monitor, /PROJECT4_DRY_RUN:\s*["']true["']/);
+  assert.doesNotMatch(workflow, /inputs\.apply|\/project4 apply|issue_comment/);
+  assert.doesNotMatch(workflow, /actions:\s*write/);
+  assert.equal(workflowStep('Re-enable the existing Project #4 daily workflow'), null);
+  assert.equal(workflow.includes('keep-project4-schedule-active'), false);
 });
 
 test('validation push token is Contents-read-only and limited to the approved private test repositories', () => {
@@ -145,7 +142,7 @@ test('PR #18 private validation identifies the failed stage without printing pri
   assert.doesNotMatch(step, /cat "\$ci_log"|cat "\$tap_log"|tee .*\.log/);
 });
 
-test('Project #4 monitor and write-capable token are restricted to protected main and its pinned Node runtime', () => {
+test('Project #4 monitor is restricted to protected main and is unconditionally read-only', () => {
   const runtime = workflowStep('Set up Brightdesk-AI Node.js 24.22.2 for monitor execution');
   const step = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(runtime);
@@ -155,8 +152,9 @@ test('Project #4 monitor and write-capable token are restricted to protected mai
   assert.ok(workflow.indexOf(runtime) < workflow.indexOf(step));
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('BRIGHTDESK_PROJECT_TOKEN:'));
-  assert.ok(step.includes(PROJECT4_DRY_RUN_EXPRESSION));
-  assert.doesNotMatch(step, /PROJECT4_ENABLE_DAILY_WRITES/);
+  assert.ok(step.includes(PROJECT4_DRY_RUN_SETTING));
+  assert.match(step, /PROJECT4_DRY_RUN:\s*["']true["']/);
+  assert.doesNotMatch(step, /inputs\.apply|issue_comment|\/project4 apply/);
   assert.ok(step.includes('PROJECT4_SAFE_PUBLIC_LOGS: "true"'));
 });
 
@@ -358,18 +356,14 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
   assert.equal(workflow.slice(runIndex + runLine.length).trim(), '');
 });
 
-test('daily Project #4 writes stay on protected main while manual dispatch remains opt-in', () => {
+test('daily Project #4 monitoring never performs board writes', () => {
   assert.match(workflow, /^\s*schedule:\s*\n\s*-\s*cron:\s*["']7 8 \* \* \*["']\s*\n\s*timezone:\s*["']Australia\/Sydney["']/m);
-  assert.ok(workflow.includes("github.event_name == 'schedule'"));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
-  assert.ok(monitor.includes("if: github.ref == 'refs/heads/main'"));
-  assert.ok(monitor.includes(PROJECT4_DRY_RUN_EXPRESSION));
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /^PROJECT4_DRY_RUN:\s*\$\{\{\s*!\s*\(/);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'schedule'/);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event_name == 'workflow_dispatch' && inputs.apply == true/);
-  assert.match(PROJECT4_DRY_RUN_EXPRESSION, /github.event.comment.body == '\/project4 apply'/);
-  assert.doesNotMatch(PROJECT4_DRY_RUN_EXPRESSION, /project4 dry-run/);
+  assert.ok(monitor.includes('PROJECT4_DRY_RUN: "true"'));
+  assert.doesNotMatch(workflow, /inputs\.apply|\/project4 apply|issue_comment/);
+  assert.doesNotMatch(workflow, /actions:\s*write/);
+  assert.doesNotMatch(workflow, /keep-project4-schedule-active/);
 });
 
 test('Brightdesk-AI PR #28 validation uses the exact revision and skips unnecessary npm installation', () => {
@@ -432,7 +426,7 @@ test('protected-main portfolio token uses minimal read-only repository and check
   assert.doesNotMatch(step, /permission-projects:/);
 });
 
-test("protected-main workflow edits launch a dry-run while other main pushes remain ignored", () => {
+test("protected-main workflow edits launch a read-only run while other main pushes remain ignored", () => {
   const pushStart = workflow.indexOf("  push:");
   const dispatchStart = workflow.indexOf("  workflow_dispatch:", pushStart);
   assert.notEqual(pushStart, -1, "push trigger exists");
@@ -442,75 +436,8 @@ test("protected-main workflow edits launch a dry-run while other main pushes rem
   assert.ok(push.includes("- main"));
   assert.ok(push.includes("paths:"));
   assert.ok(push.includes(".github/workflows/brightdesk-project4-monitor.yml"));
-
   assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
-  assert.ok(workflow.includes(PROJECT4_DRY_RUN_EXPRESSION));
+  assert.ok(workflow.includes(PROJECT4_DRY_RUN_SETTING));
   assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
-});
-
-
-test('daily keepalive re-enables only the existing Project #4 workflow using the repository token', async () => {
-  let request;
-  const result = await enableProject4Workflow({
-    token: 'test-token',
-    repository: 'conz20/Brightdesk-Assets',
-    fetchImpl: async (url, init) => {
-      request = { url, init };
-      return new Response(null, { status: 204 });
-    }
-  });
-
-  assert.equal(result.enabled, true);
-  assert.equal(request.url, 'https://api.github.com/repos/conz20/Brightdesk-Assets/actions/workflows/brightdesk-project4-monitor.yml/enable');
-  assert.equal(request.init.method, 'PUT');
-  assert.equal(request.init.headers.authorization, 'Bearer test-token');
-  assert.equal(request.init.headers.accept, 'application/vnd.github+json');
-  assert.equal(request.init.headers['x-github-api-version'], '2022-11-28');
-});
-
-test('daily keepalive fails safely when the repository token is missing or the repository is wrong', async () => {
-  await assert.rejects(
-    enableProject4Workflow({ token: '', repository: 'conz20/Brightdesk-Assets', fetchImpl: async () => { throw new Error('must not call'); } }),
-    /GitHub Actions token is required/
-  );
-  await assert.rejects(
-    enableProject4Workflow({ token: 'test-token', repository: 'someone-else/other-repo', fetchImpl: async () => { throw new Error('must not call'); } }),
-    /only supports conz20\/Brightdesk-Assets/
-  );
-});
-
-test('daily keepalive reports an HTTP failure without exposing the response body', async () => {
-  await assert.rejects(
-    enableProject4Workflow({
-      token: 'test-token',
-      repository: 'conz20/Brightdesk-Assets',
-      fetchImpl: async () => new Response('private API detail and token test-token', { status: 403 })
-    }),
-    (error) => {
-      assert.match(error.message, /GitHub rejected the Project #4 schedule keepalive \(HTTP 403\)/);
-      assert.doesNotMatch(error.message, /private API detail|test-token/);
-      return true;
-    }
-  );
-});
-
-test('schedule keepalive job is schedule-only and has isolated Actions write permission', () => {
-  const jobStart = workflow.indexOf('  keep-project4-schedule-active:');
-  assert.notEqual(jobStart, -1);
-  const jobEnd = workflow.indexOf('\n  monitor:', jobStart);
-  assert.notEqual(jobEnd, -1);
-  const job = workflow.slice(jobStart, jobEnd);
-  assert.match(job, /if: github\.ref == 'refs\/heads\/main' && github\.event_name == 'schedule'/);
-  assert.match(job, /permissions:\s*\n\s+actions: write\s*\n\s+contents: read/);
-  assert.match(job, /node scripts\/keep-project4-schedule-active\.mjs/);
-  assert.doesNotMatch(workflow.match(/  monitor:[\s\S]*?(?=\n  [a-zA-Z_-]+:|$)/)?.[0] || '', /actions: write/);
-});
-
-
-test('schedule keepalive main entry point recognises the relative script path used by Actions', () => {
-  const scriptPath = 'scripts/keep-project4-schedule-active.mjs';
-  const scriptUrl = new URL('../scripts/keep-project4-schedule-active.mjs', import.meta.url).href;
-  assert.equal(isMainEntryPoint(scriptUrl, scriptPath), true);
-  assert.equal(isMainEntryPoint(scriptUrl, 'scripts/not-the-keepalive.mjs'), false);
-  assert.equal(isMainEntryPoint(scriptUrl, null), false);
+  assert.doesNotMatch(workflow, /inputs\.apply|\/project4 apply|issue_comment|actions:\s*write/);
 });
