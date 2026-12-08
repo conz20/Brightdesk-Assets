@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$expectedSha = '5def5122b83a3744c78c58ab3bddd312962fb8da'
+$expectedSha = '44dcb7910b87794aaa0119e06a2eb9555988a4c0'
 $providedSha = $env:BRIGHTDESK_EXPECTED_SHA
 $privateRepoPath = Join-Path $PSScriptRoot '../private-developer-tools'
 $logDirectory = $null
