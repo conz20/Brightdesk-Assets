@@ -723,7 +723,16 @@ jobs:
             fi
             sleep 1
           done
-          test "$ready" -eq 1
+          if [ "$ready" -ne 1 ]; then
+            echo "The local IPP virtual printer did not open its listener."
+            if kill -0 "$printer_pid" 2>/dev/null; then
+              echo "The virtual-printer process is still running."
+            else
+              echo "The virtual-printer process exited before listening."
+            fi
+            tail -n 20 "$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>/dev/null || true
+            exit 1
+          fi
           sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
           lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
           capabilities="$(lpoptions -p "$queue" -l 2>"$RUNNER_TEMP/brightdesk-cups-capabilities.log")"
@@ -899,6 +908,31 @@ jobs:
           test "$(tr -d '\r\n' < .powershell-version)" = "7.7.0"
           test "$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).engines.node")" = "26.14.0"
           echo "Exact Printing revision and runtime selectors verified."
+
+      - name: Locate failing Printing test group on Windows without exposing private output
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -LiteralPath 'private-printing/test' -Filter '*.test.mjs' -File | Sort-Object Name)
+          $log = Join-Path $env:RUNNER_TEMP 'printing-windows-isolated-tests.log'
+          $failed = [System.Collections.Generic.List[int]]::new()
+          $group = 0
+          Push-Location 'private-printing'
+          try {
+            foreach ($file in $files) {
+              $group++
+              & node --test --test-reporter=tap "test/$($file.Name)" *> $log
+              if ($LASTEXITCODE -ne 0) { $failed.Add($group) }
+            }
+          } finally {
+            Pop-Location
+            Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+          }
+          if ($failed.Count -gt 0) {
+            throw "Printing isolated test groups failed: $($failed -join ','). Private test names and diagnostics withheld."
+          }
+          Write-Output 'All isolated Printing test groups passed on Windows.'
 
       - name: Install checksum-verified PowerShell 7.7.0
         if: matrix.os == 'windows-latest'
