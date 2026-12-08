@@ -672,7 +672,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: docs/separate-readme-security-policy
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || 'docs/separate-readme-security-policy' }}
           token: ${{ steps.ecosystem-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 1
