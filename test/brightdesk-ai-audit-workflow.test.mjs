@@ -52,6 +52,20 @@ test("AI audit follows the existing daily monitor instead of adding a second sch
   assert.match(workflow, /github\.event_name == 'push'/);
 });
 
+test("private repository identifiers and exact commit SHA are masked before checkout logs", () => {
+  const maskIndex = workflow.indexOf("- name: Mask private AI checkout identifiers before checkout");
+  const checkoutIndex = workflow.indexOf("- name: Check out the private Brightdesk-AI source");
+  assert.ok(maskIndex >= 0);
+  assert.ok(checkoutIndex > maskIndex);
+  const maskStep = workflow.slice(maskIndex, checkoutIndex);
+  assert.match(maskStep, /::add-mask::/);
+  assert.match(maskStep, /conz20\\/Brightdesk-AI/);
+  assert.match(maskStep, /brightdesk-ai/);
+  assert.match(maskStep, /commits/);
+  assert.match(maskStep, /source_sha/);
+  assert.match(maskStep, /\\^\\[a-f0-9\\]\\{40\\}\\$/);
+});
+
 test("scheduled audit checks out Brightdesk-AI main; validation checks out the reviewed draft branch", () => {
   assert.match(
     workflow,
