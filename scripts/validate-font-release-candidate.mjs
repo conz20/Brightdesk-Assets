@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+export const EXPECTED_FONTS_SHA = 'f156e372a3fbe903b99db4e8a02e87ee4d79851d';
+export const APPROVED_NODE_VERSION = 'v26.14.0';
+
+const REQUIRED_GOOGLE_FAMILIES = 1900;
+const SOURCE_SUBMODULES = Object.freeze([
+  'vendor/google-fonts',
+  'vendor/microsoft-cascadia-code',
+  'vendor/microsoft-skeena'
+]);
+const PRIVATE_ROOT = path.resolve('private-fonts');
+const GENERATED_ROOT = path.join(PRIVATE_ROOT, 'generated', 'google-fonts-0.1.0');
+
+function fail(stage) {
+  const error = new Error('font-validation-failed');
+  error.stage = stage;
+  throw error;
+}
+
+function execute(directory, executable, args, timeoutMs = 15 * 60 * 1000) {
+  const result = spawnSync(executable, args, {
+    cwd: directory,
+    shell: false,
+    windowsHide: true,
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    maxBuffer: 8 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  if (result.error || result.status !== 0) {
+    const error = new Error('command-failed');
+    error.stdout = String(result.stdout ?? '');
+    error.stderr = String(result.stderr ?? '');
+    throw error;
+  }
+  return String(result.stdout ?? '');
+}
+
+function runStage(stage, directory, executable, args, timeoutMs) {
+  try {
+    return execute(directory, executable, args, timeoutMs);
+  } catch {
+    fail(stage);
+  }
+}
+
+function readPackageManifest() {
+  const manifestPath = path.join(GENERATED_ROOT, 'font-package.json');
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch {
+    fail('package-manifest-read');
+  }
+  return manifest;
+}
+
+function safeCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+export function validateFontReleaseCandidate({
+  privateRoot = PRIVATE_ROOT,
+  expectedSha = EXPECTED_FONTS_SHA,
+  nodeVersion = process.version,
+  executeCommand = execute
+} = {}) {
+  if (nodeVersion !== APPROVED_NODE_VERSION) fail('node-runtime');
+  if (!fs.existsSync(privateRoot)) fail('private-checkout-missing');
+
+  const actualSha = runStage(
+    'revision-check',
+    privateRoot,
+    'git',
+    ['rev-parse', 'HEAD']
+  ).trim();
+  if (!/^[a-f0-9]{40}$/.test(actualSha) || actualSha !== expectedSha) fail('revision-mismatch');
+
+  const invoke = (stage, executable, args, timeoutMs) => {
+    try {
+      return executeCommand(privateRoot, executable, args, timeoutMs);
+    } catch {
+      fail(stage);
+    }
+  };
+
+  invoke(
+    'pinned-source-checkout',
+    'git',
+    ['submodule', 'update', '--init', '--depth', '1', ...SOURCE_SUBMODULES],
+    60 * 60 * 1000
+  );
+  invoke('locked-dependency-install', 'npm', ['ci', '--no-audit', '--no-fund'], 20 * 60 * 1000);
+  invoke('node-version-check', 'npm', ['run', 'check:node']);
+  invoke('full-syntax-check', 'npm', ['run', 'check']);
+  invoke('full-test-suite', 'npm', ['test'], 30 * 60 * 1000);
+  invoke('release-syntax-check', 'npm', ['run', 'check:release']);
+  invoke('release-test-suite', 'npm', ['run', 'test:release'], 30 * 60 * 1000);
+
+  const importOutput = invoke(
+    'release-package-build',
+    'node',
+    ['scripts/import-release-0.1.0.mjs'],
+    120 * 60 * 1000
+  );
+  let importSummary;
+  try {
+    importSummary = JSON.parse(importOutput);
+  } catch {
+    fail('release-build-summary');
+  }
+
+  const googleFamilies = importSummary?.sources?.googleFonts?.familyCount;
+  const cascadiaFamilies = importSummary?.sources?.microsoftCascadiaCode?.familyCount;
+  const skeenaFamilies = importSummary?.sources?.microsoftSkeenaIndigenous?.familyCount;
+  const totalFamilies = importSummary?.familyCount;
+  const importedFiles = importSummary?.fileCount;
+
+  if (!safeCount(googleFamilies) || googleFamilies < REQUIRED_GOOGLE_FAMILIES ||
+      !safeCount(cascadiaFamilies) || cascadiaFamilies < 1 ||
+      !safeCount(skeenaFamilies) || skeenaFamilies < 1 ||
+      !safeCount(totalFamilies) || totalFamilies < REQUIRED_GOOGLE_FAMILIES ||
+      !safeCount(importedFiles) || importedFiles < 1) {
+    fail('release-source-counts');
+  }
+
+  invoke(
+    'generated-package-verification',
+    'npm',
+    ['run', 'verify:release-generated'],
+    30 * 60 * 1000
+  );
+  invoke('repository-catalogue-verification', 'npm', ['run', 'verify']);
+
+  const packageManifest = readPackageManifest();
+  const packageFileCount = packageManifest?.fileCount;
+  const packageBytes = packageManifest?.totalBytes;
+  const catalogue = packageManifest?.catalogue;
+
+  if (packageManifest?.packageId !== 'brightdesk-font-library' ||
+      packageManifest?.releaseProfile !== '0.1.0' ||
+      !safeCount(packageFileCount) || packageFileCount < 1 ||
+      !safeCount(packageBytes) || packageBytes < 1 ||
+      catalogue?.familyCount !== totalFamilies ||
+      catalogue?.fontFileCount !== importedFiles) {
+    fail('package-manifest-integrity');
+  }
+
+  return Object.freeze({
+    googleFamilies,
+    cascadiaFamilies,
+    skeenaFamilies,
+    totalFamilies,
+    fontFiles: importedFiles,
+    packageFiles: packageFileCount,
+    packageBytes
+  });
+}
+
+function main() {
+  try {
+    const result = validateFontReleaseCandidate();
+    console.log(
+      'Fonts 0.1.0 package verified: ' +
+      result.googleFamilies + ' Google families; ' +
+      result.cascadiaFamilies + ' Cascadia families; ' +
+      result.skeenaFamilies + ' Skeena families; ' +
+      result.totalFamilies + ' total families; ' +
+      result.fontFiles + ' font files; ' +
+      result.packageFiles + ' package files; ' +
+      result.packageBytes + ' package bytes.'
+    );
+  } catch (error) {
+    const stage = /^[a-z0-9-]+$/.test(String(error?.stage ?? ''))
+      ? error.stage
+      : 'unknown-stage';
+    console.error('Fonts 0.1.0 validation failed at ' + stage + '. Private diagnostics withheld.');
+    process.exitCode = 1;
+  } finally {
+    try {
+      fs.rmSync(GENERATED_ROOT, { recursive: true, force: true });
+    } catch {
+      console.error('Fonts generated-package cleanup failed.');
+      process.exitCode = 1;
+    }
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
+  main();
+}
