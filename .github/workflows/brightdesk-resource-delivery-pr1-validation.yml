@@ -91,7 +91,8 @@ jobs:
               failure_ids="$(grep -E '^not ok [0-9]+' "$tap_log" | awk '{print $3}' | paste -sd, - || true)"
               failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$tap_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
               failure_kinds="$(grep -E "^[[:space:]]+(name|code|operator|failureType):" "$tap_log" | sed -E "s/.*(name|code|operator|failureType):[[:space:]]*'([^']+)'.*/\\1=\\2/" | sort -u | paste -sd, - || true)"
-              failed_buckets+=("$((index + 1)):tests=${failure_ids:-unknown}:lines=${failure_lines:-unknown}:types=${failure_kinds:-unknown}")
+              undefined_bindings="$(grep -Eo "ReferenceError: [A-Za-z_$][A-Za-z0-9_$]* is not defined" "$tap_log" | sed -E 's/^ReferenceError: //' | sort -u | paste -sd, - || true)"
+              failed_buckets+=("$((index + 1)):tests=${failure_ids:-unknown}:lines=${failure_lines:-unknown}:types=${failure_kinds:-unknown}:undefined=${undefined_bindings:-none}")
             fi
           done
           if (( ${#failed_buckets[@]} > 0 )); then
