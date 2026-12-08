@@ -230,3 +230,15 @@ test("scheduled portfolio audit runs only after the existing Project #4 monitor 
   const auditJob = workflow.slice(workflow.indexOf("  audit:"));
   assert.match(auditJob, /github\.event\.workflow_run\.conclusion == 'success'/);
 });
+
+
+test("the read-only portfolio audit supports an owner-initiated manual run on main", () => {
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /github\.event_name == 'workflow_dispatch'/);
+  assert.ok(workflow.includes("(github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'main'"));
+  const auditStart = workflow.indexOf("- name: Run the live read-only 29-repository audit privately");
+  const cleanupStart = workflow.indexOf("- name: Remove private audit output and diagnostics", auditStart);
+  assert.ok(auditStart >= 0 && cleanupStart > auditStart);
+  assert.match(workflow.slice(auditStart, cleanupStart), /if: github\.event_name == 'workflow_run' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(workflow, /github\.actor == 'conz20' && github\.ref == 'refs\/heads\/main'/);
+});
