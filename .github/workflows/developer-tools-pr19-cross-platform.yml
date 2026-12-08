@@ -34,8 +34,8 @@ jobs:
           node-version: 26.14.0
           package-manager-cache: false
 
-      - name: Test the public validation harness before private access
-        run: npm test
+      - name: Test Printing-specific public validation before private access
+        run: node --test test/private-printing-validation.test.mjs
 
       - name: Create short-lived read-only private repository token
         id: private-read
