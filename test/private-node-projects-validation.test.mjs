@@ -230,19 +230,6 @@ test('refreshes To Do and Workspace lockfiles from exact read-only PR heads on a
   assert.ok(workflow.includes('npm install --package-lock-only --ignore-scripts'));
   assert.ok(workflow.includes('npm run lock:verify'));
   assert.ok(workflow.includes('npm ci --no-audit --no-fund'));
-  assert.ok(workflow.includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'));
-  const artifactStart = workflow.indexOf('- name: Upload verified To Do and Workspace lockfiles and reports');
-  assert.ok(artifactStart >= 0);
-  const nextStep = workflow.indexOf('\n      - name:', artifactStart + 1);
-  const artifactBlock = workflow.slice(artifactStart, nextStep < 0 ? workflow.length : nextStep);
-  assert.ok(artifactBlock.includes('retention-days: 2'));
-  for (const allowedPath of [
-    'private-todo/package-lock.json',
-    'private-todo/reports/release/latest.json',
-    'private-todo/reports/release/latest.md',
-    'private-workspace/package-lock.json',
-    'private-workspace/reports/release/latest.json',
-    'private-workspace/reports/release/latest.md'
-  ]) assert.ok(artifactBlock.includes(allowedPath));
-  assert.ok(!/\.log|\.tap|\.env|private-key|token/i.test(artifactBlock));
-});
+  assert.doesNotMatch(workflow, /actions\\/upload-artifact|upload-artifact/);
+  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/package-lock\\.json/);
+  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/reports\\/release/);
