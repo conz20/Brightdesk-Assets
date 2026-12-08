@@ -282,7 +282,7 @@ export function validateFontReleaseCandidate({
   invoke('locked-dependency-install', 'npm', ['ci', '--no-audit', '--no-fund'], 20 * 60 * 1000);
   invoke('node-version-check', 'npm', ['run', 'check:node']);
   invoke('full-syntax-check', 'npm', ['run', 'check']);
-  invoke('full-test-suite', 'npm', ['test'], 30 * 60 * 1000);
+  invoke('full-test-suite', 'npm', ['test', '--', '--test-reporter=tap'], 30 * 60 * 1000);
   invoke('release-syntax-check', 'npm', ['run', 'check:release']);
   invoke('release-test-suite', 'npm', ['run', 'test:release'], 30 * 60 * 1000);
 
