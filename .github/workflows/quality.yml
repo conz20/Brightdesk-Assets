@@ -44,3 +44,5 @@ jobs:
         run: npm run validate
       - name: Validate the asset schema JSON
         run: node -e 'JSON.parse(require("node:fs").readFileSync("schemas/asset-manifest.schema.json", "utf8"))'
+      - name: Verify Project #4 workflow safety and scheduled reconciliation boundaries
+        run: node --test test/project4-workflow.test.mjs
