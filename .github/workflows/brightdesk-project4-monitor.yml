@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   # New validation pushes supersede older validation runs. Protected main-branch
@@ -90,6 +91,20 @@ jobs:
             Brightdesk-Archives
           permission-contents: read
 
+      - name: Create optional short-lived Actions read token
+        if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || github.ref == 'refs/heads/main'
+        id: actions-audit-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          # The installed App is restricted to the approved 29-repository allowlist.
+          # If Actions: read has not been granted at installation level, this step
+          # fails without blocking dry-run; the monitor then reports incomplete coverage.
+          permission-actions: read
+
       - name: Create short-lived portfolio read token for main monitoring
         if: github.ref == 'refs/heads/main'
         id: monitor-token
@@ -137,7 +152,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: ec2d1f06571db8ccdf9d310a1cf7a6d8a3d87787
+          ref: 8218f04d37b625cfd0f652ef6d16604fa8b39e89
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 0
@@ -209,7 +224,7 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
-          expected_ai_sha="ec2d1f06571db8ccdf9d310a1cf7a6d8a3d87787"
+          expected_ai_sha="8218f04d37b625cfd0f652ef6d16604fa8b39e89"
           expected_rust_ai_sha="68a14ae1fefe54efd2c3377108396cc30bd958c2"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
@@ -325,7 +340,7 @@ jobs:
         working-directory: brightdesk-ai
         shell: bash
         run: |
-          if node --check scripts/project-board-monitor.mjs && node --check test/project-board-monitor.test.mjs; then
+          if node --check scripts/project-board-monitor.mjs && node --check scripts/project4-activity-collectors.mjs && node --check test/project-board-monitor.test.mjs && node --check test/project4-activity-collectors.test.mjs; then
             printf 'Brightdesk-AI monitor and focused test syntax passed.\\n'
           else
             printf 'Brightdesk-AI monitor or focused test syntax failed. Private diagnostics withheld.\\n'
@@ -349,6 +364,25 @@ jobs:
             printf 'Project #4 monitor tests failed: %s failure(s); test case ordinal(s): %s; assertion line(s): %s. Private names and diagnostics withheld.\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-unknown}"
             exit 1
           fi
+
+      - name: Run activity collector regression tests
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          test_output="$RUNNER_TEMP/brightdesk-project4-activity-tests.tap"
+          if node --test --test-reporter=tap test/project4-activity-collectors.test.mjs > "$test_output" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_output" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
+            printf 'Project #4 activity collector tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_output" | tail -n 1)"
+            failure_ids="$(grep -Eo '^not ok [0-9]+' "$test_output" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -Eo 'project4-activity-collectors[.]test[.]mjs:[0-9]+:[0-9]+' "$test_output" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Project #4 activity collector tests failed: %s failure(s); case id(s): %s; assertion line(s): %s. Private names and diagnostics withheld.\\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-unknown}"
+            exit 1
+          fi
+
       - name: Set up Brightdesk-AI Node.js 26.14.0 for full tests
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -1023,6 +1057,7 @@ jobs:
         env:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
+          BRIGHTDESK_ACTIONS_READ: ${{ steps.actions-audit-token.outputs.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
           PROJECT4_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.apply != true }}
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
