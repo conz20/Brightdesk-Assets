@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '1d1edea3e79a1da78d4d78f85f8954bf76de4f3f';
+const expectedSha = '89407d7deb9d289ac31a41399400d94a2c4f9c70';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
@@ -203,4 +203,9 @@ test('release candidate verifies each pinned source submodule after the read-onl
   assert.match(validator, /source-submodule-checkout/);
   assert.match(validator, /rev-parse', 'HEAD/);
   assert.match(validator, /source-submodule-revision-mismatch/);
+});
+
+test('the first package-manifest generation check has a safe named failure stage', () => {
+  assert.ok(validator.includes("'staged-package-manifest-generation'"));
+  assert.ok(validator.includes("release-' + stage + '-'"));
 });
