@@ -65,6 +65,36 @@ export function classifyWindowsNativeBuildFailure(result = {}) {
       && /winrt[\\/]/i.test(output)) {
     return 'windows-winrt-headers-missing';
   }
+  if (/Visual Studio could not initialize its x64 compiler environment/i.test(output)) {
+    return 'windows-vs-environment-init-failed';
+  }
+  if (/Visual Studio did not initialize the required x64-hosted, x64-target compiler environment/i.test(output)) {
+    return 'windows-vs-architecture-mismatch';
+  }
+  if (/Visual Studio C\+\+ Build Tools \(x64\) were not found|VsDevCmd\.bat was not found/i.test(output)) {
+    return 'windows-vs-installation-incomplete';
+  }
+  if (/The selected x64 MSVC compiler is not the compiler on PATH/i.test(output)) {
+    return 'windows-msvc-compiler-path-mismatch';
+  }
+  if (/The selected x64 MSVC linker is not the linker on PATH/i.test(output)) {
+    return 'windows-msvc-linker-path-mismatch';
+  }
+  if (/The selected Windows SDK include directory is not in the compiler search path/i.test(output)) {
+    return 'windows-sdk-include-path-missing';
+  }
+  if (/The selected x64 Windows SDK library directory is not in the linker search path/i.test(output)) {
+    return 'windows-sdk-library-path-missing';
+  }
+  if (/The selected Windows SDK is missing/i.test(output)) {
+    return 'windows-sdk-component-missing';
+  }
+  if (/The Windows printer discovery helper did not start successfully/i.test(output)) {
+    return 'windows-helper-smoke-test-failed';
+  }
+  if (/The Windows native printer discovery and WSD pairing helper did not compile/i.test(output)) {
+    return 'windows-cpp-compile-failed';
+  }
   if (/fatal error C1083: Cannot open include file:\s*['"](?:windows|winspool|windns)\.h['"]/i.test(output)) {
     return 'windows-sdk-headers-missing';
   }
