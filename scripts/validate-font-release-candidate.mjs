@@ -35,6 +35,9 @@ function execute(directory, executable, args, timeoutMs = 15 * 60 * 1000) {
     const error = new Error('command-failed');
     error.stdout = String(result.stdout ?? '');
     error.stderr = String(result.stderr ?? '');
+    error.exitCode = result.status;
+    error.signal = result.signal;
+    error.spawnErrorCode = result.error?.code;
     throw error;
   }
   return String(result.stdout ?? '');
@@ -79,6 +82,24 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'reserved-name-validation',
   'source-import-validation'
 ]);
+const RELEASE_PROCESS_SIGNALS = new Set([
+  'SIGABRT',
+  'SIGBUS',
+  'SIGILL',
+  'SIGKILL',
+  'SIGSEGV',
+  'SIGTERM'
+]);
+const RELEASE_PROCESS_SPAWN_CODES = new Set([
+  'EACCES',
+  'EMFILE',
+  'ENFILE',
+  'ENOMEM',
+  'ENOBUFS',
+  'ENOENT',
+  'ETIMEDOUT',
+  'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'
+]);
 
 const SAFE_PROCESS_SIGNALS = new Set([
   'SIGABRT', 'SIGALRM', 'SIGBUS', 'SIGFPE', 'SIGHUP', 'SIGILL',
@@ -91,38 +112,25 @@ const SAFE_SPAWN_ERROR_CODES = new Set([
 ]);
 
 export function classifySafeReleaseFailure(diagnostic) {
-  if (diagnostic && typeof diagnostic === 'object') {
-    const signal = typeof diagnostic.signal === 'string' ? diagnostic.signal.toUpperCase() : '';
-    if (SAFE_PROCESS_SIGNALS.has(signal)) return 'release-process-signal-' + signal.toLowerCase();
-
-    const spawnErrorCode = typeof diagnostic.spawnErrorCode === 'string'
-      ? diagnostic.spawnErrorCode.toUpperCase()
-      : '';
-    if (SAFE_SPAWN_ERROR_CODES.has(spawnErrorCode)) {
-      return 'release-process-spawn-' + spawnErrorCode.toLowerCase();
-    }
-
-    const exitCode = diagnostic.exitCode;
-    if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
-      return 'release-process-exit-' + exitCode;
-    }
-    return 'release-process-unknown';
-  }
-
-  const text = String(diagnostic ?? '');
+  const details = diagnostic && typeof diagnostic === 'object'
+    ? diagnostic
+    : { stderr: String(diagnostic ?? '') };
+  const text = String(details.stderr ?? '') + '\\n' + String(details.stdout ?? '');
   const prefix = 'Brightdesk 0.1.0 font import: ';
   const marker = ' stage failed (';
   const prefixIndex = text.indexOf(prefix);
 
   if (prefixIndex >= 0) {
-    const line = text.slice(prefixIndex + prefix.length).split('\n', 1)[0];
+    const line = text.slice(prefixIndex + prefix.length).split('\\n', 1)[0];
     const markerIndex = line.indexOf(marker);
     const closeIndex = line.lastIndexOf(')');
     if (markerIndex > 0 && closeIndex > markerIndex + marker.length) {
       const stage = line.slice(0, markerIndex).toLowerCase();
       const category = line.slice(markerIndex + marker.length, closeIndex).toLowerCase();
       if (RELEASE_FAILURE_STAGES.has(stage)) {
-        if (RELEASE_FAILURE_CATEGORIES.has(category)) return 'release-' + stage + '-' + category;
+        if (RELEASE_FAILURE_CATEGORIES.has(category)) {
+          return 'release-' + stage + '-' + category;
+        }
         return 'release-' + stage + '-unclassified';
       }
     }
@@ -136,6 +144,19 @@ export function classifySafeReleaseFailure(diagnostic) {
         }
       }
     }
+  }
+
+  const spawnErrorCode = String(details.spawnErrorCode ?? '').toUpperCase();
+  if (RELEASE_PROCESS_SPAWN_CODES.has(spawnErrorCode)) {
+    return 'release-process-spawn-' + spawnErrorCode.toLowerCase();
+  }
+  const signal = String(details.signal ?? '').toUpperCase();
+  if (RELEASE_PROCESS_SIGNALS.has(signal)) {
+    return 'release-process-signal-' + signal.toLowerCase();
+  }
+  const exitCode = details.exitCode;
+  if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
+    return 'release-process-exit-' + exitCode;
   }
   return 'release-import-unknown';
 }
@@ -162,9 +183,7 @@ export function validateFontReleaseCandidate({
       return executeCommand(privateRoot, executable, args, timeoutMs);
     } catch (error) {
       if (stage === 'release-package-build') {
-        const safeFailure = classifySafeReleaseFailure(
-          String(error?.stderr ?? '') + '\\n' + String(error?.stdout ?? '')
-        );
+        const safeFailure = classifySafeReleaseFailure(error);
         fail(safeFailure);
       }
       fail(stage);
