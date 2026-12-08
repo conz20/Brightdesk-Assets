@@ -235,3 +235,4 @@ test('refreshes To Do and Workspace lockfiles from exact read-only PR heads on a
   assert.ok(!workflow.includes('private-todo/reports/release'));
   assert.ok(!workflow.includes('private-workspace/package-lock.json'));
   assert.ok(!workflow.includes('private-workspace/reports/release'));
+});
