@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { formatSafePrivateTestSummary, summarizeTapOutput } from './summarize-private-test-output.mjs';
 
 export const PRINTING_EXPECTED_SHA = 'bdf55dcc99b049444d93786de5352d6ff0e87107';
 const NODE_VERSION = 'v26.14.0';
@@ -253,8 +254,16 @@ export function createPrivatePrintingValidator({
       throw new Error('printing:unsupported-validation-platform');
     }
 
-    if (!commandPassed(run(rootDirectory, process.execPath, ['--test'], 'node-test-suite'))) {
-      throw new Error('printing:node-test-suite-failed');
+    const nodeTestResult = run(rootDirectory, process.execPath, ['--test', '--test-reporter=tap'], 'node-test-suite');
+    if (!commandPassed(nodeTestResult)) {
+      const safeSummary = formatSafePrivateTestSummary(
+        summarizeTapOutput(String(nodeTestResult?.stdout ?? '') + '\\n' + String(nodeTestResult?.stderr ?? '')),
+        Number.isInteger(nodeTestResult?.status) ? nodeTestResult.status : 1,
+        'Printing Node tests'
+      );
+      const failure = new Error('printing:node-test-suite-failed');
+      failure.safeSummary = safeSummary;
+      throw failure;
     }
     completed.push('node-test-suite');
 
@@ -290,6 +299,9 @@ if (process.argv[1] && import.meta.url === modulePath) {
     const completed = createPrivatePrintingValidator({ rootDirectory })();
     process.stdout.write('Private Printing validation passed: ' + completed.join(', ') + '.\\n');
   } catch (error) {
+    if (typeof error?.safeSummary === 'string') {
+      process.stderr.write(error.safeSummary + '\\n');
+    }
     const message = String(error?.message ?? '');
     const safeStage = safePrintingStage(message);
     process.stderr.write('Private Printing validation failed at ' + safeStage + '.\\n');
