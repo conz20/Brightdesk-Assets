@@ -1,6 +1,6 @@
 name: Brightdesk AI native platform smoke
 
-# Owner-requested cross-platform validation of the latest reconciled Brightdesk-AI PR #39 branch, including the Windows CRLF normalisation regression test.
+# Owner-requested cross-platform validation of latest Brightdesk-AI PR #39 head, including CRLF and safe retry-window regression tests.
 
 on:
   workflow_dispatch:
