@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+
 const ERROR_TYPE_ALLOWLIST = new Set([
   "AssertionError",
   "TypeError",
@@ -8,6 +11,7 @@ const ERROR_TYPE_ALLOWLIST = new Set([
   "ERR_ASSERTION",
   "ERR_DLOPEN_FAILED",
   "ERR_MODULE_NOT_FOUND",
+  "ERR_TEST_FAILURE",
   "ERR_UNKNOWN_FILE_EXTENSION"
 ]);
 
@@ -68,7 +72,6 @@ export function formatSafePrivateTestSummary(summary, exitStatus, suiteLabel = "
 }
 
 function main() {
-  const fs = require("node:fs");
   const logPath = process.argv[2];
   const exitStatus = Number(process.argv[3]);
   const label = process.argv[4] || "Private Node tests";
@@ -90,7 +93,6 @@ function main() {
   if (exitStatus !== 0) process.exitCode = exitStatus;
 }
 
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").href) {
-  // CommonJS-compatible entry check: the workflow executes this .mjs directly.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main();
 }
