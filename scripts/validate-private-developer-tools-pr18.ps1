@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$expectedSha = 'f01801f1696d2ba368fcfdff1b55fc8381b90a4d'
+$expectedSha = 'b6bfe220b666402a6aaaef3aedfbf799292d13cc'
 $providedSha = $env:BRIGHTDESK_EXPECTED_DASHBOARD_SHA
 $privateRepoPath = Join-Path $PSScriptRoot '../private-developer-tools-pr18'
 $logDirectory = Join-Path $env:RUNNER_TEMP ('brightdesk-devtools-pr18-' + [Guid]::NewGuid().ToString('N'))
@@ -56,11 +56,11 @@ try {
 
     $script:currentStage = 'runtime-check'
     $nodeVersion = (& node --version).Trim()
-    if ($nodeVersion -ne 'v24.22.2') {
+    if ($nodeVersion -ne 'v26.14.0') {
         throw 'Node.js runtime does not match the dashboard branch pin.'
     }
     Write-Output "Validated exact private dashboard commit: $actualSha."
-    Write-Output 'Dashboard runtime check passed: Node.js v24.22.2.'
+    Write-Output 'Dashboard runtime check passed: Node.js v26.14.0.'
 
     $npmCommand = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
     Invoke-PrivateStage -Name 'dependency-install' -Executable $npmCommand -Arguments @(
