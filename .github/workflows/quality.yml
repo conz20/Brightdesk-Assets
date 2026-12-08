@@ -57,3 +57,202 @@ jobs:
         run: npm run validate
       - name: Validate the asset schema JSON
         run: node -e 'JSON.parse(require("node:fs").readFileSync("schemas/asset-manifest.schema.json", "utf8"))'
+
+
+  printing-native-validation:
+    name: Verify Printing PR #6 across hosted platforms
+    if: github.actor == 'conz20' && github.event_name == 'pull_request'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness before private access
+        run: npm test
+
+      - name: Install checksum-verified PowerShell 7.7.0
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip'
+          $archive = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0-win-x64.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = '7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'
+          if ($actual -ne $expected) { throw 'PowerShell 7.7.0 checksum verification failed.' }
+          Expand-Archive -Path $archive -DestinationPath $destination -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $destination
+          $env:PATH = "$destination;$env:PATH"
+          $version = (& (Join-Path $destination 'pwsh.exe') --version).Trim()
+          if ($version -ne 'PowerShell 7.7.0') { throw 'PowerShell 7.7.0 runtime verification failed.' }
+          Remove-Item -LiteralPath $archive -Force
+
+      - name: Create short-lived read-only token for Printing
+        id: printing-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # pinned create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Printing
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Printing PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          repository: conz20/Brightdesk-Printing
+          ref: bdf55dcc99b049444d93786de5352d6ff0e87107
+          token: ${{ steps.printing-read.outputs.token }}
+          path: private-printing
+          persist-credentials: false
+
+      - name: Verify exact Printing revision and runtime selectors
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "bdf55dcc99b049444d93786de5352d6ff0e87107"
+          test "$(node --version)" = "v26.14.0"
+          test "$(tr -d '\r\n' < .node-version)" = "26.14.0"
+          test "$(tr -d '\r\n' < .swift-version)" = "6.4.3"
+          test "$(tr -d '\r\n' < .powershell-version)" = "7.7.0"
+          test "$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).engines.node")" = "26.14.0"
+          echo "Exact Printing revision and runtime selectors verified."
+
+      - name: Run Printing Node.js contract and adapter tests
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_log="$(mktemp)"
+          trap 'rm -f "$test_log"' EXIT
+          if npm test > "$test_log" 2>&1; then
+            echo "Printing Node.js tests passed on this platform."
+          else
+            echo "Printing Node.js tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Install and verify official Swift 6.4.3
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/swiftly.pkg"
+          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error https://download.swift.org/swiftly/darwin/swiftly.pkg --output "$package"
+          pkgutil --check-signature "$package"
+          installer -pkg "$package" -target CurrentUserHomeDirectory
+          "$HOME/.swiftly/bin/swiftly" init --quiet-shell-followup --assume-yes --skip-install
+          source "$HOME/.swiftly/env.sh"
+          swiftly install --use 6.4.3 --assume-yes
+          source "$HOME/.swiftly/env.sh"
+          hash -r
+          swift --version | grep -F 'Apple Swift version 6.4.3'
+          printf '%s\n' "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
+          rm -f "$package"
+
+      - name: Build macOS universal Bonjour helper
+        if: matrix.os == 'macos-latest'
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_log="$(mktemp)"
+          trap 'rm -f "$build_log"' EXIT
+          if npm run build:macos-discovery > "$build_log" 2>&1; then
+            echo "Printing macOS universal Bonjour helper build passed."
+          else
+            echo "Printing macOS native build failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Install Linux CUPS and software IPP printer utilities
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes cups cups-client cups-ipp-utils
+
+      - name: Verify Linux CUPS queue and IPP capabilities with a virtual printer
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          queue="BrightdeskVirtualIPP"
+          port="18631"
+          spool="$RUNNER_TEMP/brightdesk-ipp-spool"
+          mkdir -p "$spool"
+          sudo systemctl start cups
+          ippeveprinter --version >/dev/null
+          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+            >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
+          printer_pid=$!
+          cleanup() {
+            sudo lpadmin -x "$queue" >/dev/null 2>&1 || true
+            kill "$printer_pid" >/dev/null 2>&1 || true
+            wait "$printer_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if timeout 1 bash -c "</dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
+          lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
+          capabilities="$(lpoptions -p "$queue" -l 2>"$RUNNER_TEMP/brightdesk-cups-capabilities.log")"
+          test -n "$capabilities"
+          printf '%s\n' "$capabilities" > "$RUNNER_TEMP/brightdesk-cups-capabilities.log"
+          echo "CUPS created and queried a driverless IPP Everywhere queue against the local virtual printer."
+
+      - name: Run Printing virtual-printer acceptance tests on Linux
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_log="$(mktemp)"
+          trap 'rm -f "$test_log"' EXIT
+          if npm run test:virtual-printer > "$test_log" 2>&1; then
+            echo "Printing virtual-printer acceptance tests passed on Linux."
+          else
+            echo "Printing virtual-printer acceptance tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Build Windows WinDNS and WSD helper
+        if: matrix.os == 'windows-latest'
+        working-directory: private-printing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $log = Join-Path $env:RUNNER_TEMP 'brightdesk-printing-windows-build.log'
+          try {
+            npm run build:windows-discovery *> $log
+            if ($LASTEXITCODE -ne 0) { throw 'Printing Windows native build failed; private diagnostics withheld.' }
+            Write-Output 'Printing Windows native helper build and smoke test passed.'
+          } finally {
+            Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+          }
+
