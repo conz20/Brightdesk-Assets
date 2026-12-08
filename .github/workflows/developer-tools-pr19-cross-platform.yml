@@ -735,10 +735,15 @@ jobs:
           fi
           sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
           lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
-          capabilities="$(lpoptions -p "$queue" -l 2>"$RUNNER_TEMP/brightdesk-cups-capabilities.log")"
-          test -n "$capabilities"
-          printf '%s\n' "$capabilities" > "$RUNNER_TEMP/brightdesk-cups-capabilities.log"
-          echo "CUPS created and queried a driverless IPP Everywhere queue against the local virtual printer."
+          if timeout 20 ipptool -tv "ipp://127.0.0.1:$port/ipp/print" get-printer-attributes.test > "$RUNNER_TEMP/brightdesk-ipp-capabilities.log" 2>&1; then
+            grep -q "Get printer attributes" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+            grep -q "ipp-versions-supported" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+            grep -q "document-format-supported" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+          else
+            echo "The local IPP Get-Printer-Attributes query failed."
+            exit 1
+          fi
+          echo "CUPS created a driverless IPP Everywhere queue and the virtual printer returned its IPP capabilities."
 
       - name: Run Printing virtual-printer acceptance tests on Linux
         if: matrix.os == 'ubuntu-latest'
