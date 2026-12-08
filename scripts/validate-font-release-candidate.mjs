@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const EXPECTED_FONTS_SHA = '39c72a08596de09829859f6ff718520338ccf06d';
+export const EXPECTED_FONTS_SHA = '9b67be9b57d5675f445d9c56a7f273c95b692520';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
@@ -85,6 +85,8 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'catalogue-reserved-name-flag-invalid',
   'catalogue-face-details-reserved-names-invalid',
   'catalogue-face-details-reserved-names-duplicate',
+  'catalogue-ofl-reserved-name-condition-missing',
+  'catalogue-ofl-required-text-missing',
   'catalogue-ofl-reserved-name-condition-missing',
   'catalogue-ofl-required-text-missing',
   'source-import-validation'
