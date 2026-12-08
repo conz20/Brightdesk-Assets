@@ -80,7 +80,35 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'source-import-validation'
 ]);
 
+const SAFE_PROCESS_SIGNALS = new Set([
+  'SIGABRT', 'SIGALRM', 'SIGBUS', 'SIGFPE', 'SIGHUP', 'SIGILL',
+  'SIGINT', 'SIGKILL', 'SIGPIPE', 'SIGQUIT', 'SIGSEGV', 'SIGTERM',
+  'SIGUSR1', 'SIGUSR2'
+]);
+const SAFE_SPAWN_ERROR_CODES = new Set([
+  'EACCES', 'EAGAIN', 'EMFILE', 'ENFILE', 'ENOENT', 'ENOMEM',
+  'EPERM', 'EPIPE', 'ETIMEDOUT'
+]);
+
 export function classifySafeReleaseFailure(diagnostic) {
+  if (diagnostic && typeof diagnostic === 'object') {
+    const signal = typeof diagnostic.signal === 'string' ? diagnostic.signal.toUpperCase() : '';
+    if (SAFE_PROCESS_SIGNALS.has(signal)) return 'release-process-signal-' + signal.toLowerCase();
+
+    const spawnErrorCode = typeof diagnostic.spawnErrorCode === 'string'
+      ? diagnostic.spawnErrorCode.toUpperCase()
+      : '';
+    if (SAFE_SPAWN_ERROR_CODES.has(spawnErrorCode)) {
+      return 'release-process-spawn-' + spawnErrorCode.toLowerCase();
+    }
+
+    const exitCode = diagnostic.exitCode;
+    if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
+      return 'release-process-exit-' + exitCode;
+    }
+    return 'release-process-unknown';
+  }
+
   const text = String(diagnostic ?? '');
   const prefix = 'Brightdesk 0.1.0 font import: ';
   const marker = ' stage failed (';
@@ -93,8 +121,9 @@ export function classifySafeReleaseFailure(diagnostic) {
     if (markerIndex > 0 && closeIndex > markerIndex + marker.length) {
       const stage = line.slice(0, markerIndex).toLowerCase();
       const category = line.slice(markerIndex + marker.length, closeIndex).toLowerCase();
-      if (RELEASE_FAILURE_STAGES.has(stage) && RELEASE_FAILURE_CATEGORIES.has(category)) {
-        return 'release-' + stage + '-' + category;
+      if (RELEASE_FAILURE_STAGES.has(stage)) {
+        if (RELEASE_FAILURE_CATEGORIES.has(category)) return 'release-' + stage + '-' + category;
+        return 'release-' + stage + '-unclassified';
       }
     }
     if (line.startsWith('only ')) {
