@@ -72,7 +72,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f
+          ref: 9d9591772cde8e6dfd5a020ade650c53676deb16
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -165,7 +165,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 735ca0563ec12fcae6ff671b2b10818a9f675681
+          ref: 5c22dfdcc3b3df7a15520921f5a585a9d2f763a0
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr18
           persist-credentials: false
@@ -175,7 +175,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 296f1549f78adc0cc6265daaebbc97fc5fec4060
+          ref: e1603afbad4e0e525ae6d65333d40087ab1c76bc
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr20
           persist-credentials: false
@@ -185,7 +185,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: a57e18fecb884d240c28dde8fc08c28f81c781e1
+          ref: de59c51f849af596ee5c08e0fba7fc03fb9a8cf4
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools-pr21
           persist-credentials: false
@@ -313,7 +313,7 @@ jobs:
       - name: Validate the private revision without publishing diagnostics
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_SHA: f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f
+          BRIGHTDESK_EXPECTED_SHA: 9d9591772cde8e6dfd5a020ade650c53676deb16
         run: ./scripts/validate-private-developer-tools.ps1
       - name: Validate private Common Libraries and Fonts PRs without publishing diagnostics
         if: matrix.os == 'ubuntu-latest'
@@ -827,14 +827,14 @@ jobs:
         if: always() && steps.dashboard-pr18-checkout.outcome == 'success' && steps.dashboard-pr18-node.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: 735ca0563ec12fcae6ff671b2b10818a9f675681
+          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: 5c22dfdcc3b3df7a15520921f5a585a9d2f763a0
         run: ./scripts/validate-private-developer-tools-pr18.ps1
 
       - name: Validate Codex skill PR #20 without publishing private diagnostics
         if: always() && steps.codex-pr20-checkout.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_SKILL_SHA: 296f1549f78adc0cc6265daaebbc97fc5fec4060
+          BRIGHTDESK_EXPECTED_SKILL_SHA: e1603afbad4e0e525ae6d65333d40087ab1c76bc
         run: ./scripts/validate-private-developer-tools-pr20.ps1
 
       - name: Set up Node.js 26.14.0 for issue-triage PR #21
@@ -849,7 +849,7 @@ jobs:
         if: always() && steps.issue-pr21-checkout.outcome == 'success' && steps.issue-pr21-node.outcome == 'success'
         shell: pwsh
         env:
-          BRIGHTDESK_EXPECTED_ISSUE_SHA: a57e18fecb884d240c28dde8fc08c28f81c781e1
+          BRIGHTDESK_EXPECTED_ISSUE_SHA: de59c51f849af596ee5c08e0fba7fc03fb9a8cf4
         run: ./scripts/validate-private-developer-tools-pr21.ps1
 
 

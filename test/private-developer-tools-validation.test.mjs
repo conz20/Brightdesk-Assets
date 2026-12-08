@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = 'f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f';
+const expectedSha = '9d9591772cde8e6dfd5a020ade650c53676deb16';
 const expectedVoiceSha = 'ad16ef2ae88370e689d92adc5f0fa8223945df87';
 const expectedToDoSha = '006236a879e159635d5402d5bb5c300777941b50';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
@@ -188,7 +188,7 @@ test('live portfolio audit is Ubuntu-only and uses the temporary read-only token
 });
 
 
-const expectedDashboardSha = '735ca0563ec12fcae6ff671b2b10818a9f675681';
+const expectedDashboardSha = '5c22dfdcc3b3df7a15520921f5a585a9d2f763a0';
 const dashboardValidator = readFileSync(
   new URL('../scripts/validate-private-developer-tools-pr18.ps1', import.meta.url),
   'utf8'
@@ -221,8 +221,8 @@ test('dashboard PR #18 validator runs locked install, runtime, syntax and tests 
 });
 
 
-const expectedCodexSkillSha = '296f1549f78adc0cc6265daaebbc97fc5fec4060';
-const expectedIssueTriageSha = 'a57e18fecb884d240c28dde8fc08c28f81c781e1';
+const expectedCodexSkillSha = 'e1603afbad4e0e525ae6d65333d40087ab1c76bc';
+const expectedIssueTriageSha = 'de59c51f849af596ee5c08e0fba7fc03fb9a8cf4';
 const codexSkillValidator = readFileSync(
   new URL('../scripts/validate-private-developer-tools-pr20.ps1', import.meta.url),
   'utf8'
