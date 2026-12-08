@@ -247,3 +247,8 @@ The full run also passed Brightdesk-AI PR #39 Rust formatting, Clippy, locked Ru
 ### 7 December 2026 — portfolio Priority-label evidence check
 
 The live label sets for all 29 Brightdesk repositories were checked. None defines an explicit P0/P1/P2 or equivalent priority label. Generic labels such as `bug`, `enhancement` and `documentation` are not priority evidence. The latest protected-main Project #4 dry-run [#47767337373](https://github.com/conz20/Brightdesk-Assets/actions/runs/47767337373) checked all 29 repositories and reported 585 existing cards, 0 missing cards, 0 planned changes, 0 failed operations and 0 missing Workstream values. It also reported 585 blank Priority fields. No Priority was inferred or assigned; the mapping remains an owner decision.
+
+
+### 8 December 2026 — Brightdesk-AI PR #39 exact-head validation refresh
+
+The existing public GitHub-hosted Linux validation branch now pins Brightdesk-AI PR #39 to exact head `7f472261990c0c334599a0ea85b6f10dcc1de32a` and base `62b6d55ccaf41610afd48ae6fa7b2e85ee220c32`. Its Rust/native validation checks formatting, Clippy, locked Rust workspace tests, the Linux Node-API build, and the full Node suite with the native engine required. The feature-branch validation token is Contents: read only. It does not receive the Project #4 board token, and the protected-main monitor step is skipped on the validation branch. The push-triggered run is pending; no result is claimed until the exact SHA appears in the completed run.
