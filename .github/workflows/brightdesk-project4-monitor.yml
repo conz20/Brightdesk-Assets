@@ -178,7 +178,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: b413056a51abbdf5c9b4bec0763df960ceb9ab3e
+          ref: 68a14ae1fefe54efd2c3377108396cc30bd958c2
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai-pr39-rust
           fetch-depth: 0
@@ -210,7 +210,7 @@ jobs:
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
           expected_ai_sha="ec2d1f06571db8ccdf9d310a1cf7a6d8a3d87787"
-          expected_rust_ai_sha="b413056a51abbdf5c9b4bec0763df960ceb9ab3e"
+          expected_rust_ai_sha="68a14ae1fefe54efd2c3377108396cc30bd958c2"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
@@ -576,6 +576,12 @@ jobs:
           audit_log="$RUNNER_TEMP/brightdesk-ecosystem-audit-private.log"
           npm run audit > "$audit_log" 2>&1
           result=$?
+          safe_summary="$(grep -E '^BRIGHTDESK_AUDIT_SUMMARY \\{' "$audit_log" | tail -n 1 || true)"
+          if [[ -n "$safe_summary" ]]; then
+            printf '%s\\n' "$safe_summary"
+          else
+            printf '%s\\n' 'The private audit did not produce its safe aggregate summary marker.'
+          fi
           if [[ "$result" == "0" ]]; then
             printf '%s\\n' 'Read-only 29-repository ecosystem audit completed successfully. The private report remained on the ephemeral runner and was not uploaded.'
           else
