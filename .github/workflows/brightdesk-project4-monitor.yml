@@ -33,6 +33,9 @@ concurrency:
 jobs:
   monitor:
     name: Validate or reconcile the existing Project #4 board
+    permissions:
+      contents: read
+      actions: read
     if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')))
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -615,6 +618,9 @@ jobs:
         env:
           GITHUB_OWNER: conz20
           BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.monitor-token.outputs.token }}
+          # This Actions: read token is scoped to Brightdesk-Assets only and is used
+          # only to establish the previous successful Project #4 sweep timestamp.
+          GITHUB_TOKEN: ${{ github.token }}
           BRIGHTDESK_PROJECT_TOKEN: ${{ secrets.BRIGHTDESK_PROJECT_TOKEN }}
           # Writes are limited to protected-main scheduled runs or an owner-triggered main dispatch with apply=true. Pushes remain dry-run.
           PROJECT4_DRY_RUN: ${{ github.ref != 'refs/heads/main' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply != true) }}
