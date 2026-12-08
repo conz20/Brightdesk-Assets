@@ -1,0 +1,58 @@
+name: Brightdesk Fonts PR 6 release candidate validation
+
+on:
+  push:
+    branches:
+      - automation/fonts-pr6-release-validation-2026-12-08
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-fonts-pr6-release-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Verify private Brightdesk Fonts PR 6 release candidate
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/fonts-pr6-release-validation-2026-12-08'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness before private access
+        run: npm test
+
+      - name: Create short-lived read-only Fonts token
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-Fonts
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Fonts PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Fonts
+          ref: f156e372a3fbe903b99db4e8a02e87ee4d79851d
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-fonts
+          submodules: false
+          persist-credentials: false
+
+      - name: Validate the exact Fonts release candidate without publishing private diagnostics
+        run: node scripts/validate-font-release-candidate.mjs
