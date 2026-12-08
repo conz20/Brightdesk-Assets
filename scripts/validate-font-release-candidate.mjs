@@ -129,6 +129,18 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'catalogue-ofl-required-text-missing',
   'catalogue-ofl-reserved-name-condition-missing',
   'catalogue-ofl-required-text-missing',
+  'catalogue-reserved-name-validation',
+  'catalogue-license-validation',
+  'catalogue-face-metadata-validation',
+  'catalogue-source-metadata-validation',
+  'catalogue-asset-integrity-validation',
+  'catalogue-structure-validation',
+  'catalogue-family-metadata-validation',
+  'catalogue-validation-unclassified',
+  'package-manifest-path-validation',
+  'package-manifest-count-validation',
+  'package-manifest-content-validation',
+  'package-manifest-validation-unclassified',
   'source-import-validation'
 ]);
 const SAFE_PROCESS_SIGNALS = new Set([
