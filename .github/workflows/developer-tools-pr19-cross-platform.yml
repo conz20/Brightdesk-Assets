@@ -612,7 +612,7 @@ jobs:
           @echo off
           set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
           if not exist "%VSWHERE%" exit /b 1
-          for /f "usebackq tokens=*" %%i in (\`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath\`) do set "VSROOT=%%i"
+          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
           if not defined VSROOT exit /b 1
           call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
           if errorlevel 1 exit /b 1
@@ -639,7 +639,7 @@ jobs:
           mkdir -p "$spool"
           sudo systemctl start cups
           ippeveprinter --version >/dev/null
-          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+          ippeveprinter -roff -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
             >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
           printer_pid=$!
           cleanup() {
