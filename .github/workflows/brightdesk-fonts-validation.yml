@@ -72,6 +72,22 @@ jobs:
                 elif grep -Eiq '^not ok |AssertionError' "$log"; then
                   failure_category="test-regression"
                 fi
+              elif [[ "$stage" == "pinned-google-microsoft-package-build" ]]; then
+                if grep -Eiq 'google-fonts stage failed' "$log"; then
+                  failure_category="google-fonts-source-validation"
+                elif grep -Eiq 'microsoft-cascadia-code stage failed' "$log"; then
+                  failure_category="microsoft-cascadia-code-source-validation"
+                elif grep -Eiq 'microsoft-skeena-indigenous stage failed' "$log"; then
+                  failure_category="microsoft-skeena-source-validation"
+                elif grep -Eiq 'staged-catalogue-verification stage failed.*catalogue-face-detail-reserved-name-mismatch' "$log"; then
+                  failure_category="catalogue-face-detail-reserved-name-mismatch"
+                elif grep -Eiq 'staged-catalogue-verification stage failed.*catalogue-reserved-name-flag-mismatch' "$log"; then
+                  failure_category="catalogue-reserved-name-flag-mismatch"
+                elif grep -Eiq 'staged-catalogue-verification stage failed' "$log"; then
+                  failure_category="staged-catalogue-verification"
+                elif grep -Eiq 'family identity collision|duplicate font ID' "$log"; then
+                  failure_category="family-identity-collision"
+                fi
               elif [[ "$stage" == "pinned-google-microsoft-package-build" || "$stage" == "generated-package-verification" || "$stage" == "repository-seed-catalogue-verification" ]]; then
                 if grep -Eiq 'only [0-9]+ Google Fonts families passed|at least 1900' "$log"; then
                   failure_category="minimum-google-family-count"
