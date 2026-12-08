@@ -354,6 +354,7 @@ jobs:
 # Owner-requested one-off read-only audit trigger; no Project #4 or repository writes. A single explicit owner marker requests the live sweep.
 # Ordinary validation pushes skip the scan; live runs are limited to the scheduled-success event, the owner-only main manual route, or the one exact owner marker commit below.
 # The token step separately verifies root README Contents-read access for all 29 repositories, including the 16 private repositories; only aggregate counts are logged.
+# New owner-requested full scan after the earlier 512-candidate audit returned one candidate-file-limit partial; this run uses the current AI 1,024-candidate source.
 # On the owner-only validation branch, the live sweep requires the explicit commit-subject marker.
       - name: Run the live read-only 29-repository audit privately
         if: >-
