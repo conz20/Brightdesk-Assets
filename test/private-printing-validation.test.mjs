@@ -306,6 +306,6 @@ test('runs exact-head Printing validation in an isolated hosted job with read-on
   assert.ok(job.includes('Validate private Printing PR #6 native macOS helper'));
   assert.ok(job.includes('Validate private Printing PR #6 native Windows helper'));
   assert.ok(job.includes('Verify Linux CUPS queue and IPP capabilities with a virtual printer'));
-  assert.ok(job.includes('ippeveprinter -roff'));
+  assert.ok(job.includes('ippeveprinter -r off'));
   assert.equal(job.includes('needs:'), false);
 });
