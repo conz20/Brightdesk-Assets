@@ -90,6 +90,15 @@ test("every third-party action in the audit workflow is pinned to an immutable c
   for (const action of actions) assert.match(action, /@[a-f0-9]{40}$/);
 });
 
+test("the one-hour installation-token issue time is recorded after token creation", () => {
+  const tokenStep = workflow.indexOf("- name: Create short-lived read-only token for the approved 29 repositories");
+  const issueTimeStep = workflow.indexOf("- name: Record installation token issue time for bounded retries");
+  const privateCheckout = workflow.indexOf("- name: Mask private AI checkout identifiers before checkout");
+  assert.ok(tokenStep >= 0 && issueTimeStep > tokenStep && privateCheckout > issueTimeStep);
+  assert.ok(workflow.slice(issueTimeStep, privateCheckout).includes("BRIGHTDESK_ECOSYSTEM_TOKEN_ISSUED_AT_MS"));
+  assert.ok(workflow.slice(issueTimeStep, privateCheckout).includes("date +%s"));
+});
+
 test("the GitHub App token is limited to Contents read for exactly the 29 approved repositories", () => {
   const allowlist = workflow.split("          repositories: |")[1]?.split("          permission-contents: read")[0] ?? "";
   const requested = allowlist.split("\n").slice(1).map(line => line.trim()).filter(Boolean);
