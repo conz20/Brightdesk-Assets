@@ -441,3 +441,20 @@ test("protected-main workflow edits launch a read-only run while other main push
   assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
   assert.doesNotMatch(workflow, /inputs\.apply|\/project4 apply|issue_comment|actions:\s*write/);
 });
+
+
+test('Project #4 activity evidence uses optional read-only Actions access and the last-success token', () => {
+  assert.ok(workflow.includes('permissions:\\n  actions: read\\n  contents: read'));
+  assert.doesNotMatch(workflow, /actions:\\s*write/);
+  const actionsToken = workflowStep('Create optional short-lived portfolio Actions-read token');
+  const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
+  assert.ok(actionsToken);
+  assert.ok(actionsToken.includes('continue-on-error: true'));
+  assert.ok(actionsToken.includes('permission-actions: read'));
+  assert.ok(actionsToken.includes('Brightdesk-Resource-Delivery'));
+  assert.ok(actionsToken.includes('Brightdesk-Archives'));
+  assert.ok(monitor);
+  assert.ok(monitor.includes('GITHUB_TOKEN: ${{ github.token }}'));
+  assert.ok(monitor.includes('BRIGHTDESK_ACTIONS_READ: ${{ steps.monitor-actions-token.outputs.token }}'));
+  assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /GITHUB_TOKEN|BRIGHTDESK_ACTIONS_READ/);
+});
