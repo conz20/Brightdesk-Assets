@@ -214,6 +214,26 @@ test('classifies Windows native build failures without exposing compiler diagnos
     'windows-vs-environment-init-failed'
   );
   assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'Microsoft C++ Build Tools and the Windows SDK are required to build the native Windows printer helper.' }),
+    'windows-vswhere-not-found'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The Visual Studio environment did not select an MSVC toolset.' }),
+    'windows-vctools-path-missing'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The Visual Studio developer environment did not expose cl.exe.' }),
+    'windows-msvc-compiler-not-found'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The Visual Studio developer environment did not expose link.exe.' }),
+    'windows-msvc-linker-not-found'
+  );
+  assert.equal(
+    classifyWindowsNativeBuildFailure({ stderr: 'The Visual Studio environment did not select a Windows SDK.' }),
+    'windows-sdk-environment-not-selected'
+  );
+  assert.equal(
     classifyWindowsNativeBuildFailure({ stderr: 'Visual Studio did not initialize the required x64-hosted, x64-target compiler environment' }),
     'windows-vs-architecture-mismatch'
   );
