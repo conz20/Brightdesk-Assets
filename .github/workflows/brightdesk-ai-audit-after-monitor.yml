@@ -226,7 +226,10 @@ jobs:
               failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
               failure_ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
               failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$test_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
-              printf 'Brightdesk-AI isolated Node test bucket %02d failed: %s failure(s); case ordinal(s): %s; assertion line(s): %s. Private test names and file paths withheld.\n' "$index" "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+              error_name="$(sed -n "s/^[[:space:]]*name: ['\\\"]\\([^'\\\"]*\\)['\\\"].*/\\1/p" "$test_log" | head -n 1)"
+              error_code="$(sed -n "s/^[[:space:]]*code: ['\\\"]\\([^'\\\"]*\\)['\\\"].*/\\1/p" "$test_log" | head -n 1)"
+              failure_type="$(sed -n "s/^[[:space:]]*failureType: ['\\\"]\\([^'\\\"]*\\)['\\\"].*/\\1/p" "$test_log" | head -n 1)"
+              printf 'Brightdesk-AI isolated Node test bucket %02d failed: %s failure(s); case ordinal(s): %s; assertion line(s): %s; error type: %s; error code: %s; failure type: %s. Private test names, values and file paths withheld.\\n' "$index" "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}" "${error_name:-unknown}" "${error_code:-unknown}" "${failure_type:-unknown}"
             fi
             rm -f "$test_log"
           done
