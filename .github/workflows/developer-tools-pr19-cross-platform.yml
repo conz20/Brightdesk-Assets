@@ -216,6 +216,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out exact private To Do PR #37
+        id: todo-private-checkout
         if: matrix.os == 'ubuntu-latest'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
@@ -226,6 +227,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out exact private Workspace PR #35
+        id: workspace-private-checkout
         if: matrix.os == 'ubuntu-latest'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
@@ -503,7 +505,7 @@ jobs:
         run: npm audit --audit-level=high >/dev/null 2>&1
 
       - name: Diagnose To Do npm audit with aggregate-only summary
-        if: always() && matrix.os == 'ubuntu-latest'
+        if: always() && matrix.os == 'ubuntu-latest' && steps.todo-private-checkout.outcome == 'success'
         working-directory: private-todo
         continue-on-error: true
         shell: bash
@@ -565,7 +567,7 @@ jobs:
         run: npm audit --audit-level=high >/dev/null 2>&1
 
       - name: Diagnose Workspace npm audit with aggregate-only summary
-        if: always() && matrix.os == 'ubuntu-latest'
+        if: always() && matrix.os == 'ubuntu-latest' && steps.workspace-private-checkout.outcome == 'success'
         working-directory: private-workspace
         continue-on-error: true
         shell: bash
