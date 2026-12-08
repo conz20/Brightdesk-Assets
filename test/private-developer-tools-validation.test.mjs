@@ -13,6 +13,7 @@ const validator = readFileSync(
 
 const expectedSha = '5def5122b83a3744c78c58ab3bddd312962fb8da';
 const expectedVoiceSha = 'ad16ef2ae88370e689d92adc5f0fa8223945df87';
+const expectedToDoSha = '131cb820da62a9dbebaeb77b06917ebedd17cee9';
 const branch = 'automation/developer-tools-cross-platform-2026-12-03';
 
 test('private validator is owner-only and runs only on its dedicated push branch', () => {
@@ -312,4 +313,20 @@ test('keeps Printing native builds out of the Developer Tools hosted matrix', ()
   assert.equal(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'), false);
   assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
   assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
+});
+
+
+test('To Do PR #37 checkout and verification use the exact security-patched head', () => {
+  const checkoutStart = workflow.indexOf('- name: Check out exact private To Do PR #37');
+  const checkoutEnd = workflow.indexOf('- name:', checkoutStart + 10);
+  const verifyStart = workflow.indexOf('- name: Verify exact To Do PR #37 revision');
+  const verifyEnd = workflow.indexOf('- name:', verifyStart + 10);
+  assert.ok(checkoutStart >= 0 && checkoutEnd > checkoutStart);
+  assert.ok(verifyStart > checkoutEnd && verifyEnd > verifyStart);
+  const checkout = workflow.slice(checkoutStart, checkoutEnd);
+  const verification = workflow.slice(verifyStart, verifyEnd);
+  assert.ok(checkout.includes('repository: conz20/Brightdesk-To-Do'));
+  assert.ok(checkout.includes('ref: ' + expectedToDoSha));
+  assert.ok(verification.includes(expectedToDoSha));
+  assert.ok(verification.includes('git rev-parse HEAD'));
 });
