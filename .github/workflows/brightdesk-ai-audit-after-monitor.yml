@@ -8,6 +8,8 @@ on:
       - Brightdesk Project 4 daily monitor
     types:
       - completed
+  # Manual owner-triggered audit on main is read-only and does not touch the Project #4 board.
+  workflow_dispatch:
   # Owner-branch validation uses the same job and the same read-only scope.
   # The validation push path is limited to this owner-controlled branch.
   push:
@@ -35,7 +37,10 @@ jobs:
        github.event.workflow_run.path == '.github/workflows/brightdesk-project4-monitor.yml' &&
        github.event.workflow_run.event == 'schedule' &&
        github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main')
+       github.event.workflow_run.head_branch == 'main') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -86,7 +91,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
           # Owner validation checks the current PR branch head; scheduled scans use AI main.
-          BRIGHTDESK_AI_REF: ${{ github.event_name == 'workflow_run' && 'main' || 'docs/separate-readme-security-policy' }}
+          BRIGHTDESK_AI_REF: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'main' || 'docs/separate-readme-security-policy' }}
         run: |
           set -euo pipefail
           printf '::add-mask::%s\n' 'conz20/Brightdesk-AI'
@@ -254,7 +259,7 @@ jobs:
       # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       # Metadata failures also report only the endpoint stage and rate-limit header category.
       - name: Run the live read-only 29-repository audit privately
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch'
         working-directory: brightdesk-ai
         env:
           GITHUB_OWNER: conz20
