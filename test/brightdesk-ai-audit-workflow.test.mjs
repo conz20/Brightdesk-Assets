@@ -161,3 +161,8 @@ test("live portfolio audit runs only after passing native-required tests and rem
   assert.match(cleanupStep, /rm -f brightdesk-ai\/brightdesk-audit-report\.md/);
   assert.match(cleanupStep, /brightdesk-ai-\*\.log/);
 });
+
+
+test("the follow-on workflow documents conservative portfolio API pacing", () => {
+  assert.match(workflow, /spaces Search reads by 3\.5 seconds and other REST reads by 750 ms/);
+});
