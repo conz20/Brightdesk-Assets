@@ -576,21 +576,6 @@ jobs:
           npm audit --json > "$report" 2>/dev/null || audit_status=$?
           node "$GITHUB_WORKSPACE/scripts/summarize-private-npm-audit.mjs" "$report" "$audit_status" "Workspace"
 
-      - name: Upload verified To Do and Workspace lockfiles and reports
-        if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
-        with:
-          name: brightdesk-to-do-workspace-lockfiles-${{ github.run_id }}
-          path: |
-            private-todo/package-lock.json
-            private-todo/reports/release/latest.json
-            private-todo/reports/release/latest.md
-            private-workspace/package-lock.json
-            private-workspace/reports/release/latest.json
-            private-workspace/reports/release/latest.md
-          if-no-files-found: error
-          retention-days: 2
-
       - name: Validate private Printing PR #6 Node tests on Linux
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-printing.mjs
