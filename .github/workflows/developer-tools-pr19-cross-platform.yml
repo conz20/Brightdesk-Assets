@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: brightdesk-devtools-pr19-cross-platform-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate:
