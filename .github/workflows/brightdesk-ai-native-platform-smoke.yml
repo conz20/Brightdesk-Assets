@@ -139,18 +139,72 @@ jobs:
             exit 1
           fi
 
-      - name: Run full Node test suite with the native engine required
+      - name: Run isolated and full Node tests with the native engine required
         working-directory: brightdesk-ai
         env:
           BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
         shell: bash
         run: |
-          if npm test -- --test-reporter=tap > node-tests-private.tap 2>&1; then
-            passed="$(sed -n 's/^# pass //p' node-tests-private.tap | tail -n 1)"
-            failed="$(sed -n 's/^# fail //p' node-tests-private.tap | tail -n 1)"
-            printf 'Brightdesk-AI native Node tests passed on ${{ matrix.platform }}: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          set -euo pipefail
+          test_files=(
+            test/audit-core.test.mjs
+            test/collaboration-runtime.test.mjs
+            test/develop-cli.test.mjs
+            test/development-team.test.mjs
+            test/documentation-policy.test.mjs
+            test/embedding-bridge.test.mjs
+            test/gemini-provider.test.mjs
+            test/local-qwen-embedding-shell.test.mjs
+            test/local-qwen-provider.test.mjs
+            test/model-coordinator.test.mjs
+            test/multi-provider-collaboration.test.mjs
+            test/portfolio-rust-validation.test.mjs
+            test/project-board-monitor.test.mjs
+            test/rust-engine.test.mjs
+          )
+          failed_buckets=0
+          passed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.tap"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              passed_buckets=$((passed_buckets + 1))
+            else
+              failed_buckets=$((failed_buckets + 1))
+              node --input-type=module - "$test_log" "$index" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const [logPath, bucket] = process.argv.slice(2);
+          const output = readFileSync(logPath, "utf8").split(/\r?\n/);
+          const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
+          const locations = output.filter(line => /location:/.test(line)).map(line => line.match(/:(\d+):(\d+)\s*$/)).filter(Boolean);
+          const lineNumbers = [...new Set(locations.map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          console.log("Brightdesk-AI Node test bucket " + bucket +
+            " failed; test case ordinal(s): " + (failed.join(",") || "not-available") +
+            "; assertion line(s): " + (lineNumbers.join(",") || "not-available") +
+            ". Private test names and paths withheld.");
+          NODE
+            fi
+            rm -f "$test_log"
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI isolated Node tests on ${{ matrix.platform }}: %s bucket(s) passed; %s bucket(s) failed.\n' "$passed_buckets" "$failed_buckets"
+            exit 1
+          fi
+          full_log="$RUNNER_TEMP/brightdesk-ai-platform-node-full.tap"
+          if npm test -- --test-reporter=tap > "$full_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$full_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$full_log" | tail -n 1)"
+            printf 'Brightdesk-AI native Node tests passed on ${{ matrix.platform }}: %s; failed: %s; isolated buckets: %s.\n' "${passed:-unknown}" "${failed:-unknown}" "$passed_buckets"
           else
-            echo "Brightdesk-AI native Node tests failed on ${{ matrix.platform }}; private diagnostics withheld."
+            node --input-type=module - "$full_log" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const output = readFileSync(process.argv[2], "utf8").split(/\r?\n/);
+          const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
+          const locations = output.filter(line => /location:/.test(line)).map(line => line.match(/:(\d+):(\d+)\s*$/)).filter(Boolean);
+          const lineNumbers = [...new Set(locations.map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          console.log("Brightdesk-AI full native Node suite failed on ${{ matrix.platform }}; case ordinal(s): " +
+            (failed.join(",") || "not-available") + "; assertion line(s): " +
+            (lineNumbers.join(",") || "not-available") + ". Private names and paths withheld.");
+          NODE
             exit 1
           fi
 
