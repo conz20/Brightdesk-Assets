@@ -193,7 +193,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: b7f1ed77c0573b765fde9793cdb6aa532476b45e
+          ref: 2b6de40050496f31bc146ed2662a2b949a6d7d03
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai-pr39-rust
           fetch-depth: 0
@@ -225,7 +225,7 @@ jobs:
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
           expected_ai_sha="8218f04d37b625cfd0f652ef6d16604fa8b39e89"
-          expected_rust_ai_sha="b7f1ed77c0573b765fde9793cdb6aa532476b45e"
+          expected_rust_ai_sha="2b6de40050496f31bc146ed2662a2b949a6d7d03"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
@@ -1112,6 +1112,29 @@ jobs:
               printf 'Brightdesk Fonts PR #6 stage passed: %s.\\n' "$stage"
             else
               printf 'Brightdesk Fonts PR #6 stage failed: %s.\\n' "$stage"
+              failure_category="stage-command-failed"
+              if [[ "$stage" == "pinned-google-microsoft-package-build" ]]; then
+                if grep -Eiq 'only [0-9]+ Google Fonts families passed|at least 1900' "$log"; then
+                  failure_category="minimum-google-family-count"
+                elif grep -Eiq 'family identity collision|duplicate font ID' "$log"; then
+                  failure_category="family-identity-collision"
+                elif grep -Eiq 'duplicate font binary|same SHA-256 as' "$log"; then
+                  failure_category="duplicate-font-binary"
+                elif grep -Eiq 'Reserved Font Name|reservedFontName' "$log"; then
+                  failure_category="reserved-font-name-mismatch"
+                elif grep -Eiq 'does not contain .*required for SPDX|does not contain the complete.*licence|licence text' "$log"; then
+                  failure_category="license-text-validation"
+                elif grep -Eiq 'font-details.json.*(family IDs|Reserved Font Name)|Reserved Font Name values do not match' "$log"; then
+                  failure_category="font-details-mismatch"
+                elif grep -Eiq 'unregistered font asset|font files are missing' "$log"; then
+                  failure_category="unregistered-or-missing-font-asset"
+                elif grep -Eiq 'unsafe|portable local font asset path|symbolic link' "$log"; then
+                  failure_category="unsafe-font-asset-path"
+                elif grep -Eiq 'package manifest|font package' "$log"; then
+                  failure_category="package-manifest-validation"
+                fi
+              fi
+              printf 'Brightdesk Fonts PR #6 safe failure category: %s.\\n' "$failure_category"
               printf '%s\\n' 'Private Fonts validation details withheld from public logs.'
               exit 1
             fi
