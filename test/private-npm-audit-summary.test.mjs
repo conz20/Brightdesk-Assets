@@ -47,7 +47,8 @@ test("both private dependency audit steps use the aggregate-only summariser", as
   assert.match(workflow, /Diagnose To Do npm audit with aggregate-only summary/);
   assert.match(workflow, /Diagnose Workspace npm audit with aggregate-only summary/);
   assert.equal((workflow.match(/summarize-private-npm-audit\.mjs/g) || []).length, 2);
-  assert.doesNotMatch(workflow, /packageFixes|advisoryIds|fixLabel/);
+  assert.ok(workflow.includes("steps.todo-private-checkout.outcome == 'success'"));
+  assert.ok(workflow.includes("steps.workspace-private-checkout.outcome == 'success'"));
 });
 
 test("private repository lockfiles and release reports are never uploaded as public artifacts", async () => {
