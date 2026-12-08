@@ -35,7 +35,7 @@ export const PRIVATE_NODE_PROJECTS = Object.freeze([
     id: 'fonts',
     label: 'Fonts',
     checkoutPath: 'private-fonts',
-    expectedSha: '46a1bae54a5f079b648c3b945918d52ea65727d9',
+    expectedSha: 'f156e372a3fbe903b99db4e8a02e87ee4d79851d',
     commands: Object.freeze([
       Object.freeze({ stage: 'dependency-install', executable: 'npm', args: ['ci', '--no-audit', '--no-fund'] }),
       Object.freeze({ stage: 'node-runtime-check', executable: 'npm', args: ['run', 'check:node'] }),
