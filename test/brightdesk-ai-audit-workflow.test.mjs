@@ -143,3 +143,19 @@ test("the workflow verifies the checked-out private AI commit against the resolv
   assert.match(verifyStep, /EXPECTED_SOURCE_SHA/);
   assert.match(verifyStep, /Exact private Brightdesk-AI source revision verified/);
 });
+
+
+test("live portfolio audit runs only after passing native-required tests and removes private output", () => {
+  const nodeTests = workflow.indexOf("- name: Run the complete Brightdesk-AI Node suite privately");
+  const audit = workflow.indexOf("- name: Run the live read-only 29-repository audit privately");
+  const cleanup = workflow.indexOf("- name: Remove private audit output and diagnostics");
+  assert.ok(nodeTests >= 0 && audit > nodeTests && cleanup > audit);
+  const auditStep = workflow.slice(audit, cleanup);
+  assert.match(auditStep, /BRIGHTDESK_ECOSYSTEM_READ:/);
+  assert.match(auditStep, /npm run audit/);
+  assert.match(auditStep, /BRIGHTDESK_AUDIT_SUMMARY/);
+  assert.doesNotMatch(auditStep, /cat brightdesk-audit-report|upload-artifact|GITHUB_STEP_SUMMARY/);
+  const cleanupStep = workflow.slice(cleanup);
+  assert.match(cleanupStep, /rm -f brightdesk-ai\/brightdesk-audit-report\.md/);
+  assert.match(cleanupStep, /brightdesk-ai-\*\.log/);
+});
