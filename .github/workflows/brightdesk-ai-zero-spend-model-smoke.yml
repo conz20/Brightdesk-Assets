@@ -1,5 +1,7 @@
 name: Brightdesk AI zero-spend local model smoke
 
+# Owner-requested zero-spend model validation of the reconciled Brightdesk-AI PR #39 branch.
+
 on:
   workflow_dispatch:
   # One owner-only validation run on the dedicated PR branch.
