@@ -612,9 +612,9 @@ jobs:
           result=$?
           safe_summary="$(grep '^BRIGHTDESK_AUDIT_SUMMARY {' "$audit_log" | tail -n 1 || true)"
           if [[ -n "$safe_summary" ]]; then
-            printf '%s\\n' "$safe_summary"
+            printf '%s\n' "$safe_summary"
           else
-            printf '%s\\n' 'The private audit did not produce its safe aggregate summary marker.'
+            printf '%s\n' 'The private audit did not produce its safe aggregate summary marker.'
           fi
           if [[ "$result" == "0" ]]; then
             printf '%s\\n' 'Read-only 29-repository ecosystem audit completed successfully. The private report remained on the ephemeral runner and was not uploaded.'
