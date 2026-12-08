@@ -245,7 +245,7 @@ jobs:
             printf 'Brightdesk-AI complete Node suite failed: %s failure(s); case ordinal(s): %s; assertion line(s): %s. Private test names and file paths withheld.\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
             exit 1
           fi
-      # The private auditor spaces Search reads by 3.5 seconds and other REST reads by 750 ms.
+      # The private auditor spaces Search reads by 5 seconds and other REST reads by 1.5 seconds.
       # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
       # Metadata failures also report only the endpoint stage and rate-limit header category.
       - name: Run the live read-only 29-repository audit privately
