@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const EXPECTED_FONTS_SHA = '1d1edea3e79a1da78d4d78f85f8954bf76de4f3f';
+export const EXPECTED_FONTS_SHA = '89407d7deb9d289ac31a41399400d94a2c4f9c70';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
@@ -72,6 +72,7 @@ const RELEASE_FAILURE_STAGES = new Set([
   'microsoft-cascadia-code',
   'microsoft-skeena-indigenous',
   'family-combination',
+  'staged-package-manifest-generation',
   'staged-catalogue-verification',
   'staged-package-manifest-verification'
 ]);
