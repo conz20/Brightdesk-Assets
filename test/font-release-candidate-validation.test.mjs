@@ -226,3 +226,16 @@ test('reserved-name metadata failures are limited to safe fixed categories', asy
     'release-staged-package-manifest-generation-catalogue-face-details-reserved-names-duplicate'
   );
 });
+
+
+test('OFL licence-validation categories are allowed without exposing private catalogue details', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-reserved-name-condition-missing).'),
+    'release-staged-package-manifest-generation-catalogue-ofl-reserved-name-condition-missing'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-ofl-required-text-missing).'),
+    'release-staged-package-manifest-generation-catalogue-ofl-required-text-missing'
+  );
+});
