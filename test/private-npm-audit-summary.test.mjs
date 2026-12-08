@@ -49,3 +49,10 @@ test("both private dependency audit steps use the aggregate-only summariser", as
   assert.equal((workflow.match(/summarize-private-npm-audit\.mjs/g) || []).length, 2);
   assert.doesNotMatch(workflow, /packageFixes|advisoryIds|fixLabel/);
 });
+
+test("private repository lockfiles and release reports are never uploaded as public artifacts", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/developer-tools-pr19-cross-platform.yml", import.meta.url), "utf8");
+  assert.doesNotMatch(workflow, /actions\/upload-artifact|upload-artifact/);
+  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\/package-lock\.json/);
+  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\/reports\/release/);
+});
