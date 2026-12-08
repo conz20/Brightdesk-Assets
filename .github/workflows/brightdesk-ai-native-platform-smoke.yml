@@ -180,6 +180,9 @@ jobs:
           const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
           const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
           const lineNumbers = [...new Set([...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const errorCodes = output.map(line => line.match(/^\\s*code:\\s*['\"]?([A-Z][A-Z0-9_]+)['\"]?\\s*$/)?.[1]).filter(Boolean);
+          const errorNames = output.map(line => line.match(/^\\s*name:\\s*['\"]?([A-Za-z][A-Za-z0-9_]+)['\"]?\\s*$/)?.[1]).filter(Boolean);
+          const failureTypes = output.map(line => line.match(/^\\s*failureType:\\s*['\"]?([A-Za-z][A-Za-z0-9_]+)['\"]?\\s*$/)?.[1]).filter(Boolean);
           console.log("Brightdesk-AI Node test bucket " + bucket +
             " failed; test case ordinal(s): " + (failed.join(",") || "not-available") +
             "; assertion line(s): " + (lineNumbers.join(",") || "not-available") +
@@ -207,6 +210,9 @@ jobs:
           const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
           const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
           const lineNumbers = [...new Set([...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const errorCodes = output.map(line => line.match(/^\\s*code:\\s*['\"]?([A-Z][A-Z0-9_]+)['\"]?\\s*$/)?.[1]).filter(Boolean);
+          const errorNames = output.map(line => line.match(/^\\s*name:\\s*['\"]?([A-Za-z][A-Za-z0-9_]+)['\"]?\\s*$/)?.[1]).filter(Boolean);
+          const failureTypes = output.map(line => line.match(/^\\s*failureType:\\s*['\"]?([A-Za-z][A-Za-z0-9_]+)['\"]?\\s*$/)?.[1]).filter(Boolean);
           console.log("Brightdesk-AI full native Node suite failed on ${{ matrix.platform }}; case ordinal(s): " +
             (failed.join(",") || "not-available") + "; assertion line(s): " +
             (lineNumbers.join(",") || "not-available") + ". Private names and paths withheld.");
