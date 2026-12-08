@@ -912,32 +912,37 @@ jobs:
           printf '%s\n' "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
           rm -f "$package"
 
-      - name: Locate any failing Printing test group without exposing private test output
+      - name: Isolate the remaining Printing policy test without exposing private output
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           set -euo pipefail
-          failed_groups=""
-          group=0
-          log="$RUNNER_TEMP/printing-isolated-test.log"
-          for test_file in private-printing/test/*.test.mjs; do
-            group=$((group + 1))
-            if (cd private-printing && node --test --test-reporter=tap "test/$(basename "$test_file")") > "$log" 2>&1; then
+          patterns=(
+            'Printing package and CI runtime selector'
+            'routine CI and repository guidance'
+            'obsolete personal Mac runner registration script'
+          )
+          failed_cases=""
+          case_number=0
+          log="$RUNNER_TEMP/printing-policy-case.log"
+          for pattern in "\${patterns[@]}"; do
+            case_number=$((case_number + 1))
+            if (cd private-printing && node --test --test-reporter=tap --test-name-pattern="$pattern" test/node-version-policy.test.mjs) > "$log" 2>&1; then
               :
             else
-              if [ -z "$failed_groups" ]; then
-                failed_groups="$group"
+              if [ -z "$failed_cases" ]; then
+                failed_cases="$case_number"
               else
-                failed_groups="$failed_groups,$group"
+                failed_cases="$failed_cases,$case_number"
               fi
             fi
           done
           rm -f "$log"
-          if [ -n "$failed_groups" ]; then
-            printf 'Printing isolated test groups failed: %s. Private test names and diagnostics withheld.\n' "$failed_groups"
+          if [ -n "$failed_cases" ]; then
+            printf 'Printing policy test cases failed: %s. Private names and diagnostics withheld.\n' "$failed_cases"
             exit 1
           fi
-          echo "All isolated Printing test groups passed."
+          echo "All isolated Printing policy test cases passed."
 
       - name: Validate private Printing PR #6 Node suite on Linux
         if: matrix.os == 'ubuntu-latest'
