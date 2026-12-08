@@ -212,7 +212,8 @@ test('the first package-manifest generation check has a safe named failure stage
 });
 
 
-test('generated catalogue and package-manifest validation groups are safely exposed', () => {
+test('generated catalogue and package-manifest validation groups are safely exposed', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
   const categories = [
     'catalogue-reserved-name-validation',
     'catalogue-license-validation',
