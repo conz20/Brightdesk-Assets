@@ -117,3 +117,19 @@ test('release import diagnostics have a dedicated safe-category classifier', asy
     'release-import-unknown'
   );
 });
+
+test('non-text release failures expose only allow-listed process metadata', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure({ signal: 'SIGKILL' }),
+    'release-process-signal-sigkill'
+  );
+  assert.equal(
+    classifySafeReleaseFailure({ spawnErrorCode: 'ETIMEDOUT' }),
+    'release-process-spawn-etimedout'
+  );
+  assert.equal(
+    classifySafeReleaseFailure({ exitCode: 137 }),
+    'release-process-exit-137'
+  );
+});
