@@ -1,4 +1,4 @@
-name: Brightdesk Resource Delivery exact PR #1 Windows diagnostics
+name: Brightdesk Resource Delivery exact PR #1 cross-platform validation
 
 on:
   push:
@@ -16,9 +16,20 @@ concurrency:
 
 jobs:
   validate:
-    name: Diagnose private Resource Delivery PR #1 on Windows Server 2025
+    name: Validate private Resource Delivery PR #1 (${{ matrix.platform }})
     if: github.actor == 'conz20'
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - platform: Linux (Ubuntu 24.04)
+            runner: ubuntu-24.04
+          - platform: Windows (Server 2025)
+            runner: windows-2025
+          - platform: macOS 26 (Apple Silicon)
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     permissions:
       contents: read
@@ -38,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Resource-Delivery
-          ref: 86860b0111842fdaffb646449156f5935a6efd90
+          ref: e8f7ed194d0a458f7656ff86ac9989ffd5a031f5
           token: ${{ steps.resource-token.outputs.token }}
           path: resource-delivery
           fetch-depth: 0
@@ -50,67 +61,24 @@ jobs:
           node-version: 26.14.0
           package-manager-cache: false
 
-      - name: Identify failing Windows validation stage without private diagnostics
+      - name: Verify exact commit, base ancestry, runtime, syntax and tests
         working-directory: resource-delivery
         shell: bash
         env:
-          EXPECTED_HEAD: 86860b0111842fdaffb646449156f5935a6efd90
+          EXPECTED_HEAD: e8f7ed194d0a458f7656ff86ac9989ffd5a031f5
           EXPECTED_BASE: a01e62e450f72ba02033ba1e52db21f77f845740
+          VALIDATION_PLATFORM: ${{ matrix.platform }}
         run: |
-          set -uo pipefail
-          failed_stages=()
-          actual_head="$(git rev-parse HEAD 2>/dev/null || true)"
-          if [[ "$actual_head" != "$EXPECTED_HEAD" ]]; then
-            failed_stages+=("exact-commit")
-          fi
-          if ! git cat-file -e "${EXPECTED_BASE}^{commit}" >/dev/null 2>&1 || ! git merge-base --is-ancestor "$EXPECTED_BASE" HEAD >/dev/null 2>&1; then
-            failed_stages+=("base-ancestry")
-          fi
-          if npm run check:node >/dev/null 2>&1; then
-            :
-          else
-            failed_stages+=("node-runtime")
-          fi
-          if npm run check >/dev/null 2>&1; then
-            :
-          else
-            failed_stages+=("source-syntax")
-          fi
-          test_index=0
-          failed_test_groups=()
-          if [[ ! -d test ]]; then
-            failed_stages+=("test-discovery")
-          else
-            while IFS= read -r test_file; do
-              test_index=$((test_index + 1))
-              if ! node --test --test-reporter=tap "$test_file" >/dev/null 2>&1; then
-                failed_test_groups+=("$test_index")
-              fi
-            done < <(find test -type f -name '*.test.mjs' -print | LC_ALL=C sort)
-          fi
-          if [[ "$test_index" -eq 0 ]]; then
-            failed_stages+=("test-discovery")
-          fi
-          if npm test >/dev/null 2>&1; then
-            :
-          else
-            failed_stages+=("combined-suite")
-          fi
-          if [[ "${#failed_test_groups[@]}" -gt 0 ]]; then
-            failed_stages+=("individual-test-groups")
-          fi
-          if [[ "${#failed_stages[@]}" -gt 0 ]]; then
-            printf '%s\n' "Windows validation failed. Safe failure categories: ${failed_stages[*]}."
-            if [[ "${#failed_test_groups[@]}" -gt 0 ]]; then
-              printf '%s\n' "Private test group indexes only: ${failed_test_groups[*]}."
-            fi
-            {
-              printf '%s\n' "## Resource Delivery PR #1 Windows validation" "" "- Result: failed" "- Exact PR head: $EXPECTED_HEAD" "- Failure categories: ${failed_stages[*]}" "- Private test names, paths, assertions and logs: withheld"
-              if [[ "${#failed_test_groups[@]}" -gt 0 ]]; then
-                printf '%s\n' "- Private test group indexes: ${failed_test_groups[*]}"
-              fi
-            } >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          actual_head="$(git rev-parse HEAD)"
+          [[ "$actual_head" == "$EXPECTED_HEAD" ]]
+          git cat-file -e "${EXPECTED_BASE}^{commit}"
+          git merge-base --is-ancestor "$EXPECTED_BASE" "$actual_head"
+          # Do not expose private test names, paths, assertions or logs.
+          if ! npm run verify >/dev/null 2>&1; then
+            printf '%s\n' "Private Resource Delivery validation failed on $VALIDATION_PLATFORM; private diagnostics withheld."
+            printf '%s\n' "## Resource Delivery PR #1 validation" "" "- Platform: $VALIDATION_PLATFORM" "- Result: failed" "- Exact PR head: $EXPECTED_HEAD" "- Private diagnostics: withheld" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          printf '%s\n' "Windows validation passed on the exact Resource Delivery PR head."
-          printf '%s\n' "## Resource Delivery PR #1 Windows validation" "" "- Result: passed" "- Exact PR head: $EXPECTED_HEAD" "- Node.js runtime, source syntax, individual test files and combined suite: passed" "- Private diagnostics: not published" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "Private Resource Delivery checks passed on $VALIDATION_PLATFORM."
+          printf '%s\n' "## Resource Delivery PR #1 validation" "" "- Platform: $VALIDATION_PLATFORM" "- Result: passed" "- Exact PR head: $EXPECTED_HEAD" "- Node.js runtime, source syntax and combined test suite: passed" "- Private diagnostics: not published" >> "$GITHUB_STEP_SUMMARY"
