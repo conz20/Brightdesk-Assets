@@ -45,6 +45,10 @@ jobs:
             Brightdesk-Developer-Tools
             Brightdesk-Release-Tools
             Brightdesk-Type-Preview
+            Brightdesk-Sheets
+            Brightdesk-Decks
+            Brightdesk-Database
+            Brightdesk-Forms
           permission-contents: read
 
       - name: Create short-lived read-only ecosystem audit token
@@ -477,6 +481,81 @@ jobs:
             printf 'Brightdesk-AI PR #39 native-required Node tests failed. Private test names and diagnostics withheld.\\n'
             exit 1
           fi
+
+      - name: Set up Node.js 26.14.0 for installer approval regression checks
+        if: github.ref == 'refs/heads/automation/project4-public-runner'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Check out Brightdesk Sheets installer approval PR #70
+        if: github.ref == 'refs/heads/automation/project4-public-runner'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Sheets
+          ref: 5b05b15405dbfda5ed700f3eaef5faaae38ad4f4
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-sheets-release-guard
+          persist-credentials: false
+
+      - name: Check out Brightdesk Decks installer approval PR #67
+        if: github.ref == 'refs/heads/automation/project4-public-runner'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Decks
+          ref: 7f40fbdf75f3b86ca734a9657646975c9992a7d5
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-decks-release-guard
+          persist-credentials: false
+
+      - name: Check out Brightdesk Database installer approval PR #60
+        if: github.ref == 'refs/heads/automation/project4-public-runner'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Database
+          ref: a5096b0a36b07f7eff05c0c604f65252915e515a
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-database-release-guard
+          persist-credentials: false
+
+      - name: Check out Brightdesk Forms installer approval PR #60
+        if: github.ref == 'refs/heads/automation/project4-public-runner'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Forms
+          ref: 344e21ce5ea1ca4719b6d8ba1bb88b1a16e3bfbd
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-forms-release-guard
+          persist-credentials: false
+
+      - name: Run exact-head installer release approval regression tests
+        if: github.ref == 'refs/heads/automation/project4-public-runner'
+        shell: bash
+        run: |
+          set -euo pipefail
+          verify_guard() {
+            product="$1"
+            directory="$2"
+            expected_sha="$3"
+            actual_sha="$(git -C "$directory" rev-parse HEAD)"
+            [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s exact checkout SHA mismatch.\\n' "$product"; exit 1; }
+            actual_node="$(node --version)"
+            [[ "$actual_node" == "v26.14.0" ]] || { printf '%s regression check runtime mismatch.\\n' "$product"; exit 1; }
+            log="$RUNNER_TEMP/${product}-installer-guard.tap"
+            if node --test --test-reporter=tap "$directory/tests/installer-release-approval.test.js" > "$log" 2>&1; then
+              passed="$(sed -n 's/^# pass //p' "$log" | tail -n 1)"
+              failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+              printf '%s exact-head installer approval tests passed: %s; failed: %s.\\n' "$product" "${passed:-unknown}" "${failed:-unknown}"
+            else
+              printf '%s exact-head installer approval tests failed. Private test names and diagnostics withheld.\\n' "$product"
+              exit 1
+            fi
+          }
+          verify_guard Sheets brightdesk-sheets-release-guard 5b05b15405dbfda5ed700f3eaef5faaae38ad4f4
+          verify_guard Decks brightdesk-decks-release-guard 7f40fbdf75f3b86ca734a9657646975c9992a7d5
+          verify_guard Database brightdesk-database-release-guard a5096b0a36b07f7eff05c0c604f65252915e515a
+          verify_guard Forms brightdesk-forms-release-guard 344e21ce5ea1ca4719b6d8ba1bb88b1a16e3bfbd
 
       - name: Run the read-only 29-repository ecosystem audit
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
