@@ -175,8 +175,11 @@ jobs:
           const [logPath, bucket] = process.argv.slice(2);
           const output = readFileSync(logPath, "utf8").split(/\r?\n/);
           const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
-          const locations = output.filter(line => /location:/.test(line)).map(line => line.match(/:(\d+):(\d+)\s*$/)).filter(Boolean);
-          const lineNumbers = [...new Set(locations.map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const locations = output.filter(line => /location:/.test(line))
+            .map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
+          const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const lineNumbers = [...new Set([...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
           console.log("Brightdesk-AI Node test bucket " + bucket +
             " failed; test case ordinal(s): " + (failed.join(",") || "not-available") +
             "; assertion line(s): " + (lineNumbers.join(",") || "not-available") +
@@ -199,8 +202,11 @@ jobs:
           import { readFileSync } from "node:fs";
           const output = readFileSync(process.argv[2], "utf8").split(/\r?\n/);
           const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
-          const locations = output.filter(line => /location:/.test(line)).map(line => line.match(/:(\d+):(\d+)\s*$/)).filter(Boolean);
-          const lineNumbers = [...new Set(locations.map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const locations = output.filter(line => /location:/.test(line))
+            .map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
+          const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const lineNumbers = [...new Set([...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
           console.log("Brightdesk-AI full native Node suite failed on ${{ matrix.platform }}; case ordinal(s): " +
             (failed.join(",") || "not-available") + "; assertion line(s): " +
             (lineNumbers.join(",") || "not-available") + ". Private names and paths withheld.");
