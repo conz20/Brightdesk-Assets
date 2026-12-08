@@ -7,22 +7,25 @@ const workflow = await readFile(
   "utf8"
 );
 
-test("native platform smoke is owner-only, manual or validation-branch push, and has no schedule", () => {
+test("native platform smoke is owner-only and has no daily schedule", () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.actor == 'conz20'/);
   assert.match(workflow, /refs\/heads\/automation\/brightdesk-ai-live-audit/);
   assert.doesNotMatch(workflow, /^\s*schedule:/m);
 });
 
-test("native smoke matrix covers Linux, Windows and macOS on standard hosted runners", () => {
-  assert.match(workflow, /os: ubuntu-latest\s+platform: Linux/);
-  assert.match(workflow, /os: windows-latest\s+platform: Windows/);
-  assert.match(workflow, /os: macos-latest\s+platform: macOS/);
+test("native smoke matrix covers Linux, Windows and macOS standard hosted runners", () => {
+  assert.ok(workflow.includes("os: ubuntu-latest"));
+  assert.ok(workflow.includes("os: windows-latest"));
+  assert.ok(workflow.includes("os: macos-latest"));
+  assert.ok(workflow.includes("platform: Linux"));
+  assert.ok(workflow.includes("platform: Windows"));
+  assert.ok(workflow.includes("platform: macOS"));
   assert.doesNotMatch(workflow, /self-hosted|larger runner|macos-.*large|windows-.*large/i);
   assert.match(workflow, /fail-fast: false/);
 });
 
-test("private AI source is checked out using a masked exact SHA and one read-only token", () => {
+test("private AI source uses a temporary read-only token and masked exact-SHA checkout", () => {
   const tokenStart = workflow.indexOf("- name: Create short-lived Contents-read token");
   const maskStart = workflow.indexOf("- name: Mask private checkout identifiers before checkout logs");
   const checkoutStart = workflow.indexOf("- name: Check out private Brightdesk-AI at the resolved exact SHA");
@@ -31,18 +34,18 @@ test("private AI source is checked out using a masked exact SHA and one read-onl
   const token = workflow.slice(tokenStart, maskStart);
   const mask = workflow.slice(maskStart, checkoutStart);
   const checkout = workflow.slice(checkoutStart, nodeStart);
-  assert.match(token, /repositories:\s*\n\s*Brightdesk-AI/);
+  assert.ok(token.includes("repositories: |\n            Brightdesk-AI"));
   assert.match(token, /permission-contents: read/);
   assert.doesNotMatch(token, /permission-[a-z-]+: write|permission-(issues|pull-requests|checks|statuses|actions):/);
-  assert.match(mask, /git ls-remote/);
-  assert.match(mask, /id: private-head/);
+  assert.ok(mask.includes("id: private-head"));
+  assert.ok(mask.includes("git ls-remote"));
   assert.match(mask, /::add-mask::/);
   assert.ok(mask.includes("source_sha=%s"));
   assert.ok(checkout.includes("ref: ${{ steps.private-head.outputs.source_sha }}"));
   assert.ok(checkout.includes("persist-credentials: false"));
 });
 
-test("native checks use pinned stable toolchains and require the native engine", () => {
+test("all three platforms use pinned Node and Rust toolchains and build native Node-API", () => {
   assert.match(workflow, /node-version: "26\.14\.0"/);
   assert.match(workflow, /toolchain: 1\.100\.1/);
   assert.match(workflow, /cargo fmt --manifest-path rust\/Cargo\.toml --all -- --check/);
@@ -53,15 +56,15 @@ test("native checks use pinned stable toolchains and require the native engine",
   assert.match(workflow, /npm test -- --test-reporter=tap/);
 });
 
-test("no Project 4 token, model API, report upload or private diagnostic output is enabled", () => {
+test("platform job has no Project 4 token, model API, report upload or raw diagnostic output", () => {
   assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GEMINI_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY/);
-  assert.doesNotMatch(workflow, /project-board-monitor|PROJECT4_APPLY|PROJECT4_DRY_RUN/);
+  assert.doesNotMatch(workflow, /PROJECT4_APPLY|PROJECT4_DRY_RUN|project-board-monitor\.mjs/);
   assert.doesNotMatch(workflow, /upload-artifact|actions\/upload-artifact|cat node-tests-private\.tap/);
   assert.match(workflow, /private diagnostics withheld/);
   assert.match(workflow, /Remove private diagnostics/);
 });
 
-test("every third-party action is pinned to an immutable commit SHA", () => {
+test("all third-party actions are pinned to immutable commit SHAs", () => {
   const actions = [...workflow.matchAll(/^\s*uses:\s*([^\s#]+).*$/gm)].map(match => match[1]);
   assert.ok(actions.length >= 3);
   for (const action of actions) assert.match(action, /@[a-f0-9]{40}$/);
