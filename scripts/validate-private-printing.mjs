@@ -257,7 +257,7 @@ export function createPrivatePrintingValidator({
     const nodeTestResult = run(rootDirectory, process.execPath, ['--test', '--test-reporter=tap'], 'node-test-suite');
     if (!commandPassed(nodeTestResult)) {
       const safeSummary = formatSafePrivateTestSummary(
-        summarizeTapOutput(String(nodeTestResult?.stdout ?? '') + '\\n' + String(nodeTestResult?.stderr ?? '')),
+        summarizeTapOutput(String(nodeTestResult?.stdout ?? '') + '\n' + String(nodeTestResult?.stderr ?? '')),
         Number.isInteger(nodeTestResult?.status) ? nodeTestResult.status : 1,
         'Printing Node tests'
       );
