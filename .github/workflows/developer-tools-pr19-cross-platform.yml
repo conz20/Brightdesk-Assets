@@ -481,7 +481,16 @@ jobs:
       - name: Run To Do tests with native engine required
         if: matrix.os == 'ubuntu-latest'
         working-directory: private-todo
-        run: BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test >/dev/null 2>&1
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap_log="$RUNNER_TEMP/todo-native-required-tests.tap"
+          set +e
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 node --test --test-reporter=tap > "$tap_log" 2>&1
+          test_status=$?
+          set -e
+          node "$GITHUB_WORKSPACE/scripts/summarize-private-test-output.mjs" "$tap_log" "$test_status" "To Do native-required Node tests"
+          exit "$test_status"
 
       - name: Generate To Do release preflight report
         if: matrix.os == 'ubuntu-latest'
