@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Fonts
-          ref: 7e91c73aecf922260b8b8e7b4238812e94dfdb6b
+          ref: 6872a85c075d36b12e114c9c20351e8ee449db3d
           token: ${{ steps.private-read.outputs.token }}
           path: private-fonts
           submodules: false
