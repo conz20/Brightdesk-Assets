@@ -63,11 +63,11 @@ jobs:
             test: tests/fonts.test.js
           - label: Design System
             repository: conz20/Brightdesk-Design-System
-            ref: 64da482582392f53da671ea7c4f2c6af0624d6ef
+            ref: 7c8c6f8cc8a96141a56086f93c1f48818322b19c
             test: tests/font-picker.test.js
           - label: Type Preview
             repository: conz20/Brightdesk-Type-Preview
-            ref: bcaf874557a3c2cb74a1926694fce87a2340662a
+            ref: ba5d80785caca33b404d1d78a4d82a4a575ee824
             test: test/font-catalogue.test.mjs
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
