@@ -101,3 +101,13 @@ test("isolated Node test diagnostics initialise both private log paths before ru
   const testCommand = nodeStep.indexOf('if node --test --test-reporter=tap');
   assert.ok(specLog >= 0 && testCommand > specLog);
 });
+
+
+test("every native platform executes audit and Project #4 monitor regression suites", () => {
+  const nodeStepStart = workflow.indexOf("- name: Run isolated and full Node tests with the native engine required");
+  const cleanupStart = workflow.indexOf("- name: Remove private diagnostics", nodeStepStart);
+  assert.ok(nodeStepStart >= 0 && cleanupStart > nodeStepStart);
+  const nodeStep = workflow.slice(nodeStepStart, cleanupStart);
+  assert.ok(nodeStep.includes("test/audit-core.test.mjs"));
+  assert.ok(nodeStep.includes("test/project-board-monitor.test.mjs"));
+});
