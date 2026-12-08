@@ -21,8 +21,8 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && github.actor == 'conz20'"));
   assert.ok(workflow.includes("github.event.action == 'brightdesk_project4_source_activity'"));
   assert.ok(workflow.includes("github.event.client_payload.schema_version == 1"));
-  const repositoryAllowlist = workflow.match(/contains\\(fromJSON\\('([^']+)'\\), github\\.event\\.client_payload\\.repository\\)/);
-  const activityAllowlist = workflow.match(/contains\\(fromJSON\\('([^']+)'\\), github\\.event\\.client_payload\\.activity\\)/);
+  const repositoryAllowlist = workflow.match(/contains\(fromJSON\('([^']+)'\), github\.event\.client_payload\.repository\)/);
+  const activityAllowlist = workflow.match(/contains\(fromJSON\('([^']+)'\), github\.event\.client_payload\.activity\)/);
   assert.ok(repositoryAllowlist, "dispatch checks the source repository allowlist");
   assert.ok(activityAllowlist, "dispatch checks the source activity allowlist");
   const repositories = JSON.parse(repositoryAllowlist[1]);
