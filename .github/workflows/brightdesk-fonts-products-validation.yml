@@ -75,14 +75,17 @@ jobs:
             repository: conz20/Brightdesk-Design-System
             ref: 8b67a7407e37fb2bb3e86807ef59e5e1d1a0d92b
             verify: full
+            node_version: "26.14.0"
           - label: Type Preview
             repository: conz20/Brightdesk-Type-Preview
             ref: c1c47dc336d9d03da769f8036c43e041b8642985
             verify: full
+            node_version: "26.14.0"
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
             ref: 1c5ef532b42191acb62b25142cdb2cc321270c79
             test: tests/font-library-runtime.test.js tests/font-library.test.js tests/font-package-import.test.js
+            node_version: "24.22.2"
 
     steps:
       - name: Create short-lived read-only source token
