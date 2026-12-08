@@ -223,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="b67cf37eae32b6f7cd40c8c93592117de1b7dfce"
+          expected_sha="b67cf37eae32b6f7cd40c8c9357497de1b7dfce"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Release Tools PR #12 checkout did not match the pinned exact revision.'; exit 1; }
           actual_node="$(node --version)"
           [[ "$actual_node" == "v26.13.1" ]] || { printf '%s\\n' 'Release Tools PR #12 Node.js runtime mismatch.'; exit 1; }
