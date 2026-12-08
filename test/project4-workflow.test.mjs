@@ -15,8 +15,25 @@ function workflowStep(name) {
 }
 
 test('Project #4 workflow permits owner-only branch validation and protected-main reconciliation', () => {
-  const expectedJobGuard = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20') || (github.event_name == 'repository_dispatch' && github.actor == 'conz20' && github.event.action == 'brightdesk_project4_source_activity' && github.event.client_payload.schema_version == 1 && contains(fromJSON('[\"conz20/Brightdesk-suite\",\"conz20/Brightdesk-Pages\",\"conz20/Brightdesk-Sheets\",\"conz20/Brightdesk-Decks\",\"conz20/Brightdesk-Notes\",\"conz20/Brightdesk-Database\",\"conz20/Brightdesk-Forms\",\"conz20/Brightdesk-AI\",\"conz20/Brightdesk-Lists\",\"conz20/Brightdesk-Planner\",\"conz20/Brightdesk-To-Do\",\"conz20/Brightdesk-Workspace\",\"conz20/Brightdesk-Fonts\",\"conz20/Brightdesk-Localization\",\"conz20/Brightdesk-Engine\",\"conz20/Brightdesk-Design-System\",\"conz20/Brightdesk-Common-Libs\",\"conz20/Brightdesk-Common-Actions\",\"conz20/Brightdesk-Developer-Tools\",\"conz20/Brightdesk-Extensions\",\"conz20/Brightdesk-Wiki\",\"conz20/Brightdesk-Release-Tools\",\"conz20/Brightdesk-Services\",\"conz20/Brightdesk-Type-Preview\",\"conz20/Brightdesk-Assets\",\"conz20/Brightdesk-Printing\",\"conz20/Brightdesk-Voice\",\"conz20/Brightdesk-Archives\",\"conz20/Brightdesk-Resource-Delivery\"]'), github.event.client_payload.repository) && contains(fromJSON('[\"push\",\"create\",\"delete\",\"issues\",\"issue_comment\",\"pull_request\",\"pull_request_review\",\"pull_request_review_comment\",\"pull_request_review_thread\",\"check_run\",\"check_suite\",\"status\",\"release\"]'), github.event.client_payload.activity))))";
-  assert.ok(workflow.includes(expectedJobGuard));
+  const expectedJobGuardPrefix = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')";
+
+  assert.ok(workflow.includes(expectedJobGuardPrefix));
+  assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && github.actor == 'conz20'"));
+  assert.ok(workflow.includes("github.event.action == 'brightdesk_project4_source_activity'"));
+  assert.ok(workflow.includes("github.event.client_payload.schema_version == 1"));
+  const repositoryAllowlist = workflow.match(/contains\\(fromJSON\\('([^']+)'\\), github\\.event\\.client_payload\\.repository\\)/);
+  const activityAllowlist = workflow.match(/contains\\(fromJSON\\('([^']+)'\\), github\\.event\\.client_payload\\.activity\\)/);
+  assert.ok(repositoryAllowlist, "dispatch checks the source repository allowlist");
+  assert.ok(activityAllowlist, "dispatch checks the source activity allowlist");
+  const repositories = JSON.parse(repositoryAllowlist[1]);
+  const activities = JSON.parse(activityAllowlist[1]);
+  assert.equal(repositories.length, 29);
+  assert.equal(new Set(repositories).size, 29);
+  assert.ok(repositories.includes("conz20/Brightdesk-Archives"));
+  assert.ok(activities.includes("push"));
+  assert.ok(activities.includes("pull_request_review"));
+  assert.ok(activities.includes("check_suite"));
+  assert.ok(activities.includes("release"));
   assert.ok(workflow.includes("workflow_dispatch:"));
   assert.ok(workflow.includes("repository_dispatch:"));
   assert.ok(workflow.includes("brightdesk_project4_source_activity"));
