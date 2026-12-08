@@ -148,7 +148,7 @@ test('new release importer failures preserve only the allowlisted stage when the
 });
 
 test('repository and release regression tests run before the large pinned source checkout', () => {
-  const releaseTests = validator.indexOf("['run', 'test:release']");
+  const releaseTests = validator.indexOf("['run', 'test:release', '--', '--test-reporter=tap']");
   const sourceCheckout = validator.indexOf("['submodule', 'update', '--init', '--depth', '1'");
   assert.ok(releaseTests >= 0);
   assert.ok(sourceCheckout > releaseTests);
