@@ -171,12 +171,6 @@ export function validateFontReleaseCandidate({
     }
   };
 
-  invoke(
-    'pinned-source-checkout',
-    'git',
-    ['submodule', 'update', '--init', '--depth', '1', ...SOURCE_SUBMODULES],
-    60 * 60 * 1000
-  );
   invoke('locked-dependency-install', 'npm', ['ci', '--no-audit', '--no-fund'], 20 * 60 * 1000);
   invoke('node-version-check', 'npm', ['run', 'check:node']);
   invoke('full-syntax-check', 'npm', ['run', 'check']);
@@ -184,6 +178,12 @@ export function validateFontReleaseCandidate({
   invoke('release-syntax-check', 'npm', ['run', 'check:release']);
   invoke('release-test-suite', 'npm', ['run', 'test:release'], 30 * 60 * 1000);
 
+  invoke(
+    'pinned-source-checkout',
+    'git',
+    ['submodule', 'update', '--init', '--depth', '1', ...SOURCE_SUBMODULES],
+    60 * 60 * 1000
+  );
   const importOutput = invoke(
     'release-package-build',
     'node',
