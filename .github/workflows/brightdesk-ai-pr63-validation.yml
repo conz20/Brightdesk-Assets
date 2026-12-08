@@ -1,0 +1,137 @@
+name: Brightdesk AI PR #63 exact-head validation
+
+on:
+  push:
+    branches:
+      - automation/project4-pr63-validation-20261208
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: brightdesk-ai-pr63-exact-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate exact Brightdesk-AI activity collector revision
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create short-lived read-only Brightdesk-AI source token
+        id: ai-read-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-AI
+          permission-contents: read
+
+      - name: Check optional portfolio Actions read permission
+        id: actions-read-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          # The installed App allowlist is the approved 29-repository portfolio.
+          permission-actions: read
+
+      - name: Check out exact Brightdesk-AI PR #63 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 8218f04d37b625cfd0f652ef6d16604fa8b39e89
+          token: ${{ steps.ai-read-token.outputs.token }}
+          path: brightdesk-ai
+          persist-credentials: false
+
+      - name: Set up approved Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Verify exact source head and syntax
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="8218f04d37b625cfd0f652ef6d16604fa8b39e89"
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$expected" ]] || { echo "Brightdesk-AI exact-head checkout mismatch."; exit 1; }
+          [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js version mismatch."; exit 1; }
+          node --input-type=module -e 'import { readFileSync } from "node:fs"; const p=JSON.parse(readFileSync("package.json","utf8")); if(Object.keys(p.dependencies??{}).length||Object.keys(p.devDependencies??{}).length||Object.keys(p.optionalDependencies??{}).length) process.exit(1);'
+          node --check scripts/project-board-monitor.mjs
+          node --check scripts/project4-activity-collectors.mjs
+          node --check test/project-board-monitor.test.mjs
+          node --check test/project4-activity-collectors.test.mjs
+          echo "Brightdesk-AI exact revision and JavaScript syntax passed."
+
+      - name: Run focused Project #4 monitor regression tests
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/project4-monitor.tap"
+          if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Project #4 monitor tests passed: ${passed:-unknown}; failed: ${failed:-unknown}."
+          else
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Project #4 monitor tests failed: ${failed:-unknown}. Private test diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run activity collector regression tests
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/project4-activity.tap"
+          if node --test --test-reporter=tap test/project4-activity-collectors.test.mjs > "$log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Project #4 activity tests passed: ${passed:-unknown}; failed: ${failed:-unknown}."
+          else
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Project #4 activity tests failed: ${failed:-unknown}. Private test diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run full Brightdesk-AI Node test suite
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/brightdesk-ai-full.tap"
+          if node --test --test-reporter=tap > "$log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Full Brightdesk-AI Node suite passed: ${passed:-unknown}; failed: ${failed:-unknown}."
+          else
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Full Brightdesk-AI Node suite failed: ${failed:-unknown}. Private test diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Report optional Actions permission state
+        if: always()
+        shell: bash
+        env:
+          ACTIONS_READ_OUTCOME: ${{ steps.actions-read-token.outcome }}
+        run: |
+          if [[ "$ACTIONS_READ_OUTCOME" == "success" ]]; then
+            echo "Portfolio Actions: read token creation succeeded. Full 29-repository access still requires the read-only end-to-end collector check."
+          else
+            echo "Portfolio Actions: read token is not available. Workflow/artifact inventory remains permission-blocked; no source or Project writes were attempted."
+          fi
