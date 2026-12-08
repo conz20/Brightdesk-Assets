@@ -11,7 +11,7 @@ const validator = readFileSync(
   'utf8'
 );
 
-const expectedSha = '13974685b011ac6ca08ea41961739f4cba42d0ee';
+const expectedSha = '58cf37eb163c22bea22a38c4ef6804c83daec35d';
 const branch = 'automation/fonts-pr6-release-validation-2026-12-08';
 
 test('Fonts release validation is owner-only and runs only on its dedicated push branch', () => {
@@ -217,6 +217,14 @@ test('generated catalogue and package-manifest validation groups are safely expo
   const categories = [
     'catalogue-reserved-name-validation',
     'catalogue-license-validation',
+    'catalogue-license-unsupported-spdx',
+    'catalogue-license-spdx-validation',
+    'catalogue-license-url-validation',
+    'catalogue-license-copyright-validation',
+    'catalogue-license-author-validation',
+    'catalogue-license-permission-metadata-validation',
+    'catalogue-license-required-text-validation',
+    'catalogue-license-text-path-validation',
     'catalogue-face-metadata-validation',
     'catalogue-source-metadata-validation',
     'catalogue-asset-integrity-validation',
