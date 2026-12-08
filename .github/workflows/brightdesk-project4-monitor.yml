@@ -780,7 +780,31 @@ jobs:
               exit 1
             fi
           else
-            echo "Brightdesk-AI live read-only portfolio audit did not pass its completeness gate; private diagnostics withheld."
+            if [[ -s brightdesk-audit-report.md ]]; then
+              node --input-type=module -e '
+                import { readFileSync } from "node:fs";
+                const report = readFileSync("brightdesk-audit-report.md", "utf8");
+                const section = report.split("## Portfolio repositories")[1]?.split("## Planned repositories")[0] ?? "";
+                const statuses = { ok: 0, partial: 0, inaccessible: 0, "rate-limited": 0, error: 0, "not-checked": 0, other: 0 };
+                for (const line of section.split("\n")) {
+                  const match = line.match(/^- \*\*.+\*\* — ([^:]+):/);
+                  if (!match) continue;
+                  const status = match[1].trim();
+                  statuses[Object.hasOwn(statuses, status) ? status : "other"]++;
+                }
+                const manifestGaps = (section.match(/package manifest status=(?:partial|inaccessible|rate-limited|error|not-checked)/g) ?? []).length;
+                const readmeGaps = (section.match(/root README evidence=(?!captured)/g) ?? []).length;
+                const prGaps = (section.match(/pull request inventory=(?!ok)/g) ?? []).length;
+                console.log("Brightdesk-AI live audit did not pass: " +
+                  Object.entries(statuses).map(([key, value]) => key + "=" + value).join(", ") +
+                  "; manifest gaps=" + manifestGaps +
+                  "; README evidence gaps=" + readmeGaps +
+                  "; pull-request inventory gaps=" + prGaps +
+                  ". Repository names and report contents withheld.");
+              '
+            else
+              echo "Brightdesk-AI audit report was not created; private diagnostics withheld."
+            fi
             exit 1
           fi
 
