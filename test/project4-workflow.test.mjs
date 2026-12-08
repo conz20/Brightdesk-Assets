@@ -436,7 +436,7 @@ test('protected-main portfolio token uses minimal read-only repository and check
   assert.doesNotMatch(step, /permission-projects:/);
 });
 
-test("protected-main workflow edits launch a read-only run while other main pushes remain ignored", () => {
+test("protected-main workflow edits launch read-only validation while schedule/manual apply remain isolated", () => {
   const pushStart = workflow.indexOf("  push:");
   const dispatchStart = workflow.indexOf("  workflow_dispatch:", pushStart);
   assert.notEqual(pushStart, -1, "push trigger exists");
@@ -447,7 +447,9 @@ test("protected-main workflow edits launch a read-only run while other main push
   assert.ok(push.includes("paths:"));
   assert.ok(push.includes(".github/workflows/brightdesk-project4-monitor.yml"));
   assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
-  assert.ok(workflow.includes(PROJECT4_DRY_RUN_SETTING));
-  assert.ok(workflow.includes("cancel-in-progress: ${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
-  assert.doesNotMatch(workflow, /inputs\.apply|\/project4 apply|issue_comment|actions:\s*write/);
+  assert.ok(workflow.includes("PROJECT4_DRY_RUN: \${{ github.ref != 'refs/heads/main' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply != true) }}"));
+  assert.ok(workflow.includes("inputs.apply != true"));
+  assert.ok(workflow.includes("cancel-in-progress: \${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
+  assert.equal(workflow.includes("issue_comment:"), false);
+  assert.equal(workflow.includes("actions: write"), false);
 });
