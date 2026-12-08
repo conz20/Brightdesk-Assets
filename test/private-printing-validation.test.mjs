@@ -8,7 +8,7 @@ import {
   createPrivatePrintingValidator
 } from '../scripts/validate-private-printing.mjs';
 
-const SHA = 'ce51f885204be8f2dd3c29ff9f553fa530fd7646';
+const SHA = 'bdf55dcc99b049444d93786de5352d6ff0e87107';
 
 function makeValidator(platform = 'linux', overrides = {}) {
   const calls = [];
@@ -47,15 +47,16 @@ function makeValidator(platform = 'linux', overrides = {}) {
   return { validator, calls, files };
 }
 
-test('Developer Tools workflow keeps Printing native builds on their approved paths', () => {
+test('Developer Tools workflow validates Printing native helpers on their hosted platforms', () => {
   const workflow = fs.readFileSync(
     new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
     'utf8'
   );
   assert.ok(workflow.includes('- name: Validate private Printing PR #6 Node tests on Linux'));
-  assert.equal(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'), false);
-  assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
-  assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
+  assert.ok(workflow.includes('Install pinned Swift 6.4.3 using official Swiftly'));
+  assert.ok(workflow.includes('- name: Validate private Printing PR #6 native macOS helper'));
+  assert.ok(workflow.includes('- name: Validate private Printing PR #6 native Windows helper'));
+  assert.ok(workflow.includes('VsDevCmd.bat'));
 });
 
 test('public hosted workflow validates exact private Printing PR head with Contents-read-only access on Ubuntu', () => {
@@ -77,8 +78,8 @@ test('public hosted workflow validates exact private Printing PR head with Conte
   const step = workflow.slice(start, end < 0 ? workflow.length : end);
   assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
   assert.ok(step.includes('node scripts/validate-private-printing.mjs'));
-  assert.equal(workflow.includes('Validate private Printing PR #6 Swift native helper on macOS'), false);
-  assert.equal(workflow.includes('Validate private Printing PR #6 PowerShell and C++ native helper on Windows'), false);
+  assert.ok(workflow.includes('- name: Validate private Printing PR #6 native macOS helper'));
+  assert.ok(workflow.includes('- name: Validate private Printing PR #6 native Windows helper'));
 });
 
 test('pins private Printing validation to the exact current PR 6 head', () => {
@@ -237,4 +238,21 @@ test('classifies C2338 by safe Windows Runtime header or project source location
     }),
     'windows-cpp-winrt-header-error-C2338-line-91'
   );
+});
+
+test('public hosted workflow verifies Linux CUPS with a local virtual IPP printer', () => {
+  const workflow = fs.readFileSync(
+    new URL('../.github/workflows/developer-tools-pr19-cross-platform.yml', import.meta.url),
+    'utf8'
+  );
+  const marker = '- name: Verify Linux CUPS queue and IPP capabilities with a virtual printer';
+  const start = workflow.indexOf(marker);
+  const end = workflow.indexOf('\\n      - name:', start + marker.length);
+  assert.ok(start >= 0);
+  const step = workflow.slice(start, end < 0 ? workflow.length : end);
+  assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
+  assert.ok(step.includes('ippeveprinter'));
+  assert.ok(step.includes('lpadmin'));
+  assert.ok(step.includes('lpoptions'));
+  assert.ok(step.includes('trap cleanup EXIT'));
 });
