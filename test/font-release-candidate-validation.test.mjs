@@ -209,3 +209,20 @@ test('the first package-manifest generation check has a safe named failure stage
   assert.ok(validator.includes("'staged-package-manifest-generation'"));
   assert.ok(validator.includes("release-' + stage + '-'"));
 });
+
+
+test('reserved-name metadata failures are limited to safe fixed categories', async () => {
+  const { classifySafeReleaseFailure } = await import('../scripts/validate-font-release-candidate.mjs');
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-reserved-name-flag-invalid).'),
+    'release-staged-package-manifest-generation-catalogue-reserved-name-flag-invalid'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-face-details-reserved-names-invalid).'),
+    'release-staged-package-manifest-generation-catalogue-face-details-reserved-names-invalid'
+  );
+  assert.equal(
+    classifySafeReleaseFailure('Brightdesk 0.1.0 font import: staged-package-manifest-generation stage failed (catalogue-face-details-reserved-names-duplicate).'),
+    'release-staged-package-manifest-generation-catalogue-face-details-reserved-names-duplicate'
+  );
+});
