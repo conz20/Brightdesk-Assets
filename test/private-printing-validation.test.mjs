@@ -72,7 +72,7 @@ test('public hosted workflow validates exact private Printing PR head with Conte
   assert.equal(workflow.includes('runs-on: self-hosted'), false);
   const marker = '- name: Validate private Printing PR #6 Node tests on Linux';
   const start = workflow.indexOf(marker);
-  const end = workflow.indexOf('\\n      - name:', start + marker.length);
+  const end = workflow.indexOf('\n      - name:', start + marker.length);
   assert.ok(start >= 0);
   const step = workflow.slice(start, end < 0 ? workflow.length : end);
   assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
