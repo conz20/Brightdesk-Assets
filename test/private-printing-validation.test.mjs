@@ -117,7 +117,8 @@ test('private Node test failures expose only aggregate TAP diagnostics', () => {
   assert.equal(failure.message, 'printing:node-test-suite-failed');
   assert.equal(failure.safeSummary,
     'Printing Node tests failed; tests=4; passed=3; failed=1; case ordinals: 3; assertion lines: 88; error types: AssertionError; exit=1.');
-  assert.doesNotMatch(failure.safeSummary, /PRIVATE_PRINTING_TEST_NAME|private assertion body|private-printer|test\//);
+  assert.doesNotMatch(failure.safeSummary, /PRIVATE_PRINTING_TEST_NAME|private assertion body|private-printer/);
+  assert.equal(failure.safeSummary.includes('test/'), false);
 });
 
 test('validates Swift 6.4.3 and builds the macOS native discovery helper', () => {
@@ -272,7 +273,7 @@ test('public hosted workflow verifies Linux CUPS with a local virtual IPP printe
   );
   const marker = '- name: Verify Linux CUPS queue and IPP capabilities with a virtual printer';
   const start = workflow.indexOf(marker);
-  const end = workflow.indexOf('\\n      - name:', start + marker.length);
+  const end = workflow.indexOf('\n      - name:', start + marker.length);
   assert.ok(start >= 0);
   const step = workflow.slice(start, end < 0 ? workflow.length : end);
   assert.ok(step.includes("if: matrix.os == 'ubuntu-latest'"));
