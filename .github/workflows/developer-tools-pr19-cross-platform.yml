@@ -155,6 +155,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out exact private Developer Tools dashboard PR #18
+        id: dashboard-pr18-checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
@@ -572,12 +573,15 @@ jobs:
           set -e
           node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"
       - name: Set up Node.js 24.22.2 for dashboard PR #18
+        if: always() && steps.dashboard-pr18-checkout.outcome == 'success'
+        id: dashboard-pr18-node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
           node-version: 24.22.2
           package-manager-cache: false
 
       - name: Validate dashboard PR #18 without publishing private diagnostics
+        if: always() && steps.dashboard-pr18-checkout.outcome == 'success' && steps.dashboard-pr18-node.outcome == 'success'
         shell: pwsh
         env:
           BRIGHTDESK_EXPECTED_DASHBOARD_SHA: f01801f1696d2ba368fcfdff1b55fc8381b90a4d
