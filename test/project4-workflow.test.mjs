@@ -88,7 +88,7 @@ test('Project #4 branch validation checks monitor, PR #39 Rust source and both D
   assert.ok(typePreview.includes('persist-credentials: false'));
   assert.ok(rustAi);
   assert.ok(rustAi.includes('repository: conz20/Brightdesk-AI'));
-  assert.ok(rustAi.includes('ref: d0d71d392db52a45118e33418c06410021553947'));
+  assert.ok(rustAi.includes('ref: 016e0cf9cc092cc184602d21f10afb88f82adcd1'));
   assert.ok(rustAi.includes('path: brightdesk-ai-pr39-rust'));
   assert.ok(rustAi.includes('persist-credentials: false'));
   assert.ok(pr18);
@@ -355,7 +355,7 @@ test('branch validation checks private AI monitor, README freshness and Node sui
   const revisions = workflowStep('Report exact private PR heads validated');
   assert.ok(revisions);
   assert.ok(revisions.includes('expected_ai_sha="3fc83dae04e70503899edf3f6c2583a0950b9bba"'));
-  assert.ok(revisions.includes('expected_rust_ai_sha="d0d71d392db52a45118e33418c06410021553947"'));
+  assert.ok(revisions.includes('expected_rust_ai_sha="016e0cf9cc092cc184602d21f10afb88f82adcd1"'));
   assert.ok(revisions.includes('[[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]]'));
   assert.ok(revisions.includes('[[ "$ai_sha" == "$expected_ai_sha" ]]'));
   assert.ok(tests.includes('node --test --test-reporter=tap test/project-board-monitor.test.mjs'));
