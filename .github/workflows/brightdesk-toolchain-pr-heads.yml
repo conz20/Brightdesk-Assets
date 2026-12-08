@@ -31,7 +31,7 @@ jobs:
           - repo: Brightdesk-suite
             sha: eecaad3f4d1bd67dfb258e1fc02266f7eaff3f36
           - repo: Brightdesk-Pages
-            sha: 23ede20c28cb05483bc33c8042f3c6f0f23b703a
+            sha: a87c03f3d2168cb8b05550a0524b8c6195cdc734
           - repo: Brightdesk-Sheets
             sha: ccd7dd6f4ea60b05673aa45dc50dc62198048e26
           - repo: Brightdesk-Decks
@@ -41,15 +41,15 @@ jobs:
           - repo: Brightdesk-Forms
             sha: 0a435b04fbd90438e308b0f6625ca4e11af34e7b
           - repo: Brightdesk-Lists
-            sha: 91ec2fdeae0a4b5a0ecb84b479bec909106d9a7a
+            sha: cc32f2b37d8930361e8d99de4933695835af52da
           - repo: Brightdesk-Notes
-            sha: 0ba524d5dc3de89e1b3ec083d7d1f9a5ee901fd1
+            sha: 5714853bda4de1d7dda3c2956c71a171659116c7
           - repo: Brightdesk-Planner
-            sha: 400b11ba408b8f4722167ea3da8417cea067cb20
+            sha: ee85fa7fd521c65fe34e595d941a7b67d4a138c4
           - repo: Brightdesk-To-Do
-            sha: 7c8dbff0143f51ee47b81e3294d1ce3984a83ec8
+            sha: 006236a879e159635d5402d5bb5c300777941b50
           - repo: Brightdesk-Workspace
-            sha: 589750c1d5a1f07fc5a967c528312314ca940557
+            sha: 1a38fb03245d07579cadca7e677bfb33d2d525c7
 
     steps:
       - name: Check out the public validation harness
