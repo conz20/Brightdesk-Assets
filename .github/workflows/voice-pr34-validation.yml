@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: 90c70cb7437f42efcc0f7f5fc8cb42580e265396
+          ref: f2be7e6f86a2f55ec4365903e209a740f20fe8a2
           token: ${{ steps.voice-read-token.outputs.token }}
           path: brightdesk-voice
           persist-credentials: false
