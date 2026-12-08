@@ -37,7 +37,7 @@ test('Printing-specific syntax and regression checks run before private read acc
   assert.ok(publicTestIndex > syntaxIndex);
   assert.ok(privateTokenIndex > publicTestIndex);
   const publicStep = workflow.slice(publicTestIndex, privateTokenIndex);
-  assert.match(publicStep, /node --test test\\/private-printing-validation\\.test\\.mjs/);
+  assert.ok(publicStep.includes('node --test test/private-printing-validation.test.mjs'));
 });
 
 test('private access is read-only and private files never leave the hosted runner', () => {
