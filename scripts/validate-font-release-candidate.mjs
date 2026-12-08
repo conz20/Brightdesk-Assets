@@ -142,9 +142,23 @@ export function classifySafeReleaseFailure(diagnostic) {
   if (/Google Fonts import:/i.test(text)) {
     return 'google-source-validation-unclassified';
   }
+  if (/Font catalogue:/i.test(text)) {
+    return 'release-catalogue-validation-unclassified';
+  }
+  if (/Brightdesk font package manifest:/i.test(text)) {
+    return 'release-package-manifest-validation-unclassified';
+  }
+  if (/Cannot find module|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND/i.test(text)) {
+    return 'release-process-module-not-found';
+  }
+  if (/FATAL ERROR:|JavaScript heap out of memory|Reached heap limit/i.test(text)) {
+    return 'release-process-memory-exhausted';
+  }
   const filesystemCodes = [
     'ENOENT', 'ENOTDIR', 'EACCES', 'EIO', 'EMFILE',
-    'ENFILE', 'ENOMEM', 'ENOBUFS', 'ETIMEDOUT'
+    'ENFILE', 'ENOMEM', 'ENOBUFS', 'ETIMEDOUT', 'EPIPE',
+    'EEXIST', 'ENOTEMPTY', 'EBUSY', 'EROFS', 'EPERM',
+    'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EAI_AGAIN'
   ];
   const filesystemCode = filesystemCodes.find(code => text.includes(code));
   if (filesystemCode) {
@@ -177,7 +191,8 @@ export function classifySafeReleaseFailure(diagnostic) {
   if (Number.isInteger(exitCode) && exitCode >= 0 && exitCode <= 255) {
     return 'release-process-exit-' + exitCode;
   }
-  return diagnostic && typeof diagnostic === 'object' ? 'release-process-unknown' : 'release-import-unknown';
+  if (!text.trim()) return 'release-process-empty-output';
+  return diagnostic && typeof diagnostic === 'object' ? 'release-process-unclassified-output' : 'release-import-unknown';
 }
 
 export function validateFontReleaseCandidate({
