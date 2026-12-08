@@ -7,13 +7,13 @@ import {
 } from '../scripts/validate-private-node-projects.mjs';
 
 const HEADS = {
-  'private-common-libs': '017bb2374ab211be4db324005f796bbe0d8e4310',
-  'private-fonts': '4c6bcde0020aeae135b8e739a8d76d720dd5db39',
+  'private-common-libs': '081fd3c764cdac26daaf45ab3a5beefc6dc56c9d',
+  'private-fonts': 'a10e0203ca278248d3d7d8676eba8a3b7a2ad854',
   'private-release-tools': '39e64f9f9c104b7a788240adb01f7d315f137c12',
   'private-localization': '5736d8885f06af50c2a30e50748a8c96b200ba42',
   'private-type-preview': 'c1272076d1ddb98a656adb1ae9a491547e1e394f',
   'private-common-actions': '2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9',
-  'private-notes': '0ba524d5dc3de89e1b3ec083d7d1f9a5ee901fd1',
+  'private-notes': '15c129c106a1fb732add321f7cf66dd7616d2363',
   'private-voice': '90c70cb7437f42efcc0f7f5fc8cb42580e265396'
 };
 
