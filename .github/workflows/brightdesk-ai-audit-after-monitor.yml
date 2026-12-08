@@ -9,6 +9,7 @@ on:
     types:
       - completed
   # Owner-branch validation uses the same job and the same read-only scope.
+  # The validation push path is limited to this owner-controlled branch.
   push:
     branches:
       - automation/brightdesk-ai-live-audit
