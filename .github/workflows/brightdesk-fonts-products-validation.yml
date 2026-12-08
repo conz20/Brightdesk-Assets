@@ -1,4 +1,5 @@
 name: Brightdesk Font Consumer PR validation
+# Uses fixed consumer PR heads; the canonical 0.1.0 package was verified separately at Fonts commit 3763a51ca1f5dec9931def5bbb8aae8670c443e2.
 
 on:
   push:
@@ -142,14 +143,18 @@ jobs:
               printf 'FAIL: %s focused font test discovery failed. Private paths withheld.\\n' "$CONSUMER_LABEL"
               exit 1
             fi
-            if node --test "${font_test_files[@]}" > "$log" 2>&1; then
+            if node --test --test-reporter=tap --test-concurrency=1 "${font_test_files[@]}" > "$log" 2>&1; then
               passed="$(awk '/^[[:space:]]*ℹ pass / { value=$3 } /^#[[:space:]]*pass / { value=$2 } END { print value+0 }' "$log")"
               tests="$(awk '/^[[:space:]]*ℹ tests / { value=$3 } /^#[[:space:]]*tests / { value=$2 } END { print value+0 }' "$log")"
               failed="$(awk '/^[[:space:]]*ℹ fail / { value=$3 } /^#[[:space:]]*fail / { value=$2 } END { print value+0 }' "$log")"
               printf 'PASS: %s focused font verification (tests=%s, passed=%s, failed=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "$tests" "$passed" "$failed"
             else
               failures="$(grep -c '^not ok ' "$log" || true)"
-              printf 'FAIL: %s focused font verification failed (failure-count=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "${failures:-unknown}"
+              if [[ "${failures:-0}" =~ ^[0-9]+$ ]] && (( failures > 0 )); then
+                printf 'FAIL: %s focused font verification failed (failure-count=%s). Private diagnostics withheld.\\n' "$CONSUMER_LABEL" "$failures"
+              else
+                printf 'FAIL: %s focused font verification failed before a TAP test failure record was produced. Private diagnostics withheld.\\n' "$CONSUMER_LABEL"
+              fi
               exit 1
             fi
           fi
