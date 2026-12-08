@@ -1,0 +1,162 @@
+name: Brightdesk AI native platform smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - automation/brightdesk-ai-live-audit
+    paths:
+      - .github/workflows/brightdesk-ai-native-platform-smoke.yml
+      - test/brightdesk-ai-native-platform-smoke.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-ai-native-platform-smoke
+  cancel-in-progress: false
+
+jobs:
+  native-platforms:
+    name: Native Rust and Node-API smoke (${{ matrix.platform }})
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.actor == 'conz20' &&
+       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/brightdesk-ai-live-audit')) ||
+      (github.event_name == 'push' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/automation/brightdesk-ai-live-audit')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived Contents-read token for Brightdesk-AI
+        id: ai-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+          permission-contents: read
+
+      - name: Mask private checkout identifiers before checkout logs
+        id: private-head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ai-token.outputs.token }}
+          BRIGHTDESK_AI_REF: ${{ github.ref == 'refs/heads/main' && 'main' || 'docs/separate-readme-security-policy' }}
+        run: |
+          set -euo pipefail
+          printf '::add-mask::%s\n' 'conz20/Brightdesk-AI'
+          printf '::add-mask::%s\n' 'brightdesk-ai'
+          if [[ "$BRIGHTDESK_AI_REF" != "main" ]]; then
+            printf '::add-mask::%s\n' "$BRIGHTDESK_AI_REF"
+          fi
+          source_sha="$(git ls-remote "https://x-access-token:${GH_TOKEN}@github.com/conz20/Brightdesk-AI.git" "refs/heads/$BRIGHTDESK_AI_REF" | awk 'NR == 1 { print $1 }')"
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Private Brightdesk-AI revision could not be resolved safely."
+            exit 1
+          }
+          printf '::add-mask::%s\n' "$source_sha"
+          printf 'source_sha=%s\n' "$source_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out private Brightdesk-AI at the resolved exact SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: ${{ steps.private-head.outputs.source_sha }}
+          token: ${{ steps.ai-token.outputs.token }}
+          path: brightdesk-ai
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Check Rust formatting privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo fmt --manifest-path rust/Cargo.toml --all -- --check > rustfmt-private.log 2>&1; then
+            echo "Brightdesk-AI Rust formatting passed."
+          else
+            echo "Brightdesk-AI Rust formatting failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Check Rust Clippy privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings > clippy-private.log 2>&1; then
+            echo "Brightdesk-AI Rust Clippy passed with warnings denied."
+          else
+            echo "Brightdesk-AI Rust Clippy failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run Rust workspace tests privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo test --manifest-path rust/Cargo.toml --workspace --locked > rust-tests-private.log 2>&1; then
+            echo "Brightdesk-AI Rust workspace tests passed."
+          else
+            echo "Brightdesk-AI Rust workspace tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Build the native Node-API module for this platform
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if npm run native:build > native-build-private.log 2>&1; then
+            echo "Brightdesk-AI native Node-API build passed on ${{ matrix.platform }}."
+          else
+            echo "Brightdesk-AI native Node-API build failed on ${{ matrix.platform }}; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run full Node test suite with the native engine required
+        working-directory: brightdesk-ai
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        shell: bash
+        run: |
+          if npm test -- --test-reporter=tap > node-tests-private.tap 2>&1; then
+            passed="$(sed -n 's/^# pass //p' node-tests-private.tap | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' node-tests-private.tap | tail -n 1)"
+            printf 'Brightdesk-AI native Node tests passed on ${{ matrix.platform }}: %s; failed: %s.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            echo "Brightdesk-AI native Node tests failed on ${{ matrix.platform }}; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Remove private diagnostics
+        if: always()
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          rm -f rustfmt-private.log clippy-private.log rust-tests-private.log native-build-private.log node-tests-private.tap
