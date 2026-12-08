@@ -201,21 +201,21 @@ Brightdesk-Assets PR [#54](https://github.com/conz20/Brightdesk-Assets/pull/54) 
 
 The current main schedule is configured to apply the bounded reconciliation at **08:07 Australia/Sydney**. Push-triggered runs remain dry-run; manual workflow dispatch defaults to dry-run unless the owner explicitly selects `apply=true` on protected `main`. There is no issue-comment apply trigger, Actions write permission or schedule self-reenable path. The first scheduled run under this new configuration has not yet been verified. Do not claim any board mutations until a successful scheduled or explicitly approved manual run reports them.
 
-The latest successful protected-main execution is push-triggered run [#327](https://github.com/conz20/Brightdesk-Assets/actions/runs/47965741149), which ran against the exact main commit above. It completed successfully on GitHub-hosted Ubuntu and reported:
+The latest successful protected-main execution is push-triggered run [#361](https://github.com/conz20/Brightdesk-Assets/actions/runs/47976010475), which ran against exact main commit `6e5b82c3e7fc91f20f7dc231216356beeec24d70` after the monitor received its repository-scoped Actions: read token. It completed successfully on GitHub-hosted Ubuntu and reported:
 
 - **29 repositories checked.**
-- **481 open issues and pull requests.**
-- **87 unlinked branches ahead of their default branches.**
-- **628 existing Project cards** and **25 missing cards**.
+- **495 open issues and pull requests.**
+- **94 unlinked branches ahead of their default branches.**
+- **628 existing Project cards** and **47 missing cards**.
 - **17 proposed changes**, representing **49 planned card/field mutations**.
-- **9 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
-- **0 missing Workstream values**. Blank Priority values were not guessed; the report identified **628 missing Priority values** for owner review.
+- **31 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
+- **0 missing Workstream values**. Blank Priority values were not guessed; **628 Priority values** remain blank.
 
-Run #327 was triggered by the push that merged PR #54, at approximately 12:51 p.m. Australia/Sydney. It was not a scheduled-event run. The workflow change merged after the 8:07 a.m. schedule slot on 8 December, and no scheduled event for the new main revision has yet been verified. The next configured daily slot is **9 December 2026 at 8:07 a.m. Australia/Sydney**; its execution remains unverified until GitHub records the scheduled run.
+Run #361 was a push-triggered dry-run, not a scheduled write. The new schedule is configured for **9 December 2026 at 8:07 a.m. Australia/Sydney**. The first scheduled occurrence on this write-enabled workflow has not yet been verified; no board mutation is claimed until GitHub records a successful scheduled run and its completed-mutation count.
 
 The first recorded scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) occurred on 7 December 2026 at 1:12 p.m. Australia/Sydney and completed **10 Project mutations across four reported changes** on an earlier write-enabled workflow revision. This is historical evidence, not permission for future writes. No automatic rollback was attempted because reversing those changes could overwrite later owner edits.
 
-Open proposals: [PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) covers optional read-only Actions evidence; [PR #59](https://github.com/conz20/Brightdesk-Assets/pull/59) proposes the bounded daily board reconciliation. Both remain drafts until validation is complete. The earlier reconciliation draft PR #56 is being superseded by PR #59.
+Open proposals: [PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) covers optional read-only Actions evidence; [Brightdesk-AI PR #64](https://github.com/conz20/Brightdesk-AI/pull/64) proposes broader activity collectors but remains blocked by missing portfolio-wide Actions: read permission. Assets PR #59 restored the daily schedule and PR #60 added read-only access to this Assets repository's own workflow history; both are merged.
 
 ### First live dry-run — 4 December 2026
 
