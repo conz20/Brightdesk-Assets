@@ -67,7 +67,7 @@ jobs:
             verify: full
           - label: Type Preview
             repository: conz20/Brightdesk-Type-Preview
-            ref: b7877f424c4f42d0e59334511177eac25054e475
+            ref: c1c47dc336d9d03da769f8036c43e041b8642985
             verify: full
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
