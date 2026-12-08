@@ -1,0 +1,86 @@
+name: Brightdesk Fonts PR validation
+
+on:
+  push:
+    branches:
+      - automation/fonts-ci-validation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-fonts-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-fonts:
+    name: Validate Brightdesk Fonts PR #6
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Create short-lived read-only Brightdesk Fonts token
+        id: fonts-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Fonts
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Fonts PR #6 head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Fonts
+          ref: a9a82231e5945d800be1ae739158cd371e3d35bd
+          token: ${{ steps.fonts-token.outputs.token }}
+          path: brightdesk-fonts-pr6
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Brightdesk Fonts Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Verify exact source, run tests and build the 0.1.0 font package
+        working-directory: brightdesk-fonts-pr6
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_sha="a9a82231e5945d800be1ae739158cd371e3d35bd"
+          actual_sha="$(git rev-parse HEAD)"
+          [[ "$actual_sha" == "$expected_sha" ]] || { echo "Exact source revision mismatch."; exit 1; }
+          [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js runtime mismatch."; exit 1; }
+
+          run_stage() {
+            local stage="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-fonts-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              echo "PASS: $stage"
+            else
+              echo "FAIL: $stage"
+              echo "Relevant test names and summary:"
+              grep -E '^not ok |^# (tests|suites|pass|fail) |AssertionError|Error:' "$log" | tail -n 80 || true
+              echo "End of diagnostic output:"
+              tail -n 100 "$log" || true
+              exit 1
+            fi
+          }
+
+          run_stage pinned-google-microsoft-source-checkout git submodule update --init --depth 1 vendor/google-fonts vendor/microsoft-cascadia-code vendor/microsoft-skeena
+          run_stage locked-dependency-install npm ci --no-audit --no-fund
+          run_stage runtime-check npm run check:node
+          run_stage syntax-check npm run check
+          run_stage full-test-suite npm test -- --test-reporter=tap
+          run_stage release-syntax npm run check:release
+          run_stage release-tests npm run test:release
+          run_stage pinned-google-microsoft-package-build npm run import:release-0.1.0
+          run_stage generated-package-verification npm run verify:release-generated
+          run_stage repository-seed-catalogue-verification npm run verify
+
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const m=JSON.parse(readFileSync("generated/google-fonts-0.1.0/manifest.json","utf8")); console.log("Generated package: "+m.familyCount+" families, "+m.fileCount+" font files.");'
+          echo "All Brightdesk Fonts PR #6 checks passed on exact source $actual_sha."
+
