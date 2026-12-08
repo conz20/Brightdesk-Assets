@@ -1,4 +1,4 @@
-name: Brightdesk AI PR #64 exact-head validation
+name: Brightdesk AI PR #64 exact-head validation # refreshed after Actions read token availability check
 
 on:
   push:
