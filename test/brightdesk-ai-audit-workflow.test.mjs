@@ -165,21 +165,23 @@ test("live portfolio audit runs only after passing native-required tests and rem
 });
 
 
-test("Node test failures are diagnosed with a private spec log and names-free metadata", () => {
+test("Node test failures use shell-only private diagnostics without a heredoc", () => {
   const nodeStart = workflow.indexOf("- name: Run the complete Brightdesk-AI Node suite privately");
   const auditStart = workflow.indexOf("- name: Run the live read-only 29-repository audit privately");
   assert.ok(nodeStart >= 0 && auditStart > nodeStart);
   const nodeStep = workflow.slice(nodeStart, auditStart);
   assert.match(nodeStep, /--test-reporter=spec/);
-  assert.match(nodeStep, /const errorCodes/);
-  assert.match(nodeStep, /const errorNames/);
-  assert.match(nodeStep, /const lineNumbers/);
-  assert.match(nodeStep, /error code\(s\)/);
-  assert.match(nodeStep, /Private test names and file paths withheld/);
-  assert.ok(nodeStep.includes("\n          NODE\n"));
+  assert.match(nodeStep, /error_codes=/);
+  assert.match(nodeStep, /error_names=/);
+  assert.match(nodeStep, /failure_types=/);
+  assert.match(nodeStep, /error codes: %s; error types: %s; failure types: %s/);
+  assert.match(nodeStep, /Private names, values and paths withheld/);
+  assert.doesNotMatch(nodeStep, /<<'NODE'|^\\s+NODE\\s*$/m);
 });
-test("the follow-on workflow documents conservative portfolio API pacing", () => {
-  assert.match(workflow, /spaces Search reads by 5 seconds and other REST reads by 1\.5 seconds/);
+
+test("the follow-on workflow documents conservative REST API pacing", () => {
+  assert.match(workflow, /conservative shared interval across read-only Contents and Git-data requests/);
+  assert.match(workflow, /const minimumIntervalMs = 1_500/);
 });
 
 
