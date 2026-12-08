@@ -14,6 +14,7 @@ on:
   # Owner-branch validation uses the same job and the same read-only scope.
   # The validation push path is limited to this owner-controlled branch.
   # Owner-authorized one-off live audit request for 8 December 2026.
+  # Queue one fresh full read-only audit against the current AI PR #39 source after the older pre-merge scan releases the live-audit concurrency slot.
   push:
     branches:
       - automation/brightdesk-ai-live-audit
