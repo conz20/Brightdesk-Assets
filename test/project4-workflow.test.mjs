@@ -19,7 +19,7 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(workflow.includes(expectedJobGuard));
   assert.ok(workflow.includes("workflow_dispatch:"));
   assert.doesNotMatch(workflow, /^\s*issue_comment:/m);
-  const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\\npermissions:'));
+  const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\npermissions:'));
   assert.ok(dispatch.includes('apply:'));
   assert.ok(dispatch.includes('default: false'));
   assert.doesNotMatch(workflow, /\/project4 apply|issue_comment:/);
