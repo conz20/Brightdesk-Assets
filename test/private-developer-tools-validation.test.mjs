@@ -193,7 +193,7 @@ test('dashboard PR #18 checkout is pinned and uses Node 26.14.0 on all three pla
   assert.match(workflow, new RegExp('ref:\\s*' + expectedDashboardSha));
   assert.match(workflow, /path:\s*private-developer-tools-pr18/);
   assert.match(workflow, /BRIGHTDESK_EXPECTED_DASHBOARD_SHA:\s*/);
-  assert.match(workflow, /node-version:\s*24\.22\.2/);
+  assert.match(workflow, /node-version:\s*26\.14\.0/);
   assert.match(workflow, /run:\s*\.\/scripts\/validate-private-developer-tools-pr18\.ps1/);
   assert.match(workflow, /id:\s*dashboard-pr18-checkout/);
   assert.match(workflow, /id:\s*dashboard-pr18-node/);
@@ -205,7 +205,7 @@ test('dashboard PR #18 checkout is pinned and uses Node 26.14.0 on all three pla
 test('dashboard PR #18 validator runs locked install, runtime, syntax and tests without exposing output', () => {
   assert.ok(dashboardValidator.includes(expectedDashboardSha));
   assert.match(dashboardValidator, /git rev-parse HEAD/);
-  assert.match(dashboardValidator, /v24\.22\.2/);
+  assert.match(dashboardValidator, /v26\.14\.0/);
   assert.match(dashboardValidator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
   assert.match(dashboardValidator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
   assert.match(dashboardValidator, /npmCommand[\s\S]*?run[\s\S]*?check/);
@@ -230,11 +230,11 @@ const issueTriageValidator = readFileSync(
 test('Codex skill PR #20 is pinned to the reconciled exact head on all three platforms', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedCodexSkillSha));
   assert.match(workflow, /BRIGHTDESK_EXPECTED_SKILL_SHA:\\s*/);
-  assert.match(workflow, /validate-private-developer-tools-pr20\\.ps1/);
-  assert.match(workflow, /os:\\s*\\[ubuntu-latest,\\s*windows-latest,\\s*macos-latest\\]/);
+  assert.match(workflow, /validate-private-developer-tools-pr20\.ps1/);
+  assert.match(workflow, /os:\s*\[ubuntu-latest,\s*windows-latest,\s*macos-latest\]/);
   assert.ok(codexSkillValidator.includes(expectedCodexSkillSha));
   assert.ok(codexSkillValidator.includes('.agents/skills/brightdesk-engineering/SKILL.md'));
-  assert.equal((codexSkillValidator.match(/\\.github\\/skills\\//g) ?? []).length, 7);
+  assert.equal((codexSkillValidator.match(/\.github\/skills\//g) ?? []).length, 7);
   assert.match(codexSkillValidator, /git rev-parse HEAD/);
   assert.match(codexSkillValidator, /brightdesk-release-readiness/);
 });
@@ -242,16 +242,16 @@ test('Codex skill PR #20 is pinned to the reconciled exact head on all three pla
 test('issue-triage PR #21 is pinned and runs the Node 26.14.0 checks on all three platforms', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedIssueTriageSha));
   assert.match(workflow, /BRIGHTDESK_EXPECTED_ISSUE_SHA:\\s*/);
-  assert.match(workflow, /validate-private-developer-tools-pr21\\.ps1/);
-  assert.match(workflow, /node-version:\\s*26\\.14\\.0/);
+  assert.match(workflow, /validate-private-developer-tools-pr21\.ps1/);
+  assert.match(workflow, /node-version:\s*26\.14\.0/);
   assert.ok(issueTriageValidator.includes(expectedIssueTriageSha));
-  assert.match(issueTriageValidator, /v26\\.14\\.0/);
+  assert.match(issueTriageValidator, /v26\.14\.0/);
   assert.match(issueTriageValidator, /git rev-parse HEAD/);
-  assert.match(issueTriageValidator, /npmCommand[\\s\\S]*?ci[\\s\\S]*?--ignore-scripts[\\s\\S]*?--no-audit[\\s\\S]*?--no-fund/);
-  assert.match(issueTriageValidator, /npmCommand[\\s\\S]*?run[\\s\\S]*?check:node/);
-  assert.match(issueTriageValidator, /npmCommand[\\s\\S]*?run[\\s\\S]*?check/);
-  assert.match(issueTriageValidator, /npmCommand[\\s\\S]*?test/);
-  assert.match(issueTriageValidator, /\\*>\\s*\\$logPath/);
+  assert.match(issueTriageValidator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
+  assert.match(issueTriageValidator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
+  assert.match(issueTriageValidator, /npmCommand[\s\S]*?run[\s\S]*?check/);
+  assert.match(issueTriageValidator, /npmCommand[\s\S]*?test/);
+  assert.match(issueTriageValidator, /\*>\s*\$logPath/);
   assert.doesNotMatch(issueTriageValidator, /GITHUB_TOKEN|private-read/);
 });
 
