@@ -24,7 +24,7 @@ jobs:
         include:
           - label: Pages
             repository: conz20/Brightdesk-Pages
-            ref: 62d196f3aa7b0624d052c78065b32149670e6fa4
+            ref: 01ae3338e2567c48d6b255cb569021cbc8f35c6a
             node_version: "26.14.0"
           - label: Sheets
             repository: conz20/Brightdesk-Sheets
