@@ -36,8 +36,7 @@ test('public validator tests run before the private read token is created', () =
   assert.ok(privateTokenIndex > publicTestIndex);
   assert.match(workflow, /run:\s*npm test/);
 });
-
-test('private access is read-only and product artifacts are limited to lockfiles and preflight reports', () => {
+test('private access is read-only and private files never leave the hosted runner', () => {
   const tokenStep = workflow.slice(
     workflow.indexOf('- name: Create short-lived read-only private repository token'),
     workflow.indexOf('- name: Check out the exact private Developer Tools revision')
@@ -47,25 +46,12 @@ test('private access is read-only and product artifacts are limited to lockfiles
     assert.ok(tokenStep.includes('            ' + repository), 'missing read-scoped repository: ' + repository);
   }
   assert.ok(tokenStep.includes('permission-contents: read'));
-  assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\s*write|permission-(?:issues|pull-requests):/);
-  assert.match(tokenStep, /actions\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
-  const artifactStart = workflow.indexOf('- name: Upload verified To Do and Workspace lockfiles and reports');
-  assert.ok(artifactStart >= 0);
-  const artifactEnd = workflow.indexOf('\n      - name:', artifactStart + 1);
-  const artifactBlock = workflow.slice(artifactStart, artifactEnd < 0 ? workflow.length : artifactEnd);
-  assert.match(artifactBlock, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
-  assert.match(artifactBlock, /retention-days:\s*2/);
-  for (const allowedPath of [
-    'private-todo/package-lock.json',
-    'private-todo/reports/release/latest.json',
-    'private-todo/reports/release/latest.md',
-    'private-workspace/package-lock.json',
-    'private-workspace/reports/release/latest.json',
-    'private-workspace/reports/release/latest.md'
-  ]) assert.ok(artifactBlock.includes(allowedPath));
-  assert.doesNotMatch(artifactBlock, /\.log|\.tap|\.env|private-key|token/);
+  assert.doesNotMatch(tokenStep, /permission-(?:contents|issues|pull-requests):\\s*write|permission-(?:issues|pull-requests):/);
+  assert.match(tokenStep, /actions\\/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc/);
+  assert.doesNotMatch(workflow, /actions\\/upload-artifact|upload-artifact/);
+  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/package-lock\\.json/);
+  assert.doesNotMatch(workflow, /private-(?:todo|workspace)\\/reports\\/release/);
 });
-
 test('private checkout is pinned to the reviewed SHA and does not persist credentials', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedSha));
   assert.match(workflow, /token:\s*\$\{\{\s*steps\.private-read\.outputs\.token\s*\}\}/);
