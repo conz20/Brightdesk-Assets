@@ -39,7 +39,7 @@ jobs:
           node --check scripts/validate-private-printing.mjs
           node --check test/private-printing-validation.test.mjs
 
-      - name: Test Printing-specific public validation before private access
+      - name: Test Printing-specific public validation before private checkout
         run: node --test test/private-printing-validation.test.mjs
 
       - name: Create short-lived read-only private repository token
