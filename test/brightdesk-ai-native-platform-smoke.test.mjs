@@ -90,3 +90,14 @@ test("native-test failures report only counts, ordinals and assertion line numbe
   assert.match(workflow, /Private names and paths withheld/);
   assert.doesNotMatch(workflow, /console\.log\(.*(?:test name|private path|raw output)/i);
 });
+
+
+test("isolated Node test diagnostics initialise both private log paths before running each bucket", () => {
+  const start = workflow.indexOf("- name: Run isolated and full Node tests with the native engine required");
+  const next = workflow.indexOf("\n      - name:", start + 10);
+  assert.ok(start >= 0 && next > start);
+  const nodeStep = workflow.slice(start, next);
+  const specLog = nodeStep.indexOf('spec_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-');
+  const testCommand = nodeStep.indexOf('if node --test --test-reporter=tap');
+  assert.ok(specLog >= 0 && testCommand > specLog);
+});
