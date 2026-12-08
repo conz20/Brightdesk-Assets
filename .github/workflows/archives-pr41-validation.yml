@@ -1,0 +1,91 @@
+name: Brightdesk Archives PR #41 exact-head validation
+
+on:
+  push:
+    branches:
+      - automation/archives-pr41-validation-20261208
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-archives-pr41-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate exact private Archives PR #41 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create short-lived read-only token for Brightdesk Archives
+        id: archive-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Archives
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Archives PR #41 head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Archives
+          ref: 777905cb609ed04ba5a30c79bcd2688e945c42cf
+          token: ${{ steps.archive-token.outputs.token }}
+          path: brightdesk-archives
+          persist-credentials: false
+
+      - name: Set up approved Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Set up Python 3.15.2
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - name: Verify exact Archives commit and runtimes
+        working-directory: brightdesk-archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="777905cb609ed04ba5a30c79bcd2688e945c42cf"
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$expected" ]] || { echo "Archives exact-head checkout mismatch."; exit 1; }
+          [[ "$(node --version)" == "v26.14.0" ]] || { echo "Node.js runtime mismatch."; exit 1; }
+          [[ "$(python --version)" == "Python 3.15.2" ]] || { echo "Python runtime mismatch."; exit 1; }
+          git lfs version
+
+      - name: Check mirror and history script syntax
+        working-directory: brightdesk-archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n scripts/brightdesk-archive/sync.sh
+          node --check scripts/brightdesk-archive/append-version-history.js
+
+      - name: Run Archive mirror, history and restore-preparation regression tests
+        working-directory: brightdesk-archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/brightdesk-archive-sync.test.js tests/brightdesk-archive-history.test.js tests/brightdesk-archive-version-control.test.js
+
+      - name: Run Archive artwork and portfolio record tests
+        working-directory: brightdesk-archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run public validation harness tests
+        run: npm test
