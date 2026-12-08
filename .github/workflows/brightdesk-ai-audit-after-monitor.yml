@@ -356,6 +356,7 @@ jobs:
 # The token step separately verifies root README Contents-read access for all 29 repositories, including the 16 private repositories; only aggregate counts are logged.
 # New owner-requested full scan after the earlier 512-candidate audit returned one candidate-file-limit partial; this run uses the current AI 1,024-candidate source.
 # On the owner-only validation branch, the live sweep requires the explicit commit-subject marker.
+# [run-portfolio-audit] Owner-approved one-off trigger used once for the current AI PR #39 source.
       - name: Run the live read-only 29-repository audit privately
         if: >-
           github.event_name == 'workflow_run' ||
