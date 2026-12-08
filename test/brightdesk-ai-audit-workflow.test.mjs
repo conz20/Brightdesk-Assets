@@ -61,7 +61,7 @@ test("private repository identifiers and exact commit SHA are masked before chec
   assert.match(maskStep, /::add-mask::/);
   assert.ok(maskStep.includes("conz20/Brightdesk-AI"));
   assert.match(maskStep, /brightdesk-ai/);
-  assert.match(maskStep, /commits/);
+  assert.match(maskStep, /git ls-remote/);
   assert.match(maskStep, /source_sha/);
   assert.ok(maskStep.includes("^[a-f0-9]{40}$"));
 });
