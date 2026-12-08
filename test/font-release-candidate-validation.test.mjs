@@ -74,6 +74,7 @@ test('validator runs complete repository and release checks and builds the packa
     "['ci', '--no-audit', '--no-fund']",
     "['run', 'check:node']",
     "['run', 'check']",
+    "['--test', '--test-reporter=tap', '--test-concurrency=1', 'test/release-profile.test.mjs']",
     "['test', '--', '--test-reporter=tap', '--test-concurrency=1']",
     "['run', 'check:release']",
     "['run', 'test:release', '--', '--test-reporter=tap', '--test-concurrency=1']",
