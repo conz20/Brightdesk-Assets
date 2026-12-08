@@ -189,24 +189,38 @@ The owner-only workflow at `.github/workflows/brightdesk-project4-monitor.yml` u
 
 The monitor decides whether a pull request may enter **In review** using the aggregate commit `StatusCheckRollup`: the reported commit SHA must equal the PR's current head SHA, the combined state must be `SUCCESS`, and every reported check-run and legacy status-context count must be `SUCCESS`. Skipped, neutral, queued, pending, cancelled, failed, missing or inconsistent evidence is not accepted. The portfolio GitHub App token reads repository contents, issues, pull requests and exact-head checks; individual check details are never queried.
 
-The Project-board credential is supplied only to the monitor step running approved code on protected `main`, so the monitor can read the existing Project #4 board. The workflow now hard-codes `PROJECT4_DRY_RUN: "true"` for **every** scheduled, manual and workflow-change run. It may list the 29 approved repositories and report proposed card/Status/Workstream changes, but it must never apply them. There is no `apply=true` input, no `/project4 apply` comment trigger, and no workflow self-reenable job with Actions: write permission. A future write-enabled design would require a separate owner-approved change. The daily schedule remains 8:07 a.m. Australia/Sydney. The current monitor inventories issues, pull requests and unlinked branches with a real diff ahead of their repository default branch; independent commit-level events, review threads, releases/build artifacts, documentation changes and agent activity remain coverage gaps. The workflow is intentionally read-only: no card additions, field updates or Status changes are applied.
+The Project-board credential is supplied only to the monitor step running approved code on protected `main`. Assets PR #59 is merged: the single daily **08:07 Australia/Sydney** schedule reconciles the existing board; main pushes and feature-branch validations remain dry-run; manual dispatch defaults to dry-run and requires the owner to set `apply=true` on protected `main`. There is no `/project4 apply` comment trigger, no workflow self-reenable job and no Actions write permission. The existing 29-repository issue/PR/branch inventory and 50-operation cap remain in force; Priority values are not guessed. Brightdesk-AI PR #64 separately proposes review, commit, release, artifact and agent-activity collectors; its exact-head code tests pass, but the App's portfolio-wide Actions: read permission remains blocked.
 
 ## Project #4 board credential
 
-The Project board is user-owned. The existing `BRIGHTDESK_PROJECT_TOKEN` is a classic personal access token with the `project` scope, which may permit writes. It is exposed only to the protected-main monitor step so it can read board data; the hard-coded `PROJECT4_DRY_RUN: "true"` setting prevents board mutations in this workflow. Do not describe the token itself as read-only. Token values and raw scope headers are never printed. The separate GitHub App token remains read-only for the repository inventory. No board writes are part of the current approved monitor operation.
+The Project board is user-owned. The existing `BRIGHTDESK_PROJECT_TOKEN` is a classic personal access token with the `project` scope and is write-capable. It is exposed only to the final monitor step on protected `main`; feature-branch validation never receives it. The daily scheduled run can apply the bounded reconciliation; pushes remain dry-run; manual dispatch defaults to dry-run and requires explicit owner `apply=true`. The monitor also receives `GITHUB_TOKEN` with `Actions: read` scoped only to Brightdesk-Assets so it can find its own previous successful sweep; that token is passed only to the final main-branch monitor step. The GitHub App token remains read-only for repository contents, issues, pull requests and check rollups. The App's separate Actions: read permission across all 29 repositories is not granted, so PR #64's full workflow/artifact collector remains blocked. Token values and raw scope headers are never printed.
 
-### Current protected-main status — 7 December 2026
+### Current protected-main status — 8 December 2026
 
-Brightdesk-AI's current main commit is `62b6d55ccaf41610afd48ae6fa7b2e85ee220c32`; it includes active-pull-request matching and reopened-issue safeguards. Assets PR #45 previously changed scheduled runs to dry-run-only. This 8 December safety branch strengthens that read-only boundary: all triggers force dry-run, apply/comment triggers are removed, and the self-reenable job is removed. No workflow settings are changed on `main` by this draft.
+Brightdesk-Assets PR [#54](https://github.com/conz20/Brightdesk-Assets/pull/54) merged the read-only safety boundary on 8 December. The subsequent bounded reconciliation change, PR [#59](https://github.com/conz20/Brightdesk-Assets/pull/59), merged on 8 December 2026 at 03:01:42 UTC as commit `a6a73089a6ec1c14785a9fe28c1f8ec929865d06`.
 
-The latest verified Project #4 baseline comes from protected-main owner-triggered apply run [#296](https://github.com/conz20/Brightdesk-Assets/actions/runs/47786120839) and the follow-up read-only dry-run [#297](https://github.com/conz20/Brightdesk-Assets/actions/runs/47786565065):
-- **29 repositories checked**, **445 open issues and pull requests**, and **82 unlinked branches ahead of their default branches**.
-- **607 existing Project cards; 0 missing cards.**
-- Apply run #296 completed **1 mutation**, with **0 deferred items and 0 failed operations**.
-- Dry-run #297 found **0 planned changes, 0 planned mutations and 0 failed operations**.
-- **0 missing Workstream values.** Blank Priority values remain unassigned unless explicit P0/P1/P2 evidence exists; the monitor never guesses priorities.
+The single protected-main workflow remains scheduled for **08:07 Australia/Sydney** and has these trigger rules:
 
-The first recorded scheduled execution was [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) on 7 December 2026. It checked 29 repositories and completed **10 Project mutations across 4 reported changes**, with 0 failed and 0 deferred items. GitHub recorded it at **1:12 p.m. Australia/Sydney**. This run used a write-enabled workflow revision before the current read-only agreement. It is a historical event, not approval for future writes. No automatic rollback has been attempted because reversing board changes could overwrite later owner edits. The new branch forces dry-run for future scheduled and manual runs; the next daily scheduled check is still planned for 8:07 a.m. Australia/Sydney, but will only report proposed changes.
+- Scheduled runs on protected `main` run the capped daily reconciliation.
+- Main pushes and all feature-branch validation runs are dry-run only.
+- Manual dispatch defaults to dry-run; a one-off write requires the owner to explicitly set `apply=true` on protected `main`.
+- There is no issue-comment apply trigger, Actions: write permission or schedule self-reenable path.
+- The 50-operation cap, fail-closed source-inventory checks, existing board-only target and no-guess Priority rule remain in force.
+
+The schedule has not yet been observed completing on the current workflow revision. The next configured occurrence is **9 December 2026 at 08:07 Australia/Sydney**. Do not claim board changes until GitHub records a successful scheduled run and the resulting report confirms completed mutations.
+
+The latest successful protected-main execution is push-triggered [run #361](https://github.com/conz20/Brightdesk-Assets/actions/runs/47976010475), against exact Assets main `6e5b82c3e7fc91f20f7dc231216356beeec24d70`. It completed on GitHub-hosted Ubuntu in **dry-run** mode and reported:
+
+- **29 repositories checked.**
+- **495 open issues and pull requests.**
+- **628 existing Project cards** and **47 missing cards**.
+- **17 proposed changes**, representing **49 planned operations**.
+- **31 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
+- **0 missing Workstream values**. The monitor reported **628 blank Priority values** and left them unchanged rather than guessing.
+
+Run #361 was triggered by a push, so its zero mutations are expected and it is not proof of the daily scheduled write path. The earlier 7 December scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) completed 10 mutations across four reported changes on an earlier workflow revision. That is historical evidence only and does not grant permission for additional writes or justify rollback of later owner edits.
+
+[PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) remains a draft proposal for additional read-only Actions evidence. It cannot complete the portfolio workflow-run/artifact inventory until the installed GitHub App has Actions: read across the 29 repositories; the current installation does not grant that permission. [PR #56](https://github.com/conz20/Brightdesk-Assets/pull/56) was closed unmerged as superseded by merged PR #59. The current default-branch reconciliation workflow is active; it is not a draft proposal.
 
 ### First live dry-run — 4 December 2026
 

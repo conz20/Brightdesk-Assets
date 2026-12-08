@@ -1,0 +1,113 @@
+name: Brightdesk Archives exact-source validation
+
+on:
+  push:
+    branches:
+      - automation/archive-pr44-public-validation-20261208
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-archive-exact-source-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate exact private Archives source on hosted Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read and validate the requested exact Archive revision
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha="$(tr -d '\r\n' < .validation/archive-source-sha.txt)"
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Archive source revision must be a full SHA."; exit 1; }
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Create a short-lived read-only Archives token
+        id: archive-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Archives
+          permission-contents: read
+
+      - name: Check out the exact private Archives revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Archives
+          ref: ${{ steps.target.outputs.source_sha }}
+          token: ${{ steps.archive-token.outputs.token }}
+          path: archives
+          persist-credentials: false
+
+      - name: Verify exact source and approved toolchains
+        working-directory: archives
+        shell: bash
+        env:
+          EXPECTED_SOURCE_SHA: ${{ steps.target.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$EXPECTED_SOURCE_SHA" ]] || { echo "Archives exact-head checkout mismatch."; exit 1; }
+          [[ "$(cat .node-version)" == "26.14.0" ]] || { echo "Archive Node version file mismatch."; exit 1; }
+          [[ "$(cat .python-version)" == "3.15.2" ]] || { echo "Archive Python version file mismatch."; exit 1; }
+          echo "Exact Archives source revision and runtime pins verified."
+
+      - name: Set up approved Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Set up approved Python 3.15.2
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
+        with:
+          python-version-file: archives/.python-version
+
+      - name: Check Git LFS availability and source syntax
+        working-directory: archives
+        run: |
+          git lfs version
+          bash -n scripts/brightdesk-archive/sync.sh
+          node --check scripts/brightdesk-archive/append-version-history.js
+
+      - name: Preserve the Archive CommonJS test scope
+        working-directory: archives
+        shell: bash
+        run: |
+          printf '%s\n' '{"type":"commonjs"}' > package.json
+
+      - name: Run Archive mirror, history and version-control regression tests
+        working-directory: archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/archive-node-tests.tap"
+          if node --test --test-reporter=tap tests/brightdesk-archive-sync.test.js tests/brightdesk-archive-history.test.js tests/brightdesk-archive-version-control.test.js > "$log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
+            echo "Archive Node regression tests passed: ${passed:-unknown}; failed: ${failed:-unknown}."
+          else
+            echo "Archive Node regression tests failed. Private test details are withheld."
+            exit 1
+          fi
+
+      - name: Run Archive artwork and portfolio regression tests
+        working-directory: archives
+        run: python3 -m unittest discover -s tests -p "test_*.py" -q
+
+      - name: Report validation boundary
+        run: |
+          echo "This public GitHub-hosted run validates exact-source code and regression tests only."
+          echo "It does not test the private Archives mirror workflow, create a backup, set a Safe checkpoint, create a recovery asset or perform a restore."
