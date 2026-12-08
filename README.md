@@ -252,3 +252,8 @@ The live label sets for all 29 Brightdesk repositories were checked. None define
 ### 8 December 2026 — Brightdesk-AI PR #39 exact-head validation refresh
 
 The existing public GitHub-hosted Linux validation branch now pins Brightdesk-AI PR #39 to exact head `7f472261990c0c334599a0ea85b6f10dcc1de32a` and base `62b6d55ccaf41610afd48ae6fa7b2e85ee220c32`. Its Rust/native validation checks formatting, Clippy, locked Rust workspace tests, the Linux Node-API build, and the full Node suite with the native engine required. The feature-branch validation token is Contents: read only. It does not receive the Project #4 board token, and the protected-main monitor step is skipped on the validation branch. The push-triggered run is pending; no result is claimed until the exact SHA appears in the completed run.
+
+
+### 8 December 2026 — Brightdesk-AI README-audit evidence validation
+
+The public Linux validator has been refreshed to check out the current Brightdesk-AI PR #39 head `d0d71d392db52a45118e33418c06410021553947`, including the new exact-pinned root README evidence capture and regression tests. The validator still runs only the read-only source/test path on this public feature branch. The protected-main checkout and Project #4 monitor operation remain main-only and are skipped. No Project #4 board token is supplied to this validation path. A passing result will be recorded only after the run completes on this exact SHA.
