@@ -79,8 +79,16 @@ jobs:
                   failure_category="family-identity-collision"
                 elif grep -Eiq 'duplicate font binary|same SHA-256 as' "$log"; then
                   failure_category="duplicate-font-binary"
+                elif grep -Eiq 'Reserved Font Name values do not match.*face details|font-details.json.*Reserved Font Name' "$log"; then
+                  failure_category="catalogue-face-detail-reserved-name-mismatch"
+                elif grep -Eiq 'reservedFontName does not match the Reserved Font Name notice|license.reservedFontName' "$log"; then
+                  failure_category="catalogue-reserved-name-flag-mismatch"
+                elif grep -Eiq 'Microsoft Skeena licence does not match.*Reserved Font Name' "$log"; then
+                  failure_category="microsoft-skeena-reserved-name-mismatch"
+                elif grep -Eiq 'Microsoft licence Reserved Font Names do not match' "$log"; then
+                  failure_category="microsoft-cascadia-reserved-name-mismatch"
                 elif grep -Eiq 'Reserved Font Name|reservedFontName' "$log"; then
-                  failure_category="reserved-font-name-mismatch"
+                  failure_category="source-reserved-name-parsing-or-import"
                 elif grep -Eiq 'does not contain .*required for SPDX|complete .*licence|complete .*license' "$log"; then
                   failure_category="licence-text-validation"
                 elif grep -Eiq 'font-details.json' "$log"; then
