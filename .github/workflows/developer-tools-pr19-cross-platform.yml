@@ -269,6 +269,31 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-node-projects.mjs
 
+      - name: Diagnose current Fonts PR #6 tests with names-free output
+        if: always() && matrix.os == 'ubuntu-latest'
+        working-directory: private-fonts
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund >/dev/null 2>&1
+          log_file="$RUNNER_TEMP/brightdesk-font-tests.tap"
+          if npm test -- --test-reporter=tap > "$log_file" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$log_file" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log_file" | tail -n 1)"
+            printf 'Fonts PR #6 test suite passed: %s; failed: %s. Test names withheld.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            passed="$(sed -n 's/^# pass //p' "$log_file" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log_file" | tail -n 1)"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$log_file" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -oE 'test/[A-Za-z0-9_./-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$log_file" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            error_codes="$(grep -Eo '\\[ERR_[A-Z0-9_]+\\]' "$log_file" | tr -d '[]' | sort -u | paste -sd, - || true)"
+            error_types="$(grep -Eo 'AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error' "$log_file" | sort -u | paste -sd, - || true)"
+            failure_types="$(grep -Eo 'failureType: [A-Za-z_]+' "$log_file" | sed 's/.*: //' | sort -u | paste -sd, - || true)"
+            printf 'Fonts PR #6 test suite failed; passed: %s; failed: %s; case IDs: %s; assertion lines: %s; error codes: %s; error types: %s; failure types: %s. Private test names, paths and diagnostics withheld.\\n' "${passed:-unknown}" "${failed:-unknown}" "${failure_ids:-not-available}" "${failure_lines:-not-available}" "${error_codes:-not-available}" "${error_types:-not-available}" "${failure_types:-not-available}"
+            exit 1
+          fi
+
       - name: Validate private Archives PR #41 without publishing diagnostics
         if: matrix.os == 'ubuntu-latest'
         run: node scripts/validate-private-archives.mjs
