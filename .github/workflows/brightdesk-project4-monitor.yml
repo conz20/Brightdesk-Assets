@@ -616,6 +616,7 @@ jobs:
           PROJECT4_SAFE_PUBLIC_LOGS: "true"
         run: node scripts/project-board-monitor.mjs
 
+  # Run the AI portfolio audit after the existing monitor to reduce competing GitHub API traffic.
   ai-read-only-audit:
     name: Run private Brightdesk-AI audit on a hosted runner
     needs: monitor
