@@ -63,12 +63,12 @@ jobs:
             test: tests/fonts.test.js
           - label: Design System
             repository: conz20/Brightdesk-Design-System
-            ref: 7c8c6f8cc8a96141a56086f93c1f48818322b19c
-            test: tests/font-picker.test.js
+            ref: 8b67a7407e37fb2bb3e86807ef59e5e1d1a0d92b
+            verify: full
           - label: Type Preview
             repository: conz20/Brightdesk-Type-Preview
-            ref: ba5d80785caca33b404d1d78a4d82a4a575ee824
-            test: test/font-catalogue.test.mjs
+            ref: b7877f424c4f42d0e59334511177eac25054e475
+            verify: full
           - label: Brightdesk Suite
             repository: conz20/Brightdesk-suite
             ref: f27daab4d0f75cb1dfe8f9b75afba5613fe87c20
@@ -110,4 +110,9 @@ jobs:
           expected="${{ matrix.ref }}"
           [[ "$actual" == "$expected" ]] || { echo "Exact PR head mismatch for ${{ matrix.label }}."; exit 1; }
           node --version
-          node --test ${{ matrix.test }}
+          if [[ "${{ matrix.verify || 'focused' }}" == "full" ]]; then
+            npm ci --no-audit --no-fund
+            npm run verify
+          else
+            node --test ${{ matrix.test }}
+          fi
