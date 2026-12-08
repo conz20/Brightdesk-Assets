@@ -230,8 +230,14 @@ test("push validation runs source tests only unless the owner explicitly request
   const cleanupStart = workflow.indexOf("- name: Remove private audit output and diagnostics", auditStart);
   assert.ok(auditStart >= 0 && cleanupStart > auditStart);
   const auditStep = workflow.slice(auditStart, cleanupStart);
-  assert.match(workflow, /group:\s*brightdesk-ai-read-only-audit-\$\{\{\s*github\.event_name\s*\}\}-\$\{\{/);
-  assert.ok(workflow.includes("live-audit") && workflow.includes("validation"));
+  const concurrencyStart = workflow.indexOf("concurrency:");
+  const jobsStart = workflow.indexOf("\n\njobs:", concurrencyStart);
+  const concurrency = workflow.slice(concurrencyStart, jobsStart);
+  assert.ok(concurrency.includes("github.event_name == 'workflow_run'"));
+  assert.ok(concurrency.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(concurrency.includes("contains(github.event.head_commit.message, '[run-portfolio-audit]')"));
+  assert.ok(concurrency.includes("'live-audit'") && concurrency.includes("'validation'"));
+  assert.match(concurrency, /cancel-in-progress:\s*false/);
   assert.match(auditStep, /if:\s*>-/);
   assert.match(auditStep, /github\.event_name == 'workflow_run'/);
   assert.match(auditStep, /github\.event_name == 'workflow_dispatch'/);
