@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-export const EXPECTED_FONTS_SHA = 'b478750cae9339c5437d801bf885199ebb09a39e';
+export const EXPECTED_FONTS_SHA = '5e6272b8e3c246e8a4cdd4b8b0ef29753ea7f472';
 export const APPROVED_NODE_VERSION = 'v26.14.0';
 
 const REQUIRED_GOOGLE_FAMILIES = 1900;
@@ -139,6 +139,15 @@ const RELEASE_FAILURE_CATEGORIES = new Set([
   'catalogue-license-permission-metadata-validation',
   'catalogue-license-required-text-validation',
   'catalogue-license-text-path-validation',
+  'catalogue-license-text-extension-validation',
+  'catalogue-license-text-containment-validation',
+  'catalogue-license-text-directory-missing-validation',
+  'catalogue-license-text-directory-type-validation',
+  'catalogue-license-text-symlink-validation',
+  'catalogue-license-text-unsafe-path-validation',
+  'catalogue-license-text-file-missing-validation',
+  'catalogue-license-text-file-type-validation',
+  'catalogue-license-text-file-empty-validation',
   'catalogue-face-metadata-validation',
   'catalogue-source-metadata-validation',
   'catalogue-asset-integrity-validation',
