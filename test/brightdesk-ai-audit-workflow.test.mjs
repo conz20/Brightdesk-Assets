@@ -166,7 +166,7 @@ test("live portfolio audit runs only after passing native-required tests and rem
 
 
 test("the follow-on workflow documents conservative portfolio API pacing", () => {
-  assert.match(workflow, /spaces Search reads by 3\.5 seconds and other REST reads by 750 ms/);
+  assert.match(workflow, /spaces Search reads by 5 seconds and other REST reads by 1\.5 seconds/);
 });
 
 
@@ -180,4 +180,19 @@ test("the hosted audit documents its names-free aggregate PR failure diagnostics
   assert.match(workflow, /aggregate counts and scrubbed names-free PR error patterns/);
   assert.match(workflow, /BRIGHTDESK_AUDIT_SUMMARY/);
   assert.doesNotMatch(workflow, /cat brightdesk-ai\/brightdesk-audit-report\.md|upload-artifact/);
+});
+
+
+test("portfolio token includes only read-only Contents and Pull Requests access", async () => {
+  const contents = await readFile(
+    new URL("../.github/workflows/brightdesk-ai-audit-after-monitor.yml", import.meta.url),
+    "utf8"
+  );
+  const tokenStart = contents.indexOf("- name: Create short-lived read-only token for the approved 29 repositories");
+  const checkoutStart = contents.indexOf("- name: Mask private AI checkout identifiers before checkout", tokenStart);
+  assert.ok(tokenStart >= 0 && checkoutStart > tokenStart);
+  const tokenStep = contents.slice(tokenStart, checkoutStart);
+  assert.match(tokenStep, /permission-contents: read/);
+  assert.match(tokenStep, /permission-pull-requests: read/);
+  assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|permission-(issues|checks|statuses|actions):/);
 });
