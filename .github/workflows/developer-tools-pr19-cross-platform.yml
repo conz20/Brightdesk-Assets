@@ -98,7 +98,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: conz20/Brightdesk-Fonts
-          ref: 46a1bae54a5f079b648c3b945918d52ea65727d9
+          ref: f156e372a3fbe903b99db4e8a02e87ee4d79851d
           token: ${{ steps.private-read.outputs.token }}
           path: private-fonts
           persist-credentials: false
@@ -511,18 +511,41 @@ jobs:
           const packages = Object.entries(report.vulnerabilities ?? {});
           const advisoryIds = new Set();
           let fixAvailable = false;
-          for (const [, item] of packages) {
-            if (item.fixAvailable) fixAvailable = true;
+          let majorFixes = 0;
+          const safe = (value) => String(value ?? '')
+            .replace(/[\\r\\n\\t|;]/g, ' ')
+            .slice(0, 160);
+          const packageFixes = packages.map(([name, item]) => {
+            const fix = item.fixAvailable;
+            let fixLabel = 'unavailable';
+            if (fix === true) {
+              fixAvailable = true;
+              fixLabel = 'available-version-unspecified';
+            } else if (fix && typeof fix === 'object') {
+              fixAvailable = true;
+              if (fix.isSemVerMajor === true) majorFixes += 1;
+              const targetName = safe(fix.name || name);
+              const targetVersion = safe(fix.version || 'unknown');
+              fixLabel = targetName + '@' + targetVersion +
+                (fix.isSemVerMajor === true ? ':major' : ':non-major');
+            }
+            const ids = [];
             for (const via of item.via ?? []) {
               if (via && typeof via === 'object' && typeof via.url === 'string') {
                 const match = via.url.match(/(?:GHSA-[A-Za-z0-9-]+|CVE-\\d{4}-\\d+)/i);
-                if (match) advisoryIds.add(match[0]);
+                if (match) {
+                  advisoryIds.add(match[0]);
+                  ids.push(match[0]);
+                }
               }
             }
-          }
+            return safe(name) + ':' + safe(item.severity) + ':' +
+              safe(item.range) + ':' + fixLabel + ':' +
+              ([...new Set(ids)].sort().join('+') || 'no-id');
+          });
           if (report.error) {
             const code = String(report.error.code || 'unknown').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
-            process.stdout.write('To Do npm audit could not complete; audit error code: ' + (code || 'unknown') + '; exit: ' + auditStatus + '.\\n');
+            process.stdout.write('To Do npm audit could not complete; audit error code: ' + (code || 'unknown') + '; exit=' + auditStatus + '.\\n');
           } else {
             process.stdout.write(
               'To Do npm audit summary: critical=' + (counts.critical ?? 0) +
@@ -531,6 +554,8 @@ jobs:
               ', low=' + (counts.low ?? 0) +
               ', affectedPackages=' + packages.length +
               ', fixAvailable=' + (fixAvailable ? 'yes' : 'no') +
+              ', majorFixPackages=' + majorFixes +
+              ', packages=' + packageFixes.sort().join('; ') +
               ', advisoryIds=' + ([...advisoryIds].sort().join(',') || 'not-returned') +
               ', exit=' + auditStatus + '.\\n'
             );
