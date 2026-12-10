@@ -1,0 +1,255 @@
+name: Brightdesk AI native platform smoke
+
+# Owner-requested cross-platform validation of the latest Brightdesk-AI PR #39 head, including CRLF, 1,024-file Adobe evidence ceiling, full retry-delay and token-age regression tests.
+# Each controlled validation push reruns Linux, Windows and macOS against the exact private source SHA resolved at job start.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - automation/brightdesk-ai-live-audit
+    paths:
+      - .github/workflows/brightdesk-ai-native-platform-smoke.yml
+      - test/brightdesk-ai-native-platform-smoke.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-ai-native-platform-smoke
+  cancel-in-progress: false
+
+jobs:
+  native-platforms:
+    name: Native Rust and Node-API smoke (${{ matrix.platform }})
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.actor == 'conz20' &&
+       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/brightdesk-ai-live-audit')) ||
+      (github.event_name == 'push' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/automation/brightdesk-ai-live-audit')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived Contents-read token for Brightdesk-AI
+        id: ai-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+          permission-contents: read
+
+      - name: Mask private checkout identifiers before checkout logs
+        id: private-head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ai-token.outputs.token }}
+          BRIGHTDESK_AI_REF: ${{ github.ref == 'refs/heads/main' && 'main' || 'docs/separate-readme-security-policy' }}
+        run: |
+          set -euo pipefail
+          printf '::add-mask::%s\n' 'conz20/Brightdesk-AI'
+          printf '::add-mask::%s\n' 'brightdesk-ai'
+          if [[ "$BRIGHTDESK_AI_REF" != "main" ]]; then
+            printf '::add-mask::%s\n' "$BRIGHTDESK_AI_REF"
+          fi
+          source_sha="$(git ls-remote "https://x-access-token:${GH_TOKEN}@github.com/conz20/Brightdesk-AI.git" "refs/heads/$BRIGHTDESK_AI_REF" | awk 'NR == 1 { print $1 }')"
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Private Brightdesk-AI revision could not be resolved safely."
+            exit 1
+          }
+          printf '::add-mask::%s\n' "$source_sha"
+          printf 'source_sha=%s\n' "$source_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out private Brightdesk-AI at the resolved exact SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: ${{ steps.private-head.outputs.source_sha }}
+          token: ${{ steps.ai-token.outputs.token }}
+          path: brightdesk-ai
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Check Rust formatting privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo fmt --manifest-path rust/Cargo.toml --all -- --check > rustfmt-private.log 2>&1; then
+            echo "Brightdesk-AI Rust formatting passed."
+          else
+            echo "Brightdesk-AI Rust formatting failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Check Rust Clippy privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings > clippy-private.log 2>&1; then
+            echo "Brightdesk-AI Rust Clippy passed with warnings denied."
+          else
+            echo "Brightdesk-AI Rust Clippy failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run Rust workspace tests privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo test --manifest-path rust/Cargo.toml --workspace --locked > rust-tests-private.log 2>&1; then
+            echo "Brightdesk-AI Rust workspace tests passed."
+          else
+            echo "Brightdesk-AI Rust workspace tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Build the native Node-API module for this platform
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if npm run native:build > native-build-private.log 2>&1; then
+            echo "Brightdesk-AI native Node-API build passed on ${{ matrix.platform }}."
+          else
+            echo "Brightdesk-AI native Node-API build failed on ${{ matrix.platform }}; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run isolated and full Node tests with the native engine required
+        working-directory: brightdesk-ai
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_files=(
+            test/audit-core.test.mjs
+            test/collaboration-runtime.test.mjs
+            test/develop-cli.test.mjs
+            test/development-team.test.mjs
+            test/documentation-policy.test.mjs
+            test/embedding-bridge.test.mjs
+            test/gemini-provider.test.mjs
+            test/local-qwen-embedding-shell.test.mjs
+            test/local-qwen-provider.test.mjs
+            test/model-coordinator.test.mjs
+            test/multi-provider-collaboration.test.mjs
+            test/portfolio-rust-validation.test.mjs
+            test/project-board-monitor.test.mjs
+            test/rust-engine.test.mjs
+          )
+          failed_buckets=0
+          passed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.tap"
+            spec_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.spec"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              passed_buckets=$((passed_buckets + 1))
+            else
+              failed_buckets=$((failed_buckets + 1))
+              spec_log="$RUNNER_TEMP/brightdesk-ai-platform-node-bucket-${index}.spec"
+              node --test --test-reporter=spec "${test_files[$index]}" > "$spec_log" 2>&1 || true
+              node --input-type=module - "$test_log" "$spec_log" "$index" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const [logPath, specLogPath, bucket] = process.argv.slice(2);
+          const output = readFileSync(logPath, "utf8").split(/\r?\n/);
+          const specOutput = readFileSync(specLogPath, "utf8").split(/\r?\n/);
+          const specText = specOutput.join("\n");
+          const specErrorCodes = [...new Set([...specText.matchAll(/\[([A-Z][A-Z0-9_]+)\]/g)].map(match => match[1]).filter(code => code.startsWith("ERR_")))];
+          const specErrorNames = [...new Set([...specText.matchAll(/\b(AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error)\b/g)].map(match => match[1]))];
+          const specStackLines = specOutput.filter(line => /at .*?\((?:file:\/\/\/|[A-Za-z]:\\|\/).*[/\\]test[/\\].*:\d+:\d+\)/.test(line));
+          const specLineNumbers = specStackLines.map(line => line.match(/:(\d+):\d+\)?\s*$/)?.[1]).filter(Boolean);
+          const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
+          const locations = output.filter(line => /location:/.test(line))
+            .map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
+          const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const lineNumbers = [...new Set(specLineNumbers.length ? specLineNumbers : [...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const errorCodes = specErrorCodes.length ? specErrorCodes : output.map(line => line.match(/^\s*code:\s*['"]?([A-Z][A-Z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const errorNames = specErrorNames.length ? specErrorNames : output.map(line => line.match(/^\s*name:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const failureTypes = output.map(line => line.match(/^\s*failureType:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const safeCodes = [...new Set(errorCodes)].join(",") || "not-available";
+          const safeNames = [...new Set(errorNames)].join(",") || "not-available";
+          const safeFailureTypes = [...new Set(failureTypes)].join(",") || "not-available";
+          console.log("Brightdesk-AI Node test bucket " + bucket +
+            " failed; test case ordinal(s): " + (failed.join(",") || "not-available") +
+            "; assertion line(s): " + (lineNumbers.join(",") || "not-available") +
+            "; error code(s): " + safeCodes +
+            "; error type(s): " + safeNames +
+            "; failure type(s): " + safeFailureTypes +
+            ". Private test names and paths withheld.");
+          NODE
+            fi
+            rm -f "$test_log" "$spec_log"
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI isolated Node tests on ${{ matrix.platform }}: %s bucket(s) passed; %s bucket(s) failed.\n' "$passed_buckets" "$failed_buckets"
+            exit 1
+          fi
+          full_log="$RUNNER_TEMP/brightdesk-ai-platform-node-full.tap"
+          if npm test -- --test-reporter=tap > "$full_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$full_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$full_log" | tail -n 1)"
+            printf 'Brightdesk-AI native Node tests passed on ${{ matrix.platform }}: %s; failed: %s; isolated buckets: %s.\n' "${passed:-unknown}" "${failed:-unknown}" "$passed_buckets"
+          else
+            node --input-type=module - "$full_log" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const output = readFileSync(process.argv[2], "utf8").split(/\r?\n/);
+          const failed = output.filter(line => /^not ok [0-9]+/.test(line)).map(line => line.match(/^not ok ([0-9]+)/)?.[1]).filter(Boolean);
+          const locations = output.filter(line => /location:/.test(line))
+            .map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const stackLines = output.filter(line => /[\\/]test[\\/]/.test(line) && /:\d+:\d+/.test(line));
+          const stackLocations = stackLines.map(line => line.match(/:(\d+):(\d+)\)?['"]?\s*$/)).filter(Boolean);
+          const lineNumbers = [...new Set([...locations, ...stackLocations].map(match => match[1]))].sort((a,b) => Number(a)-Number(b));
+          const errorCodes = output.map(line => line.match(/^\s*code:\s*['"]?([A-Z][A-Z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const errorNames = output.map(line => line.match(/^\s*name:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const failureTypes = output.map(line => line.match(/^\s*failureType:\s*['"]?([A-Za-z][A-Za-z0-9_]+)['"]?\s*$/)?.[1]).filter(Boolean);
+          const safeCodes = [...new Set(errorCodes)].join(",") || "not-available";
+          const safeNames = [...new Set(errorNames)].join(",") || "not-available";
+          const safeFailureTypes = [...new Set(failureTypes)].join(",") || "not-available";
+          console.log("Brightdesk-AI full native Node suite failed on ${{ matrix.platform }}; case ordinal(s): " +
+            (failed.join(",") || "not-available") + "; assertion line(s): " +
+            (lineNumbers.join(",") || "not-available") +
+            "; error code(s): " + safeCodes +
+            "; error type(s): " + safeNames +
+            "; failure type(s): " + safeFailureTypes +
+            ". Private names and paths withheld.");
+          NODE
+            exit 1
+          fi
+
+      - name: Remove private diagnostics
+        if: always()
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          rm -f rustfmt-private.log clippy-private.log rust-tests-private.log native-build-private.log node-tests-private.tap
+          rm -f "$RUNNER_TEMP"/brightdesk-ai-platform-node-*.tap
+          rm -f "$RUNNER_TEMP"/brightdesk-ai-platform-node-full.tap

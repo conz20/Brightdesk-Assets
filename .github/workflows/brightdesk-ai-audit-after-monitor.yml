@@ -1,0 +1,431 @@
+name: Brightdesk AI read-only portfolio audit
+
+on:
+  # Daily audit runs after the existing Project #4 daily monitor completes.
+  # No second cron schedule is introduced.
+  # Adobe evidence scanning is bounded to 1,024 candidate files, 1 MB per file and 32 MB per repository.
+  workflow_run:
+    workflows:
+      - Brightdesk Project 4 daily monitor
+    types:
+      - completed
+  # Manual owner-triggered audit on main is read-only and does not touch the Project #4 board.
+  workflow_dispatch:
+  # Owner-branch validation uses the same job and the same read-only scope.
+  # The validation push path is limited to this owner-controlled branch.
+  # Owner-authorized one-off live audit request for 8 December 2026.
+  # Queue one fresh full read-only audit against the current AI PR #39 source after the older pre-merge scan releases the live-audit concurrency slot.
+  push:
+    branches:
+      - automation/brightdesk-ai-live-audit
+    paths:
+      - .github/workflows/brightdesk-ai-audit-after-monitor.yml
+      - test/brightdesk-ai-audit-workflow.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  # Serialize all real full-audit entry points together; ordinary branch validation stays separate.
+  group: brightdesk-ai-read-only-audit-${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-portfolio-audit]'))) && 'live-audit' || 'validation' }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Run private Brightdesk-AI audit on a hosted runner
+    if: >-
+      (github.event_name == 'push' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/automation/brightdesk-ai-live-audit') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.path == '.github/workflows/brightdesk-project4-monitor.yml' &&
+       github.event.workflow_run.event == 'schedule' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.actor == 'conz20' &&
+       github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Create short-lived read-only token for the approved 29 repositories
+        id: ecosystem-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-suite
+            Brightdesk-Pages
+            Brightdesk-Sheets
+            Brightdesk-Decks
+            Brightdesk-Notes
+            Brightdesk-Database
+            Brightdesk-Forms
+            Brightdesk-AI
+            Brightdesk-Lists
+            Brightdesk-Planner
+            Brightdesk-To-Do
+            Brightdesk-Workspace
+            Brightdesk-Fonts
+            Brightdesk-Localization
+            Brightdesk-Engine
+            Brightdesk-Design-System
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Developer-Tools
+            Brightdesk-Extensions
+            Brightdesk-Wiki
+            Brightdesk-Release-Tools
+            Brightdesk-Services
+            Brightdesk-Type-Preview
+            Brightdesk-Assets
+            Brightdesk-Printing
+            Brightdesk-Voice
+            Brightdesk-Archives
+            Brightdesk-Resource-Delivery
+          permission-contents: read
+
+      - name: Record installation token issue time for bounded retries
+        shell: bash
+        run: |
+          echo "BRIGHTDESK_ECOSYSTEM_TOKEN_ISSUED_AT_MS=$(( $(date +%s) * 1000 ))" >> "$GITHUB_ENV"
+      - name: Verify read-only Contents access across all 29 approved repositories
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          repositories=(
+            Brightdesk-suite
+            Brightdesk-Pages
+            Brightdesk-Sheets
+            Brightdesk-Decks
+            Brightdesk-Notes
+            Brightdesk-Database
+            Brightdesk-Forms
+            Brightdesk-AI
+            Brightdesk-Lists
+            Brightdesk-Planner
+            Brightdesk-To-Do
+            Brightdesk-Workspace
+            Brightdesk-Fonts
+            Brightdesk-Localization
+            Brightdesk-Engine
+            Brightdesk-Design-System
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Developer-Tools
+            Brightdesk-Extensions
+            Brightdesk-Wiki
+            Brightdesk-Release-Tools
+            Brightdesk-Services
+            Brightdesk-Type-Preview
+            Brightdesk-Assets
+            Brightdesk-Printing
+            Brightdesk-Voice
+            Brightdesk-Archives
+            Brightdesk-Resource-Delivery
+          )
+          private_repositories=(
+            Brightdesk-AI
+            Brightdesk-Notes
+            Brightdesk-Lists
+            Brightdesk-Fonts
+            Brightdesk-Localization
+            Brightdesk-Engine
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Developer-Tools
+            Brightdesk-Release-Tools
+            Brightdesk-Services
+            Brightdesk-Type-Preview
+            Brightdesk-Printing
+            Brightdesk-Voice
+            Brightdesk-Archives
+            Brightdesk-Resource-Delivery
+          )
+
+          readable=0
+          private_readable=0
+          failed=0
+          for index in "${!repositories[@]}"; do
+            repository="${repositories[$index]}"
+            status="$(curl --silent --location --output /dev/null --write-out '%{http_code}' --header "Accept: application/vnd.github+json" --header "Authorization: Bearer ${GH_TOKEN}" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/conz20/${repository}/contents/README.md")" || status="000"
+            if [[ "$status" == "200" ]]; then
+              readable=$((readable + 1))
+              for private_repository in "${private_repositories[@]}"; do
+                if [[ "$repository" == "$private_repository" ]]; then
+                  private_readable=$((private_readable + 1))
+                  break
+                fi
+              done
+            else
+              failed=$((failed + 1))
+            fi
+            if (( index + 1 < ${#repositories[@]} )); then
+              sleep 1.5
+            fi
+          done
+
+          printf 'Contents read verification: %s of %s repositories readable; %s of %s private repositories readable.\n' "$readable" "${#repositories[@]}" "$private_readable" "${#private_repositories[@]}"
+          if (( failed > 0 )) || (( readable != ${#repositories[@]} )) || (( private_readable != ${#private_repositories[@]} )); then
+            echo "Read-only repository access verification failed; repository names and individual HTTP responses withheld."
+            exit 1
+          fi
+          printf 'Verified Contents read access: all %s repositories readable; all %s private repositories readable.\n' "$readable" "$private_readable"
+
+      - name: Mask private AI checkout identifiers before checkout
+        id: private-head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
+          # Owner validation checks the current PR branch head; scheduled scans use AI main.
+          BRIGHTDESK_AI_REF: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'main' || 'docs/separate-readme-security-policy' }}
+        run: |
+          set -euo pipefail
+          printf '::add-mask::%s\n' 'conz20/Brightdesk-AI'
+          printf '::add-mask::%s\n' 'brightdesk-ai'
+          if [[ "$BRIGHTDESK_AI_REF" != "main" ]]; then
+            printf '::add-mask::%s\n' "$BRIGHTDESK_AI_REF"
+          fi
+
+          source_sha="$(git ls-remote "https://x-access-token:${GH_TOKEN}@github.com/conz20/Brightdesk-AI.git" "refs/heads/$BRIGHTDESK_AI_REF" | awk 'NR == 1 { print $1 }')"
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]] || {
+            echo "Private Brightdesk-AI revision could not be resolved safely."
+            exit 1
+          }
+          printf '::add-mask::%s\n' "$source_sha"
+          printf 'source_sha=%s\n' "$source_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the private Brightdesk-AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: ${{ steps.private-head.outputs.source_sha }}
+          token: ${{ steps.ecosystem-token.outputs.token }}
+          path: brightdesk-ai
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact private Brightdesk-AI source revision
+        working-directory: brightdesk-ai
+        env:
+          EXPECTED_SOURCE_SHA: ${{ steps.private-head.outputs.source_sha }}
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          [[ "$actual_sha" == "$EXPECTED_SOURCE_SHA" ]] || {
+            echo "Private Brightdesk-AI checkout did not match the resolved source revision."
+            exit 1
+          }
+          echo "Exact private Brightdesk-AI source revision verified; SHA withheld."
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Check Rust formatting privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo fmt --manifest-path rust/Cargo.toml --all -- --check > "$RUNNER_TEMP/brightdesk-ai-rustfmt.log" 2>&1; then
+            echo "Brightdesk-AI Rust formatting passed."
+          else
+            echo "Brightdesk-AI Rust formatting failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Check AI Rust module syntax privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if node --check scripts/rust-engine.mjs > "$RUNNER_TEMP/brightdesk-ai-node-syntax.log" 2>&1 && node --check scripts/rust-engine-fallback.mjs >> "$RUNNER_TEMP/brightdesk-ai-node-syntax.log" 2>&1; then
+            echo "Brightdesk-AI Rust bridge module syntax passed."
+          else
+            echo "Brightdesk-AI module syntax check failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run Rust Clippy privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings > "$RUNNER_TEMP/brightdesk-ai-clippy.log" 2>&1; then
+            echo "Brightdesk-AI Rust Clippy passed with warnings denied."
+          else
+            echo "Brightdesk-AI Rust Clippy failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run Rust workspace tests privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if cargo test --manifest-path rust/Cargo.toml --workspace --locked > "$RUNNER_TEMP/brightdesk-ai-rust-tests.log" 2>&1; then
+            echo "Brightdesk-AI Rust workspace tests passed."
+          else
+            echo "Brightdesk-AI Rust workspace tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Build the Linux Rust Node-API addon privately
+        working-directory: brightdesk-ai
+        shell: bash
+        run: |
+          if npm run native:build > "$RUNNER_TEMP/brightdesk-ai-native-build.log" 2>&1; then
+            echo "Brightdesk-AI Linux native Node-API build passed."
+          else
+            echo "Brightdesk-AI Linux native Node-API build failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Run the complete Brightdesk-AI Node suite privately
+        working-directory: brightdesk-ai
+        env:
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_files=(
+            test/audit-core.test.mjs
+            test/collaboration-runtime.test.mjs
+            test/develop-cli.test.mjs
+            test/development-team.test.mjs
+            test/documentation-policy.test.mjs
+            test/embedding-bridge.test.mjs
+            test/gemini-provider.test.mjs
+            test/local-qwen-embedding-shell.test.mjs
+            test/local-qwen-provider.test.mjs
+            test/model-coordinator.test.mjs
+            test/multi-provider-collaboration.test.mjs
+            test/portfolio-rust-validation.test.mjs
+            test/project-board-monitor.test.mjs
+            test/rust-engine.test.mjs
+          )
+          failed_buckets=0
+          passed_buckets=0
+          for index in "${!test_files[@]}"; do
+            test_log="$RUNNER_TEMP/brightdesk-ai-node-bucket-${index}.tap"
+            spec_log="$RUNNER_TEMP/brightdesk-ai-node-bucket-${index}.spec"
+            if node --test --test-reporter=tap "${test_files[$index]}" > "$test_log" 2>&1; then
+              passed_buckets=$((passed_buckets + 1))
+            else
+              failed_buckets=$((failed_buckets + 1))
+              node --test --test-reporter=spec "${test_files[$index]}" > "$spec_log" 2>&1 || true
+              failure_ids="$(sed -n 's/^not ok \([0-9][0-9]*\).*/\1/p' "$test_log" | paste -sd, - || true)"
+              failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$spec_log" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+              error_codes="$(grep -Eo '\[ERR_[A-Z0-9_]+\]' "$spec_log" | tr -d '[]' | sort -u | paste -sd, - || true)"
+              error_names="$(grep -Eo 'AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error' "$spec_log" | sort -u | paste -sd, - || true)"
+              failure_types="$(grep -Eo 'failureType: [A-Za-z_]+' "$test_log" | sed 's/.*: //' | sort -u | paste -sd, - || true)"
+              printf 'Brightdesk-AI isolated Node test bucket %02d failed; cases: %s; assertion lines: %s; error codes: %s; error types: %s; failure types: %s. Private names, values and paths withheld.\n' "$index" "${failure_ids:-not-available}" "${failure_lines:-not-available}" "${error_codes:-not-available}" "${error_names:-not-available}" "${failure_types:-not-available}"
+            fi
+            rm -f "$test_log" "$spec_log"
+          done
+          if (( failed_buckets > 0 )); then
+            printf 'Brightdesk-AI isolated Node tests: %s bucket(s) passed; %s bucket(s) failed.\n' "$passed_buckets" "$failed_buckets"
+            exit 1
+          fi
+          if npm test -- --test-reporter=tap > "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
+            printf 'Brightdesk-AI complete Node suite passed: %s; failed: %s; isolated buckets: %s. Private test names withheld.\n' "${passed:-unknown}" "${failed:-unknown}" "$passed_buckets"
+          else
+            failed="$(sed -n 's/^# fail //p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | tail -n 1)"
+            failure_ids="$(sed -n 's/^not ok \([0-9][0-9]*\).*/\1/p' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | paste -sd, - || true)"
+            failure_lines="$(grep -oE 'test/[A-Za-z0-9._/-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$RUNNER_TEMP/brightdesk-ai-node-tests.tap" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            printf 'Brightdesk-AI complete Node suite failed: %s failure(s); case ordinal(s): %s; assertion line(s): %s. Private test names and file paths withheld.\n' "${failed:-unknown}" "${failure_ids:-unknown}" "${failure_lines:-not-available}"
+            exit 1
+          fi
+      # The private auditor uses a conservative 1.5-second interval between read-only Contents and Git-data requests.
+      # Audit failures expose only aggregate counts and scrubbed names-free PR error patterns.
+      # Metadata failures also report only the endpoint stage and rate-limit header category.
+# Owner-requested one-off read-only audit trigger; no Project #4 or repository writes. A single explicit owner marker requests the live sweep.
+# Ordinary validation pushes skip the scan; live runs are limited to the scheduled-success event, the owner-only main manual route, or the one exact owner marker commit below.
+# The token step separately verifies root README Contents-read access for all 29 repositories, including the 16 private repositories; only aggregate counts are logged.
+# New owner-requested full scan after the earlier 512-candidate audit returned one candidate-file-limit partial; this run uses the current AI 1,024-candidate source.
+# On the owner-only validation branch, the live sweep requires the explicit commit-subject marker.
+# [run-portfolio-audit] Owner-approved one-off trigger used once for the current AI PR #39 source.
+      - name: Run the live read-only 29-repository audit privately
+        if: >-
+          github.event_name == 'workflow_run' ||
+          github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'push' &&
+           github.actor == 'conz20' &&
+           github.ref == 'refs/heads/automation/brightdesk-ai-live-audit' &&
+           contains(github.event.head_commit.message, '[run-portfolio-audit]'))
+        working-directory: brightdesk-ai
+        env:
+          GITHUB_OWNER: conz20
+          GITHUB_TOKEN: ${{ steps.ecosystem-token.outputs.token }}
+          BRIGHTDESK_ECOSYSTEM_READ: ${{ steps.ecosystem-token.outputs.token }}
+        shell: bash
+        run: |
+          if npm run audit > "$RUNNER_TEMP/brightdesk-ai-audit-private.log" 2>&1; then
+            if [[ -s brightdesk-audit-report.md ]]; then
+              summary_line="$(grep '^BRIGHTDESK_AUDIT_SUMMARY ' "$RUNNER_TEMP/brightdesk-ai-audit-private.log" | tail -n 1 || true)"
+              if [[ -z "$summary_line" ]]; then
+                echo "Brightdesk-AI audit did not emit its required names-free summary; treating this as incomplete."
+                exit 1
+              fi
+              printf '%s\n' "$summary_line"
+              echo "Brightdesk-AI live read-only portfolio audit passed its completeness gate."
+              echo "The detailed audit report remained on the ephemeral runner and was not uploaded or printed."
+            else
+              echo "Brightdesk-AI audit exited successfully but did not create its report; treating this as incomplete."
+              exit 1
+            fi
+          else
+            summary_line="$(grep '^BRIGHTDESK_AUDIT_SUMMARY ' "$RUNNER_TEMP/brightdesk-ai-audit-private.log" | tail -n 1 || true)"
+            if [[ -n "$summary_line" ]]; then
+              printf '%s\n' "$summary_line"
+            elif [[ -s brightdesk-audit-report.md ]]; then
+              node --input-type=module -e '
+                import { readFileSync } from "node:fs";
+                const report = readFileSync("brightdesk-audit-report.md", "utf8");
+                const section = report.split("## Portfolio repositories")[1]?.split("## Planned repositories")[0] ?? "";
+                const statuses = { ok: 0, partial: 0, inaccessible: 0, "rate-limited": 0, error: 0, "not-checked": 0, other: 0 };
+                for (const line of section.split("\n")) {
+                  const match = line.match(/^- \*\*.+\*\* — ([^:]+):/);
+                  if (!match) continue;
+                  const status = match[1].trim();
+                  statuses[Object.hasOwn(statuses, status) ? status : "other"]++;
+                }
+                const manifestGaps = (section.match(/package manifest status=(?:partial|inaccessible|rate-limited|error|not-checked)/g) ?? []).length;
+                const readmeGaps = (section.match(/root README evidence=(?!captured)/g) ?? []).length;
+                const prGaps = (section.match(/pull request inventory=(?!ok)/g) ?? []).length;
+                console.log("Brightdesk-AI live audit did not pass: " +
+                  Object.entries(statuses).map(([key, value]) => key + "=" + value).join(", ") +
+                  "; manifest gaps=" + manifestGaps +
+                  "; README evidence gaps=" + readmeGaps +
+                  "; pull-request inventory gaps=" + prGaps +
+                  ". Repository names and report contents withheld.");
+              '
+            else
+              echo "Brightdesk-AI audit report was not created; private diagnostics withheld."
+            fi
+            exit 1
+          fi
+
+      - name: Remove private audit output and diagnostics
+        if: always()
+        shell: bash
+        run: |
+          rm -f brightdesk-ai/brightdesk-audit-report.md
+          rm -f "$RUNNER_TEMP"/brightdesk-ai-*.log "$RUNNER_TEMP"/brightdesk-ai-*.tap
+
+# Validation pushes run the AI source-test suite without starting the full portfolio scan.
+# Blob-read failures must emit only the allowlisted, names-free endpoint/rate-limit signature.
+
+# This source-validation pass checks the current Brightdesk-AI PR #39 branch head; it does not request a live portfolio scan.
