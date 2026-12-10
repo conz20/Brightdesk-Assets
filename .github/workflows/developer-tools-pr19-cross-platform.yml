@@ -1,0 +1,1092 @@
+name: Developer Tools PR 19 cross-platform validation
+
+on:
+  push:
+    branches:
+      - automation/developer-tools-cross-platform-2026-12-03
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-devtools-pr19-cross-platform-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify private Developer Tools PR 19 (${{ matrix.os }})
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Check Printing validator and test syntax
+        run: |
+          node --check scripts/validate-private-printing.mjs
+          node --check test/private-printing-validation.test.mjs
+
+      - name: Test Printing-specific public validation before private checkout
+        run: node --test test/private-printing-validation.test.mjs
+
+      - name: Create short-lived read-only private repository token
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-Developer-Tools
+            Brightdesk-Printing
+            Brightdesk-Common-Libs
+            Brightdesk-Common-Actions
+            Brightdesk-Notes
+            Brightdesk-Voice
+            Brightdesk-Fonts
+            Brightdesk-Release-Tools
+            Brightdesk-Localization
+            Brightdesk-Type-Preview
+            Brightdesk-Archives
+            Brightdesk-Engine
+            Brightdesk-To-Do
+            Brightdesk-Workspace
+          permission-contents: read
+
+      # Reconciled PRs #18, #20 and #21 are also pinned to exact heads and validated with Node.js 26.14.0.
+# Refreshed 7 December 2026 to pin the current exact PR #19 head.
+      - name: Check out the exact private Developer Tools revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 9d9591772cde8e6dfd5a020ade650c53676deb16
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools
+          persist-credentials: false
+
+      # PR #37 and PR #35 are pinned to their exact current heads, including their PowerShell 7.7.0 selector files.
+      # Current exact Brightdesk-Printing PR #6 head; read-only private checkout.
+      - name: Check out exact private Printing PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Printing
+          ref: 5880f069fbfeb1f482f87395d731e68c8587db61
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-printing
+          persist-credentials: false
+
+      - name: Check out exact private Common Libraries PR #18
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Common-Libs
+          ref: de249c5147bc33b6f8f73b32eee1669a3c8d2a29
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-common-libs
+          persist-credentials: false
+
+      - name: Check out exact private Fonts PR #6
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Fonts
+          ref: f156e372a3fbe903b99db4e8a02e87ee4d79851d
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-fonts
+          persist-credentials: false
+
+      - name: Check out exact private Release Tools PR #10
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Release-Tools
+          ref: 39e64f9f9c104b7a788240adb01f7d315f137c12
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-release-tools
+          persist-credentials: false
+
+      - name: Check out exact private Localization PR #14
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Localization
+          ref: 5736d8885f06af50c2a30e50748a8c96b200ba42
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-localization
+          persist-credentials: false
+
+      - name: Check out exact private Type Preview PR #11
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Type-Preview
+          ref: c1272076d1ddb98a656adb1ae9a491547e1e394f
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-type-preview
+          persist-credentials: false
+
+      - name: Check out exact private Archives PR #41
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Archives
+          ref: dbb6adecdcf8b8f93086c89712d4eeba3c46daed
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-archives
+          persist-credentials: false
+
+      - name: Check out exact private Engine PR #17 and pinned Hunspell submodule
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Engine
+          ref: b3707fe5c3990f3e91d89e25df44eadd01591e72
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-engine
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Check out exact private Developer Tools dashboard PR #18
+        id: dashboard-pr18-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 5c22dfdcc3b3df7a15520921f5a585a9d2f763a0
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools-pr18
+          persist-credentials: false
+
+      - name: Check out exact private Codex skill PR #20
+        id: codex-pr20-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: e1603afbad4e0e525ae6d65333d40087ab1c76bc
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools-pr20
+          persist-credentials: false
+
+      - name: Check out exact private issue-triage PR #21
+        id: issue-pr21-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: de59c51f849af596ee5c08e0fba7fc03fb9a8cf4
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools-pr21
+          persist-credentials: false
+
+      - name: Check out exact private Common Actions PR #14
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Common-Actions
+          ref: 2277b3b20cc6aafc46b6a6678c2a39c5bc81c0f9
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-common-actions
+          persist-credentials: false
+
+      - name: Check out exact private Notes PR #51
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Notes
+          ref: 5714853bda4de1d7dda3c2956c71a171659116c7
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-notes
+          persist-credentials: false
+
+      - name: Check out merged Brightdesk Voice main snapshot
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Voice
+          ref: ad16ef2ae88370e689d92adc5f0fa8223945df87
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-voice
+          persist-credentials: false
+
+      - name: Check out exact private To Do PR #37
+        id: todo-private-checkout
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-To-Do
+          ref: 006236a879e159635d5402d5bb5c300777941b50
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-todo
+          persist-credentials: false
+
+      - name: Check out exact private Workspace PR #35
+        id: workspace-private-checkout
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: conz20/Brightdesk-Workspace
+          ref: 1a38fb03245d07579cadca7e677bfb33d2d525c7
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-workspace
+          persist-credentials: false
+
+      - name: Set up Python from the private repository pin
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
+        with:
+          python-version-file: private-developer-tools/.python-version
+
+
+      - name: Locate failing Printing test group on Windows without exposing private output
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -LiteralPath 'private-printing/test' -Filter '*.test.mjs' -File | Sort-Object Name)
+          $log = Join-Path $env:RUNNER_TEMP 'printing-windows-isolated-tests.log'
+          $failed = [System.Collections.Generic.List[int]]::new()
+          $group = 0
+          Push-Location 'private-printing'
+          try {
+            foreach ($file in $files) {
+              $group++
+              & node --test --test-reporter=tap "test/$($file.Name)" *> $log
+              if ($LASTEXITCODE -ne 0) { $failed.Add($group) }
+            }
+          } finally {
+            Pop-Location
+            Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+          }
+          if ($failed.Count -gt 0) {
+            throw "Printing isolated test groups failed: $($failed -join ','). Private test names and diagnostics withheld."
+          }
+          Write-Output 'All isolated Printing test groups passed on Windows.'
+
+      - name: Install checksum-verified PowerShell 7.7.0
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip'
+          $archive = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0-win-x64.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = '7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'
+          if ($actual -ne $expected) { throw 'PowerShell 7.7.0 checksum verification failed.' }
+          Expand-Archive -Path $archive -DestinationPath $destination -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $destination
+          $env:PATH = "$destination;$env:PATH"
+          $version = (& (Join-Path $destination 'pwsh.exe') --version).Trim()
+          if ($version -ne 'PowerShell 7.7.0') { throw 'PowerShell 7.7.0 runtime verification failed.' }
+          Remove-Item -LiteralPath $archive -Force
+
+      - name: Install pinned Swift 6.4.3 using official Swiftly
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/swiftly.pkg"
+          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error https://download.swift.org/swiftly/darwin/swiftly.pkg --output "$package"
+          pkgutil --check-signature "$package"
+          installer -pkg "$package" -target CurrentUserHomeDirectory
+          "$HOME/.swiftly/bin/swiftly" init --quiet-shell-followup --assume-yes --skip-install
+          source "$HOME/.swiftly/env.sh"
+          swiftly install --use 6.4.3 --assume-yes
+          source "$HOME/.swiftly/env.sh"
+          hash -r
+          swift --version | grep -F 'Apple Swift version 6.4.3'
+          printf '%s\n' "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
+          rm -f "$package"
+
+      - name: Validate the private revision without publishing diagnostics
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_SHA: 9d9591772cde8e6dfd5a020ade650c53676deb16
+        run: ./scripts/validate-private-developer-tools.ps1
+      - name: Validate private Common Libraries and Fonts PRs without publishing diagnostics
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-node-projects.mjs
+
+      - name: Validate exact Brightdesk Notes PR #51 on GitHub-hosted Ubuntu
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_sha="5714853bda4de1d7dda3c2956c71a171659116c7"
+          [[ "$(git rev-parse HEAD)" == "$expected_sha" ]] || { printf '%s\n' 'Notes PR #51 checkout SHA mismatch.'; exit 1; }
+          [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\n' 'Notes Node.js 26.14.0 runtime mismatch.'; exit 1; }
+          run_private_stage() {
+            stage="$1"
+            shift
+            log="$RUNNER_TEMP/notes-pr51-${stage}.log"
+            if "$@" > "$log" 2>&1; then
+              printf 'Notes PR #51 passed: %s.\n' "$stage"
+            else
+              printf 'Notes PR #51 failed: %s. Private diagnostics withheld.\n' "$stage"
+              exit 1
+            fi
+          }
+          run_private_stage lock-verify npm run lock:verify
+          run_private_stage dependency-install npm ci --no-audit --no-fund
+          run_private_stage licence-check npm run verify:licenses
+          test_log="$RUNNER_TEMP/notes-pr51-tests.tap"
+          if npm test -- --test-reporter=tap > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Notes PR #51 Node tests passed: %s; failed: %s. Test names withheld.\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            ids="$(grep -E '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
+            printf 'Notes PR #51 Node tests failed: %s; test case IDs: %s. Private diagnostics withheld.\n' "${failed:-unknown}" "${ids:-not-available}"
+            exit 1
+          fi
+          run_private_stage release-preflight npm run release:preflight
+          run_private_stage high-severity-dependency-audit npm audit --audit-level=high
+
+      - name: Diagnose current Fonts PR #6 tests with names-free output
+        if: always() && matrix.os == 'ubuntu-latest'
+        working-directory: private-fonts
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund >/dev/null 2>&1
+          log_file="$RUNNER_TEMP/brightdesk-font-tests.tap"
+          if npm test -- --test-reporter=tap > "$log_file" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$log_file" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log_file" | tail -n 1)"
+            printf 'Fonts PR #6 test suite passed: %s; failed: %s. Test names withheld.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            passed="$(sed -n 's/^# pass //p' "$log_file" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$log_file" | tail -n 1)"
+            failure_ids="$(grep -E '^not ok [0-9]+' "$log_file" | awk '{print $3}' | paste -sd, - || true)"
+            failure_lines="$(grep -oE 'test/[A-Za-z0-9_./-]+[.]test[.]mjs:[0-9]+:[0-9]+' "$log_file" | awk -F: '{print $(NF-1)}' | sort -nu | paste -sd, - || true)"
+            error_codes="$(grep -Eo '\\[ERR_[A-Z0-9_]+\\]' "$log_file" | tr -d '[]' | sort -u | paste -sd, - || true)"
+            error_types="$(grep -Eo 'AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error' "$log_file" | sort -u | paste -sd, - || true)"
+            failure_types="$(grep -Eo 'failureType: [A-Za-z_]+' "$log_file" | sed 's/.*: //' | sort -u | paste -sd, - || true)"
+            printf 'Fonts PR #6 test suite failed; passed: %s; failed: %s; case IDs: %s; assertion lines: %s; error codes: %s; error types: %s; failure types: %s. Private test names, paths and diagnostics withheld.\\n' "${passed:-unknown}" "${failed:-unknown}" "${failure_ids:-not-available}" "${failure_lines:-not-available}" "${error_codes:-not-available}" "${error_types:-not-available}" "${failure_types:-not-available}"
+            exit 1
+          fi
+
+      - name: Validate private Archives PR #41 without publishing diagnostics
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-archives.mjs
+      - name: Install pinned Rust 1.100.1 for private Engine and Voice checks
+        if: matrix.os == 'ubuntu-latest'
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Validate private Engine PR #17 native Linux checks
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-engine.mjs
+
+      - name: Verify merged Brightdesk Voice main snapshot
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "ad16ef2ae88370e689d92adc5f0fa8223945df87"
+
+      - name: Verify Voice Rust 1.100.1 runtime
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: rustc --version | grep -F 'rustc 1.100.1 ' >/dev/null
+
+      - name: Check Voice Rust formatting
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo fmt --all -- --check >/dev/null 2>&1
+
+      - name: Test Voice Rust audio-capture cases without exposing test output
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_names=(
+            "validates_sample_rate_and_channel_count_before_opening_backend"
+            "rejects_zero_or_oversized_ring_capacity_before_opening_backend"
+            "stream_is_built_paused_and_starts_only_after_explicit_start"
+            "converts_i16_stereo_callback_input_and_preserves_fifo_samples"
+            "converts_f32_stereo_callback_input_and_preserves_fifo_samples"
+            "callback_overflow_rejects_whole_block_and_records_dropped_mono_samples"
+            "malformed_or_non_finite_callback_audio_is_rejected_without_partial_publish"
+            "stream_route_change_is_degraded_but_remains_running"
+            "permission_denial_marks_capture_failed_without_exposing_audio"
+            "stop_pauses_and_drops_stream_and_is_idempotent"
+            "cancel_drops_stream_and_is_idempotent"
+            "play_failure_is_reported_and_stream_is_released"
+            "start_failure_is_terminal_even_for_non_fatal_stream_errors"
+            "backend_open_failure_is_returned_without_a_session"
+            "session_cannot_be_started_twice_or_restarted_after_stop"
+            "rejects_ring_capacity_above_the_fixed_four_mib_limit"
+            "dropping_an_active_session_releases_the_stream_and_marks_cancelled"
+            "pause_failure_still_releases_stream_and_marks_session_failed"
+            "pause_error_does_not_mask_prior_fatal_callback_failure"
+            "cancel_marks_terminal_state_before_releasing_stream"
+            "stop_marks_terminal_state_before_releasing_stream"
+            "callback_fatal_error_during_play_releases_stream"
+            "xrun_error_code_is_stable_and_round_trips"
+            "xrun_marks_capture_degraded_and_increments_content_free_counter"
+            "late_xrun_does_not_reopen_a_stopped_capture_session"
+            "invalid_input_has_a_stable_fatal_error_code_separate_from_xrun"
+            "start_returns_callback_failure_when_play_also_returns_a_later_error"
+            "callback_input_is_rejected_before_start_and_after_capture_is_cancelled"
+          )
+          for index in "${!test_names[@]}"; do
+            case_number="$(printf '%02d' "$((index + 1))")"
+            log_file="$(mktemp)"
+            if cargo test -p brightdesk-voice-audio --all-features --test capture --locked -- --exact "${test_names[$index]}" >"$log_file" 2>&1; then
+              printf 'Voice capture case %s passed.\n' "$case_number"
+              rm -f "$log_file"
+            else
+              if grep -Eq 'error\[E[0-9]+\]' "$log_file"; then
+                grep -Eo 'error\[E[0-9]+\]' "$log_file" | sort -u | sed 's/error\[/Rust compiler diagnostic /; s/\]//'
+                grep -Eo -- '--> [^:]+:[0-9]+:[0-9]+' "$log_file" | sed -E 's/.*:([0-9]+):[0-9]+$/Rust source line \1/' | sort -u
+              elif grep -q 'test result: FAILED' "$log_file"; then
+                printf 'Voice capture case %s reached a test assertion and failed.\n' "$case_number" >&2
+              elif grep -q 'no test target named' "$log_file"; then
+                printf 'Voice capture integration target was not found.\n' >&2
+              elif grep -q 'lock file needs to be updated' "$log_file"; then
+                printf 'Voice Cargo lockfile is out of date.\n' >&2
+              else
+                printf 'Voice capture case %s failed before a test result; private diagnostics withheld.\n' "$case_number" >&2
+              fi
+              rm -f "$log_file"
+              exit 1
+            fi
+          done
+      - name: Test Voice Rust audio-device-catalog
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test device_catalog --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-device-discovery
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test device_discovery --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-dictation-session
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test dictation_session --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-input-config
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        run: node "$GITHUB_WORKSPACE/scripts/voice-rust-test-runner.mjs" input_config
+      - name: Test Voice Rust audio-recognition-worker
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test recognition_worker --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-resample
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test resample --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-speech-rate
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test speech_rate --locked >/dev/null 2>&1
+      - name: Test Voice Rust audio-spsc-buffer
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-audio --all-features --test spsc_buffer --locked >/dev/null 2>&1
+      - name: Test Voice Rust core-noop-recognizer
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: cargo test -p brightdesk-voice-core --all-features --test noop_recognizer --locked >/dev/null 2>&1
+
+      - name: Run Voice Rust Clippy
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-voice
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          log_file="$RUNNER_TEMP/voice-clippy.jsonl"
+          set +e
+          cargo clippy --workspace --all-targets --all-features --locked --message-format=json -- -D warnings >"$log_file" 2>&1
+          cargo_status=$?
+          set -e
+          node "$GITHUB_WORKSPACE/scripts/summarize-voice-clippy.mjs" "$log_file" "$cargo_status"
+
+      - name: Verify exact To Do PR #37 revision
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: test "$(git rev-parse HEAD)" = "006236a879e159635d5402d5bb5c300777941b50"
+
+      - name: Refresh To Do Node 26 lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify To Do lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm run lock:verify >/dev/null 2>&1
+
+      - name: Install To Do locked dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm ci --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify To Do licences and toolchain
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v26.14.0"
+          npm run verify:licenses >/dev/null 2>&1
+          test "$(rustc --version | awk '{print $2}')" = "1.100.1"
+
+      - name: Run To Do Rust checks and native build
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm run rust:check >/dev/null 2>&1
+
+      - name: Run To Do tests with native engine required
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap_log="$RUNNER_TEMP/todo-native-required-tests.tap"
+          set +e
+          BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 node --test --test-reporter=tap > "$tap_log" 2>&1
+          test_status=$?
+          set -e
+          node "$GITHUB_WORKSPACE/scripts/summarize-private-test-output.mjs" "$tap_log" "$test_status" "To Do native-required Node tests"
+          exit "$test_status"
+
+      - name: Generate To Do release preflight report
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm run release:preflight >/dev/null 2>&1
+
+      - name: Audit To Do dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-todo
+        run: npm audit --audit-level=high >/dev/null 2>&1
+
+      - name: Diagnose To Do npm audit with aggregate-only summary
+        if: always() && matrix.os == 'ubuntu-latest' && steps.todo-private-checkout.outcome == 'success'
+        working-directory: private-todo
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/todo-npm-audit.json"
+          audit_status=0
+          npm audit --json > "$report" 2>/dev/null || audit_status=$?
+          node "$GITHUB_WORKSPACE/scripts/summarize-private-npm-audit.mjs" "$report" "$audit_status" "To Do"
+
+      - name: Verify exact Workspace PR #35 revision
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: test "$(git rev-parse HEAD)" = "1a38fb03245d07579cadca7e677bfb33d2d525c7"
+
+      - name: Refresh Workspace Node 26 lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify Workspace lockfile
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm run lock:verify >/dev/null 2>&1
+
+      - name: Install Workspace locked dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm ci --no-audit --no-fund >/dev/null 2>&1
+
+      - name: Verify Workspace licences and toolchain
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v26.14.0"
+          npm run verify:licenses >/dev/null 2>&1
+          test "$(rustc --version | awk '{print $2}')" = "1.100.1"
+
+      - name: Run Workspace Rust checks and native build
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm run rust:check >/dev/null 2>&1
+
+      - name: Run Workspace tests with native engine required
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: BRIGHTDESK_REQUIRE_NATIVE_ENGINE=1 npm test >/dev/null 2>&1
+
+      - name: Generate Workspace release preflight report
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm run release:preflight >/dev/null 2>&1
+
+      - name: Audit Workspace dependencies
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-workspace
+        run: npm audit --audit-level=high >/dev/null 2>&1
+
+      - name: Diagnose Workspace npm audit with aggregate-only summary
+        if: always() && matrix.os == 'ubuntu-latest' && steps.workspace-private-checkout.outcome == 'success'
+        working-directory: private-workspace
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/workspace-npm-audit.json"
+          audit_status=0
+          npm audit --json > "$report" 2>/dev/null || audit_status=$?
+          node "$GITHUB_WORKSPACE/scripts/summarize-private-npm-audit.mjs" "$report" "$audit_status" "Workspace"
+
+      - name: Validate private Printing PR #6 Node tests on Linux
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-printing.mjs
+
+
+      - name: Validate private Printing PR #6 native macOS helper
+        if: matrix.os == 'macos-latest'
+        run: node scripts/validate-private-printing.mjs
+
+      - name: Validate private Printing PR #6 native Windows helper
+        if: matrix.os == 'windows-latest'
+        shell: cmd
+        run: |
+          @echo off
+          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+          if not exist "%VSWHERE%" exit /b 1
+          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
+          if errorlevel 1 exit /b 1
+          node scripts\validate-private-printing.mjs
+          if errorlevel 1 exit /b 1
+
+      - name: Install Linux CUPS and software IPP printer utilities
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes cups cups-client cups-ipp-utils
+
+      - name: Verify Linux CUPS queue and IPP capabilities with a virtual printer
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          queue="BrightdeskVirtualIPP"
+          port="18631"
+          spool="$RUNNER_TEMP/brightdesk-ipp-spool"
+          mkdir -p "$spool"
+          sudo systemctl start cups
+          ippeveprinter --version >/dev/null
+          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+            >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
+          printer_pid=$!
+          cleanup() {
+            sudo lpadmin -x "$queue" >/dev/null 2>&1 || true
+            kill "$printer_pid" >/dev/null 2>&1 || true
+            wait "$printer_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for _ in $(seq 1 30); do
+            if timeout 1 bash -c "</dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "The local IPP virtual printer did not open its listener."
+            if kill -0 "$printer_pid" 2>/dev/null; then
+              echo "The virtual-printer process is still running."
+            else
+              echo "The virtual-printer process exited before listening."
+            fi
+            tail -n 20 "$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>/dev/null || true
+            exit 1
+          fi
+          sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
+          lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
+          if timeout 20 ipptool -tv "ipp://127.0.0.1:$port/ipp/print" get-printer-attributes.test > "$RUNNER_TEMP/brightdesk-ipp-capabilities.log" 2>&1; then
+            grep -q "Get printer attributes" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+            grep -q "ipp-versions-supported" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+            grep -q "document-format-supported" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+          else
+            echo "The local IPP Get-Printer-Attributes query failed."
+            exit 1
+          fi
+          echo "CUPS created a driverless IPP Everywhere queue and the virtual printer returned its IPP capabilities."
+
+      - name: Run Printing virtual-printer acceptance tests on Linux
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-printing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_log="$(mktemp)"
+          trap 'rm -f "$test_log"' EXIT
+          if npm run test:virtual-printer > "$test_log" 2>&1; then
+            echo "Printing virtual-printer acceptance tests passed on Linux."
+          else
+            echo "Printing virtual-printer acceptance tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+      # The Contents: read portfolio token is created only after PR tests and passed only to the Ubuntu audit step. The summary reports check categories only, not private paths or version values.
+      - name: Create short-lived read-only token for the 29-repository audit
+        if: matrix.os == 'ubuntu-latest'
+        id: portfolio-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: |
+            Brightdesk-AI
+            Brightdesk-Archives
+            Brightdesk-Assets
+            Brightdesk-Common-Actions
+            Brightdesk-Common-Libs
+            Brightdesk-Database
+            Brightdesk-Decks
+            Brightdesk-Design-System
+            Brightdesk-Developer-Tools
+            Brightdesk-Engine
+            Brightdesk-Extensions
+            Brightdesk-Fonts
+            Brightdesk-Forms
+            Brightdesk-Lists
+            Brightdesk-Localization
+            Brightdesk-Notes
+            Brightdesk-Pages
+            Brightdesk-Planner
+            Brightdesk-Printing
+            Brightdesk-Release-Tools
+            Brightdesk-Resource-Delivery
+            Brightdesk-Services
+            Brightdesk-Sheets
+            Brightdesk-suite
+            Brightdesk-To-Do
+            Brightdesk-Type-Preview
+            Brightdesk-Voice
+            Brightdesk-Wiki
+            Brightdesk-Workspace
+          permission-contents: read
+
+      - name: Run live read-only 29-repository toolchain audit
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.portfolio-read.outputs.token }}
+        run: |
+          set -euo pipefail
+          audit_report="$(mktemp "${RUNNER_TEMP}/brightdesk-toolchain-audit.XXXXXX.json")"
+          trap 'rm -f "$audit_report"' EXIT
+          set +e
+          node private-developer-tools/bin/brightdesk-dev.mjs toolchains --json > "$audit_report"
+          audit_status=$?
+          set -e
+          node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"
+      - name: Set up Node.js 26.14.0 for dashboard PR #18
+        if: always() && steps.dashboard-pr18-checkout.outcome == 'success'
+        id: dashboard-pr18-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Validate dashboard PR #18 without publishing private diagnostics
+        if: always() && steps.dashboard-pr18-checkout.outcome == 'success' && steps.dashboard-pr18-node.outcome == 'success'
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_DASHBOARD_SHA: 5c22dfdcc3b3df7a15520921f5a585a9d2f763a0
+        run: ./scripts/validate-private-developer-tools-pr18.ps1
+
+      - name: Validate Codex skill PR #20 without publishing private diagnostics
+        if: always() && steps.codex-pr20-checkout.outcome == 'success'
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_SKILL_SHA: e1603afbad4e0e525ae6d65333d40087ab1c76bc
+        run: ./scripts/validate-private-developer-tools-pr20.ps1
+
+      - name: Set up Node.js 26.14.0 for issue-triage PR #21
+        if: always() && steps.issue-pr21-checkout.outcome == 'success'
+        id: issue-pr21-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Validate issue-triage PR #21 without publishing private diagnostics
+        if: always() && steps.issue-pr21-checkout.outcome == 'success' && steps.issue-pr21-node.outcome == 'success'
+        shell: pwsh
+        env:
+          BRIGHTDESK_EXPECTED_ISSUE_SHA: de59c51f849af596ee5c08e0fba7fc03fb9a8cf4
+        run: ./scripts/validate-private-developer-tools-pr21.ps1
+
+
+  printing-exact-head:
+    name: Verify Brightdesk Printing PR #6 on isolated hosted runners
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Check out public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # pinned setup-node
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Check Printing validator and test syntax
+        run: |
+          node --check scripts/validate-private-printing.mjs
+          node --check test/private-printing-validation.test.mjs
+
+      - name: Test Printing-specific public validation before private access
+        run: node --test test/private-printing-validation.test.mjs
+
+      - name: Create short-lived read-only token for Brightdesk Printing
+        id: printing-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # pinned create-github-app-token
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Printing
+          permission-contents: read
+
+      - name: Check out exact Brightdesk Printing PR #6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout
+        with:
+          repository: conz20/Brightdesk-Printing
+          ref: 5880f069fbfeb1f482f87395d731e68c8587db61
+          token: ${{ steps.printing-read.outputs.token }}
+          path: private-printing
+          persist-credentials: false
+
+      - name: Verify exact Printing revision and runtime selectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd private-printing
+          test "$(git rev-parse HEAD)" = "5880f069fbfeb1f482f87395d731e68c8587db61"
+          test "$(node --version)" = "v26.14.0"
+          test "$(tr -d '\r\n' < .node-version)" = "26.14.0"
+          test "$(tr -d '\r\n' < .swift-version)" = "6.4.3"
+          test "$(tr -d '\r\n' < .powershell-version)" = "7.7.0"
+          test "$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).engines.node")" = "26.14.0"
+          echo "Exact Printing revision and runtime selectors verified."
+
+      - name: Locate failing Printing test group on Windows without exposing private output
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -LiteralPath 'private-printing/test' -Filter '*.test.mjs' -File | Sort-Object Name)
+          $log = Join-Path $env:RUNNER_TEMP 'printing-windows-isolated-tests.log'
+          $failed = [System.Collections.Generic.List[int]]::new()
+          $group = 0
+          Push-Location 'private-printing'
+          try {
+            foreach ($file in $files) {
+              $group++
+              & node --test --test-reporter=tap "test/$($file.Name)" *> $log
+              if ($LASTEXITCODE -ne 0) { $failed.Add($group) }
+            }
+          } finally {
+            Pop-Location
+            Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+          }
+          if ($failed.Count -gt 0) {
+            throw "Printing isolated test groups failed: $($failed -join ','). Private test names and diagnostics withheld."
+          }
+          Write-Output 'All isolated Printing test groups passed on Windows.'
+
+      - name: Install checksum-verified PowerShell 7.7.0
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip'
+          $archive = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0-win-x64.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'PowerShell-7.7.0'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = '7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'
+          if ($actual -ne $expected) { throw 'PowerShell 7.7.0 checksum verification failed.' }
+          Expand-Archive -Path $archive -DestinationPath $destination -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $destination
+          $env:PATH = "$destination;$env:PATH"
+          $version = (& (Join-Path $destination 'pwsh.exe') --version).Trim()
+          if ($version -ne 'PowerShell 7.7.0') { throw 'PowerShell 7.7.0 runtime verification failed.' }
+          Remove-Item -LiteralPath $archive -Force
+
+      - name: Install pinned Swift 6.4.3 using official Swiftly
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/swiftly.pkg"
+          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error https://download.swift.org/swiftly/darwin/swiftly.pkg --output "$package"
+          pkgutil --check-signature "$package"
+          installer -pkg "$package" -target CurrentUserHomeDirectory
+          "$HOME/.swiftly/bin/swiftly" init --quiet-shell-followup --assume-yes --skip-install
+          source "$HOME/.swiftly/env.sh"
+          swiftly install --use 6.4.3 --assume-yes
+          source "$HOME/.swiftly/env.sh"
+          hash -r
+          swift --version | grep -F 'Apple Swift version 6.4.3'
+          printf '%s\n' "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
+          rm -f "$package"
+
+      - name: Summarize the Printing runtime policy test without exposing private output
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set +e
+          log="$RUNNER_TEMP/printing-policy-test.log"
+          (cd private-printing && node --test --test-reporter=tap test/node-version-policy.test.mjs) > "$log" 2>&1
+          test_status=$?
+          node scripts/summarize-private-test-output.mjs "$log" "$test_status" "Printing runtime policy checks"
+          summary_status=$?
+          rm -f "$log"
+          if [ "$summary_status" -gt 1 ]; then
+            echo "Printing runtime policy summary unavailable."
+          fi
+          exit 0
+
+      - name: Validate private Printing PR #6 Node suite on Linux
+        if: matrix.os == 'ubuntu-latest'
+        run: node scripts/validate-private-printing.mjs
+
+      - name: Validate private Printing PR #6 native macOS helper
+        if: matrix.os == 'macos-latest'
+        run: node scripts/validate-private-printing.mjs
+
+      - name: Validate private Printing PR #6 native Windows helper
+        if: matrix.os == 'windows-latest'
+        shell: cmd
+        run: |
+          @echo off
+          set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+          if not exist "%VSWHERE%" exit /b 1
+          for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
+          if errorlevel 1 exit /b 1
+          node scripts\validate-private-printing.mjs
+          if errorlevel 1 exit /b 1
+
+      - name: Install Linux CUPS and software IPP printer utilities
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes cups cups-client cups-ipp-utils
+
+      - name: Verify Linux CUPS queue and IPP capabilities with a virtual printer
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          queue="BrightdeskVirtualIPP"
+          port="18631"
+          spool="$RUNNER_TEMP/brightdesk-ipp-spool"
+          mkdir -p "$spool"
+          sudo systemctl start cups
+          ippeveprinter --version >/dev/null
+          ippeveprinter -r off -k -2 -s 10,10 -p "$port" -d "$spool" -f application/pdf "$queue" \
+            >"$RUNNER_TEMP/brightdesk-ippeveprinter.log" 2>&1 &
+          printer_pid=$!
+          cleanup() {
+            sudo lpadmin -x "$queue" >/dev/null 2>&1 || true
+            kill "$printer_pid" >/dev/null 2>&1 || true
+            wait "$printer_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for _ in $(seq 1 30); do
+            if timeout 1 bash -c "</dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$printer_pid" 2>/dev/null; then
+              if wait "$printer_pid"; then
+                printer_exit=0
+              else
+                printer_exit=$?
+              fi
+              printf 'Virtual IPP printer exited before opening its listener; exit=%s.\n' "$printer_exit"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            printf '%s\n' 'Virtual IPP printer remained running but did not open the expected listener.'
+            exit 1
+          fi
+          sudo lpadmin -p "$queue" -E -v "ipp://127.0.0.1:$port/ipp/print" -m everywhere
+          lpstat -p "$queue" -l >"$RUNNER_TEMP/brightdesk-cups-queue.log" 2>&1
+          if timeout 20 ipptool -tv "ipp://127.0.0.1:$port/ipp/print" get-printer-attributes.test > "$RUNNER_TEMP/brightdesk-ipp-capabilities.log" 2>&1; then
+            grep -q "Get printer attributes" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+            grep -q "ipp-versions-supported" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+            grep -q "document-format-supported" "$RUNNER_TEMP/brightdesk-ipp-capabilities.log"
+          else
+            echo "The local IPP Get-Printer-Attributes query failed."
+            exit 1
+          fi
+          echo "CUPS created a driverless IPP Everywhere queue and the virtual printer returned its IPP capabilities."
+
+      - name: Run Printing virtual-printer acceptance tests on Linux
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          if (cd private-printing && npm run test:virtual-printer) > "$log" 2>&1; then
+            echo "Printing virtual-printer acceptance tests passed on Linux."
+          else
+            echo "Printing virtual-printer acceptance tests failed; private diagnostics withheld."
+            exit 1
+          fi
+
+

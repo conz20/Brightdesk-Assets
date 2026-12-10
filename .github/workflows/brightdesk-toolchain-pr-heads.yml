@@ -1,0 +1,298 @@
+name: Brightdesk stable toolchain PR-head verification
+# Refresh exact-head validation after the To Do and Workspace Node/Rust expectation fixes.
+# Re-run after refreshing the stale test pins for the current exact PR revisions.
+# Matrix pins the exact current heads of all open suite and product toolchain PRs.
+
+on:
+  push:
+    branches:
+      - automation/developer-tools-cross-platform-2026-12-03
+    paths:
+      - .github/workflows/brightdesk-toolchain-pr-heads.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-toolchain-pr-heads-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify ${{ matrix.repo }} exact toolchain PR head
+    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/developer-tools-cross-platform-2026-12-03'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: Brightdesk-suite
+            sha: eecaad3f4d1bd67dfb258e1fc02266f7eaff3f36
+          - repo: Brightdesk-Pages
+            sha: a87c03f3d2168cb8b05550a0524b8c6195cdc734
+          - repo: Brightdesk-Sheets
+            sha: ccd7dd6f4ea60b05673aa45dc50dc62198048e26
+          - repo: Brightdesk-Decks
+            sha: 31513f65acc58b9de8a956b58756e945b58af189
+          - repo: Brightdesk-Database
+            sha: 62d6f371b04cd60f7fdba4668251f7812b8cb648
+          - repo: Brightdesk-Forms
+            sha: 0a435b04fbd90438e308b0f6625ca4e11af34e7b
+          - repo: Brightdesk-Lists
+            sha: cc32f2b37d8930361e8d99de4933695835af52da
+          - repo: Brightdesk-Notes
+            sha: 5714853bda4de1d7dda3c2956c71a171659116c7
+          - repo: Brightdesk-Planner
+            sha: ee85fa7fd521c65fe34e595d941a7b67d4a138c4
+          - repo: Brightdesk-To-Do
+            sha: 006236a879e159635d5402d5bb5c300777941b50
+          - repo: Brightdesk-Workspace
+            sha: 1a38fb03245d07579cadca7e677bfb33d2d525c7
+
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Test the public validation harness
+        run: npm test
+
+      - name: Create a short-lived read-only token for this single repository
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: ${{ matrix.repo }}
+          permission-contents: read
+
+      - name: Check out the exact private pull-request commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/${{ matrix.repo }}
+          ref: ${{ matrix.sha }}
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact source revision and pinned selectors
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          actual_sha="$(git -C private-source rev-parse HEAD)"
+          [[ "$actual_sha" == "$EXPECTED_SHA" ]] || { echo "Exact source revision check failed."; exit 1; }
+          [[ "$(tr -d '\r\n' < private-source/.powershell-version)" == "7.7.0" ]] || { echo "PowerShell selector check failed."; exit 1; }
+          [[ -f private-source/package.json && -f private-source/package-lock.json ]] || { echo "Node package or lockfile is missing."; exit 1; }
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.14.0") process.exit(1);'
+          if [[ -f private-source/rust-toolchain.toml ]]; then
+            grep -Eq 'channel[[:space:]]*=[[:space:]]*"?1\.100\.1"?([[:space:]]|$)' private-source/rust-toolchain.toml || { echo "Rust toolchain selector does not match 1.100.1."; exit 1; }
+          fi
+          echo "Exact revision, Node.js 26.14.0, and PowerShell 7.7.0 selectors verified."
+
+      - name: Set up Rust 1.100.1
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned Rust toolchain action
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Install committed lockfile; refresh only when npm ci fails
+        id: lock-refresh
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_log="$RUNNER_TEMP/brightdesk-npm-ci.log"
+          if npm ci --no-audit --no-fund >"$install_log" 2>&1; then
+            echo "Committed lockfile install passed; existing dependency resolutions preserved."
+            echo "refreshed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Committed lockfile install failed; trying a manifest-only lock refresh."
+            refresh_log="$RUNNER_TEMP/brightdesk-lock-refresh.log"
+            if npm install --package-lock-only --ignore-scripts --no-audit --no-fund >"$refresh_log" 2>&1; then
+              echo "Package lock refreshed from the exact manifest."
+              echo "refreshed=true" >> "$GITHUB_OUTPUT"
+            else
+              status=$?
+              echo "Package lock refresh failed (exit $status); private diagnostics withheld."
+              exit "$status"
+            fi
+            if npm ci --no-audit --no-fund >"$install_log" 2>&1; then
+              echo "Regenerated lockfile install passed."
+            else
+              status=$?
+              echo "Regenerated lockfile install failed (exit $status); private diagnostics withheld."
+              exit "$status"
+            fi
+          fi
+
+      - name: Run lock, licence, Rust, native, test and release checks
+        id: exact-checks
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_private_check() {
+            local label="$1"
+            shift
+            local log="$RUNNER_TEMP/brightdesk-${label}.log"
+            if "$@" >"$log" 2>&1; then
+              echo "$label passed."
+            else
+              local status=$?
+              echo "$label failed (exit $status); private diagnostics withheld."
+              exit "$status"
+            fi
+          }
+
+          has_script() {
+            node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json","utf8")); process.exit(p.scripts?.[process.argv[1]] ? 0 : 1);' "$1"
+          }
+
+          if has_script lock:verify; then run_private_check lock-verify npm run lock:verify; fi
+          if has_script verify:licenses; then run_private_check licence-check npm run verify:licenses; fi
+
+          if [[ -f rust/Cargo.toml ]]; then
+            run_private_check rust-format cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+            run_private_check rust-clippy cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
+            run_private_check rust-tests cargo test --manifest-path rust/Cargo.toml --workspace --locked
+          fi
+
+          if [[ -f scripts/build-native.js ]]; then
+            run_private_check native-node-api-build node scripts/build-native.js
+          elif [[ -f scripts/build-native.mjs ]]; then
+            run_private_check native-node-api-build node scripts/build-native.mjs
+          elif has_script native:build; then
+            run_private_check native-node-api-build npm run native:build
+          fi
+
+          run_project_tests() {
+            local output_file="$1"
+            local test_script
+            test_script="$(node --input-type=module -e 'import fs from "node:fs"; console.log(JSON.parse(fs.readFileSync("package.json","utf8")).scripts?.test ?? "")')"
+            if [[ "$test_script" == "node --test" ]]; then
+              npm test -- --test-reporter=tap >"$output_file" 2>&1
+            else
+              npm test >"$output_file" 2>&1
+            fi
+          }
+
+          test_log="$RUNNER_TEMP/brightdesk-node-tests.tap"
+          if run_project_tests "$test_log"; then
+            echo "full-node-test-suite passed."
+          else
+            echo "Full Node test suite failed with the installed lockfile; checking one manifest-consistent lock retry."
+            if [[ "${{ steps.lock-refresh.outputs.refreshed }}" != "true" ]]; then
+              refresh_log="$RUNNER_TEMP/brightdesk-test-lock-refresh.log"
+              if npm install --package-lock-only --ignore-scripts --no-audit --no-fund >"$refresh_log" 2>&1; then
+                echo "Package lock refreshed after test-only failure."
+                echo "refreshed=true" >> "$GITHUB_OUTPUT"
+              else
+                status=$?
+                echo "Test-only lock refresh failed (exit $status); private diagnostics withheld."
+                exit "$status"
+              fi
+              install_log="$RUNNER_TEMP/brightdesk-test-lock-ci.log"
+              if npm ci --no-audit --no-fund >"$install_log" 2>&1; then
+                echo "Refreshed lockfile installation passed."
+              else
+                status=$?
+                echo "Refreshed lockfile installation failed (exit $status); private diagnostics withheld."
+                exit "$status"
+              fi
+              if has_script lock:verify; then run_private_check refreshed-lock-verify npm run lock:verify; fi
+            fi
+
+            retry_log="$RUNNER_TEMP/brightdesk-node-tests-retry.tap"
+            if run_project_tests "$retry_log"; then
+              echo "full-node-test-suite passed after manifest-consistent lock refresh."
+            else
+              status=$?
+              node --input-type=module - "$retry_log" <<'NODE'
+          import fs from 'node:fs';
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const log = raw.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '').replace(/\u009b[0-?]*[ -/]*[@-~]/g, '');
+          const failed = [...log.matchAll(/^not ok \d+ - (.+)$/gm)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+          const specFailed = [...log.matchAll(/^[\s]*[✖×] (.+)$/gm)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+          const vitestFailed = [...log.matchAll(/^\s*FAIL\s+(.+)$/gm)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+          const reportedFailures = log.match(/^# fail (\d+)$/m)?.[1]
+            ?? log.match(/^Tests\s+(\d+)\s+failed/im)?.[1];
+          const totalTests = log.match(/^# tests (\d+)$/m)?.[1]
+            ?? log.match(/^Test Files\s+(\d+)\s+failed/im)?.[1];
+          const files = [...log.matchAll(/(?:file:\/\/\/)?[^\s'"]*\/((?:tests?|src)\/[^\s'"]+?\.(?:test|spec)\.[cm]?[jt]s)(?::\d+(?::\d+)?)?/g)]
+            .map(match => match[1]);
+          const categories = [
+            ['missing-dependency', /ERR_MODULE_NOT_FOUND|Cannot find (?:package|module)/i],
+            ['missing-file', /\bENOENT\b/],
+            ['assertion-failure', /AssertionError|ERR_ASSERTION/],
+            ['native-addon', /ERR_DLOPEN_FAILED|native addon|Node-API/i],
+            ['network-or-registry', /ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/],
+            ['dependency-resolution', /ERESOLVE|EINTEGRITY|ELSPROBLEMS/],
+            ['timeout-or-signal', /timed out|SIGKILL|SIGTERM/],
+            ['runtime-exception', /ReferenceError|TypeError|SyntaxError|UnhandledPromiseRejection/i]
+          ].filter(([, pattern]) => pattern.test(log)).map(([name]) => name);
+          console.log('Node test failure summary (private diagnostics withheld).');
+          console.log('TAP reporter present: ' + String(log.includes('TAP version')));
+          console.log('Reported test count: ' + (totalTests ?? 'not available'));
+          console.log('Failed test cases: ' + (reportedFailures ?? failed.length + specFailed.length + vitestFailed.length));
+          for (const name of [...failed, ...specFailed, ...vitestFailed].slice(0, 20)) console.log('Failed test: ' + name.slice(0, 160));
+          for (const path of [...new Set(files)].slice(0, 20)) console.log('Test file: ' + path.slice(0, 160));
+          console.log('Failure categories: ' + (categories.join(', ') || 'no safe category detected'));
+          NODE
+              echo "full-node-test-suite failed after exact manifest lock refresh (exit $status)."
+              exit "$status"
+            fi
+          fi
+          if has_script release:preflight; then run_private_check release-preflight npm run release:preflight; fi
+          audit_log="$RUNNER_TEMP/brightdesk-npm-audit.json"
+          trap 'rm -f "$audit_log"' EXIT
+          set +e
+          npm audit --json --audit-level=high >"$audit_log" 2>/dev/null
+          audit_status=$?
+          set -e
+          if ! node "$GITHUB_WORKSPACE/scripts/summarize-private-npm-audit.mjs" "$audit_log" "$audit_status" "High severity dependency audit"; then
+            echo "Dependency audit summary failed; private details withheld."
+            exit 1
+          fi
+          rm -f "$audit_log"
+          trap - EXIT
+          if [[ "$audit_status" -ne 0 ]]; then
+            exit "$audit_status"
+          fi
+
+      - name: Upload only regenerated lockfiles for owner-reviewed branch update
+        if: always() && (steps.lock-refresh.outputs.refreshed == 'true' || steps.exact-checks.outputs.refreshed == 'true')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brightdesk-package-lock-${{ matrix.repo }}-${{ github.run_id }}
+          path: private-source/package-lock.json
+          if-no-files-found: error
+          retention-days: 2
+
+      - name: Report exact-head validation result
+        if: always()
+        shell: bash
+        env:
+          REPOSITORY: ${{ matrix.repo }}
+          EXPECTED_SHA: ${{ matrix.sha }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          printf 'Repository: %s\nExact commit: %s\nValidation job: %s\n' "$REPOSITORY" "$EXPECTED_SHA" "$JOB_STATUS"
