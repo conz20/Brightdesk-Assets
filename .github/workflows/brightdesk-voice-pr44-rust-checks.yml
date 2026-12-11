@@ -105,32 +105,7 @@ jobs:
             cert="$RUNNER_TEMP/voice-format-export.crt"
             archive="$RUNNER_TEMP/voice-formatted-source.tar.gz"
             encrypted="$RUNNER_TEMP/voice-formatted-source.cms"
-            cat >"$cert" <<'CERT'
------BEGIN CERTIFICATE-----
-MIID8jCCAlqgAwIBAgIUeor4XguWLqmA4lfzRfAqApievF0wDQYJKoZIhvcNAQEL
-BQAwMzExMC8GA1UEAwwoZXBoZW1lcmFsLWJyaWdodGRlc2stdm9pY2UtZm9ybWF0
-LWV4cG9ydDAeFw0yNjEyMTExMDI3NDFaFw0yNjEyMTMxMDI4NDFaMDMxMTAvBgNV
-BAMMKGVwaGVtZXJhbC1icmlnaHRkZXNrLXZvaWNlLWZvcm1hdC1leHBvcnQwggGi
-MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDaE3OAz2xqddHFEoiyVsvQ9G7l
-Mn7OLzZA9wCNqXBJlyMekzHtiXUYT1u+S4Zr1uv4S9fsQD+OgUWlcRtpGJTSTHZK
-0uDqLW4AGORo8tpbwbFZ6fEq6BYVZjjdmMKdpMpNrlcKlYLTKygc0xDydhvSEWCt
-TKrUyLkNrQXxNy5qjpreIoRYRa6UdsHdRJEVKHAfj20UB37ZktLnd1womHxE7/7C
-EoC6w8BSoDB4xOocVMyUVit5My5G9qOyX0NMKKr8MjPBnQOHsoYIVDzJ2/wQsQRr
-0s8tp6MZPrK3fddhpOC59hPGQvgEZyJRt2E/9shEIqWzdaVzoC9wif8KlMAb5Hl8
-RHpAh9XC8kG6f8yegmFmIvfSJLBcfssljfruFWgdhV1FMZpImKD50iDOZE3qs/8f
-Yy08PEfKy51bA7B92Xgoho+YM6dJtkox46IfvfH1ApB/HZamsjUigTY2uQO8roQx
-OTmuv+QNWo9k+70827s8cIwsIkLoZW386wx4U3ECAwEAATANBgkqhkiG9w0BAQsF
-AAOCAYEAdks0BP5vvcmwtxHFGSZ8ui9VSGK1cbTyjxzQ3aNcTUwoNi58YnUHtLul
-oOj8sZH0kjWXCtCoQ47qkUylVapcholro6iYn+HgOKfXOiXIP4d7zUTMwy7g5aTh
-aUx4bTHnYchVfLORP4rLJBDpUeG9xRE0o7MijzhFQaEztvYEMJ++eBKhKJLx7KHg
-1iBtumtfs4S4AgJJdyr+BGfhI4Z6DVgWil+RKCYjam2UDeJaaO9YhBHCiIITEHuF
-dsUW6uHR8YsWky+Z51p8Ksel1AsoLUNovUEQvIl0Fjm2LbBdXa/ZWaZyjh0BXlll
-qXSfEYOXpHyki/mr+pUHSGZ62pj8/9Dpoi/TG6Q1nvWIvxISmOh853IX528dGfm7
-jcLxphrtWeiL+/Xvg3x9AQ9YAiy2ODc391vRY0vK5srmQk4muSSSYenMZIcQRwcc
-TlPxVSwc9vEFTmD6NZvPDmbfftRv62KwsJpXFQwp1Pdw7nMj2qCWXqKpEPKloTrV
-3j8cBJby
------END CERTIFICATE-----
-CERT
+            printf '%s' 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUQ4akNDQWxxZ0F3SUJBZ0lVZW9yNFhndVdMcW1BNGxmelJmQXFBcGlldkYwd0RRWUpLb1pJaHZjTkFRRUwKQlFBd016RXhNQzhHQTFVRUF3d29aWEJvWlcxbGNtRnNMV0p5YVdkb2RHUmxjMnN0ZG05cFkyVXRabTl5YldGMApMV1Y0Y0c5eWREQWVGdzB5TmpFeU1URXhNREkzTkRGYUZ3MHlOakV5TVRNeE1ESTROREZhTURNeE1UQXZCZ05WCkJBTU1LR1Z3YUdWdFpYSmhiQzFpY21sbmFIUmtaWE5yTFhadmFXTmxMV1p2Y20xaGRDMWxlSEJ2Y25Rd2dnR2kKTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FEYUUzT0F6MnhxZGRIRkVvaXlWc3ZROUc3bApNbjdPTHpaQTl3Q05xWEJKbHlNZWt6SHRpWFVZVDF1K1M0WnIxdXY0Uzlmc1FEK09nVVdsY1J0cEdKVFNUSFpLCjB1RHFMVzRBR09Sbzh0cGJ3YkZaNmZFcTZCWVZaampkbU1LZHBNcE5ybGNLbFlMVEt5Z2MweER5ZGh2U0VXQ3QKVEtyVXlMa05yUVh4Tnk1cWpwcmVJb1JZUmE2VWRzSGRSSkVWS0hBZmoyMFVCMzdaa3RMbmQxd29tSHhFNy83QwpFb0M2dzhCU29EQjR4T29jVk15VVZpdDVNeTVHOXFPeVgwTk1LS3I4TWpQQm5RT0hzb1lJVkR6SjIvd1FzUVJyCjBzOHRwNk1aUHJLM2ZkZGhwT0M1OWhQR1F2Z0VaeUpSdDJFLzlzaEVJcVd6ZGFWem9DOXdpZjhLbE1BYjVIbDgKUkhwQWg5WEM4a0c2Zjh5ZWdtRm1JdmZTSkxCY2Zzc2xqZnJ1RldnZGhWMUZNWnBJbUtENTBpRE9aRTNxcy84ZgpZeTA4UEVmS3k1MWJBN0I5Mlhnb2hvK1lNNmRKdGtveDQ2SWZ2ZkgxQXBCL0haYW1zalVpZ1RZMnVRTzhyb1F4Ck9UbXV2K1FOV285ays3MDgyN3M4Y0l3c0lrTG9aVzM4Nnd4NFUzRUNBd0VBQVRBTkJna3Foa2lHOXcwQkFRc0YKQUFPQ0FZRUFka3MwQlA1dnZjbXd0eEhGR1NaOHVpOVZTR0sxY2JUeWp4elEzYU5jVFV3b05pNThZblVIdEx1bApvT2o4c1pIMGtqV1hDdENvUTQ3cWtVeWxWYXBjaG9scm82aVluK0hnT0tmWE9pWElQNGQ3elVUTXd5N2c1YVRoCmFVeDRiVEhuWWNoVmZMT1JQNHJMSkJEcFVlRzl4UkUwbzdNaWp6aEZRYUV6dHZZRU1KKytlQktoS0pMeDdLSGcKMWlCdHVtdGZzNFM0QWdKSmR5citCR2ZoSTRaNkRWZ1dpbCtSS0NZamFtMlVEZUphYU85WWhCSENpSUlURUh1Rgpkc1VXNnVIUjhZc1dreStaNTFwOEtzZWwxQXNvTFVOb3ZVRVF2SWwwRmptMkxiQmRYYS9aV2FaeWpoMEJYbGxsCnFYU2ZFWU9YcEh5a2kvbXIrcFVIU0daNjJwajgvOURwb2kvVEc2UTFudldJdnhJU21PaDg1M0lYNTI4ZEdmbTcKamNMeHBocnRXZWlMKy9YdmczeDlBUTlZQWl5Mk9EYzM5MXZSWTB2SzVzcm1RazRtdVNTU1llbk1aSWNRUndjYwpUbFB4VlN3Yzl2RUZUbUQ2Tlp2UERtYmZmdFJ2NjJLd3NKcFhGUXdwMVBkdzduTWoycUNXWHFLcEVQS2xvVHJWCjNqOGNCSmJ5Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K' | base64 -d >"$cert"
             tar -czf "$archive" -C private-source "${formatted_files[@]}"
             openssl cms -encrypt -binary -aes-256-cbc -in "$archive" -out "$encrypted" -outform DER "$cert"
             echo "Encrypted formatted source bundle SHA-256: $(sha256sum "$encrypted" | cut -d ' ' -f 1)"
@@ -192,8 +167,8 @@ CERT
           {
             echo "## Brightdesk-Voice PR 44 validation"
             echo
-            echo "- Source commit: `cd8398feea5195ddb98a0f1ba52dde37308f5686`"
-            echo "- Runner: GitHub-hosted `ubuntu-latest`"
-            echo "- Toolchain: Rust 1.100.1 with Cargo, rustfmt and Clippy"
-            echo "- Detailed private source logs remain on the temporary runner and are not uploaded."
+            printf '%s\n' '- Source commit: cd8398feea5195ddb98a0f1ba52dde37308f5686'
+            printf '%s\n' '- Runner: GitHub-hosted ubuntu-latest'
+            printf '%s\n' '- Toolchain: Rust 1.100.1 with Cargo, rustfmt and Clippy'
+            printf '%s\n' '- Detailed private source logs remain on the temporary runner and are not uploaded.'
           } >> "$GITHUB_STEP_SUMMARY"
