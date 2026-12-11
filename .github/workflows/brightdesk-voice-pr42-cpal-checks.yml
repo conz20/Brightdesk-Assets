@@ -87,7 +87,17 @@ jobs:
           set -euo pipefail
           log="$RUNNER_TEMP/voice-pr42-lock.log"
           if ! cargo generate-lockfile >"$log" 2>&1; then
-            echo "::error::Cargo could not resolve the PR 42 dependency graph; private diagnostics were withheld."
+            category="unclassified"
+            if grep -Eqi 'no matching package named|could not find.*package|does not match any versions' "$log"; then
+              category="package-or-version-not-found"
+            elif grep -Eqi 'failed to select a version|conflicting requirements|versions that meet the requirements' "$log"; then
+              category="dependency-version-conflict"
+            elif grep -Eqi 'failed to download|failed to get|failed to fetch|network|timed out|connection refused' "$log"; then
+              category="registry-network-or-download"
+            elif grep -Eqi 'checksum|verify.*signature|invalid.*checksum' "$log"; then
+              category="registry-integrity-check"
+            fi
+            echo "::error::Cargo dependency lock generation failed (category: ${category}); private logs and source details were withheld."
             exit 1
           fi
           if ! git diff --quiet -- Cargo.lock; then
