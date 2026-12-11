@@ -48,6 +48,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/actionlint"
           tar -xzf "$archive" -C "$RUNNER_TEMP/actionlint" actionlint
           "$RUNNER_TEMP/actionlint/actionlint" .github/workflows/developer-tools-pr19-cross-platform.yml
+          "$RUNNER_TEMP/actionlint/actionlint" .github/workflows/brightdesk-project4-event-forwarder.yml
 
       - name: Check asset validator syntax
         run: node --check scripts/validate-assets.mjs
