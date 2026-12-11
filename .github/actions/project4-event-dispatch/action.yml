@@ -1,5 +1,5 @@
-name: Brightdesk Project #4 event dispatch
-description: Send a minimal, authenticated repository-activity notification to the central Project #4 monitor.
+name: "Brightdesk Project #4 event dispatch"
+description: "Send a minimal, authenticated repository-activity notification to the central Project #4 monitor."
 inputs:
   token:
     description: Fine-grained token with Contents write access to Brightdesk-Assets only.
