@@ -163,7 +163,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: b6bfe220b666402a6aaaef3aedfbf799292d13cc
+          ref: 5c22dfdcc3b3df7a15520921f5a585a9d2f763a0
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr18
           persist-credentials: false
@@ -183,7 +183,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 50b857ab139eb093b2561f7721acb1352f94197c
+          ref: e1603afbad4e0e525ae6d65333d40087ab1c76bc
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr20
           persist-credentials: false
@@ -193,7 +193,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: e8b7d0fc17c19f22602b2fee726417abd742402f
+          ref: 686c5713d0863610708d0222f46713e756d7d3c2
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai-pr39-rust
           fetch-depth: 0
@@ -214,7 +214,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Type-Preview
-          ref: e008e865ef33099105290ba72d9cecb16fe8727e
+          ref: c1272076d1ddb98a656adb1ae9a491547e1e394f
           token: ${{ steps.validation-token.outputs.token }}
           path: type-preview-pr11
           persist-credentials: false
@@ -225,23 +225,23 @@ jobs:
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
           expected_ai_sha="0c2b6f4c3b21fb0a82bc751d28a3b4a2ff67f75b"
-          expected_rust_ai_sha="e8b7d0fc17c19f22602b2fee726417abd742402f"
+          expected_rust_ai_sha="686c5713d0863610708d0222f46713e756d7d3c2"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$rust_ai_sha" == "$expected_rust_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI PR #39 Rust checkout did not match the reviewed exact revision.'; exit 1; }
           pr18_sha="$(git -C developer-tools-pr18 rev-parse HEAD)"
           pr19_sha="$(git -C developer-tools-pr19 rev-parse HEAD)"
           pr20_sha="$(git -C developer-tools-pr20 rev-parse HEAD)"
-          expected_pr18_sha="b6bfe220b666402a6aaaef3aedfbf799292d13cc"
-          expected_pr19_sha="5def5122b83a3744c78c58ab3bddd312962fb8da"
-          expected_pr20_sha="50b857ab139eb093b2561f7721acb1352f94197c"
+          expected_pr18_sha="5c22dfdcc3b3df7a15520921f5a585a9d2f763a0"
+          expected_pr19_sha="9d9591772cde8e6dfd5a020ade650c53676deb16"
+          expected_pr20_sha="e1603afbad4e0e525ae6d65333d40087ab1c76bc"
           [[ "$pr18_sha" == "$expected_pr18_sha" ]] || { printf '%s\\n' 'Developer Tools PR #18 checkout did not match the reconciled exact revision.'; exit 1; }
           [[ "$pr19_sha" == "$expected_pr19_sha" ]] || { printf '%s\\n' 'Developer Tools PR #19 checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$pr20_sha" == "$expected_pr20_sha" ]] || { printf '%s\\n' 'Developer Tools PR #20 checkout did not match the reconciled exact revision.'; exit 1; }
           release_tools_sha="$(git -C release-tools-pr10 rev-parse HEAD)"
           type_preview_sha="$(git -C type-preview-pr11 rev-parse HEAD)"
           expected_release_tools_sha="39e64f9f9c104b7a788240adb01f7d315f137c12"
-          expected_type_preview_sha="e008e865ef33099105290ba72d9cecb16fe8727e"
+          expected_type_preview_sha="c1272076d1ddb98a656adb1ae9a491547e1e394f"
           [[ "$release_tools_sha" == "$expected_release_tools_sha" ]] || { printf '%s\\n' 'Release Tools PR #10 checkout did not match the reviewed exact revision.'; exit 1; }
           [[ "$type_preview_sha" == "$expected_type_preview_sha" ]] || { printf '%s\\n' 'Type Preview PR #11 checkout did not match the reviewed exact revision.'; exit 1; }
           for sha in "$ai_sha" "$rust_ai_sha" "$pr18_sha" "$pr19_sha" "$pr20_sha" "$release_tools_sha" "$type_preview_sha"; do
@@ -859,7 +859,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 4c28cab2bb3d6a1983935ba989635f512c2e2bd5
+          ref: de59c51f849af596ee5c08e0fba7fc03fb9a8cf4
           token: ${{ steps.validation-token.outputs.token }}
           path: developer-tools-pr21
           persist-credentials: false
@@ -870,7 +870,7 @@ jobs:
         shell: bash
         run: |
           actual_sha="$(git rev-parse HEAD)"
-          expected_sha="4c28cab2bb3d6a1983935ba989635f512c2e2bd5"
+          expected_sha="de59c51f849af596ee5c08e0fba7fc03fb9a8cf4"
           [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Developer Tools PR #21 checkout did not match the pinned revision.'; exit 1; }
           printf 'Developer Tools PR #21 exact source revision: %s.\\n' "$actual_sha"
 
