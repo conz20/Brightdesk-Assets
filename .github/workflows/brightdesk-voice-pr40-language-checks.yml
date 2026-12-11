@@ -113,7 +113,7 @@ jobs:
             passed="$(awk '/^ℹ pass / {value=$3} END {print value+0}' "$log")"
             total="$(awk '/^ℹ tests / {value=$3} END {print value+0}' "$log")"
             errors="$(grep -Eo 'AssertionError|TypeError|SyntaxError|RangeError|ReferenceError|ERR_[A-Z0-9_]+' "$log" | sort -u | tr '\n' ' ' || true)"
-            locations="$(grep -Eo '(tests|scripts|adapters)/[^[:space:]()] +:[0-9]+:[0-9]+' "$log" | tr '\n' ';' || true)"
+            locations="$(grep -Eo '(tests|scripts|adapters)/[^[:space:]():]+:[0-9]+:[0-9]+' "$log" | sort -u | head -20 | tr '\n' ';' || true)"
             {
               echo "### Sanitised Node test failure"
               echo
