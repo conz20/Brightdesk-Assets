@@ -225,3 +225,8 @@ Run #361 was triggered by a push, so its zero mutations are expected and it is n
 ### First live dry-run — 4 December 2026
 
 The first protected-main run [47197495129](https://github.com/conz20/Brightdesk-Assets/actions/runs/47197495129) successfully minted the short-lived portfolio token, checked out the private monitor source, and started Node.js 26.14.0 and Brightdesk-AI's Node.js 24.22.2 runtime. The monitor then failed closed with a GitHub permission denial. Both token variables were injected; no Project #4 mutation occurred. A follow-up change requests only the read-only Checks and Commit statuses access required by the aggregate PR check rollup and improves the safe error category so the next dry-run can identify the exact denied operation.
+
+
+## Project #4 event delivery
+
+Brightdesk's existing Project #4 board receives minimal activity notifications from the 29 approved repositories through the central protected-main monitor. The source publisher sends only the repository identity and event category; the monitor independently reads current state before making board updates. The daily 08:07 Australia/Sydney reconciliation remains the recovery backstop. See [Project #4 event delivery](docs/PROJECT4_EVENT_DELIVERY.md) for the design, least-privilege credential requirements and activation status. Event delivery is not considered live until the owner-configured dispatch secret and a real event from each source repository have been verified.
