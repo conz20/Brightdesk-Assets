@@ -1,0 +1,145 @@
+name: Brightdesk Voice PR 40 hosted language and security validation
+
+on:
+  push:
+    branches:
+      - automation/brightdesk-voice-pr44-rust-checks-2026-12-11
+    paths:
+      - .github/workflows/brightdesk-voice-pr40-language-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-voice-pr40-language-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify exact Brightdesk-Voice PR 40 head
+    if: github.actor == 'conz20'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26.15.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          package-manager-cache: false
+
+      - name: Create a short-lived read-only token for Brightdesk-Voice
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Voice
+          permission-contents: read
+
+      - name: Check out the exact private PR 40 branch head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Voice
+          ref: integration/dictation-consolidation-2026-12-10
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact revision and pinned toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="e8572e31746dc47c17d483ac615439b2480face5"
+          actual="$(git -C private-source rev-parse HEAD)"
+          [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.15.0") process.exit(1);'
+          grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' private-source/rust-toolchain.toml
+          echo "Exact PR 40 revision, Node.js 26.15.0 and Rust 1.100.1 selectors verified."
+          node --version
+          npm --version
+          rustc --version
+          cargo --version
+
+      - name: Install Rust 1.100.1, rustfmt and Clippy
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned Rust toolchain action
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Validate language catalogue, model packs and complete Node test suite
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-node-check.log"
+          if npm run check >"$log" 2>&1; then
+            echo "Node catalogue/model-pack validation and tests: passed."
+          else
+            echo "::error::Node validation or test failure; private source diagnostics and test names were withheld."
+            exit 1
+          fi
+
+      - name: Check Rust formatting
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-rustfmt.log"
+          if cargo fmt --all -- --check >"$log" 2>&1; then
+            echo "rustfmt: passed"
+          else
+            echo "::error::Rust formatting failed; private diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run all locked Rust workspace tests
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-cargo-test.log"
+          if cargo test --workspace --all-features --locked --quiet >"$log" 2>&1; then
+            echo "Cargo test: passed"
+            awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Aggregate Rust tests: %d passed, %d failed, %d ignored across %d test suites.\\n", passed, failed, ignored, suites}' "$log"
+          else
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
+            echo "::error::Cargo tests failed; failing suites: ${failed_suites}; Rust error codes: ${codes:-none}; private test names and diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run Clippy with warnings denied
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-clippy.log"
+          if cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >"$log" 2>&1; then
+            echo "Clippy: passed with warnings denied."
+          else
+            lints="$(grep -Eo 'clippy::[[:alnum:]_]+' "$log" | sort -u | tr '\n' ' ' || true)"
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            echo "::error::Clippy failed; lint identifiers: ${lints:-none}; Rust error codes: ${codes:-none}; private diagnostics withheld."
+            exit 1
+          fi
+
+      - name: Publish a private-safe result summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Brightdesk-Voice PR 40 validation"
+            echo
+            source_head="$(git -C private-source rev-parse HEAD 2>/dev/null || echo unavailable)"
+            printf '%s\\n' "- Source commit: $source_head"
+            printf '%s\\n' '- Runner: GitHub-hosted ubuntu-latest'
+            printf '%s\\n' '- Toolchains: Node.js 26.15.0 and Rust 1.100.1'
+            printf '%s\\n' '- Private source and test diagnostics are withheld.'
+          } >> "$GITHUB_STEP_SUMMARY"
