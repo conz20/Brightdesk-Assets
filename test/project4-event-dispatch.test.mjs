@@ -17,7 +17,7 @@ test("Project #4 event sender uses the exact 29-repository Brightdesk allowlist"
   assert.ok(PROJECT4_ALLOWED_REPOSITORIES.every((name) => name.startsWith("conz20/Brightdesk-")));
 });
 
-test("Project #4 event sender accepts repository activity and CI completion events only", () => {
+test("Project #4 event sender accepts repository and check-status activity only", () => {
   assert.deepEqual(PROJECT4_ALLOWED_ACTIVITIES, [
     "push",
     "create",
@@ -156,14 +156,14 @@ test("the public composite action passes only the dispatch credential and minima
   assert.doesNotMatch(action, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
 });
 
-test("the central receiver accepts workflow_run completions sent by source repositories", async () => {
+test("the central receiver retains workflow_run compatibility for future authorised publishers", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/brightdesk-project4-monitor.yml", import.meta.url),
     "utf8"
   );
   const activityAllowlist = workflow.match(/contains\(fromJSON\('([^']+)'\), github\.event\.client_payload\.activity\)/);
   assert.ok(activityAllowlist);
-  assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"));
+  assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"), "receiver may accept a future authorised workflow_run publisher");
 });
 
 test("the source event-forwarder uses only trusted main-branch push workflow code and no PR-target trigger", async () => {
@@ -180,7 +180,7 @@ test("the source event-forwarder uses only trusted main-branch push workflow cod
   assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
   assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
   assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
-  assert.match(workflow, /project4-event-dispatch@efe1fc825f8f0d4d5d33266443bf6a5ec84f68b4/);
+  assert.match(workflow, /project4-event-dispatch@e5cdd6fb84038a93ca592ce519d1a6433530f7ff/);
   assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
   assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
 });
