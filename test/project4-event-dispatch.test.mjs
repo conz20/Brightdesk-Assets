@@ -30,8 +30,7 @@ test("Project #4 event sender accepts repository activity and CI completion even
     "check_run",
     "check_suite",
     "status",
-    "release",
-    "workflow_run"
+    "release"
   ]);
 });
 
@@ -175,13 +174,13 @@ test("the source event-forwarder uses only trusted main-branch push workflow cod
   const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
   assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
   assert.match(workflow, /  pull_request:\s*\n\s+types:/);
-  assert.match(workflow, /  workflow_run:\s*\n\s+types:\s*\[completed\]/);
+  assert.doesNotMatch(workflow, /^  workflow_run:/m);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.doesNotMatch(workflow, /^  pull_request_target:/m);
   assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
   assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
   assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
   assert.match(workflow, /project4-event-dispatch@efe1fc825f8f0d4d5d33266443bf6a5ec84f68b4/);
-  assert.match(workflow, /github\.event\.workflow\.name != 'Brightdesk Project #4 event forwarding'/);
+  assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
   assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
 });
