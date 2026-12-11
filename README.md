@@ -207,7 +207,7 @@ The single protected-main workflow is scheduled for **every 10 minutes** in Aust
 - There is no issue-comment apply trigger, Actions: write permission or schedule self-reenable path.
 - The 50-operation cap, fail-closed source-inventory checks, existing board-only target and no-guess Priority rule remain in force.
 
-The 10-minute schedule must still be verified on the exact merged workflow revision. Do not claim board changes until GitHub records a successful scheduled run and the resulting report confirms completed mutations.
+The 10-minute schedule is active on protected `main` following the merge of [Brightdesk-Assets PR #66](https://github.com/conz20/Brightdesk-Assets/pull/66). The first scheduled execution on the merged revision still needs to be observed. Do not claim board changes until GitHub records a successful scheduled run and the resulting report confirms completed mutations.
 
 The latest successful protected-main execution is push-triggered [run #361](https://github.com/conz20/Brightdesk-Assets/actions/runs/47976010475), against exact Assets main `6e5b82c3e7fc91f20f7dc231216356beeec24d70`. It completed on GitHub-hosted Ubuntu in **dry-run** mode and reported:
 
@@ -218,7 +218,7 @@ The latest successful protected-main execution is push-triggered [run #361](http
 - **31 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
 - **0 missing Workstream values**. The monitor reported **628 blank Priority values** and left them unchanged rather than guessing.
 
-Run #361 was triggered by a push, so its zero mutations are expected and it is not proof of the daily scheduled write path. The earlier 7 December scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) completed 10 mutations across four reported changes on an earlier workflow revision. That is historical evidence only and does not grant permission for additional writes or justify rollback of later owner edits.
+Run #361 was triggered by a push, so its zero mutations are expected and it is not proof of the new 10-minute scheduled write path. The earlier 7 December scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) completed 10 mutations across four reported changes on an earlier workflow revision. That is historical evidence only and does not grant permission for additional writes or justify rollback of later owner edits.
 
 [PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) remains a draft proposal for additional read-only Actions evidence. It cannot complete the portfolio workflow-run/artifact inventory until the installed GitHub App has Actions: read across the 29 repositories; the current installation does not grant that permission. [PR #56](https://github.com/conz20/Brightdesk-Assets/pull/56) was closed unmerged as superseded by merged PR #59. The current default-branch reconciliation workflow is active; it is not a draft proposal.
 
@@ -229,4 +229,4 @@ The first protected-main run [47197495129](https://github.com/conz20/Brightdesk-
 
 ## Project #4 event delivery
 
-Brightdesk's existing Project #4 board receives minimal activity notifications from the 29 approved repositories through the central protected-main monitor. The source publisher sends only the repository identity and event category; the monitor independently reads current state before making board updates. The 10-minute Australia/Sydney reconciliation is the periodic recovery/checking backstop. See [Project #4 event delivery](docs/PROJECT4_EVENT_DELIVERY.md) for the design, least-privilege credential requirements and activation status. Event delivery is not considered live until the owner-configured dispatch secret and a real event from each source repository have been verified.
+Brightdesk's existing Project #4 board receives minimal activity notifications from the 29 approved repositories through the central protected-main monitor. The source publisher sends only the repository identity and event category; the monitor independently reads current state before making board updates. The active 10-minute Australia/Sydney reconciliation checks the full portfolio; optional event-driven notifications remain separate and are not yet live across all 29 repositories. See [Project #4 event delivery](docs/PROJECT4_EVENT_DELIVERY.md) for the design, least-privilege credential requirements and activation status. Event delivery is not considered live until the owner-configured dispatch secret and a real event from each source repository have been verified.
