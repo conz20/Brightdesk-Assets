@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="06e5df9abde1266ada928ef09cba2f2a0cfee4b0"
+          expected="9802560155602b8eb31f22ae5be3381138064607"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "::error::PR 42 source branch moved; refusing to validate an unexpected commit."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' rust-toolchain.toml
