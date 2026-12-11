@@ -40,7 +40,7 @@ jobs:
           private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
           owner: conz20
           repositories: Brightdesk-Voice
-          permission-contents: read
+          permission-contents: write
 
       - name: Check out the exact private PR 40 branch head
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,7 +50,7 @@ jobs:
           token: ${{ steps.private-read.outputs.token }}
           path: private-source
           fetch-depth: 1
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Verify exact revision and pinned toolchains
         shell: bash
@@ -72,6 +72,23 @@ jobs:
         with:
           toolchain: 1.100.1
           components: rustfmt, clippy
+
+      - name: Apply rustfmt and save format-only fixes to PR 40
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fmt --all
+          git add -u -- crates/brightdesk-voice-audio crates/brightdesk-voice-core
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "style: format language selection Rust sources"
+            git push origin HEAD:refs/heads/integration/dictation-consolidation-2026-12-10
+            echo "Saved rustfmt-only changes to the existing PR 40 branch."
+          else
+            echo "No formatting changes needed; PR 40 Rust sources are already formatted."
+          fi
 
       - name: Validate the BCP 47 language catalogue and source schemas
         working-directory: private-source
