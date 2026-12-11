@@ -46,8 +46,7 @@ export const PROJECT4_ALLOWED_ACTIVITIES = Object.freeze([
   "check_run",
   "check_suite",
   "status",
-  "release",
-  "workflow_run"
+  "release"
 ]);
 
 const DISPATCH_URL = "https://api.github.com/repos/conz20/Brightdesk-Assets/dispatches";
