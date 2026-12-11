@@ -8,7 +8,7 @@ The daily **08:07 Australia/Sydney** full reconciliation remains the recovery ba
 
 ## Events forwarded
 
-The source-repository publisher is designed to forward:
+The source-repository publisher is designed to forward the following event categories. The initial sender does not subscribe separately to `check_suite`; it uses check-run and workflow-completion events, while the central receiver can accept the broader activity allowlist.
 
 - Pushes and commits across branches.
 - Branch and tag creation or deletion.
@@ -16,7 +16,7 @@ The source-repository publisher is designed to forward:
 - Issue and pull-request comments.
 - Pull-request creation, edits, draft/ready transitions, synchronization and closure.
 - Pull-request review decisions and review comments.
-- Check-run, check-suite and commit-status changes.
+- Check-run and commit-status changes, plus workflow-completion events.
 - Release changes.
 - Workflow completion, excluding the event-publisher workflow itself to prevent a loop.
 
