@@ -64,6 +64,7 @@ jobs:
     name: Project #4 event forwarding
     if: >-
       github.repository_owner == 'conz20' &&
+      (github.event_name != 'push' || github.ref == 'refs/heads/main') &&
       (github.event_name != 'workflow_run' ||
         (github.event.workflow.name != 'Brightdesk Project #4 event forwarding' &&
          github.event.workflow.name != 'Brightdesk Project 4 daily monitor')) &&
