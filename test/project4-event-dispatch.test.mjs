@@ -176,7 +176,7 @@ test("the source event-forwarder covers repository activity without PR-target or
   assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
   assert.match(workflow, /  pull_request:\s*\n\s+types:/);
   assert.match(workflow, /^  workflow_run:/m);
-  assert.match(workflow, /GitHub documents workflow_run/);
+  assert.match(workflow, /This trigger is documented by GitHub/);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.match(workflow, /  check_suite:\s*\n\s+types:\s*\[completed\]/);
   assert.match(workflow, /  workflow_run:\s*\n\s+types:\s*\[completed\]/);
