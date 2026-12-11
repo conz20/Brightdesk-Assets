@@ -156,6 +156,7 @@ jobs:
             class="unclassified-build-or-test-failure"
             codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
             failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
+            locations="$(grep -Eo -- '--> crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | tr '\n' ';' || true)"
             if grep -Eqi 'failed to run custom build command|build script failed|pkg-config[^[:cntrl:]]*(not found|failed)|failed to find system library' "$log"; then
               class="native-build-script-failure"
             elif grep -Eqi 'linking with .*failed|collect2: error|undefined reference|ld returned|cannot find -l|linker[^[:cntrl:]]*not found' "$log"; then
@@ -173,6 +174,7 @@ jobs:
               echo "- Failure class: ${class}"
               echo "- Rust error codes: ${codes:-none}"
               echo "- Failed test suites: ${failed_suites}"
+              echo "- Rust source locations (path:line:column only): ${locations:-not available}"
               echo "- Private source diagnostics and test names remain withheld."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::error::CPAL workspace verification failed (class: ${class}; Rust error codes: ${codes:-none}; failing test suites: ${failed_suites}); private logs and source diagnostics were withheld."
