@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: 3628cb76a623d13b531c8bd005c853cfe395a6fa
+          ref: 509990c08972f08e1a62f8a2f58d31431df81eba
           token: ${{ steps.private-read.outputs.token }}
           path: private-source
           fetch-depth: 1
@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="3628cb76a623d13b531c8bd005c853cfe395a6fa"
+          expected="509990c08972f08e1a62f8a2f58d31431df81eba"
           actual="$(git -C private-source rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' private-source/rust-toolchain.toml
