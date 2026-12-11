@@ -166,3 +166,21 @@ test("the central receiver accepts workflow_run completions sent by source repos
   assert.ok(activityAllowlist);
   assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"));
 });
+
+test("the source event-forwarder uses only trusted main-branch push workflow code and no PR-target trigger", async () => {
+  const workflow = await readFile(
+    new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
+    "utf8"
+  );
+  const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
+  assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
+  assert.match(workflow, /  pull_request:\s*\n\s+types:/);
+  assert.match(workflow, /  workflow_run:\s*\n\s+types:\s*\[completed\]/);
+  assert.match(workflow, /  check_run:\s*\n\s+types:/);
+  assert.doesNotMatch(workflow, /^  pull_request_target:/m);
+  assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
+  assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
+  assert.match(workflow, /project4-event-dispatch@efe1fc825f8f0d4d5d33266443bf6a5ec84f68b4/);
+  assert.match(workflow, /github\.event\.workflow\.name != 'Brightdesk Project #4 event forwarding'/);
+});
