@@ -1,0 +1,150 @@
+name: Brightdesk Voice PR 44 hosted Rust validation
+
+on:
+  push:
+    branches:
+      - automation/brightdesk-voice-pr44-rust-checks-2026-12-11
+    paths:
+      - .github/workflows/brightdesk-voice-pr44-rust-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-voice-pr44-rust-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Install Rust and verify exact Brightdesk-Voice PR 44 head
+    if: github.actor == 'conz20'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create a short-lived read-only token for Brightdesk-Voice
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Voice
+          permission-contents: read
+
+      - name: Check out the exact private PR 44 commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Voice
+          ref: cd8398feea5195ddb98a0f1ba52dde37308f5686
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify source revision and toolchain selector
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="cd8398feea5195ddb98a0f1ba52dde37308f5686"
+          actual="$(git -C private-source rev-parse HEAD)"
+          [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
+          grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' private-source/rust-toolchain.toml
+          echo "Exact PR 44 revision and Rust 1.100.1 selector verified."
+
+      - name: Install Rust 1.100.1, Cargo, rustfmt and Clippy
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned Rust toolchain action
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Confirm installed toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          rustfmt --version
+          cargo clippy --version
+
+      - name: Regenerate Cargo.lock using Cargo on the hosted runner
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-cargo-lock.log"
+          if ! cargo generate-lockfile >"$log" 2>&1; then
+            echo "::error::Cargo lockfile generation failed; private diagnostics were withheld."
+            exit 1
+          fi
+          echo "Cargo generated the lockfile successfully."
+          echo "Generated Cargo.lock SHA-256: $(sha256sum Cargo.lock | cut -d ' ' -f 1)"
+          if git diff --quiet -- Cargo.lock; then
+            echo "The committed Cargo.lock already matches Cargo's generated resolution."
+          else
+            echo "Cargo regenerated Cargo.lock; the generated file is exported below for the private source-branch update."
+          fi
+          echo "LOCKFILE_BASE64_BEGIN"
+          base64 -w 0 Cargo.lock
+          echo
+          echo "LOCKFILE_BASE64_END"
+
+      - name: Check Rust formatting
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-rustfmt.log"
+          if cargo fmt --all -- --check >"$log" 2>&1; then
+            echo "rustfmt: passed"
+          else
+            echo "::error::rustfmt check failed; private diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run all locked Rust workspace tests
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-cargo-test.log"
+          if cargo test --workspace --all-features --locked --quiet >"$log" 2>&1; then
+            echo "Cargo test: passed"
+            awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Aggregate Rust tests: %d passed, %d failed, %d ignored across %d test suites.\n", passed, failed, ignored, suites}' "$log"
+          else
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
+            echo "::error::Cargo tests failed; failing suite count: ${failed_suites}; Rust error codes: ${codes:-none}; private test names and diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run Clippy with warnings denied
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-clippy.log"
+          if cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >"$log" 2>&1; then
+            echo "Clippy: passed with warnings denied."
+          else
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            echo "::error::Clippy failed; Rust error codes: ${codes:-none}; private source diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Publish a private-safe result summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Brightdesk-Voice PR 44 validation"
+            echo
+            echo "- Source commit: `cd8398feea5195ddb98a0f1ba52dde37308f5686`"
+            echo "- Runner: GitHub-hosted `ubuntu-latest`"
+            echo "- Toolchain: Rust 1.100.1 with Cargo, rustfmt and Clippy"
+            echo "- Detailed private source logs remain on the temporary runner and are not uploaded."
+          } >> "$GITHUB_STEP_SUMMARY"
