@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="e34978b6ea4178d96da34215f1aedd1ab2e278aa"
+          expected="28d2ca11d1c3d2284fa861ebb79e7036a1ccc9fc"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "::error::PR 42 source branch moved; refusing to validate an unexpected commit."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' rust-toolchain.toml
@@ -151,9 +151,19 @@ jobs:
           log="$RUNNER_TEMP/voice-pr42-tests.log"
           if cargo test --workspace --all-features --locked --quiet >"$log" 2>&1; then
             echo "Cargo test: passed"
-            awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Aggregate Rust tests: %d passed, %d failed, %d ignored across %d test suites.\n", passed, failed, ignored, suites}' "$log"
+            awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Aggregate Rust tests: %d passed, %d failed, %d ignored across %d test suites.\\n", passed, failed, ignored, suites}' "$log"
           else
-            echo "::error::CPAL workspace compilation or tests failed; private diagnostics were withheld."
+            class="unclassified-build-or-test-failure"
+            codes="$(grep -Eo 'error\\[E[0-9]+\\]' "$log" | sort -u | tr '\\n' ' ' || true)"
+            failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
+            if grep -q 'could not compile' "$log"; then
+              class="compile-failure"
+            elif (( failed_suites > 0 )); then
+              class="test-failure"
+            elif grep -Eqi 'failed to run custom build command|linker.*not found|cannot find -l' "$log"; then
+              class="native-build-or-link-failure"
+            fi
+            echo "::error::CPAL workspace verification failed (class: ${class}; Rust error codes: ${codes:-none}; failing test suites: ${failed_suites}); private logs and source diagnostics were withheld."
             exit 1
           fi
 
