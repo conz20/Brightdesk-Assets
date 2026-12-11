@@ -177,7 +177,7 @@ jobs:
               echo "- Rust source locations (path:line:column only): ${locations:-not available}"
               echo "- Private source diagnostics and test names remain withheld."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::CPAL workspace verification failed (class: ${class}; Rust error codes: ${codes:-none}; failing test suites: ${failed_suites}); private logs and source diagnostics were withheld."
+            echo "::error::CPAL workspace verification failed (class: ${class}; Rust error codes: ${codes:-none}; failing test suites: ${failed_suites}; source locations: ${locations:-not available}); private source diagnostics were withheld."
             exit 1
           fi
 
