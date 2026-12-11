@@ -70,7 +70,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Forward a minimal repository activity notification
-        uses: conz20/Brightdesk-Assets/.github/actions/project4-event-dispatch@efe1fc825f8f0d4d5d33266443bf6a5ec84f68b4
+        uses: conz20/Brightdesk-Assets/.github/actions/project4-event-dispatch@e5cdd6fb84038a93ca592ce519d1a6433530f7ff
         with:
           token: ${{ secrets.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN }}
           source_repository: ${{ github.repository }}
