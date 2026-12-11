@@ -1,8 +1,11 @@
 name: "Brightdesk Project #4 event forwarding"
 
 on:
-  # Every branch push is a signal; the central receiver re-reads complete current state.
+  # Only default-branch pushes execute trusted sender code. PR and workflow_run events
+  # cover feature-branch activity without running untrusted branch workflow definitions.
   push:
+    branches:
+      - main
   create:
   delete:
   issues:
@@ -44,6 +47,8 @@ on:
     types: [created, rerequested, completed, requested_action]
   check_suite:
     types: [completed]
+  # GitHub documents workflow_run; actionlint 1.7.12's embedded event list is stale.
+  # actionlint: disable=events
   workflow_run:
     types: [completed]
   status:
