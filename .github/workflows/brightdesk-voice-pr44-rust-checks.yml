@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
-          ref: cd8398feea5195ddb98a0f1ba52dde37308f5686
+          ref: 3628cb76a623d13b531c8bd005c853cfe395a6fa
           token: ${{ steps.private-read.outputs.token }}
           path: private-source
           fetch-depth: 1
@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="cd8398feea5195ddb98a0f1ba52dde37308f5686"
+          expected="3628cb76a623d13b531c8bd005c853cfe395a6fa"
           actual="$(git -C private-source rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' private-source/rust-toolchain.toml
@@ -195,7 +195,7 @@ jobs:
           {
             echo "## Brightdesk-Voice PR 44 validation"
             echo
-            printf '%s\n' '- Source commit: cd8398feea5195ddb98a0f1ba52dde37308f5686'
+            printf '%s\n' '- Source commit: 3628cb76a623d13b531c8bd005c853cfe395a6fa'
             printf '%s\n' '- Runner: GitHub-hosted ubuntu-latest'
             printf '%s\n' '- Toolchain: Rust 1.100.1 with Cargo, rustfmt and Clippy'
             printf '%s\n' '- Detailed private source logs remain on the temporary runner and are not uploaded.'
