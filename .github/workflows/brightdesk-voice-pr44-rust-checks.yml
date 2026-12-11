@@ -109,10 +109,7 @@ jobs:
             tar -czf "$archive" "${formatted_files[@]}"
             openssl cms -encrypt -binary -aes-256-cbc -in "$archive" -out "$encrypted" -outform DER "$cert"
             echo "Encrypted formatted source bundle SHA-256: $(sha256sum "$encrypted" | cut -d ' ' -f 1)"
-            echo "ENCRYPTED_FORMAT_BUNDLE_BEGIN"
-            base64 -w 0 "$encrypted"
-            echo
-            echo "ENCRYPTED_FORMAT_BUNDLE_END"
+            echo "Formatted source bundle prepared for private, encrypted artifact transfer."
           else
             echo "rustfmt found no source files requiring changes."
           fi
@@ -159,6 +156,37 @@ jobs:
             echo "::error::Clippy failed; Rust error codes: ${codes:-none}; private source diagnostics were withheld."
             exit 1
           fi
+
+      - name: Assemble encrypted private validation bundle
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cert="$RUNNER_TEMP/voice-format-export.crt"
+          bundle_dir="$RUNNER_TEMP/voice-private-validation"
+          archive="$RUNNER_TEMP/voice-private-validation.tar.gz"
+          encrypted="$RUNNER_TEMP/voice-private-validation.cms"
+          mkdir -p "$bundle_dir"
+          if [[ -f "$RUNNER_TEMP/voice-formatted-source.tar.gz" ]]; then cp "$RUNNER_TEMP/voice-formatted-source.tar.gz" "$bundle_dir/formatted-source.tar.gz"; fi
+          if [[ -f "$RUNNER_TEMP/voice-cargo-test.log" ]]; then cp "$RUNNER_TEMP/voice-cargo-test.log" "$bundle_dir/cargo-test.log"; fi
+          if [[ -f "$RUNNER_TEMP/voice-rustfmt.log" ]]; then cp "$RUNNER_TEMP/voice-rustfmt.log" "$bundle_dir/rustfmt.log"; fi
+          if [[ -f "$RUNNER_TEMP/voice-clippy.log" ]]; then cp "$RUNNER_TEMP/voice-clippy.log" "$bundle_dir/clippy.log"; fi
+          if [[ -f "$bundle_dir/formatted-source.tar.gz" || -f "$bundle_dir/cargo-test.log" || -f "$bundle_dir/rustfmt.log" || -f "$bundle_dir/clippy.log" ]]; then
+            tar -czf "$archive" -C "$bundle_dir" .
+            openssl cms -encrypt -binary -aes-256-cbc -in "$archive" -out "$encrypted" -outform DER "$cert"
+            echo "Encrypted private validation artifact SHA-256: $(sha256sum "$encrypted" | cut -d ' ' -f 1)"
+          else
+            echo "No private diagnostic or source bundle was produced."
+          fi
+
+      - name: Upload encrypted private validation artifact
+        if: always() && hashFiles(runner.temp, 'voice-private-validation.cms') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: brightdesk-voice-pr44-encrypted-validation
+          path: ${{ runner.temp }}/voice-private-validation.cms
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Publish a private-safe result summary
         if: always()
