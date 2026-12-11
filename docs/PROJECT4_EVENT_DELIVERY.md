@@ -4,7 +4,7 @@
 
 Project #4 has one central receiver in [Brightdesk-Assets](../.github/workflows/brightdesk-project4-monitor.yml). The receiver was merged to protected `main` in PR [#65](https://github.com/conz20/Brightdesk-Assets/pull/65). It accepts the `brightdesk_project4_source_activity` event, validates the owner, schema version, exact 29-repository allowlist and activity category, and then runs the existing full reconciliation on protected `main`.
 
-The active `main` branch currently runs its full reconciliation daily at **08:07 Australia/Sydney**. This update changes the existing schedule to **every 15 minutes** (minutes :00, :15, :30 and :45 in Australia/Sydney) while keeping the same central monitor and existing board. The scheduled reconciliation checks current state across all 29 approved repositories; minimal source-event notifications can trigger an additional reconciliation once their sender workflows and owner secrets are activated. GitHub scheduled runs are best-effort and can be delayed during platform load.
+The active `main` branch currently runs its full reconciliation daily at **08:07 Australia/Sydney**. This update changes the existing schedule to **every 10 minutes** (minutes :00, :10, :20, :30, :40 and :50 in Australia/Sydney) while keeping the same central monitor and existing board. The scheduled reconciliation checks current state across all 29 approved repositories; minimal source-event notifications can trigger an additional reconciliation once their sender workflows and owner secrets are activated. GitHub scheduled runs are best-effort and can be delayed during platform load.
 
 ## Events forwarded
 
@@ -64,4 +64,4 @@ A missing token produces a warning and skips delivery; it must never be represen
 - The Project-board token stays in the final protected-main monitor step in Brightdesk-Assets. It is never passed to source workflows, reusable actions, or pull-request code.
 - The portfolio GitHub App remains read-only across the 29 repositories.
 - The source event is not trusted as work-item data; the central monitor obtains current source evidence itself.
-- The 15-minute checks run as scheduled jobs on standard GitHub-hosted Ubuntu runners in the public Brightdesk-Assets repository; no runner stays online between runs. Standard GitHub-hosted runner usage in public repositories is free. No external always-on server, private/self-hosted machine, paid compute, automatic merge or release is introduced.
+- The 10-minute checks run as scheduled jobs on standard GitHub-hosted Ubuntu runners in the public Brightdesk-Assets repository; no runner stays online between runs. Standard GitHub-hosted runner usage in public repositories is free. No external always-on server, private/self-hosted machine, paid compute, automatic merge or release is introduced.
