@@ -156,12 +156,16 @@ jobs:
             class="unclassified-build-or-test-failure"
             codes="$(grep -Eo 'error\\[E[0-9]+\\]' "$log" | sort -u | tr '\\n' ' ' || true)"
             failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
-            if grep -q 'could not compile' "$log"; then
-              class="compile-failure"
+            if grep -Eqi 'failed to run custom build command|build script failed|pkg-config[^[:cntrl:]]*(not found|failed)|failed to find system library' "$log"; then
+              class="native-build-script-failure"
+            elif grep -Eqi 'linking with .*failed|collect2: error|undefined reference|ld returned|cannot find -l|linker[^[:cntrl:]]*not found' "$log"; then
+              class="native-linker-failure"
+            elif grep -Eqi 'signal: (9|11)|process was killed|out of memory|killed by signal' "$log"; then
+              class="runner-resource-or-process-failure"
+            elif grep -q 'could not compile' "$log"; then
+              class="rust-compile-failure"
             elif (( failed_suites > 0 )); then
               class="test-failure"
-            elif grep -Eqi 'failed to run custom build command|linker.*not found|cannot find -l' "$log"; then
-              class="native-build-or-link-failure"
             fi
             echo "::error::CPAL workspace verification failed (class: ${class}; Rust error codes: ${codes:-none}; failing test suites: ${failed_suites}); private logs and source diagnostics were withheld."
             exit 1
