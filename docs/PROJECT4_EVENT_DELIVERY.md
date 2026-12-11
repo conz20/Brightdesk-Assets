@@ -1,10 +1,10 @@
 # Project #4 event delivery
 
-**Status: implementation proposal; owner-side secret setup and all-repository activation are not yet verified.**
+**Status: the 10-minute full-portfolio reconciliation is active on protected `main`. Optional event-driven notifications are still awaiting source-repository rollout and owner-side secret setup.**
 
 Project #4 has one central receiver in [Brightdesk-Assets](../.github/workflows/brightdesk-project4-monitor.yml). The receiver was merged to protected `main` in PR [#65](https://github.com/conz20/Brightdesk-Assets/pull/65). It accepts the `brightdesk_project4_source_activity` event, validates the owner, schema version, exact 29-repository allowlist and activity category, and then runs the existing full reconciliation on protected `main`.
 
-The active `main` branch currently runs its full reconciliation daily at **08:07 Australia/Sydney**. This update changes the existing schedule to **every 10 minutes** (minutes :00, :10, :20, :30, :40 and :50 in Australia/Sydney) while keeping the same central monitor and existing board. The scheduled reconciliation checks current state across all 29 approved repositories; minimal source-event notifications can trigger an additional reconciliation once their sender workflows and owner secrets are activated. GitHub scheduled runs are best-effort and can be delayed during platform load.
+After [Brightdesk-Assets PR #66](https://github.com/conz20/Brightdesk-Assets/pull/66) merged on 11 December 2026, the protected `main` workflow runs its full reconciliation **every 10 minutes** (minutes :00, :10, :20, :30, :40 and :50 in Australia/Sydney), using the same central monitor and existing board. The schedule is active; the first scheduled execution on the merged revision must still be observed before claiming a successful scheduled run. The scheduled reconciliation checks current state across all 29 approved repositories; minimal source-event notifications can trigger an additional reconciliation once their sender workflows and owner secrets are activated. GitHub scheduled runs are best-effort and can be delayed during platform load.
 
 ## Events forwarded
 
@@ -54,7 +54,7 @@ Event forwarding is not live for a repository until all of these are true:
 3. A real event is sent from that repository and a central Brightdesk-Assets run starts on protected `main`.
 4. The central run completes a full 29-repository reconciliation and reports safe aggregate results.
 
-A missing token produces a warning and skips delivery; it must never be represented as a successful dispatch. Fork-originated pull-request workflows do not receive repository secrets and may not dispatch; the central daily scan remains the recovery path.
+A missing token produces a warning and skips delivery; it must never be represented as a successful dispatch. Fork-originated pull-request workflows do not receive repository secrets and may not dispatch; the central 10-minute scan remains the recovery path.
 
 ## Security boundaries
 
