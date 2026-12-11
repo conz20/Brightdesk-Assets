@@ -157,7 +157,7 @@ test("the public composite action passes only the dispatch credential and minima
   assert.doesNotMatch(action, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
 });
 
-test("the central receiver retains workflow_run compatibility for future authorised publishers", async () => {
+test("the central receiver retains workflow_run support for validated workflow completion notifications", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/brightdesk-project4-monitor.yml", import.meta.url),
     "utf8"
@@ -176,7 +176,7 @@ test("the source event-forwarder covers repository activity without PR-target or
   assert.match(pushBlock, /branches:\\s*\\n\\s+-\\s+main/);
   assert.match(workflow, /  pull_request:\s*\n\s+types:/);
   assert.match(workflow, /^  workflow_run:/m);
-  assert.match(workflow, /actionlint: disable=events/);
+  assert.match(workflow, /GitHub documents workflow_run/);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.match(workflow, /  check_suite:\s*\n\s+types:\s*\[completed\]/);
   assert.match(workflow, /  workflow_run:\s*\n\s+types:\s*\[completed\]/);
@@ -191,4 +191,9 @@ test("the source event-forwarder covers repository activity without PR-target or
   assert.match(workflow, /Brightdesk Project #4 event forwarding/);
   assert.match(workflow, /group: brightdesk-project4-event-\$\{\{ github\.repository \}\}/);
   assert.match(workflow, /cancel-in-progress: true/);
+  const quality = await readFile(
+    new URL("../.github/workflows/quality.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(quality, /-ignore 'no workflow is configured for "workflow_run" event'/);
 });
