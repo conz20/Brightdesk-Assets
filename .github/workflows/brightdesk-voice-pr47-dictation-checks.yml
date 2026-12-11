@@ -1,0 +1,184 @@
+name: Brightdesk Voice PR 47 hosted dictation validation
+
+on:
+  push:
+    branches:
+      - automation/brightdesk-voice-pr47-hosted-validation-2026-12-12
+    paths:
+      - .github/workflows/brightdesk-voice-pr47-dictation-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-voice-pr47-dictation-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify exact Brightdesk-Voice PR 47 dictation head on GitHub-hosted Linux
+    if: github.actor == 'conz20'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the public Brightdesk validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create a short-lived read-only token for Brightdesk-Voice
+        id: private-source
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Voice
+          permission-contents: read
+
+      - name: Check out the exact private PR 47 branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Voice
+          ref: integration/dictation-session-restacked-2026-12-12
+          token: ${{ steps.private-source.outputs.token }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact PR head and approved toolchain selectors
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="ee646b3f2b0193221cb04302e6e7a56f334c1090"
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$expected" ]] || { echo "::error::PR 47 branch moved; refusing to validate an unexpected commit."; exit 1; }
+          grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' rust-toolchain.toml
+          grep -Eq '"node"[[:space:]]*:[[:space:]]*"26\.15\.0"' package.json
+          echo "Exact PR 47 commit, Rust 1.100.1 and Node.js 26.15.0 selectors verified."
+
+      - name: Install Node.js 26.15.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          check-latest: false
+
+      - name: Install Rust 1.100.1, rustfmt and Clippy
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Confirm pinned toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          rustc --version
+          cargo --version
+          rustfmt --version
+          cargo clippy --version
+
+      - name: Run language, model-pack and Node regression checks
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run check
+
+      - name: Validate repository workflow security policy
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/check-workflow-policy.sh
+
+      - name: Regenerate Cargo.lock in the temporary hosted checkout
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr47-cargo-lock.log"
+          if ! cargo generate-lockfile >"$log" 2>&1; then
+            echo "::error::Cargo lockfile generation failed; private diagnostics were withheld."
+            exit 1
+          fi
+          echo "Cargo generated a dependency lockfile successfully in the temporary checkout."
+          echo "No source branch or repository file is modified by this workflow."
+
+      - name: Check Rust formatting without changing source files
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr47-rustfmt.log"
+          if cargo fmt --all -- --check >"$log" 2>&1; then
+            echo "Rust formatting: passed."
+          else
+            echo "::error::Rust formatting check failed; private source diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run the complete locked Rust workspace test suite
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr47-cargo-test.log"
+          if cargo test --workspace --all-features --locked --quiet >"$log" 2>&1; then
+            awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Rust tests: %d passed, %d failed, %d ignored across %d suites.\n", passed, failed, ignored, suites}' "$log"
+          else
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
+            echo "::error::Rust workspace tests failed; failed suites: ${failed_suites}; Rust error codes: ${codes:-none}; private diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run Clippy with warnings denied
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr47-clippy.log"
+          if cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >"$log" 2>&1; then
+            echo "Clippy: passed with warnings denied."
+          else
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            lints="$(grep -Eo 'clippy::[[:alnum:]_]+' "$log" | sort -u | tr '\n' ' ' || true)"
+            echo "::error::Clippy failed; lints: ${lints:-none}; Rust error codes: ${codes:-none}; private diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Check lockfile is already committed and flag MSRV policy drift
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- Cargo.lock; then
+            echo "::error::Committed Cargo.lock differs from Cargo's generated resolution. Tests used the generated lockfile in this temporary checkout; the PR needs a reviewed lockfile update."
+            exit 1
+          fi
+          if grep -Eq 'rust-version[[:space:]]*=[[:space:]]*"1\.91"' Cargo.toml && grep -q 'workspace minimum supported Rust version.*1\.88' AGENTS.md; then
+            echo "::warning::PR 47 raises the workspace MSRV from the repository instruction's 1.88 baseline to 1.91. This needs explicit compatibility review and approval."
+          fi
+          git diff --check
+          echo "Committed lockfile matches Cargo; source tree remains unchanged."
+
+      - name: Publish a privacy-safe validation summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Brightdesk-Voice PR 47 hosted validation"
+            echo
+            echo "- Private source: conz20/Brightdesk-Voice, PR #47 branch only"
+            echo "- Expected source commit: ee646b3f2b0193221cb04302e6e7a56f334c1090"
+            echo "- Runner: GitHub-hosted ubuntu-latest"
+            echo "- Toolchains: Node.js 26.15.0 and Rust 1.100.1"
+            echo "- Workflow and source permissions: read-only"
+            echo "- No MacBook, self-hosted runner, microphone, customer audio or customer transcript used."
+            echo "- No source files, lockfiles, formatting or PR metadata are pushed or changed."
+            echo "- Private compiler diagnostics and test names are not uploaded."
+          } >> "$GITHUB_STEP_SUMMARY"
