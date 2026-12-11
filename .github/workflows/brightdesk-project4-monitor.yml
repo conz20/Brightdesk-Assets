@@ -152,7 +152,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-AI
-          ref: 0c2b6f4c3b21fb0a82bc751d28a3b4a2ff67f75b
+          ref: b63cb3500d15e9d9e68a2a1c7594371e4b519643
           token: ${{ steps.validation-token.outputs.token }}
           path: brightdesk-ai
           fetch-depth: 0
@@ -224,7 +224,7 @@ jobs:
         shell: bash
         run: |
           ai_sha="$(git -C brightdesk-ai rev-parse HEAD)"
-          expected_ai_sha="0c2b6f4c3b21fb0a82bc751d28a3b4a2ff67f75b"
+          expected_ai_sha="b63cb3500d15e9d9e68a2a1c7594371e4b519643"
           expected_rust_ai_sha="686c5713d0863610708d0222f46713e756d7d3c2"
           rust_ai_sha="$(git -C brightdesk-ai-pr39-rust rev-parse HEAD)"
           [[ "$ai_sha" == "$expected_ai_sha" ]] || { printf '%s\\n' 'Brightdesk-AI monitor checkout did not match the reviewed exact revision.'; exit 1; }
