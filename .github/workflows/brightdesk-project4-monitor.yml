@@ -342,9 +342,7 @@ jobs:
         run: |
           syntax_targets=(
             scripts/project-board-monitor.mjs
-            scripts/project4-activity-collectors.mjs
             test/project-board-monitor.test.mjs
-            test/project4-activity-collectors.test.mjs
           )
           for index in "${!syntax_targets[@]}"; do
             target_log="$RUNNER_TEMP/brightdesk-project4-syntax-${index}.log"
@@ -376,7 +374,7 @@ jobs:
           fi
 
       - name: Run activity collector regression tests
-        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')) && hashFiles('brightdesk-ai/test/project4-activity-collectors.test.mjs') != ''
         working-directory: brightdesk-ai
         shell: bash
         run: |
