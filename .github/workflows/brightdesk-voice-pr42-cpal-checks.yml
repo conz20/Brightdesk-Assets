@@ -154,7 +154,7 @@ jobs:
             awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Aggregate Rust tests: %d passed, %d failed, %d ignored across %d test suites.\\n", passed, failed, ignored, suites}' "$log"
           else
             class="unclassified-build-or-test-failure"
-            codes="$(grep -Eo 'error\\[E[0-9]+\\]' "$log" | sort -u | tr '\\n' ' ' || true)"
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
             failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
             if grep -Eqi 'failed to run custom build command|build script failed|pkg-config[^[:cntrl:]]*(not found|failed)|failed to find system library' "$log"; then
               class="native-build-script-failure"
