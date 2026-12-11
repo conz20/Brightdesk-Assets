@@ -17,7 +17,7 @@ test("Project #4 event sender uses the exact 29-repository Brightdesk allowlist"
   assert.ok(PROJECT4_ALLOWED_REPOSITORIES.every((name) => name.startsWith("conz20/Brightdesk-")));
 });
 
-test("Project #4 event sender accepts repository and check-status activity only", () => {
+test("Project #4 event sender accepts all approved source activity categories", () => {
   assert.deepEqual(PROJECT4_ALLOWED_ACTIVITIES, [
     "push",
     "create",
@@ -30,7 +30,8 @@ test("Project #4 event sender accepts repository and check-status activity only"
     "check_run",
     "check_suite",
     "status",
-    "release"
+    "release",
+    "workflow_run"
   ]);
 });
 
@@ -156,7 +157,7 @@ test("the public composite action passes only the dispatch credential and minima
   assert.doesNotMatch(action, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
 });
 
-test("the central receiver retains workflow_run compatibility for future authorised publishers", async () => {
+test("the central receiver retains workflow_run support for validated workflow completion notifications", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/brightdesk-project4-monitor.yml", import.meta.url),
     "utf8"
@@ -166,7 +167,7 @@ test("the central receiver retains workflow_run compatibility for future authori
   assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"), "receiver may accept a future authorised workflow_run publisher");
 });
 
-test("the source event-forwarder uses only trusted main-branch push workflow code and no PR-target trigger", async () => {
+test("the source event-forwarder covers repository activity without PR-target or recursive workflow triggers", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
     "utf8"
@@ -174,8 +175,11 @@ test("the source event-forwarder uses only trusted main-branch push workflow cod
   const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
   assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
   assert.match(workflow, /  pull_request:\s*\n\s+types:/);
-  assert.doesNotMatch(workflow, /^  workflow_run:/m);
+  assert.match(workflow, /^  workflow_run:/m);
+  assert.match(workflow, /This trigger is documented by GitHub/);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
+  assert.match(workflow, /  check_suite:\s*\n\s+types:\s*\[completed\]/);
+  assert.match(workflow, /  workflow_run:\s*\n\s+types:\s*\[completed\]/);
   assert.doesNotMatch(workflow, /^  pull_request_target:/m);
   assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
   assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
@@ -183,4 +187,13 @@ test("the source event-forwarder uses only trusted main-branch push workflow cod
   assert.match(workflow, /project4-event-dispatch@e5cdd6fb84038a93ca592ce519d1a6433530f7ff/);
   assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
   assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /github\.event_name != 'workflow_run'/);
+  assert.match(workflow, /Brightdesk Project #4 event forwarding/);
+  assert.match(workflow, /group: brightdesk-project4-event-\$\{\{ github\.repository \}\}/);
+  assert.match(workflow, /cancel-in-progress: true/);
+  const quality = await readFile(
+    new URL("../.github/workflows/quality.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(quality, /-ignore 'no workflow is configured for "workflow_run" event'/);
 });
