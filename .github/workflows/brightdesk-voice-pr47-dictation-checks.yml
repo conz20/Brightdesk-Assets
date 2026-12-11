@@ -191,7 +191,8 @@ jobs:
             echo "## Brightdesk-Voice PR 47 hosted validation"
             echo
             echo "- Private source: conz20/Brightdesk-Voice, PR #47 branch only"
-            echo "- Expected source commit: ee646b3f2b0193221cb04302e6e7a56f334c1090"
+            source_head="$(git -C private-source rev-parse HEAD 2>/dev/null || echo unavailable)"
+            printf '%s\n' "- Exact private source commit checked: $source_head"
             echo "- Runner: GitHub-hosted ubuntu-latest"
             echo "- Toolchains: Node.js 26.15.0 and Rust 1.100.1"
             echo "- Workflow and source permissions: read-only"
