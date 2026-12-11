@@ -36,6 +36,18 @@ jobs:
           repositories: Brightdesk-Voice
           permission-contents: read
 
+      - name: Request an optional short-lived write token for the private PR branch
+        id: private-write
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Voice
+          permission-contents: write
+
+
       - name: Check out the exact private PR 44 commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,6 +125,28 @@ jobs:
           else
             echo "rustfmt found no source files requiring changes."
           fi
+
+      - name: Commit rustfmt changes to the existing private PR branch
+        if: steps.private-write.outcome == 'success'
+        working-directory: private-source
+        env:
+          PRIVATE_VOICE_TOKEN: ${{ steps.private-write.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- crates/brightdesk-voice-audio crates/brightdesk-voice-core; then
+            echo "No formatting changes need to be committed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crates/brightdesk-voice-audio crates/brightdesk-voice-core
+          git commit -m "style(voice): format Rust source with pinned rustfmt"
+          auth_header="$(printf 'x-access-token:%s' "$PRIVATE_VOICE_TOKEN" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push \
+            https://github.com/conz20/Brightdesk-Voice.git \
+            HEAD:refs/heads/feature/dictation-command-mode-state-2026-12-11
+          echo "Formatted source committed to the existing private PR branch."
 
       - name: Check Rust formatting
         working-directory: private-source
@@ -195,7 +229,8 @@ jobs:
           {
             echo "## Brightdesk-Voice PR 44 validation"
             echo
-            printf '%s\n' '- Source commit: 3628cb76a623d13b531c8bd005c853cfe395a6fa'
+            source_head="$(git -C private-source rev-parse HEAD 2>/dev/null || echo unavailable)"
+            printf '%s\n' "- Source commit: $source_head"
             printf '%s\n' '- Runner: GitHub-hosted ubuntu-latest'
             printf '%s\n' '- Toolchain: Rust 1.100.1 with Cargo, rustfmt and Clippy'
             printf '%s\n' '- Detailed private source logs remain on the temporary runner and are not uploaded.'
