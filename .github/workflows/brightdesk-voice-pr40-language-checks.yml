@@ -56,7 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="fdaa947f572a978a622a13795ac036a21dab42fa"
+          expected="12414a31b27326c46db5a721e88efb8f1c2f96a0"
           actual="$(git -C private-source rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
           node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.15.0") process.exit(1);'
