@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="28d2ca11d1c3d2284fa861ebb79e7036a1ccc9fc"
+          expected="f27b8ff04c57ec0faf1d8eb776e2cdf581891003"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "::error::PR 42 source branch moved; refusing to validate an unexpected commit."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' rust-toolchain.toml
@@ -156,7 +156,7 @@ jobs:
             class="unclassified-build-or-test-failure"
             codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
             failed_suites="$(grep -c '^test result: FAILED' "$log" || true)"
-            locations="$(grep -Eo -- '--> crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | tr '\n' ';' || true)"
+            locations="$(grep -Eo -- 'crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | tr '\n' ';' || true)"
             if grep -Eqi 'failed to run custom build command|build script failed|pkg-config[^[:cntrl:]]*(not found|failed)|failed to find system library' "$log"; then
               class="native-build-script-failure"
             elif grep -Eqi 'linking with .*failed|collect2: error|undefined reference|ld returned|cannot find -l|linker[^[:cntrl:]]*not found' "$log"; then
