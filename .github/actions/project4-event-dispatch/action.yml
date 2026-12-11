@@ -1,0 +1,22 @@
+name: "Brightdesk Project #4 event dispatch"
+description: "Send a minimal, authenticated repository-activity notification to the central Project #4 monitor."
+inputs:
+  token:
+    description: Fine-grained token with Contents write access to Brightdesk-Assets only.
+    required: false
+  source_repository:
+    description: Full name of the repository whose event triggered this workflow.
+    required: true
+  source_activity:
+    description: GitHub Actions event name that triggered this workflow.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Send the minimal Project #4 activity notification
+      shell: bash
+      env:
+        PROJECT4_DISPATCH_TOKEN: ${{ inputs.token }}
+        PROJECT4_SOURCE_REPOSITORY: ${{ inputs.source_repository }}
+        PROJECT4_SOURCE_ACTIVITY: ${{ inputs.source_activity }}
+      run: node "${{ github.action_path }}/dispatch.mjs"

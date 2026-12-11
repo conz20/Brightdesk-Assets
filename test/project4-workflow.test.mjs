@@ -34,6 +34,7 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(activities.includes("pull_request_review"));
   assert.ok(activities.includes("check_suite"));
   assert.ok(activities.includes("release"));
+  assert.ok(activities.includes("workflow_run"));
   assert.ok(workflow.includes("workflow_dispatch:"));
   assert.ok(workflow.includes("repository_dispatch:"));
   assert.ok(workflow.includes("brightdesk_project4_source_activity"));
@@ -62,8 +63,8 @@ test('manual feature-branch validation is owner-only, dry-run, and has no Projec
   assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
-test('daily Project #4 schedule reconciles the existing board on protected main', () => {
-  assert.ok(workflow.includes('cron: "7 8 * * *"'));
+test('10-minute Project #4 schedule reconciles the existing board on protected main', () => {
+  assert.ok(workflow.includes('cron: "*/10 * * * *"'));
   assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
   const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\npermissions:'));
   assert.ok(dispatch.includes('apply:'));
@@ -391,7 +392,7 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
 });
 
 test('push and branch validation remain dry-run while protected-main schedule and source dispatch reconcile the board', () => {
-  assert.ok(workflow.includes('cron: "7 8 * * *"'));
+  assert.ok(workflow.includes('cron: "*/10 * * * *"'));
   assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);

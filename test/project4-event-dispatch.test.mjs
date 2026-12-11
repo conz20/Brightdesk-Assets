@@ -1,0 +1,186 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  PROJECT4_ALLOWED_REPOSITORIES,
+  PROJECT4_ALLOWED_ACTIVITIES,
+  buildProject4DispatchPayload,
+  dispatchProject4SourceActivity
+} from "../.github/actions/project4-event-dispatch/dispatch.mjs";
+
+test("Project #4 event sender uses the exact 29-repository Brightdesk allowlist", () => {
+  assert.equal(PROJECT4_ALLOWED_REPOSITORIES.length, 29);
+  assert.equal(new Set(PROJECT4_ALLOWED_REPOSITORIES).size, 29);
+  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.includes("conz20/Brightdesk-Archives"));
+  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.includes("conz20/Brightdesk-Resource-Delivery"));
+  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.includes("conz20/Brightdesk-Voice"));
+  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.every((name) => name.startsWith("conz20/Brightdesk-")));
+});
+
+test("Project #4 event sender accepts repository and check-status activity only", () => {
+  assert.deepEqual(PROJECT4_ALLOWED_ACTIVITIES, [
+    "push",
+    "create",
+    "delete",
+    "issues",
+    "issue_comment",
+    "pull_request",
+    "pull_request_review",
+    "pull_request_review_comment",
+    "check_run",
+    "check_suite",
+    "status",
+    "release"
+  ]);
+});
+
+test("Project #4 dispatch payload contains only the source identity and activity category", () => {
+  assert.deepEqual(
+    buildProject4DispatchPayload({
+      repository: "conz20/Brightdesk-Voice",
+      activity: "pull_request"
+    }),
+    {
+      event_type: "brightdesk_project4_source_activity",
+      client_payload: {
+        schema_version: 1,
+        repository: "conz20/Brightdesk-Voice",
+        activity: "pull_request"
+      }
+    }
+  );
+});
+
+test("Project #4 event sender refuses repositories outside the approved 29-repository portfolio", () => {
+  assert.throws(
+    () => buildProject4DispatchPayload({
+      repository: "conz20/Unrelated-Repository",
+      activity: "push"
+    }),
+    /not approved/
+  );
+});
+
+test("Project #4 event sender refuses unsupported activity names before making a network request", async () => {
+  let calls = 0;
+  await assert.rejects(
+    dispatchProject4SourceActivity({
+      token: "test-token",
+      repository: "conz20/Brightdesk-Voice",
+      activity: "workflow_dispatch",
+      fetchImpl: async () => {
+        calls += 1;
+        return { status: 204 };
+      }
+    }),
+    /not approved/
+  );
+  assert.equal(calls, 0);
+});
+
+test("missing event-dispatch credentials skip forwarding without attempting a network request", async () => {
+  let calls = 0;
+  const result = await dispatchProject4SourceActivity({
+    token: "",
+    repository: "conz20/Brightdesk-Voice",
+    activity: "push",
+    fetchImpl: async () => {
+      calls += 1;
+      return { status: 204 };
+    }
+  });
+  assert.deepEqual(result, { status: "skipped", reason: "dispatch-token-not-configured" });
+  assert.equal(calls, 0);
+});
+
+test("Project #4 event sender posts to Brightdesk-Assets with only the minimal dispatch payload", async () => {
+  let captured;
+  const result = await dispatchProject4SourceActivity({
+    token: "test-token",
+    repository: "conz20/Brightdesk-Voice",
+    activity: "check_suite",
+    fetchImpl: async (url, options) => {
+      captured = { url, options };
+      return { status: 204 };
+    }
+  });
+
+  assert.deepEqual(result, { status: "sent" });
+  assert.equal(captured.url, "https://api.github.com/repos/conz20/Brightdesk-Assets/dispatches");
+  assert.equal(captured.options.method, "POST");
+  assert.equal(captured.options.headers.authorization, "Bearer test-token");
+  assert.equal(captured.options.headers.accept, "application/vnd.github+json");
+  assert.equal(captured.options.headers["x-github-api-version"], "2022-11-28");
+  assert.deepEqual(JSON.parse(captured.options.body), {
+    event_type: "brightdesk_project4_source_activity",
+    client_payload: {
+      schema_version: 1,
+      repository: "conz20/Brightdesk-Voice",
+      activity: "check_suite"
+    }
+  });
+  assert.doesNotMatch(captured.options.body, /private issue body|pull request description|token value/i);
+});
+
+test("HTTP failures are safe and do not disclose response bodies or credentials", async () => {
+  await assert.rejects(
+    dispatchProject4SourceActivity({
+      token: "do-not-print-this-token",
+      repository: "conz20/Brightdesk-Voice",
+      activity: "push",
+      fetchImpl: async () => ({
+        status: 403,
+        text: async () => "private response body containing do-not-print-this-token"
+      })
+    }),
+    (error) => {
+      assert.match(error.message, /HTTP 403/);
+      assert.doesNotMatch(error.message, /do-not-print-this-token|private response body/);
+      return true;
+    }
+  );
+});
+
+test("the public composite action passes only the dispatch credential and minimal source metadata", async () => {
+  const action = await readFile(
+    new URL("../.github/actions/project4-event-dispatch/action.yml", import.meta.url),
+    "utf8"
+  );
+  assert.match(action, /using:\s*composite/);
+  assert.match(action, /token:/);
+  assert.match(action, /source_repository:/);
+  assert.match(action, /source_activity:/);
+  assert.match(action, /PROJECT4_DISPATCH_TOKEN:/);
+  assert.match(action, /PROJECT4_SOURCE_REPOSITORY:/);
+  assert.match(action, /PROJECT4_SOURCE_ACTIVITY:/);
+  assert.doesNotMatch(action, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
+});
+
+test("the central receiver retains workflow_run compatibility for future authorised publishers", async () => {
+  const workflow = await readFile(
+    new URL("../.github/workflows/brightdesk-project4-monitor.yml", import.meta.url),
+    "utf8"
+  );
+  const activityAllowlist = workflow.match(/contains\(fromJSON\('([^']+)'\), github\.event\.client_payload\.activity\)/);
+  assert.ok(activityAllowlist);
+  assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"), "receiver may accept a future authorised workflow_run publisher");
+});
+
+test("the source event-forwarder uses only trusted main-branch push workflow code and no PR-target trigger", async () => {
+  const workflow = await readFile(
+    new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
+    "utf8"
+  );
+  const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
+  assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
+  assert.match(workflow, /  pull_request:\s*\n\s+types:/);
+  assert.doesNotMatch(workflow, /^  workflow_run:/m);
+  assert.match(workflow, /  check_run:\s*\n\s+types:/);
+  assert.doesNotMatch(workflow, /^  pull_request_target:/m);
+  assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
+  assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
+  assert.match(workflow, /project4-event-dispatch@e5cdd6fb84038a93ca592ce519d1a6433530f7ff/);
+  assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
+  assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
+});

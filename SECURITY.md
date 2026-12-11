@@ -50,3 +50,10 @@ The Project #4 monitor uses two independent credentials:
 - The owner-managed Project token is a separate classic PAT with the `project` scope only. It is reserved for the protected-main monitor step and is not available to feature-branch validation or pull-request code.
 
 All push-triggered and scheduled executions are dry-run only. Manual protected-main runs default to dry-run; a write requires an explicit `workflow_dispatch` with `apply=true`. The Project token is never passed to source validation. Detailed board reports remain on the ephemeral runner; public summaries contain aggregate counts and safe error categories only.
+
+
+## Project #4 source event delivery
+
+The source event publisher uses a separate fine-grained credential with access to **Brightdesk-Assets only** and the minimum `Contents: write` repository permission required by GitHub's repository-dispatch endpoint. It is stored as the `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` Actions secret in each source repository. The credential is never reused for reading source repositories or writing the Project board. The publisher sends only the approved source repository name, event category and schema version. It does not forward private issue/PR content, comments, commit messages, file paths, logs, check output, artifacts or source code.
+
+The source workflow must not use `pull_request_target`, check out or execute untrusted pull-request code, or receive the Project-board token. The central receiver independently validates the exact 29-repository allowlist and re-reads current state using the read-only GitHub App. The Project-board token remains confined to the final protected-main monitor step. The daily full scan remains the recovery path for missing credentials, fork-originated events, failed deliveries and scheduler delays.
