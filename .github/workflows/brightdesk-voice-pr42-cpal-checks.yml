@@ -1,0 +1,158 @@
+name: Brightdesk Voice PR 42 hosted CPAL validation
+
+on:
+  push:
+    branches:
+      - automation/brightdesk-voice-pr44-rust-checks-2026-12-11
+    paths:
+      - .github/workflows/brightdesk-voice-pr42-cpal-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-voice-pr42-cpal-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify PR 42 CPAL microphone adapter on GitHub-hosted Linux
+    if: github.actor == 'conz20'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create a short-lived repository-scoped token
+        id: private-source
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Voice
+          permission-contents: write
+
+      - name: Check out exact PR 42 source branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Voice
+          ref: integration/cpal-capture-port-2026-12-10
+          token: ${{ steps.private-source.outputs.token }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Verify exact starting PR 42 revision
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="26715fac8c915aa41e42c28227835850d548c9c3"
+          actual="$(git rev-parse HEAD)"
+          [[ "$actual" == "$expected" ]] || { echo "::error::PR 42 source branch moved; refusing to validate an unexpected commit."; exit 1; }
+          grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' rust-toolchain.toml
+          echo "Exact PR 42 source revision and Rust toolchain selector verified."
+
+      - name: Install native Linux microphone build headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libasound2-dev
+
+      - name: Install Rust 1.100.1, rustfmt and Clippy
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned Rust toolchain action
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Confirm toolchain and native build dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          rustfmt --version
+          cargo clippy --version
+          pkg-config --modversion alsa
+
+      - name: Generate the exact Cargo dependency lockfile
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr42-lock.log"
+          if ! cargo generate-lockfile >"$log" 2>&1; then
+            echo "::error::Cargo could not resolve the PR 42 dependency graph; private diagnostics were withheld."
+            exit 1
+          fi
+          if ! git diff --quiet -- Cargo.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Cargo.lock
+            git commit -m "build: resolve CPAL 0.18.3 dependency lockfile"
+            git push origin HEAD:refs/heads/integration/cpal-capture-port-2026-12-10
+            echo "Cargo-generated lockfile saved to the existing PR 42 branch."
+          else
+            echo "Existing Cargo.lock already matches Cargo's resolution."
+          fi
+          echo "Cargo lockfile generation passed."
+
+      - name: Check Rust formatting
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr42-fmt.log"
+          if cargo fmt --all -- --check >"$log" 2>&1; then
+            echo "rustfmt: passed"
+          else
+            echo "::error::Rust formatting check failed; private source diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Compile and run all workspace tests
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr42-tests.log"
+          if cargo test --workspace --all-features --locked --quiet >"$log" 2>&1; then
+            echo "Cargo test: passed"
+            awk '/^test result:/{suites++; for (i=1;i<=NF;i++) {if ($i=="passed;") passed+=$(i-1); if ($i=="failed;") failed+=$(i-1); if ($i=="ignored;") ignored+=$(i-1)}} END {printf "Aggregate Rust tests: %d passed, %d failed, %d ignored across %d test suites.\n", passed, failed, ignored, suites}' "$log"
+          else
+            echo "::error::CPAL workspace compilation or tests failed; private diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run Clippy with warnings denied
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-pr42-clippy.log"
+          if cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >"$log" 2>&1; then
+            echo "Clippy: passed with warnings denied."
+          else
+            echo "::error::Clippy failed; private source diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Publish privacy-safe summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Brightdesk-Voice PR 42 validation"
+            echo
+            echo "- Repository: private conz20/Brightdesk-Voice"
+            echo "- Runner: GitHub-hosted ubuntu-latest"
+            echo "- Target backend compiled: Linux ALSA"
+            echo "- Toolchain: Rust 1.100.1"
+            echo "- No audio hardware or customer audio is used by this workflow."
+            echo "- Private compiler and test diagnostics are not published."
+          } >> "$GITHUB_STEP_SUMMARY"
