@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="42a1a1b6e8c12ff95219e52b9d0141caa0a72708"
+          expected="e34978b6ea4178d96da34215f1aedd1ab2e278aa"
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "::error::PR 42 source branch moved; refusing to validate an unexpected commit."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' rust-toolchain.toml
@@ -104,13 +104,31 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add Cargo.lock
-            git commit -m "build: resolve CPAL 0.18.3 dependency lockfile"
+            git commit -m "build: resolve CPAL 0.18.2 dependency lockfile"
             git push origin HEAD:refs/heads/integration/cpal-capture-port-2026-12-10
             echo "Cargo-generated lockfile saved to the existing PR 42 branch."
           else
             echo "Existing Cargo.lock already matches Cargo's resolution."
           fi
           echo "Cargo lockfile generation passed."
+
+      - name: Apply rustfmt and save format-only fixes to PR 42
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fmt --all
+          mapfile -t formatted_files < <(git diff --name-only -- '*.rs')
+          if (( ${#formatted_files[@]} > 0 )); then
+            git add -- "${formatted_files[@]}"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "style: format CPAL microphone adapter"
+            git push origin HEAD:refs/heads/integration/cpal-capture-port-2026-12-10
+            echo "Saved rustfmt-only changes to the existing PR 42 branch."
+          else
+            echo "No formatting changes needed; the source branch is already formatted."
+          fi
 
       - name: Check Rust formatting
         working-directory: private-source
@@ -121,7 +139,7 @@ jobs:
           if cargo fmt --all -- --check >"$log" 2>&1; then
             echo "rustfmt: passed"
           else
-            echo "::error::Rust formatting check failed; private source diagnostics were withheld."
+            echo "::error::Rust formatting check failed after formatting; private diagnostics were withheld."
             exit 1
           fi
 
