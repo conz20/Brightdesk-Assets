@@ -185,7 +185,7 @@ jobs:
           else
             lints="$(grep -Eo 'clippy::[[:alnum:]_]+' "$log" | sort -u | tr '\n' ' ' || true)"
             codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
-            locations="$(grep -Eo -- '--> crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | sed 's/^--> //' | tr '\n' ';' || true)"
+            locations="$(grep -Eo 'crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | tr '\n' ';' || true)"
             {
               echo "### Sanitised Clippy failure"
               echo
