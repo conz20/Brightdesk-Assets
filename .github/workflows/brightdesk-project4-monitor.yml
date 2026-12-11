@@ -1,4 +1,4 @@
-name: Brightdesk Project 4 15-minute monitor
+name: Brightdesk Project 4 10-minute monitor
 
 on:
   # Owner-only validation on this branch; no pull_request trigger is enabled.
@@ -11,10 +11,10 @@ on:
   repository_dispatch:
     types:
       - brightdesk_project4_source_activity
-  # Reconcile the existing 29-repository Project #4 board every 15 minutes in Australia/Sydney.
+  # Reconcile the existing 29-repository Project #4 board every 10 minutes in Australia/Sydney.
   # Main pushes and feature-branch validations stay read-only. Approved source-repository dispatches reconcile on protected main.
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/10 * * * *"
       timezone: "Australia/Sydney"
   workflow_dispatch:
     inputs:
