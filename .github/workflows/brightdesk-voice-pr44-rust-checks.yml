@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="b4e39bdfad96dd9f5550143137cf7362ef72ce67"
+          expected="bdf38695748ba71b3faebb437612a8746c58833b"
           actual="$(git -C private-source rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' private-source/rust-toolchain.toml
