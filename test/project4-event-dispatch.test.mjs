@@ -183,4 +183,5 @@ test("the source event-forwarder uses only trusted main-branch push workflow cod
   assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
   assert.match(workflow, /project4-event-dispatch@efe1fc825f8f0d4d5d33266443bf6a5ec84f68b4/);
   assert.match(workflow, /github\.event\.workflow\.name != 'Brightdesk Project #4 event forwarding'/);
+  assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
 });
