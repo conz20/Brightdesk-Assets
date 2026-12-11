@@ -1,12 +1,8 @@
 name: "Brightdesk Project #4 event forwarding"
 
 on:
-  # Main-branch pushes use the trusted default-branch workflow file.
-  # Feature-branch commits are signalled by PR events or workflow completion; the
-  # daily central scan remains the recovery path for branches with no CI/PR event.
+  # Every branch push is a signal; the central receiver re-reads complete current state.
   push:
-    branches:
-      - main
   create:
   delete:
   issues:
@@ -46,6 +42,10 @@ on:
     types: [created, edited, deleted]
   check_run:
     types: [created, rerequested, completed, requested_action]
+  check_suite:
+    types: [completed]
+  workflow_run:
+    types: [completed]
   status:
   release:
     types: [published, prereleased, released, edited, deleted]
@@ -54,8 +54,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: brightdesk-project4-event-${{ github.repository }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number || github.sha }}
-  cancel-in-progress: false
+  # Coalesce bursts per source repository. The central workflow performs a full current-state
+  # reconciliation, so the newest event is sufficient when earlier signals are superseded.
+  group: brightdesk-project4-event-${{ github.repository }}
+  cancel-in-progress: true
 
 jobs:
   forward:
@@ -65,7 +67,10 @@ jobs:
       (github.event_name != 'push' || github.ref == 'refs/heads/main') &&
       (github.event_name != 'check_run' ||
         (github.event.check_run.name != 'Project #4 event forwarding' &&
-         github.event.check_run.name != 'Validate, reconcile or receive approved Project #4 repository activity'))
+         github.event.check_run.name != 'Validate, reconcile or receive approved Project #4 repository activity')) &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.name != 'Brightdesk Project #4 event forwarding' &&
+         github.event.workflow_run.name != 'Brightdesk Project 4 10-minute monitor'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
