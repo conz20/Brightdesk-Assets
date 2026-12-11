@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Create a short-lived read-only token for Brightdesk-Voice
+      - name: Create a short-lived write-scoped token for Brightdesk-Voice
         id: private-read
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -36,7 +36,7 @@ jobs:
           repositories: Brightdesk-Voice
           permission-contents: write
 
-      - name: Check out the exact private PR 44 commit
+      - name: Check out the current private PR 44 branch head
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Voice
@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="22cd69ef2510ec43e837c0ef0e464eac4ea71005"
+          expected="df906aeca2e0f3b230feba2b0e0331ff8a416288"
           actual="$(git -C private-source rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
           grep -Eq 'channel[[:space:]]*=[[:space:]]*"1\.100\.1"' private-source/rust-toolchain.toml
