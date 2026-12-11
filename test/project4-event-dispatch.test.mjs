@@ -172,8 +172,8 @@ test("the source event-forwarder covers repository activity without PR-target or
     new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
     "utf8"
   );
-  const pushBlock = workflow.match(/  push:\\n([\\s\\S]*?)(?=\\n  [a-z_]+:|\\npermissions:)/)?.[1] || "";
-  assert.match(pushBlock, /branches:\\s*\\n\\s+-\\s+main/);
+  const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
+  assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
   assert.match(workflow, /  pull_request:\s*\n\s+types:/);
   assert.match(workflow, /^  workflow_run:/m);
   assert.match(workflow, /GitHub documents workflow_run/);
