@@ -56,7 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="5938ed31a3df28f9907c1f48e9aec26cc698654f"
+          expected="fdaa947f572a978a622a13795ac036a21dab42fa"
           actual="$(git -C private-source rev-parse HEAD)"
           [[ "$actual" == "$expected" ]] || { echo "Exact private source revision check failed."; exit 1; }
           node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.15.0") process.exit(1);'
@@ -185,7 +185,16 @@ jobs:
           else
             lints="$(grep -Eo 'clippy::[[:alnum:]_]+' "$log" | sort -u | tr '\n' ' ' || true)"
             codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
-            echo "::error::Clippy failed; lint identifiers: ${lints:-none}; Rust error codes: ${codes:-none}; private diagnostics withheld."
+            locations="$(grep -Eo -- '--> crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | sed 's/^--> //' | tr '\n' ';' || true)"
+            {
+              echo "### Sanitised Clippy failure"
+              echo
+              echo "- Clippy lint identifiers: ${lints:-none}"
+              echo "- Rust error codes: ${codes:-none}"
+              echo "- Rust source locations (path:line:column only): ${locations:-not available}"
+              echo "- Private source diagnostics remain withheld."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Clippy failed; lint identifiers: ${lints:-none}; Rust error codes: ${codes:-none}; source locations: ${locations:-not available}; private diagnostics withheld."
             exit 1
           fi
 
