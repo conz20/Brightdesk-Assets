@@ -27,6 +27,8 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(activityAllowlist, "dispatch checks the source activity allowlist");
   const repositories = JSON.parse(repositoryAllowlist[1]);
   const activities = JSON.parse(activityAllowlist[1]);
+  assert.deepEqual([...repositories].sort(), [...PROJECT4_ALLOWED_REPOSITORIES].sort(),
+    "the Project #4 receiver must enforce the same exact repository allowlist as the event sender");
   assert.equal(repositories.length, 29);
   assert.equal(new Set(repositories).size, 29);
   assert.ok(repositories.includes("conz20/Brightdesk-Archives"));
