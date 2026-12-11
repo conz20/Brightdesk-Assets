@@ -162,7 +162,7 @@ test("the central receiver accepts workflow_run completions sent by source repos
     new URL("../.github/workflows/brightdesk-project4-monitor.yml", import.meta.url),
     "utf8"
   );
-  const activityAllowlist = workflow.match(/contains\\(fromJSON\\('([^']+)'\\), github\\.event\\.client_payload\\.activity\\)/);
+  const activityAllowlist = workflow.match(/contains\(fromJSON\('([^']+)'\), github\.event\.client_payload\.activity\)/);
   assert.ok(activityAllowlist);
   assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"));
 });
