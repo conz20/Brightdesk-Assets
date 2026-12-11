@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { PROJECT4_ALLOWED_REPOSITORIES } from "../.github/actions/project4-event-dispatch/dispatch.mjs";
 
 const workflow = fs.readFileSync(
   new URL('../.github/workflows/brightdesk-project4-monitor.yml', import.meta.url),
