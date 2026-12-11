@@ -190,7 +190,18 @@ jobs:
           if cargo clippy --workspace --all-targets --all-features --locked -- -D warnings >"$log" 2>&1; then
             echo "Clippy: passed with warnings denied."
           else
-            echo "::error::Clippy failed; private source diagnostics were withheld."
+            lints="$(grep -Eo 'clippy::[[:alnum:]_]+' "$log" | sort -u | tr '\n' ' ' || true)"
+            codes="$(grep -Eo 'error\[E[0-9]+\]' "$log" | sort -u | tr '\n' ' ' || true)"
+            locations="$(grep -Eo -- 'crates/[^[:space:]]+\.rs:[0-9]+:[0-9]+' "$log" | sort -u | head -10 | tr '\n' ';' || true)"
+            {
+              echo "### Sanitised Clippy failure"
+              echo
+              echo "- Clippy lint identifiers: ${lints:-none}"
+              echo "- Rust error codes: ${codes:-none}"
+              echo "- Rust source locations (path:line:column only): ${locations:-not available}"
+              echo "- Private source diagnostics remain withheld."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Clippy failed (lint identifiers: ${lints:-none}; Rust error codes: ${codes:-none}; source locations: ${locations:-not available}); private diagnostics withheld."
             exit 1
           fi
 
