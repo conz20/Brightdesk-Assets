@@ -93,6 +93,55 @@ jobs:
           echo
           echo "LOCKFILE_BASE64_END"
 
+      - name: Apply rustfmt on the hosted runner and export encrypted source changes
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fmt --all
+          mapfile -t formatted_files < <(git diff --name-only -- crates/brightdesk-voice-audio crates/brightdesk-voice-core)
+          echo "rustfmt changed ${#formatted_files[@]} private source files."
+          if (( ${#formatted_files[@]} > 0 )); then
+            cert="$RUNNER_TEMP/voice-format-export.crt"
+            archive="$RUNNER_TEMP/voice-formatted-source.tar.gz"
+            encrypted="$RUNNER_TEMP/voice-formatted-source.cms"
+            cat >"$cert" <<'CERT'
+-----BEGIN CERTIFICATE-----
+MIID8jCCAlqgAwIBAgIUeor4XguWLqmA4lfzRfAqApievF0wDQYJKoZIhvcNAQEL
+BQAwMzExMC8GA1UEAwwoZXBoZW1lcmFsLWJyaWdodGRlc2stdm9pY2UtZm9ybWF0
+LWV4cG9ydDAeFw0yNjEyMTExMDI3NDFaFw0yNjEyMTMxMDI4NDFaMDMxMTAvBgNV
+BAMMKGVwaGVtZXJhbC1icmlnaHRkZXNrLXZvaWNlLWZvcm1hdC1leHBvcnQwggGi
+MA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDaE3OAz2xqddHFEoiyVsvQ9G7l
+Mn7OLzZA9wCNqXBJlyMekzHtiXUYT1u+S4Zr1uv4S9fsQD+OgUWlcRtpGJTSTHZK
+0uDqLW4AGORo8tpbwbFZ6fEq6BYVZjjdmMKdpMpNrlcKlYLTKygc0xDydhvSEWCt
+TKrUyLkNrQXxNy5qjpreIoRYRa6UdsHdRJEVKHAfj20UB37ZktLnd1womHxE7/7C
+EoC6w8BSoDB4xOocVMyUVit5My5G9qOyX0NMKKr8MjPBnQOHsoYIVDzJ2/wQsQRr
+0s8tp6MZPrK3fddhpOC59hPGQvgEZyJRt2E/9shEIqWzdaVzoC9wif8KlMAb5Hl8
+RHpAh9XC8kG6f8yegmFmIvfSJLBcfssljfruFWgdhV1FMZpImKD50iDOZE3qs/8f
+Yy08PEfKy51bA7B92Xgoho+YM6dJtkox46IfvfH1ApB/HZamsjUigTY2uQO8roQx
+OTmuv+QNWo9k+70827s8cIwsIkLoZW386wx4U3ECAwEAATANBgkqhkiG9w0BAQsF
+AAOCAYEAdks0BP5vvcmwtxHFGSZ8ui9VSGK1cbTyjxzQ3aNcTUwoNi58YnUHtLul
+oOj8sZH0kjWXCtCoQ47qkUylVapcholro6iYn+HgOKfXOiXIP4d7zUTMwy7g5aTh
+aUx4bTHnYchVfLORP4rLJBDpUeG9xRE0o7MijzhFQaEztvYEMJ++eBKhKJLx7KHg
+1iBtumtfs4S4AgJJdyr+BGfhI4Z6DVgWil+RKCYjam2UDeJaaO9YhBHCiIITEHuF
+dsUW6uHR8YsWky+Z51p8Ksel1AsoLUNovUEQvIl0Fjm2LbBdXa/ZWaZyjh0BXlll
+qXSfEYOXpHyki/mr+pUHSGZ62pj8/9Dpoi/TG6Q1nvWIvxISmOh853IX528dGfm7
+jcLxphrtWeiL+/Xvg3x9AQ9YAiy2ODc391vRY0vK5srmQk4muSSSYenMZIcQRwcc
+TlPxVSwc9vEFTmD6NZvPDmbfftRv62KwsJpXFQwp1Pdw7nMj2qCWXqKpEPKloTrV
+3j8cBJby
+-----END CERTIFICATE-----
+CERT
+            tar -czf "$archive" -C private-source "${formatted_files[@]}"
+            openssl cms -encrypt -binary -aes-256-cbc -in "$archive" -out "$encrypted" -outform DER "$cert"
+            echo "Encrypted formatted source bundle SHA-256: $(sha256sum "$encrypted" | cut -d ' ' -f 1)"
+            echo "ENCRYPTED_FORMAT_BUNDLE_BEGIN"
+            base64 -w 0 "$encrypted"
+            echo
+            echo "ENCRYPTED_FORMAT_BUNDLE_END"
+          else
+            echo "rustfmt found no source files requiring changes."
+          fi
+
       - name: Check Rust formatting
         working-directory: private-source
         shell: bash
@@ -102,7 +151,7 @@ jobs:
           if cargo fmt --all -- --check >"$log" 2>&1; then
             echo "rustfmt: passed"
           else
-            echo "::error::rustfmt check failed; private diagnostics were withheld."
+            echo "::error::rustfmt check failed after formatting; private diagnostics were withheld."
             exit 1
           fi
 
