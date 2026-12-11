@@ -180,7 +180,7 @@ jobs:
           fi
 
       - name: Upload encrypted private validation artifact
-        if: always() && hashFiles(runner.temp, 'voice-private-validation.cms') != ''
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: brightdesk-voice-pr44-encrypted-validation
