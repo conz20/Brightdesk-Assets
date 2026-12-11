@@ -328,6 +328,45 @@ jobs:
           node-version: "26.14.0"
           package-manager-cache: false
 
+      # Validate the exact Project #4 fix on this public repository's GitHub-hosted runner.
+      # This deliberately avoids Brightdesk-AI's separate self-hosted audit workflow.
+      - name: Check out Brightdesk-AI Project #4 PR #76
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-AI
+          ref: 9882bb29c84b48f8a80976348da6aadef81c1ced
+          token: ${{ steps.validation-token.outputs.token }}
+          path: brightdesk-ai-project4-pr76
+          persist-credentials: false
+
+      - name: Verify exact Brightdesk-AI Project #4 PR #76 revision
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai-project4-pr76
+        shell: bash
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          expected_sha="9882bb29c84b48f8a80976348da6aadef81c1ced"
+          [[ "$actual_sha" == "$expected_sha" ]] || { printf '%s\\n' 'Project #4 PR #76 checkout did not match its reviewed exact revision.'; exit 1; }
+          printf 'Project #4 PR #76 exact revision verified: %s.\\n' "$actual_sha"
+
+      - name: Run Project #4 exact-29 regression tests on GitHub-hosted Ubuntu
+        if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
+        working-directory: brightdesk-ai-project4-pr76
+        shell: bash
+        run: |
+          test_log="$RUNNER_TEMP/project4-pr76-tests.tap"
+          if node --test --test-reporter=tap test/project-board-monitor.test.mjs > "$test_log" 2>&1; then
+            passed="$(sed -n 's/^# pass //p' "$test_log" | tail -n 1)"
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            printf 'Brightdesk-AI PR #76 Project #4 regression tests passed: %s; failed: %s.\\n' "${passed:-unknown}" "${failed:-unknown}"
+          else
+            failed="$(sed -n 's/^# fail //p' "$test_log" | tail -n 1)"
+            failure_ids="$(grep -Eo '^not ok [0-9]+' "$test_log" | awk '{print $3}' | paste -sd, - || true)"
+            printf 'Brightdesk-AI PR #76 Project #4 regression tests failed: %s failure(s); case id(s): %s.\\n' "${failed:-unknown}" "${failure_ids:-unknown}"
+            exit 1
+          fi
+
       - name: Set up Brightdesk-AI main Node.js 24.22.2 for monitor execution
         if: github.ref == 'refs/heads/main'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
