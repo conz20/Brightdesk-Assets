@@ -340,12 +340,22 @@ jobs:
         working-directory: brightdesk-ai
         shell: bash
         run: |
-          if node --check scripts/project-board-monitor.mjs && node --check scripts/project4-activity-collectors.mjs && node --check test/project-board-monitor.test.mjs && node --check test/project4-activity-collectors.test.mjs; then
-            printf 'Brightdesk-AI monitor and focused test syntax passed.\\n'
-          else
-            printf 'Brightdesk-AI monitor or focused test syntax failed. Private diagnostics withheld.\\n'
-            exit 1
-          fi
+          syntax_targets=(
+            scripts/project-board-monitor.mjs
+            scripts/project4-activity-collectors.mjs
+            test/project-board-monitor.test.mjs
+            test/project4-activity-collectors.test.mjs
+          )
+          for index in "${!syntax_targets[@]}"; do
+            target_log="$RUNNER_TEMP/brightdesk-project4-syntax-${index}.log"
+            if node --check "${syntax_targets[$index]}" > "$target_log" 2>&1; then
+              :
+            else
+              printf 'Brightdesk-AI private syntax target ordinal %02d failed; diagnostics withheld.\\n' "$index"
+              exit 1
+            fi
+          done
+          printf 'Brightdesk-AI monitor and focused test syntax passed for all %s targets.\\n' "${#syntax_targets[@]}"
 
       - name: Run focused monitor tests without publishing private diagnostics
         if: github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))
