@@ -109,8 +109,22 @@ jobs:
             echo "Node test suite: passed."
             awk '/^ℹ tests / {tests=$3} /^ℹ pass / {passed=$3} /^ℹ fail / {failed=$3} END {printf "Node tests: %s passed, %s failed (total %s).\\n", passed+0, failed+0, tests+0}' "$log"
           else
-            failed="$(grep -Eo '✖ [0-9]+' "$log" | tail -1 | grep -Eo '[0-9]+' || echo unknown)"
-            echo "::error::Node test suite failed; reported failure count: $failed; private test names and diagnostics were withheld."
+            failed="$(awk '/^ℹ fail / {value=$3} END {print value+0}' "$log")"
+            passed="$(awk '/^ℹ pass / {value=$3} END {print value+0}' "$log")"
+            total="$(awk '/^ℹ tests / {value=$3} END {print value+0}' "$log")"
+            errors="$(grep -Eo 'AssertionError|TypeError|SyntaxError|RangeError|ReferenceError|ERR_[A-Z0-9_]+' "$log" | sort -u | tr '\n' ' ' || true)"
+            locations="$(grep -Eo '(tests|scripts|adapters)/[^[:space:]()] +:[0-9]+:[0-9]+' "$log" | tr '\n' ';' || true)"
+            {
+              echo "### Sanitised Node test failure"
+              echo
+              echo "- Passed: ${passed}"
+              echo "- Failed: ${failed}"
+              echo "- Total: ${total}"
+              echo "- Node error types: ${errors:-not identified}"
+              echo "- Safe source locations: ${locations:-not available}"
+              echo "- Private test names and assertion text remain withheld."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Node test suite failed (passed: ${passed}; failed: ${failed}; total: ${total}; error types: ${errors:-not identified}; source locations: ${locations:-not available}); private diagnostics withheld."
             exit 1
           fi
 
