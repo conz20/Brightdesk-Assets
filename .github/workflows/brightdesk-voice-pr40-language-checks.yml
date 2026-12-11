@@ -73,16 +73,44 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
 
-      - name: Validate language catalogue, model packs and complete Node test suite
+      - name: Validate the BCP 47 language catalogue and source schemas
         working-directory: private-source
         shell: bash
         run: |
           set -euo pipefail
-          log="$RUNNER_TEMP/voice-node-check.log"
-          if npm run check >"$log" 2>&1; then
-            echo "Node catalogue/model-pack validation and tests: passed."
+          log="$RUNNER_TEMP/voice-language-validation.log"
+          if npm run validate:languages >"$log" 2>&1; then
+            echo "Language catalogue and schema validation: passed."
           else
-            echo "::error::Node validation or test failure; private source diagnostics and test names were withheld."
+            echo "::error::Language catalogue/schema validation failed; private file diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Validate model-pack schema, integrity rules and path safety
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-model-pack-validation.log"
+          if npm run validate:model-packs >"$log" 2>&1; then
+            echo "Model-pack validation: passed."
+          else
+            echo "::error::Model-pack validation failed; private file diagnostics were withheld."
+            exit 1
+          fi
+
+      - name: Run the complete Node.js test suite
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/voice-node-tests.log"
+          if npm test >"$log" 2>&1; then
+            echo "Node test suite: passed."
+            awk '/^ℹ tests / {tests=$3} /^ℹ pass / {passed=$3} /^ℹ fail / {failed=$3} END {printf "Node tests: %s passed, %s failed (total %s).\\n", passed+0, failed+0, tests+0}' "$log"
+          else
+            failed="$(grep -Eo '✖ [0-9]+' "$log" | tail -1 | grep -Eo '[0-9]+' || echo unknown)"
+            echo "::error::Node test suite failed; reported failure count: $failed; private test names and diagnostics were withheld."
             exit 1
           fi
 
