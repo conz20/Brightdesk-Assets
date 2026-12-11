@@ -167,6 +167,14 @@ jobs:
             elif (( failed_suites > 0 )); then
               class="test-failure"
             fi
+            {
+              echo "### Sanitised Rust verification failure"
+              echo
+              echo "- Failure class: ${class}"
+              echo "- Rust error codes: ${codes:-none}"
+              echo "- Failed test suites: ${failed_suites}"
+              echo "- Private source diagnostics and test names remain withheld."
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "::error::CPAL workspace verification failed (class: ${class}; Rust error codes: ${codes:-none}; failing test suites: ${failed_suites}); private logs and source diagnostics were withheld."
             exit 1
           fi
