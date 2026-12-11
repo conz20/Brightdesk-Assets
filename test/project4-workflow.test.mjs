@@ -34,6 +34,7 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(activities.includes("pull_request_review"));
   assert.ok(activities.includes("check_suite"));
   assert.ok(activities.includes("release"));
+  assert.ok(activities.includes("workflow_run"));
   assert.ok(workflow.includes("workflow_dispatch:"));
   assert.ok(workflow.includes("repository_dispatch:"));
   assert.ok(workflow.includes("brightdesk_project4_source_activity"));
