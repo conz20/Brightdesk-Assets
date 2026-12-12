@@ -1,1 +1,0 @@
-Trigger for the encrypted formatter transfer and Rust verification. Temporary automation branch only; never copied to Brightdesk-Assets main.
