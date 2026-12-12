@@ -1,9 +1,6 @@
 name: One-off egui accessibility validation
 
 on:
-  push:
-    branches:
-      - automation/egui-validation-bootstrap-2026-12-12
   pull_request:
     branches:
       - main
@@ -103,7 +100,8 @@ jobs:
             echo "::error::$stage failed. Safe diagnostic summary:"
             case "$stage" in
               rust-tests|native-compile)
-                grep -E '^(error(\\[[A-Z0-9]+\\])?:|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' "$log" |
+                sed -E 's/\\x1B\\[[0-9;]*[[:alpha:]]//g' "$log" |
+                  grep -E '^(error|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' |
                   sed -E 's#(/[^ ]*/)?experiments/egui/[^: ]+#<private-source>#g' | head -n 50 || true
                 ;;
               node-regression-tests)
