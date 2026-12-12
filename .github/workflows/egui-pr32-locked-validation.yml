@@ -72,6 +72,48 @@ jobs:
           cargo +1.100.1 metadata --manifest-path experiments/egui/Cargo.toml --format-version 1 --locked >"$RUNNER_TEMP/egui-metadata.json" 2>"$RUNNER_TEMP/egui-metadata.log"
           echo "Exact private source and committed Cargo.lock: PASS"
 
+      - name: Inventory licenses for the locked dependency graph
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          python - <<'PY'
+          import collections
+          import json
+          import os
+          from pathlib import Path
+
+          metadata = json.loads(Path(os.environ["RUNNER_TEMP"], "egui-metadata.json").read_text())
+          packages = metadata["packages"]
+          license_counts = collections.Counter()
+          missing = []
+          license_files = []
+          for package in packages:
+              expression = package.get("license")
+              license_file = package.get("license_file")
+              if expression:
+                  license_counts[expression] += 1
+              elif license_file:
+                  license_files.append((package["name"], package["version"], license_file))
+              else:
+                  missing.append((package["name"], package["version"]))
+
+          print(f"Resolved package records: {len(packages)}")
+          print("SPDX license-expression inventory:")
+          for expression, count in sorted(license_counts.items()):
+              print(f"  {count:3d}  {expression}")
+          print(f"Packages declaring a separate license file: {len(license_files)}")
+          for name, version, license_file in sorted(license_files):
+              print(f"  {name} {version}: {license_file}")
+          print(f"Packages without license expression or license_file metadata: {len(missing)}")
+          for name, version in sorted(missing):
+              print(f"  REVIEW REQUIRED: {name} {version}")
+          for package in packages:
+              if package["name"] == "epaint_default_fonts":
+                  print("Bundled egui default-font package:")
+                  print(f"  {package['name']} {package['version']}: {package.get('license') or package.get('license_file') or 'NO LICENSE METADATA'}")
+          PY
+
       - name: Run Node.js checks without publishing private logs
         working-directory: private-developer-tools
         shell: bash
