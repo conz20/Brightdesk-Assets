@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 941c5286ad2e31fc7533f633f4c397ca45275b81
+          ref: 34314979644f10b48a38128d240d9fda51256b3f
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -74,7 +74,7 @@ jobs:
         working-directory: private-developer-tools
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 941c5286ad2e31fc7533f633f4c397ca45275b81
+          EXPECTED_PRIVATE_SHA: 34314979644f10b48a38128d240d9fda51256b3f
           CARGO_NET_RETRY: 5
           CARGO_HTTP_TIMEOUT: 120
           CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
@@ -101,7 +101,7 @@ jobs:
             echo "::error::$stage failed. Safe diagnostic summary:"
             case "$stage" in
               rust-tests|native-compile)
-                grep -E '^(error|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' "$log" |
+                sed -E 's/\\x1B\\[[0-9;]*[[:alpha:]]//g' "$log" | grep -E 'error(\\[[A-Z0-9]+\\])?:|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> ' |
                   sed -E 's#(/[^ ]*/)?experiments/egui/[^: ]+#<private-source>#g' | head -n 50 || true
                 ;;
               node-regression-tests)
