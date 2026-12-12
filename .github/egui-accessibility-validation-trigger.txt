@@ -1,0 +1,1 @@
+One-off trigger for the temporary egui accessibility validation workflow. This file exists only on the automation branch and is not part of Brightdesk-Assets main.
