@@ -1,9 +1,10 @@
 name: Temporary encrypted egui Cargo.lock transfer
 
 on:
-  push:
-    branches:
-      - automation/egui-lockfile-transfer-2026-12-12
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/egui-cargo-lock-transfer.yml"
 
 permissions:
   contents: read
@@ -14,7 +15,7 @@ concurrency:
 
 jobs:
   generate:
-    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/egui-lockfile-transfer-2026-12-12'
+    if: github.actor == 'conz20' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
