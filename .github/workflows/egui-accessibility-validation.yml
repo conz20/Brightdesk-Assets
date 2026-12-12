@@ -102,3 +102,4 @@ jobs:
             exit "$check_status"
           fi
           echo "Native application compile check: PASS"
+# Trigger the one-off validation after the workflow has been bootstrapped on main.
