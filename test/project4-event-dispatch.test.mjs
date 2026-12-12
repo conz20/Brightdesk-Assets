@@ -177,9 +177,10 @@ test("the source event-forwarder uses only trusted main-branch push workflow cod
   assert.doesNotMatch(workflow, /^  workflow_run:/m);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.doesNotMatch(workflow, /^  pull_request_target:/m);
-  assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
-  assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
-  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
+  assert.match(workflow, /permissions:\s*\n\s+contents:\s*read\n[\s\S]*?jobs:\s*\n\s+forward:[\s\S]*?permissions:\s*\n\s+contents:\s*write/);
+  assert.match(workflow, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT4_DISPATCH_TOKEN|secrets\./);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN/);
   assert.match(workflow, /project4-event-dispatch@e5cdd6fb84038a93ca592ce519d1a6433530f7ff/);
   assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
   assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
