@@ -1,1 +1,1 @@
-Trigger validation for the exact current Developer Tools main commit.
+Trigger validation using a single-line encoded public key.
