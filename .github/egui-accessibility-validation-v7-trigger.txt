@@ -1,0 +1,1 @@
+Trigger for the direct Rust formatting check. Automation branch only.
