@@ -64,8 +64,9 @@ test('manual feature-branch validation is owner-only, dry-run, and has no Projec
 });
 
 test('10-minute Project #4 schedule reconciles the existing board on protected main', () => {
-  assert.ok(workflow.includes('cron: "*/10 * * * *"'));
+  assert.ok(workflow.includes('cron: "3,13,23,33,43,53 * * * *"'));
   assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
+  assert.ok(workflow.includes('    timeout-minutes: 9'));
   const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\npermissions:'));
   assert.ok(dispatch.includes('apply:'));
   assert.ok(dispatch.includes('default: false'));
@@ -392,7 +393,7 @@ test('Project #4 workflow ends after exactly one protected main-branch monitor s
 });
 
 test('push and branch validation remain dry-run while protected-main schedule and source dispatch reconcile the board', () => {
-  assert.ok(workflow.includes('cron: "*/10 * * * *"'));
+  assert.ok(workflow.includes('cron: "3,13,23,33,43,53 * * * *"'));
   assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
   const monitor = workflowStep('Run the Project #4 monitor on the protected main branch');
   assert.ok(monitor);
