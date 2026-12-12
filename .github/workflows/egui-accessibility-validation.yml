@@ -1,6 +1,9 @@
 name: One-off egui accessibility validation
 
 on:
+  push:
+    branches:
+      - automation/egui-validation-bootstrap-2026-12-12
   pull_request:
     branches:
       - main
