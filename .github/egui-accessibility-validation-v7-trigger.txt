@@ -1,1 +1,1 @@
-Trigger the corrected one-off Rust format export and dependency test.
+Trigger one-off validation after correcting private dependency feature manifest and formatter export.
