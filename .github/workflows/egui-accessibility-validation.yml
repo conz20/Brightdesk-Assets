@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: db45b1b860222fee751c590217631db5c1ff0c6f
+          ref: 36e8deffedf081eb3de6b13eafc90f011d81df8b
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -67,19 +67,6 @@ jobs:
       - name: Format, test and compile without publishing private source output
         working-directory: private-developer-tools
         shell: bash
-        env:
-          EGUI_FORMAT_PUBLIC_KEY: |
-            -----BEGIN PUBLIC KEY-----
-            MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0bMf58wR0Hbq1dgBTAiS
-            6NYtht1dg/B/icuom5J2QRUhhJ2tVEFxRiAf7uSOG7DIjX4OTKDxnFRjDHi5x1jk
-            lL/XDMEbvf+3bw8ERBE6ibuck0+rsm7+opTmUoy7FpEPjCQIR5ykZbXxBe6sFVX
-            wiLzqwOZ4mVSQpu4XBKt32bLJ3elIK1BVbtYR4f9YtRknk6S94BprwG74hD9/Wsz
-            Oj/tPPp7J707+DdT2HkKHK59QEfwg2qwoqDKvNO93yPhfTg25WXnuhaBOHKGN2lB
-            BQB4YB8AQqqMbio/Nph1x+hgJ8jvS1WyGEq+j6kLrk7AfG0PsFT6rB16vh3RnB9x
-            jOIxjDy45h5Y5pu0ocOT2F/w9Caf2OmM4vrdj72c6I+79csk0LDI/lKqk25ePpqo
-            q5JIXOWXCYBhSuCvPRsg7C4zmFhkE9Fcmv+BPRdwz+vMGQ5HHYWJrzM8v7OSWW46
-            m0i0FpdMILC16FGbNg+v0q6SEw5MX4VSPTC6gYkebQ5RAgMBAAE=
-            -----END PUBLIC KEY-----
         run: |
           set +e
 
@@ -102,7 +89,20 @@ jobs:
           fi
 
           if [ "$RUNNER_OS" = "Linux" ]; then
-            printf '%s\n' "$EGUI_FORMAT_PUBLIC_KEY" >"$RUNNER_TEMP/egui-format-public.pem"
+            cat >"$RUNNER_TEMP/egui-format-public.pem" <<'PUBLIC_KEY'
+            -----BEGIN PUBLIC KEY-----
+            MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0bMf58wR0Hbq1dgBTAiS
+            6NYtht1dg/B/icuom5J2QRUhhJ2tVEFxRiAf7uSOG7DIjX4OTKDxnFRjDHi5x1jk
+            lL/XDMEbvf+3bw8ERBE6ibuckk0+rsm7+opTmUoy7FpEPjCQIR5ykZbXxBe6sFVX
+            wiLzqwOZ4mVSQpu4XBKt32bLJ3elIK1BVbtYR4f9YtRknk6S94BprwG74hD9/Wsz
+            Oj/tPPp7J707+DdT2HkKHK59QEfwg2qwoqDKvNO93yPhfTg25WXnuhaBOHKGN2lB
+            BQB4YB8AQqqMbio/Nph1x+hgJ8jvS1WyGEq+j6kLrk7AfG0PsFT6rB16vh3RnB9x
+            jOIxjDy45h5Y5pu0ocOT2F/w9Caf2OmM4vrdj72c6I+79csk0LDI/lKqk25ePpqo
+            q5JIXOWXCYBhSuCvPRsg7C4zmFhkE9Fcmv+BPRdwz+vMGQ5HHYWJrzM8v7OSWW46
+            m0i0FpdMILC16FGbNg+v0q6SEw5MX4VSPTC6gYkebQ5RAgMBAAE=
+            -----END PUBLIC KEY-----
+            PUBLIC_KEY
+            openssl pkey -pubin -in "$RUNNER_TEMP/egui-format-public.pem" -noout >/dev/null
             tar -czf "$RUNNER_TEMP/egui-formatted.tar.gz" \
               experiments/egui/src/lib.rs \
               experiments/egui/src/main.rs \
