@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { PROJECT4_ALLOWED_REPOSITORIES } from "../.github/actions/project4-event-dispatch/dispatch.mjs";
 
 const workflow = fs.readFileSync(
   new URL('../.github/workflows/brightdesk-project4-monitor.yml', import.meta.url),
@@ -27,6 +28,8 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(activityAllowlist, "dispatch checks the source activity allowlist");
   const repositories = JSON.parse(repositoryAllowlist[1]);
   const activities = JSON.parse(activityAllowlist[1]);
+  assert.deepEqual([...repositories].sort(), [...PROJECT4_ALLOWED_REPOSITORIES].sort(),
+    "the Project #4 receiver must enforce the same exact repository allowlist as the event sender");
   assert.equal(repositories.length, 29);
   assert.equal(new Set(repositories).size, 29);
   assert.ok(repositories.includes("conz20/Brightdesk-Archives"));
@@ -63,9 +66,28 @@ test('manual feature-branch validation is owner-only, dry-run, and has no Projec
   assert.doesNotMatch(workflowStep('Run focused monitor tests without publishing private diagnostics'), /BRIGHTDESK_PROJECT_TOKEN/);
 });
 
-test('10-minute Project #4 schedule reconciles the existing board on protected main', () => {
+test('10-minute Project #4 schedule is protected-main only and uses the exact 29-repository read scope', () => {
   assert.ok(workflow.includes('cron: "*/10 * * * *"'));
   assert.ok(workflow.includes('timezone: "Australia/Sydney"'));
+
+  const monitorToken = workflowStep('Create short-lived portfolio read token for main monitoring');
+  assert.ok(monitorToken, 'protected-main monitor token step exists');
+  const repositoryBlock = monitorToken.match(/repositories:\s*\|\s*\n((?:\s+[A-Za-z0-9._-]+\s*\n)+)/);
+  assert.ok(repositoryBlock, 'the central monitor token has an explicit repository allowlist');
+  const scopedRepositories = repositoryBlock[1]
+    .trim()
+    .split(/\r?\n/)
+    .map((name) => 'conz20/' + name.trim())
+    .sort();
+  assert.deepEqual(scopedRepositories, [...PROJECT4_ALLOWED_REPOSITORIES].sort(),
+    'the Actions App token scope must exactly match the event sender and receiver allowlist');
+  assert.equal(scopedRepositories.length, 29);
+  assert.ok(monitorToken.includes('permission-contents: read'));
+  assert.ok(monitorToken.includes('permission-issues: read'));
+  assert.ok(monitorToken.includes('permission-pull-requests: read'));
+  assert.ok(monitorToken.includes('permission-checks: read'));
+  assert.ok(monitorToken.includes('permission-statuses: read'));
+  assert.doesNotMatch(monitorToken, /permission-(?:contents|issues|pull-requests|checks|statuses): write/);
   const dispatch = workflow.slice(workflow.indexOf('  workflow_dispatch:'), workflow.indexOf('\npermissions:'));
   assert.ok(dispatch.includes('apply:'));
   assert.ok(dispatch.includes('default: false'));

@@ -8,13 +8,42 @@ import {
   dispatchProject4SourceActivity
 } from "../.github/actions/project4-event-dispatch/dispatch.mjs";
 
+const EXPECTED_BRIGHTDESK_REPOSITORIES = [
+  "conz20/Brightdesk-suite",
+  "conz20/Brightdesk-Pages",
+  "conz20/Brightdesk-Sheets",
+  "conz20/Brightdesk-Decks",
+  "conz20/Brightdesk-Notes",
+  "conz20/Brightdesk-Database",
+  "conz20/Brightdesk-Forms",
+  "conz20/Brightdesk-AI",
+  "conz20/Brightdesk-Lists",
+  "conz20/Brightdesk-Planner",
+  "conz20/Brightdesk-To-Do",
+  "conz20/Brightdesk-Workspace",
+  "conz20/Brightdesk-Fonts",
+  "conz20/Brightdesk-Localization",
+  "conz20/Brightdesk-Engine",
+  "conz20/Brightdesk-Design-System",
+  "conz20/Brightdesk-Common-Libs",
+  "conz20/Brightdesk-Common-Actions",
+  "conz20/Brightdesk-Developer-Tools",
+  "conz20/Brightdesk-Extensions",
+  "conz20/Brightdesk-Wiki",
+  "conz20/Brightdesk-Release-Tools",
+  "conz20/Brightdesk-Services",
+  "conz20/Brightdesk-Type-Preview",
+  "conz20/Brightdesk-Assets",
+  "conz20/Brightdesk-Printing",
+  "conz20/Brightdesk-Voice",
+  "conz20/Brightdesk-Archives",
+  "conz20/Brightdesk-Resource-Delivery"
+];
+
 test("Project #4 event sender uses the exact 29-repository Brightdesk allowlist", () => {
   assert.equal(PROJECT4_ALLOWED_REPOSITORIES.length, 29);
   assert.equal(new Set(PROJECT4_ALLOWED_REPOSITORIES).size, 29);
-  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.includes("conz20/Brightdesk-Archives"));
-  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.includes("conz20/Brightdesk-Resource-Delivery"));
-  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.includes("conz20/Brightdesk-Voice"));
-  assert.ok(PROJECT4_ALLOWED_REPOSITORIES.every((name) => name.startsWith("conz20/Brightdesk-")));
+  assert.deepEqual([...PROJECT4_ALLOWED_REPOSITORIES].sort(), [...EXPECTED_BRIGHTDESK_REPOSITORIES].sort());
 });
 
 test("Project #4 event sender accepts repository and check-status activity only", () => {
