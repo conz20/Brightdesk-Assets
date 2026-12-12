@@ -95,6 +95,13 @@ jobs:
           print("FONT / EGUI PAINT PACKAGE METADATA:")
           for name, version, expression, license_file in sorted(font_packages):
               print(f"  {name} {version}: license={expression!r}; license_file={license_file!r}")
+
+          print("PACKAGES WITH ADDITIONAL / ALTERNATIVE LICENSE TERMS:")
+          review_terms = ("GPL-", "LGPL-", "OFL-", "UBUNTU-FONT-", "UNICODE-", "BSL-", "UNLICENSE", "ZLIB")
+          for package in packages:
+              expression = (package.get("license") or "").upper()
+              if expression and any(term in expression for term in review_terms):
+                  print(f"  {package['name']} {package['version']}: {package['license']}")
           PY
 
       - name: Confirm no private source or lockfile artifact was uploaded
