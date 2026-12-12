@@ -1,0 +1,1 @@
+Trigger the temporary cross-platform verification of the private egui accessibility candidate. This file is branch-only and will not be merged to Assets main.
