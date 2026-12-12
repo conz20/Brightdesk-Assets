@@ -1,0 +1,96 @@
+name: One-off encrypted PR32 egui Cargo.lock export
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/egui-pr32-lock-export.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-lock:
+    if: github.actor == 'conz20' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Create short-lived read-only access to private Developer Tools
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Developer-Tools
+          permission-contents: read
+
+      - name: Check out exact private EGUI PR32 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: 124b5a700b0be70a37a396672897c78d90e1e5cc
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools
+          persist-credentials: false
+
+      - name: Install approved Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+
+      - name: Generate and encrypt exact Cargo.lock
+        working-directory: private-developer-tools
+        shell: bash
+        env:
+          EXPECTED_PRIVATE_SHA: 124b5a700b0be70a37a396672897c78d90e1e5cc
+          CARGO_NET_RETRY: 5
+          CARGO_HTTP_TIMEOUT: 120
+          CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+          CARGO_TERM_COLOR: never
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_PRIVATE_SHA"
+          cargo +1.100.1 generate-lockfile --manifest-path experiments/egui/Cargo.toml >"$RUNNER_TEMP/cargo-lock-generation.log" 2>&1
+          lockfile="experiments/egui/Cargo.lock"
+          test -s "$lockfile"
+          cargo +1.100.1 metadata --manifest-path experiments/egui/Cargo.toml --format-version 1 --locked >"$RUNNER_TEMP/cargo-metadata.json" 2>"$RUNNER_TEMP/cargo-metadata.log"
+
+          printf '%s' 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUEyS1FMS2YzcXN5NStlN3prQnovYgpIUGpzU203TjIyNERPT2lDR0loeXVOWUpLaFpCZ2FZRzFUZG9FYmNwTXBUNjJlVnhndUMzUEszVkc0Q3dmRDFPCkpxZ2JVQkpDeGlQUlV5NmZiRDN0TnZsSHhUNHNOZEhpYnZOWVhrMUZibkJNbVpuUHM1T2VzNWVjc0VhN2xvQTUKNTdWVWVRaWp3SXErbkRiMjNVWTNWM1ZmUnl1UzZFMUQ4R1c3VVJXYy82UnFLVFBxbS9PeDQya0QzMFFCeFJvTgpocWpKVTRmQVA5bFdBczZZNmNmS1Z0dnA2Ny9lYkpienhlYzR5S1AvRUIwZ040MWlYM0toaEZYYjhQK2pzd2FLCllCZm5UYXFRb2M2YzFJTlgrVVN3Y1c0RFRrVk92UnF5R0dQWDE1VVZBNGVxTnNLS0daNWZVYlZFNXEraWJkbUgKSmFBdXNhYUtLN09QNG1BdnZWbWEyc1B4VzkzQ2lBamhkeS9lNytaVXRwYVlRRXNnT0N5YllpVzU0UWpsUzVVZgpyOXY1d2c3cEVkVkpWVkdlKzFxeUthZ0JYeEhoc050VG94ODRmKzByTVF0Rjdzbk1QUThaSU90WTZtT09KdVJFClhVSDk2Vm1teENLdjNCbktmTTdjb0dGRVA3THJVcDY3U2VWd2ErOCtBZHFKQWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==' | base64 --decode >"$RUNNER_TEMP/egui-lock-public.pem"
+          openssl pkey -pubin -in "$RUNNER_TEMP/egui-lock-public.pem" -noout >/dev/null
+
+          openssl rand -hex 64 >"$RUNNER_TEMP/egui-lock-key.hex"
+          key_hex="$(cat "$RUNNER_TEMP/egui-lock-key.hex")"
+          aes_hex="${key_hex:0:64}"
+          hmac_hex="${key_hex:64:64}"
+          iv_hex="$(openssl rand -hex 16)"
+          printf '%s' "$aes_hex" | xxd -r -p >"$RUNNER_TEMP/egui-aes.key"
+          printf '%s' "$hmac_hex" | xxd -r -p >"$RUNNER_TEMP/egui-hmac.key"
+          cat "$RUNNER_TEMP/egui-aes.key" "$RUNNER_TEMP/egui-hmac.key" >"$RUNNER_TEMP/egui-wrapped-keys.bin"
+
+          openssl enc -aes-256-cbc -K "$aes_hex" -iv "$iv_hex" \
+            -in "$lockfile" -out "$RUNNER_TEMP/Cargo.lock.enc"
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/egui-lock-public.pem" \
+            -in "$RUNNER_TEMP/egui-wrapped-keys.bin" -out "$RUNNER_TEMP/keys.enc" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+
+          openssl dgst -sha256 -mac HMAC -macopt "hexkey:$hmac_hex" -binary \
+            "$RUNNER_TEMP/Cargo.lock.enc" >"$RUNNER_TEMP/Cargo.lock.enc.hmac"
+          sha256sum "$lockfile" | awk '{print $1}' >"$RUNNER_TEMP/Cargo.lock.sha256"
+          printf '%s\n' "$iv_hex" >"$RUNNER_TEMP/Cargo.lock.iv"
+          printf '%s\n' "$EXPECTED_PRIVATE_SHA" >"$RUNNER_TEMP/source-commit.txt"
+
+          mkdir -p "$RUNNER_TEMP/egui-lock-encrypted"
+          cp "$RUNNER_TEMP/Cargo.lock.enc" "$RUNNER_TEMP/egui-lock-encrypted/"
+          cp "$RUNNER_TEMP/keys.enc" "$RUNNER_TEMP/egui-lock-encrypted/"
+          cp "$RUNNER_TEMP/Cargo.lock.enc.hmac" "$RUNNER_TEMP/egui-lock-encrypted/"
+          cp "$RUNNER_TEMP/Cargo.lock.sha256" "$RUNNER_TEMP/egui-lock-encrypted/"
+          cp "$RUNNER_TEMP/Cargo.lock.iv" "$RUNNER_TEMP/egui-lock-encrypted/"
+          cp "$RUNNER_TEMP/source-commit.txt" "$RUNNER_TEMP/egui-lock-encrypted/"
+          echo "Exact Cargo.lock generated, metadata-validated and encrypted; plaintext remains in the private runner workspace."
+
+      - name: Upload encrypted lockfile only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: egui-pr32-cargo-lock-encrypted
+          path: ${{ runner.temp }}/egui-lock-encrypted/
+          retention-days: 1
+          if-no-files-found: error
