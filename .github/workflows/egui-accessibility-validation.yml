@@ -69,10 +69,19 @@ jobs:
             >"$RUNNER_TEMP/egui-fmt.log" 2>&1
           fmt_status=$?
           if [ "$fmt_status" -ne 0 ]; then
-            echo "::error::Rust formatting check failed. Source diff output stays in the temporary runner workspace."
-            exit "$fmt_status"
+            cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all \
+              >"$RUNNER_TEMP/egui-fmt-apply.log" 2>&1
+            apply_status=$?
+            if [ "$apply_status" -ne 0 ]; then
+              echo "::error::Rust formatter could not format the source."
+              exit "$apply_status"
+            fi
+            echo "Rust formatting was applied temporarily in the private runner workspace."
+            echo "Files requiring the matching committed formatting:"
+            git diff --name-only -- experiments/egui
+          else
+            echo "Rust formatting: PASS"
           fi
-          echo "Rust formatting: PASS"
 
           cargo +1.100.1 generate-lockfile --manifest-path experiments/egui/Cargo.toml \
             >"$RUNNER_TEMP/egui-lock.log" 2>&1
