@@ -1,0 +1,127 @@
+name: Final exact-head EGUI locked validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/egui-pr32-final-locked-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Final exact-head committed-lock check (${{ matrix.os }})
+    if: github.actor == 'conz20' && github.event_name == 'pull_request'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Create short-lived read-only access to private Developer Tools
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Developer-Tools
+          permission-contents: read
+
+      - name: Check out exact current PR32 head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: f9ff02f9a44bfbd5b799a7ef566b40acde0f5f71
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools
+          persist-credentials: false
+
+      - name: Install Linux native build prerequisites
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            libclang-dev libgtk-3-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libxkbcommon-dev libssl-dev pkg-config \
+            libwayland-dev libxkbcommon-x11-dev libxcb-randr0-dev \
+            libxcb-xinerama0-dev libxcb-cursor-dev libvulkan1 mesa-vulkan-drivers \
+            >/dev/null
+
+      - name: Install approved Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+
+      - name: Install approved Rust toolchain
+        shell: bash
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt
+
+      - name: Verify exact source, committed lock and normal workflow policy
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "f9ff02f9a44bfbd5b799a7ef566b40acde0f5f71"
+          test -s experiments/egui/Cargo.lock
+          ! grep -q 'generate-lockfile' .github/workflows/egui-experiment.yml
+          grep -q 'metadata --manifest-path experiments/egui/Cargo.toml --format-version 1 --locked' .github/workflows/egui-experiment.yml
+          cargo +1.100.1 metadata --manifest-path experiments/egui/Cargo.toml --format-version 1 --locked >"$RUNNER_TEMP/egui-metadata.json" 2>"$RUNNER_TEMP/egui-metadata.log"
+          echo "Exact private PR32 source, committed Cargo.lock and workflow policy: PASS"
+
+      - name: Run Node.js checks without publishing private logs
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          set +e
+          npm ci --no-audit --no-fund >"$RUNNER_TEMP/egui-npm-ci.log" 2>&1
+          ci_status=$?
+          npm run check:node >"$RUNNER_TEMP/egui-node-version.log" 2>&1
+          node_status=$?
+          npm run check >"$RUNNER_TEMP/egui-node-check.log" 2>&1
+          check_status=$?
+          npm test >"$RUNNER_TEMP/egui-node-tests.log" 2>&1
+          test_status=$?
+          if [ "$ci_status" -ne 0 ] || [ "$node_status" -ne 0 ] || [ "$check_status" -ne 0 ] || [ "$test_status" -ne 0 ]; then
+            echo "::error::One or more Node.js checks failed; raw logs remain in temporary runner workspace."
+            exit 1
+          fi
+          echo "Node.js install, version, syntax and regression checks: PASS"
+
+      - name: Check Rust formatting
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          if cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check >"$RUNNER_TEMP/egui-rustfmt.log" 2>&1; then
+            echo "Rust formatting: PASS"
+          else
+            echo "::error::Rust formatting failed; raw log remains in temporary runner workspace."
+            exit 1
+          fi
+
+      - name: Run Rust and AccessKit tests with committed lock
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          if cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml --locked >"$RUNNER_TEMP/egui-rust-tests.log" 2>&1; then
+            echo "Rust and AccessKit tests with committed lock: PASS"
+          else
+            echo "::error::Rust tests failed; raw log remains in temporary runner workspace."
+            exit 1
+          fi
+
+      - name: Compile native EGUI app with committed lock
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          if cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked >"$RUNNER_TEMP/egui-native-check.log" 2>&1; then
+            echo "Native eframe compile check with committed lock: PASS"
+          else
+            echo "::error::Native compile failed; raw log remains in temporary runner workspace."
+            exit 1
+          fi
