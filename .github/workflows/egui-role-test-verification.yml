@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: f317b8db193043d527c7ef4c2e23a648f72b553b
+          ref: 1aec450a87464c6a6cdd3d6d06775f22fcdbe89c
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
