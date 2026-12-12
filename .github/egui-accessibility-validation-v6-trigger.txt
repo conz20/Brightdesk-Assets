@@ -1,1 +1,0 @@
-Trigger for direct rustfmt application and encrypted source transfer. Temporary branch only.
