@@ -3,7 +3,7 @@ name: One-off egui accessibility validation
 on:
   push:
     branches:
-      - automation/egui-accessibility-validation-2026-12-12
+      - automation/egui-accessibility-validation-v2-2026-12-12
   pull_request:
     branches:
       - main
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   validate:
     name: Validate private egui prototype (${{ matrix.os }})
-    if: github.actor == 'conz20' && (github.ref == 'refs/heads/automation/egui-accessibility-validation-2026-12-12' || github.event_name == 'pull_request')
+    if: github.actor == 'conz20' && (github.ref == 'refs/heads/automation/egui-accessibility-validation-v2-2026-12-12' || github.event_name == 'pull_request')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: aa58881de52be5b6bfbce7312954f2f1873c5589
+          ref: 8f65a31af881b737dfb3d2a57c29c830bbe89089
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
