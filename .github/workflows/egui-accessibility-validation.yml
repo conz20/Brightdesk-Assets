@@ -100,7 +100,19 @@ jobs:
               echo "$stage: PASS"
               return 0
             fi
-            echo "::error::$stage failed. Private diagnostics are withheld from public logs."
+            echo "::error::$stage failed. Safe diagnostic summary:"
+            case "$stage" in
+              rust-tests|native-compile)
+                grep -E '^(error(\\[[A-Z0-9]+\\])?:|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' "$log" |
+                  sed -E 's#(/[^ ]*/)?experiments/egui/[^: ]+#<private-source>#g' | head -n 50 || true
+                ;;
+              node-regression-tests)
+                grep -E '^# (tests|pass|fail|cancelled|skipped)|^not ok [0-9]+' "$log" | head -n 20 || true
+                ;;
+              *)
+                echo "No safe summary is available for this stage."
+                ;;
+            esac
             failure_status=1
             return 1
           }
@@ -114,7 +126,20 @@ jobs:
           if cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check >"$fmt_log" 2>&1; then
             echo "Rust formatting: PASS"
           else
-            echo "::error::Rust formatting check failed. Private diffs are withheld."
+            echo "::error::Rust formatting check failed. Safe changed-file list:"
+            rustup run 1.100.1 rustfmt --edition 2024 \
+              experiments/egui/src/lib.rs \
+              experiments/egui/src/main.rs \
+              experiments/egui/src/app.rs \
+              experiments/egui/src/bridge.rs \
+              experiments/egui/src/catalog.rs \
+              experiments/egui/tests/sample_filter.rs \
+              experiments/egui/tests/accessibility.rs \
+              experiments/egui/tests/catalog.rs \
+              experiments/egui/tests/bridge.rs \
+              experiments/egui/tests/launcher.rs \
+              >"$RUNNER_TEMP/egui-rustfmt-apply.log" 2>&1 || true
+            git diff --name-only -- experiments/egui | head -n 50
             failure_status=1
           fi
 
