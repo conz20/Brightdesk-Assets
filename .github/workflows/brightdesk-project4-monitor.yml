@@ -12,9 +12,10 @@ on:
     types:
       - brightdesk_project4_source_activity
   # Reconcile the existing 29-repository Project #4 board every 10 minutes in Australia/Sydney.
-  # Main pushes and feature-branch validations stay read-only. Approved source-repository dispatches reconcile on protected main.
+  # Offset away from minute 00 to reduce scheduled-run contention. Main pushes and feature-branch validations stay read-only.
+  # Approved source-repository dispatches reconcile on protected main.
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
       timezone: "Australia/Sydney"
   workflow_dispatch:
     inputs:
