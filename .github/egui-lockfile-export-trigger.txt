@@ -1,1 +1,1 @@
-Trigger for temporary encrypted generation/export of the private egui Cargo.lock. This is branch-only and will be removed after retrieval.
+Trigger the encrypted Cargo.lock artifact export. Workflow outputs only encrypted files.
