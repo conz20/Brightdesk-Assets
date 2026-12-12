@@ -73,23 +73,30 @@ jobs:
         run: |
           set +e
 
-          cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check \
+          rust_files=(
+            experiments/egui/src/lib.rs
+            experiments/egui/src/main.rs
+            experiments/egui/tests/sample_filter.rs
+            experiments/egui/tests/accessibility.rs
+          )
+
+          rustup run 1.100.1 rustfmt --check --edition 2024 "${rust_files[@]}" \
             >"$RUNNER_TEMP/egui-fmt.log" 2>&1
           fmt_status=$?
           if [ "$fmt_status" -ne 0 ]; then
-            cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all \
+            rustup run 1.100.1 rustfmt --edition 2024 "${rust_files[@]}" \
               >"$RUNNER_TEMP/egui-fmt-apply.log" 2>&1
             apply_status=$?
             if [ "$apply_status" -ne 0 ]; then
-              echo "::error::Rust formatter could not format the source. Safe diagnostic summary:"
+              echo "::error::Pinned rustfmt could not parse or format the prototype. Safe diagnostic summary:"
               grep -E '^(error|warning):|^[[:space:]]*-->' "$RUNNER_TEMP/egui-fmt-apply.log" | tail -n 20 || true
               exit "$apply_status"
             fi
-            echo "Rust formatting was applied temporarily in the private runner workspace."
+            echo "Pinned rustfmt applied formatting temporarily in the private runner workspace."
             echo "Files requiring the matching committed formatting:"
             git diff --name-only -- experiments/egui
           else
-            echo "Rust formatting: PASS"
+            echo "Pinned Rust formatting: PASS"
           fi
 
           cargo +1.100.1 generate-lockfile --manifest-path experiments/egui/Cargo.toml \
