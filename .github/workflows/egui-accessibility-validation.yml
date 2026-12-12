@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 358180d7bfea923ec50531e7c6e078394156bb32
+          ref: d870069186eae29443d928897fca0309de2f5c9e
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -77,7 +77,7 @@ jobs:
         working-directory: private-developer-tools
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 358180d7bfea923ec50531e7c6e078394156bb32
+          EXPECTED_PRIVATE_SHA: d870069186eae29443d928897fca0309de2f5c9e
           CARGO_NET_RETRY: 5
           CARGO_HTTP_TIMEOUT: 120
           CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
