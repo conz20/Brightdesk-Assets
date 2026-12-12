@@ -18,7 +18,7 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   const expectedJobGuardPrefix = "if: (github.ref == 'refs/heads/automation/project4-public-runner' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20'))) || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.actor == 'conz20')";
 
   assert.ok(workflow.includes(expectedJobGuardPrefix));
-  assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && github.actor == 'conz20'"));
+  assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && (github.actor == 'conz20' || (github.actor == 'github-actions[bot]' && github.event.client_payload.repository == 'conz20/Brightdesk-Assets'))"));
   assert.ok(workflow.includes("github.event.action == 'brightdesk_project4_source_activity'"));
   assert.ok(workflow.includes("github.event.client_payload.schema_version == 1"));
   const repositoryAllowlist = workflow.match(/contains\(fromJSON\('([^']+)'\), github\.event\.client_payload\.repository\)/);
@@ -489,7 +489,7 @@ test("protected-main workflow edits launch read-only validation while schedule/m
   assert.ok(push.includes("paths:"));
   assert.ok(push.includes(".github/workflows/brightdesk-project4-monitor.yml"));
   assert.ok(workflow.includes("github.ref == 'refs/heads/main' && (github.event_name == 'push'"));
-  assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && github.actor == 'conz20'"));
+  assert.ok(workflow.includes("github.event_name == 'repository_dispatch' && (github.actor == 'conz20' || (github.actor == 'github-actions[bot]' && github.event.client_payload.repository == 'conz20/Brightdesk-Assets'))"));
   assert.ok(workflow.includes("PROJECT4_DRY_RUN: \${{ github.ref != 'refs/heads/main' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply != true) }}"));
   assert.ok(workflow.includes("inputs.apply != true"));
   assert.ok(workflow.includes("cancel-in-progress: \${{ github.ref == 'refs/heads/automation/project4-public-runner' && github.event_name == 'push' }}"));
