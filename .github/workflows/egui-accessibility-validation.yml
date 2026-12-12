@@ -101,7 +101,7 @@ jobs:
             case "$stage" in
               rust-tests|native-compile)
                 sed -E 's/\\x1B\\[[0-9;]*[[:alpha:]]//g' "$log" |
-                  grep -E '^(error|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' |
+                  grep -E '(error|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' |
                   sed -E 's#(/[^ ]*/)?experiments/egui/[^: ]+#<private-source>#g' | head -n 50 || true
                 ;;
               node-regression-tests)
@@ -125,18 +125,7 @@ jobs:
             echo "Rust formatting: PASS"
           else
             echo "::error::Rust formatting check failed. Safe changed-file list:"
-            rustup run 1.100.1 rustfmt --edition 2024 \
-              experiments/egui/src/lib.rs \
-              experiments/egui/src/main.rs \
-              experiments/egui/src/app.rs \
-              experiments/egui/src/bridge.rs \
-              experiments/egui/src/catalog.rs \
-              experiments/egui/tests/sample_filter.rs \
-              experiments/egui/tests/accessibility.rs \
-              experiments/egui/tests/catalog.rs \
-              experiments/egui/tests/bridge.rs \
-              experiments/egui/tests/launcher.rs \
-              >"$RUNNER_TEMP/egui-rustfmt-apply.log" 2>&1 || true
+            cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all
             git diff --name-only -- experiments/egui | head -n 50
             failure_status=1
           fi
