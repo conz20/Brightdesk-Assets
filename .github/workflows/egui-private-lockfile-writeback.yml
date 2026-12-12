@@ -1,6 +1,11 @@
 name: Private egui lockfile write-back
 
 on:
+  push:
+    branches:
+      - automation/egui-lockfile-bootstrap-2026-12-12
+    paths:
+      - .github/workflows/egui-private-lockfile-writeback.yml
   workflow_dispatch:
 
 permissions:
