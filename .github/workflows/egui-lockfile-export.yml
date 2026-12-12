@@ -59,13 +59,16 @@ jobs:
             -in "$RUNNER_TEMP/lock-aes-key.bin" -out "$RUNNER_TEMP/lock-aes-key.enc" \
             -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
 
-          echo "ENCRYPTED_CARGO_LOCK_BEGIN"
-          echo "WRAPPED_KEY_BASE64_BEGIN"
-          base64 -w0 "$RUNNER_TEMP/lock-aes-key.enc"
-          echo
-          echo "AES_IV_HEX:$iv"
-          echo "CIPHERTEXT_SHA256:$(sha256sum "$RUNNER_TEMP/egui-cargo-lock.enc" | awk '{print $1}')"
-          echo "CIPHERTEXT_BASE64_BEGIN"
-          base64 -w0 "$RUNNER_TEMP/egui-cargo-lock.enc"
-          echo
-          echo "ENCRYPTED_CARGO_LOCK_END"
+          mkdir -p "$RUNNER_TEMP/egui-lock-export"
+          cp "$RUNNER_TEMP/egui-cargo-lock.enc" "$RUNNER_TEMP/egui-lock-export/Cargo.lock.enc"
+          cp "$RUNNER_TEMP/lock-aes-key.enc" "$RUNNER_TEMP/egui-lock-export/aes-key.enc"
+          printf '%s\n' "$iv" >"$RUNNER_TEMP/egui-lock-export/iv.txt"
+          sha256sum "$RUNNER_TEMP/egui-cargo-lock.enc" | awk '{print $1}' >"$RUNNER_TEMP/egui-lock-export/ciphertext.sha256"
+
+      - name: Upload encrypted lockfile package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: egui-cargo-lock-encrypted
+          path: ${{ runner.temp }}/egui-lock-export/
+          retention-days: 1
+          if-no-files-found: error
