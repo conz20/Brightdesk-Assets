@@ -81,7 +81,8 @@ jobs:
               >"$RUNNER_TEMP/egui-fmt-apply.log" 2>&1
             apply_status=$?
             if [ "$apply_status" -ne 0 ]; then
-              echo "::error::Rust formatter could not format the source."
+              echo "::error::Rust formatter could not format the source. Safe diagnostic summary:"
+              grep -E '^(error|warning):|^[[:space:]]*-->' "$RUNNER_TEMP/egui-fmt-apply.log" | tail -n 20 || true
               exit "$apply_status"
             fi
             echo "Rust formatting was applied temporarily in the private runner workspace."
