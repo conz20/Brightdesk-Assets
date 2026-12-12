@@ -89,19 +89,7 @@ jobs:
           fi
 
           if [ "$RUNNER_OS" = "Linux" ]; then
-            cat >"$RUNNER_TEMP/egui-format-public.pem" <<'PUBLIC_KEY'
-            -----BEGIN PUBLIC KEY-----
-            MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0bMf58wR0Hbq1dgBTAiS
-            6NYtht1dg/B/icuom5J2QRUhhJ2tVEFxRiAf7uSOG7DIjX4OTKDxnFRjDHi5x1jk
-            lL/XDMEbvf+3bw8ERBE6ibuckk0+rsm7+opTmUoy7FpEPjCQIR5ykZbXxBe6sFVX
-            wiLzqwOZ4mVSQpu4XBKt32bLJ3elIK1BVbtYR4f9YtRknk6S94BprwG74hD9/Wsz
-            Oj/tPPp7J707+DdT2HkKHK59QEfwg2qwoqDKvNO93yPhfTg25WXnuhaBOHKGN2lB
-            BQB4YB8AQqqMbio/Nph1x+hgJ8jvS1WyGEq+j6kLrk7AfG0PsFT6rB16vh3RnB9x
-            jOIxjDy45h5Y5pu0ocOT2F/w9Caf2OmM4vrdj72c6I+79csk0LDI/lKqk25ePpqo
-            q5JIXOWXCYBhSuCvPRsg7C4zmFhkE9Fcmv+BPRdwz+vMGQ5HHYWJrzM8v7OSWW46
-            m0i0FpdMILC16FGbNg+v0q6SEw5MX4VSPTC6gYkebQ5RAgMBAAE=
-            -----END PUBLIC KEY-----
-            PUBLIC_KEY
+            printf '%s' 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUEwYk1mNTh3UjBIYnExZGdCVEFpUwo2Tll0aHQxZGcvQi9pY3VvbTVKMlFSVWhoSjJ0VkVGeFJpQWY3dVNPRzdESWpYNE9US0R4bkZSakRIaTV4MWprCmxML1hETUVidmYrM2J3OEVSQkU2aWJ1Y2trMCtyc203K29wVG1Vb3k3RnBFUGpDUUlSNXlrWmJYeEJlNnNGVlgKd2lMenF3T1o0bVZTUXB1NFhCS3QzMmJMSjNlbElLMUJWYnRZUjRmOVl0UmtuazZTOTRCcHJ3Rzc0aEQ5L1dzegpPai90UFBwN0o3MDcrRGRUMkhrS0hLNTlRRWZ3ZzJxd29xREt2Tk85M3lQaGZUZzI1V1hudWhhQk9IS0dOMmxCCkJRQjRZQjhBUXFxTWJpby9OcGgxeCtoZ0o4anZTMVd5R0VxK2o2a0xyazdBZkcwUHNGVDZyQjE2dmgzUm5COXgKak9JeGpEeTQ1aDVZNXB1MG9jT1QyRi93OUNhZjJPbU00dnJkajcyYzZJKzc5Y3NrMExESS9sS3FrMjVlUHBxbwpxNUpJWE9XWENZQmhTdUN2UFJzZzdDNHptRmhrRTlGY212K0JQUmR3eit2TUdRNUhIWVdKcnpNOHY3T1NXVzQ2Cm0waTBGcGRNSUxDMTZGR2JOZyt2MHE2U0V3NU1YNFZTUFRDNmdZa2ViUTVSQWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==' | base64 --decode >"$RUNNER_TEMP/egui-format-public.pem"
             openssl pkey -pubin -in "$RUNNER_TEMP/egui-format-public.pem" -noout >/dev/null
             tar -czf "$RUNNER_TEMP/egui-formatted.tar.gz" \
               experiments/egui/src/lib.rs \
