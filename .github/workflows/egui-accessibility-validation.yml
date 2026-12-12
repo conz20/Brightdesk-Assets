@@ -71,7 +71,7 @@ jobs:
           EGUI_FORMAT_PUBLIC_KEY: |
             -----BEGIN PUBLIC KEY-----
             MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0bMf58wR0Hbq1dgBTAiS
-            6NYtht1dg/B/icuom5JQRUhhJ2tVEFxRiAf7uSOG7DIjX4OTKDxnFRjDHi5x1jk
+            6NYtht1dg/B/icuom5J2QRUhhJ2tVEFxRiAf7uSOG7DIjX4OTKDxnFRjDHi5x1jk
             lL/XDMEbvf+3bw8ERBE6ibuck0+rsm7+opTmUoy7FpEPjCQIR5ykZbXxBe6sFVX
             wiLzqwOZ4mVSQpu4XBKt32bLJ3elIK1BVbtYR4f9YtRknk6S94BprwG74hD9/Wsz
             Oj/tPPp7J707+DdT2HkKHK59QEfwg2qwoqDKvNO93yPhfTg25WXnuhaBOHKGN2lB
@@ -150,7 +150,8 @@ jobs:
             >"$RUNNER_TEMP/egui-lock.log" 2>&1
           lock_status=$?
           if [ "$lock_status" -ne 0 ]; then
-            echo "::error::Temporary dependency lock generation failed. Raw output is retained only in the temporary runner workspace."
+            echo "::error::Temporary dependency lock generation failed."
+            tail -n 20 "$RUNNER_TEMP/egui-lock.log" | sed -E 's#(https?://)[^ ]+#\\1[registry URL redacted]#g' || true
             exit "$lock_status"
           fi
           echo "Temporary dependency lock generation: PASS"
