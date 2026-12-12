@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - automation/egui-validation-bootstrap-2026-12-12
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/egui-accessibility-validation.yml"
 
 permissions:
   contents: read
@@ -15,7 +20,10 @@ concurrency:
 jobs:
   validate:
     name: Validate private egui prototype (${{ matrix.os }})
-    if: github.actor == 'conz20' && github.ref == 'refs/heads/automation/egui-validation-bootstrap-2026-12-12'
+    if: >-
+      github.actor == 'conz20' &&
+      (github.ref == 'refs/heads/automation/egui-validation-bootstrap-2026-12-12' ||
+       github.event_name == 'pull_request')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
