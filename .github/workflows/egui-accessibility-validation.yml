@@ -103,7 +103,8 @@ jobs:
             >"$RUNNER_TEMP/egui-lock.log" 2>&1
           lock_status=$?
           if [ "$lock_status" -ne 0 ]; then
-            echo "::error::Temporary dependency lock generation failed. Raw output stays in the temporary runner workspace."
+            echo "::error::Temporary dependency lock generation failed. Safe registry/resolution summary:"
+            grep -iE 'error|failed|could not|not found|network|timeout|registry|unable' "$RUNNER_TEMP/egui-lock.log" | tail -n 30 || true
             exit "$lock_status"
           fi
           echo "Temporary dependency lock generation: PASS"
