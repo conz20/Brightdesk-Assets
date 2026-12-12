@@ -78,6 +78,7 @@ jobs:
           CARGO_NET_RETRY: 5
           CARGO_HTTP_TIMEOUT: 120
           CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+          CARGO_TERM_COLOR: never
         run: |
           set +e
           failure_status=0
@@ -100,8 +101,7 @@ jobs:
             echo "::error::$stage failed. Safe diagnostic summary:"
             case "$stage" in
               rust-tests|native-compile)
-                sed -E 's/\\x1B\\[[0-9;]*[[:alpha:]]//g' "$log" |
-                  grep -E '(error|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' |
+                grep -E '^(error|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> )' "$log" |
                   sed -E 's#(/[^ ]*/)?experiments/egui/[^: ]+#<private-source>#g' | head -n 50 || true
                 ;;
               node-regression-tests)
