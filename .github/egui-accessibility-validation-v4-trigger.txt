@@ -1,1 +1,0 @@
-Trigger for one-off per-file rustfmt checks. Branch only; not in main.
