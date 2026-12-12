@@ -1,6 +1,9 @@
 name: One-off egui accessibility validation
 
 on:
+  push:
+    branches:
+      - automation/egui-validation-bootstrap-2026-12-12
   pull_request:
     branches:
       - main
@@ -43,7 +46,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: conz20/Brightdesk-Developer-Tools
-          ref: 34314979644f10b48a38128d240d9fda51256b3f
+          ref: 4e96c2e83db142494a6e817f74d3eeece4566706
           token: ${{ steps.private-read.outputs.token }}
           path: private-developer-tools
           persist-credentials: false
@@ -74,7 +77,7 @@ jobs:
         working-directory: private-developer-tools
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 34314979644f10b48a38128d240d9fda51256b3f
+          EXPECTED_PRIVATE_SHA: 4e96c2e83db142494a6e817f74d3eeece4566706
           CARGO_NET_RETRY: 5
           CARGO_HTTP_TIMEOUT: 120
           CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
@@ -101,7 +104,7 @@ jobs:
             echo "::error::$stage failed. Safe diagnostic summary:"
             case "$stage" in
               rust-tests|native-compile)
-                sed -E 's/\\x1B\\[[0-9;]*[[:alpha:]]//g' "$log" | grep -E 'error(\\[[A-Z0-9]+\\])?:|warning:|test [^ ]+ \.\.\. FAILED$|failures:|[[:space:]]+--> ' |
+                grep -E 'error|warning:|FAILED|failures:|--> ' "$log" |
                   sed -E 's#(/[^ ]*/)?experiments/egui/[^: ]+#<private-source>#g' | head -n 50 || true
                 ;;
               node-regression-tests)
