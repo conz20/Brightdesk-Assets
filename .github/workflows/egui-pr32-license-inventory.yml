@@ -1,0 +1,108 @@
+name: One-off Brightdesk EGUI dependency license inventory
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/egui-pr32-license-inventory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    name: Inventory locked dependency license metadata
+    if: github.actor == 'conz20' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Create short-lived read-only access to private Developer Tools
+        id: private-read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.BRIGHTDESK_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BRIGHTDESK_GITHUB_APP_PRIVATE_KEY }}
+          owner: conz20
+          repositories: Brightdesk-Developer-Tools
+          permission-contents: read
+
+      - name: Check out exact private PR32 branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: conz20/Brightdesk-Developer-Tools
+          ref: a5778c9ea6d694ee7bd74b9733e4b42b633a7f32
+          token: ${{ steps.private-read.outputs.token }}
+          path: private-developer-tools
+          persist-credentials: false
+
+      - name: Install approved Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+
+      - name: Resolve exact locked dependency metadata
+        working-directory: private-developer-tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "a5778c9ea6d694ee7bd74b9733e4b42b633a7f32"
+          test -s experiments/egui/Cargo.lock
+          cargo +1.100.1 metadata --manifest-path experiments/egui/Cargo.toml --format-version 1 --locked >"$RUNNER_TEMP/egui-metadata.json" 2>"$RUNNER_TEMP/egui-metadata.log"
+          echo "Exact committed Cargo.lock metadata resolution: PASS"
+
+      - name: Print dependency license-expression inventory
+        shell: bash
+        run: |
+          python - <<'PY'
+          import collections
+          import json
+          import os
+          from pathlib import Path
+
+          metadata_path = Path(os.environ["RUNNER_TEMP"], "egui-metadata.json")
+          metadata = json.loads(metadata_path.read_text())
+          packages = metadata["packages"]
+          counts = collections.Counter()
+          missing = []
+          license_files = []
+          font_packages = []
+
+          for package in packages:
+              license_expr = package.get("license")
+              license_file = package.get("license_file")
+              if license_expr:
+                  counts[license_expr.strip()] += 1
+              elif license_file:
+                  license_files.append((package["name"], package["version"], license_file))
+              else:
+                  missing.append((package["name"], package["version"]))
+
+              name = package["name"].lower()
+              if "font" in name or "epaint" in name:
+                  font_packages.append((package["name"], package["version"], license_expr, license_file))
+
+          print(f"RESOLVED PACKAGE RECORDS: {len(packages)}")
+          print("UNIQUE LICENSE EXPRESSIONS AND PACKAGE COUNTS:")
+          for expression, count in sorted(counts.items()):
+              print(f"  {count:3d}  {expression}")
+
+          print(f"PACKAGES WITH SEPARATE LICENSE FILE METADATA: {len(license_files)}")
+          for name, version, license_file in sorted(license_files):
+              print(f"  {name} {version}: {license_file}")
+
+          print(f"PACKAGES WITHOUT LICENSE EXPRESSION OR LICENSE FILE METADATA: {len(missing)}")
+          for name, version in sorted(missing):
+              print(f"  REVIEW REQUIRED: {name} {version}")
+
+          print("FONT / EGUI PAINT PACKAGE METADATA:")
+          for name, version, expression, license_file in sorted(font_packages):
+              print(f"  {name} {version}: license={expression!r}; license_file={license_file!r}")
+
+          print("PACKAGES WITH ADDITIONAL / ALTERNATIVE LICENSE TERMS:")
+          review_terms = ("GPL-", "LGPL-", "OFL-", "UBUNTU-FONT-", "UNICODE-", "BSL-", "UNLICENSE", "ZLIB")
+          for package in packages:
+              expression = (package.get("license") or "").upper()
+              if expression and any(term in expression for term in review_terms):
+                  print(f"  {package['name']} {package['version']}: {package['license']}")
+          PY
+
+      - name: Confirm no private source or lockfile artifact was uploaded
+        run: echo "Inventory output contains only dependency names and package license metadata; private source, Cargo.lock, raw metadata JSON and build artifacts remain in the temporary runner workspace."
