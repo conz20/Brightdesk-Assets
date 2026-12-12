@@ -1,1 +1,0 @@
-Trigger the encrypted Cargo.lock artifact export. Workflow outputs only encrypted files.
