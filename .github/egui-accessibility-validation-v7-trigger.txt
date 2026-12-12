@@ -1,1 +1,1 @@
-Trigger one-off validation after correcting private dependency feature manifest and formatter export.
+Trigger validation for the exact current Developer Tools main commit.
