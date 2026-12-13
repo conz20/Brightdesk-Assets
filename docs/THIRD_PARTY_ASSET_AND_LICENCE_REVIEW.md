@@ -39,3 +39,9 @@ Do not strip attribution or copyright notices to make an asset appear brand-neut
 ## Status
 
 No ArtCraft product artwork, screenshots, logos, sounds, memes, skyboxes, provider marks or third-party visual assets were copied into Brightdesk-Assets. The existing Brightdesk artwork remains original and authoritative.
+
+## ArtCraft icon-source review
+
+The tagged source file `frontend/libs/icons/src/lib/brand-icons.tsx` (blob `20fc2064f5ab34b91dfdb54d9efa76bac39eeddd`) states that its path data comes from Font Awesome Free 6.x `free-brands-svg-icons` under CC BY 4.0. The inspected file defines recognizable brand marks such as Apple, Discord, GitHub, Instagram, LinkedIn and Linux.
+
+These are brand logos, not generic unbranded interface glyphs. They were not copied to Brightdesk-Assets or Design-System, consistent with Brightdesk's original identity and the exclusion of ArtCraft/provider/third-party logos. The source's CC BY attribution statement does not remove trademark or brand-use considerations; do not silently convert these paths into Brightdesk product logos.
