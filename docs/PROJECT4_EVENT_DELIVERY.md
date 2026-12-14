@@ -1,67 +1,108 @@
 # Project #4 event delivery
 
-**Status: the 10-minute full-portfolio reconciliation is active on protected `main`. Optional event-driven notifications are still awaiting source-repository rollout and owner-side secret setup.**
+**Status as at 14 December 2026: implementation prepared for review; event delivery is NOT LIVE.**
 
-Project #4 has one central receiver in [Brightdesk-Assets](../.github/workflows/brightdesk-project4-monitor.yml). The receiver was merged to protected `main` in PR [#65](https://github.com/conz20/Brightdesk-Assets/pull/65). It accepts the `brightdesk_project4_source_activity` event, validates the owner, schema version, exact 29-repository allowlist and activity category, and then runs the existing full reconciliation on protected `main`.
+Project #4 has one central receiver in the Brightdesk-Assets protected-main workflow. The receiver accepts the brightdesk_project4_source_activity repository-dispatch event, validates the owner, schema version, exact 29-repository allowlist and activity category, then runs the existing full reconciliation against the existing Project #4 board. The active ten-minute Australia/Sydney reconciliation remains the recovery path if an event notification is missed.
 
-After [Brightdesk-Assets PR #66](https://github.com/conz20/Brightdesk-Assets/pull/66) merged on 11 December 2026, the protected `main` workflow runs its full reconciliation **every 10 minutes** (minutes :00, :10, :20, :30, :40 and :50 in Australia/Sydney), using the same central monitor and existing board. The schedule is active; the first scheduled execution on the merged revision must still be observed before claiming a successful scheduled run. The scheduled reconciliation checks current state across all 29 approved repositories; minimal source-event notifications can trigger an additional reconciliation once their sender workflows and owner secrets are activated. GitHub scheduled runs are best-effort and can be delayed during platform load.
+## Current implementation
+
+The central publisher/action and receiver changes are in [Brightdesk-Assets PR #69](https://github.com/conz20/Brightdesk-Assets/pull/69). Each of the other 28 Brightdesk repositories has one canonical draft source-forwarder PR. These changes are on review branches only; none of the 29 implementation PRs has been merged into main.
+
+| Brightdesk repository | Canonical PR |
+| --- | ---: |
+| Brightdesk-suite | [#184](https://github.com/conz20/Brightdesk-suite/pull/184) |
+| Brightdesk-Pages | [#275](https://github.com/conz20/Brightdesk-Pages/pull/275) |
+| Brightdesk-Sheets | [#76](https://github.com/conz20/Brightdesk-Sheets/pull/76) |
+| Brightdesk-Decks | [#73](https://github.com/conz20/Brightdesk-Decks/pull/73) |
+| Brightdesk-Notes | [#60](https://github.com/conz20/Brightdesk-Notes/pull/60) |
+| Brightdesk-Database | [#65](https://github.com/conz20/Brightdesk-Database/pull/65) |
+| Brightdesk-Forms | [#64](https://github.com/conz20/Brightdesk-Forms/pull/64) |
+| Brightdesk-AI | [#77](https://github.com/conz20/Brightdesk-AI/pull/77) |
+| Brightdesk-Lists | [#40](https://github.com/conz20/Brightdesk-Lists/pull/40) |
+| Brightdesk-Planner | [#46](https://github.com/conz20/Brightdesk-Planner/pull/46) |
+| Brightdesk-To-Do | [#45](https://github.com/conz20/Brightdesk-To-Do/pull/45) |
+| Brightdesk-Workspace | [#45](https://github.com/conz20/Brightdesk-Workspace/pull/45) |
+| Brightdesk-Fonts | [#15](https://github.com/conz20/Brightdesk-Fonts/pull/15) |
+| Brightdesk-Localization | [#18](https://github.com/conz20/Brightdesk-Localization/pull/18) |
+| Brightdesk-Engine | [#23](https://github.com/conz20/Brightdesk-Engine/pull/23) |
+| Brightdesk-Design-System | [#30](https://github.com/conz20/Brightdesk-Design-System/pull/30) |
+| Brightdesk-Common-Libs | [#22](https://github.com/conz20/Brightdesk-Common-Libs/pull/22) |
+| Brightdesk-Common-Actions | [#17](https://github.com/conz20/Brightdesk-Common-Actions/pull/17) |
+| Brightdesk-Developer-Tools | [#24](https://github.com/conz20/Brightdesk-Developer-Tools/pull/24) |
+| Brightdesk-Extensions | [#14](https://github.com/conz20/Brightdesk-Extensions/pull/14) |
+| Brightdesk-Wiki | [#18](https://github.com/conz20/Brightdesk-Wiki/pull/18) |
+| Brightdesk-Release-Tools | [#15](https://github.com/conz20/Brightdesk-Release-Tools/pull/15) |
+| Brightdesk-Services | [#13](https://github.com/conz20/Brightdesk-Services/pull/13) |
+| Brightdesk-Type-Preview | [#14](https://github.com/conz20/Brightdesk-Type-Preview/pull/14) |
+| Brightdesk-Printing | [#13](https://github.com/conz20/Brightdesk-Printing/pull/13) |
+| Brightdesk-Voice | [#50](https://github.com/conz20/Brightdesk-Voice/pull/50) |
+| Brightdesk-Archives | [#50](https://github.com/conz20/Brightdesk-Archives/pull/50) |
+| Brightdesk-Resource-Delivery | [#10](https://github.com/conz20/Brightdesk-Resource-Delivery/pull/10) |
+
+The 27 older draft forwarder PRs that used an earlier action revision were closed as superseded by these canonical PRs. They were not merged.
 
 ## Events forwarded
 
-The source-repository publisher is designed to forward the following event categories. It uses check-run and commit-status events rather than subscribing to workflow completion names, which vary between repositories.
+The source workflow uses the following event categories:
 
-- Pushes and commits across branches.
+- Default-branch pushes to main. It does not run the sender code from arbitrary feature-branch push commits.
 - Branch and tag creation or deletion.
-- Issue creation, edits, assignment, labels, closing and reopening.
-- Issue and pull-request comments.
-- Pull-request creation, edits, draft/ready transitions, synchronization and closure.
-- Pull-request review decisions and review comments.
-- Check-run and commit-status changes.
-- Release changes.
-- 
+- Issue lifecycle events and issue comments.
+- Pull-request lifecycle events, including open, edit, close, reopen and synchronization.
+- Pull-request review submissions, edits, dismissals and review comments.
+- Check-run and completed check-suite changes.
+- Commit status changes.
+- Release publication and updates.
+- Completed workflow runs from any workflow name.
 
-The sender sends only three fields in the event payload: `schema_version`, `repository`, and `activity`. It does not send issue titles or bodies, PR descriptions, commit messages, file paths, comments, check output, artifacts, source code or tokens.
+For workflow completion, the source workflow uses the supported workflow_run workflows glob filter with the wildcard pattern "*", and listens for completed runs. Its job condition explicitly excludes the event-forwarder workflow and the central Project #4 monitor to avoid recursive notifications. GitHub documents glob patterns for the workflow_run workflows filter in [Workflow syntax for GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runworkflows).
 
-The Assets receiver uses the event only as a signal to re-read current state from the complete 29-repository portfolio. It does not apply the supplied payload as a board change. Duplicate or burst events can therefore be coalesced by the existing central concurrency group; the next full-state reconciliation sees all current work.
+The default-branch-only push trigger is deliberate. Feature-branch work is signalled through pull-request, check/status and completed-workflow events, while the central ten-minute scan remains the recovery path.
+
+## Payload and least-privilege boundaries
+
+The source publisher sends only three payload fields: schema_version, repository and activity. It does not send issue titles or bodies, pull-request descriptions, commit messages, file paths, comments, check output, artifacts, source code or customer content.
+
+The source workflows:
+- Run on GitHub-hosted ubuntu-latest runners.
+- Use read-only GITHUB_TOKEN permissions for their source repository.
+- Do not check out or execute pull-request source code.
+- Do not use pull_request_target.
+- Use the separate BRIGHTDESK_PROJECT4_DISPATCH_TOKEN only to dispatch to Brightdesk-Assets.
+
+The central receiver independently validates the source owner, exact 29-repository allowlist, schema version and activity category, then re-reads current repository state. It does not treat the event payload as an instruction to create or update a board card. The Project-board token remains exclusively in the protected-main monitor path and is never passed to source workflows.
 
 ## Owner-side one-time credential setup
 
-Each source repository needs an Actions secret named:
+Each of the 29 Brightdesk repositories needs an Actions secret named **BRIGHTDESK_PROJECT4_DISPATCH_TOKEN**.
 
-```text
-BRIGHTDESK_PROJECT4_DISPATCH_TOKEN
-```
-
-The secret value must be a **fine-grained personal access token** owned by `conz20`, configured with:
-
-- Resource owner: `conz20`
-- Repository access: **Only** `Brightdesk-Assets`
-- Repository permission: **Contents: read and write**
+The secret value must be a fine-grained personal access token owned by conz20, configured with:
+- Resource owner: conz20.
+- Repository access: only Brightdesk-Assets.
+- Repository permission: Contents: read and write.
 - No access to the other 28 repositories and no additional write permissions.
 
-GitHub documents that the Create a repository dispatch event endpoint accepts a fine-grained token with Contents: write. The token is used only to send the notification to Brightdesk-Assets. It cannot read or change the source repository, and it cannot modify Project #4 directly.
+The token is used only to send the repository-dispatch notification to Brightdesk-Assets. It cannot read or change the source repository, and it cannot modify Project #4 directly. It is separate from BRIGHTDESK_PROJECT_TOKEN, GITHUB_TOKEN and the read-only Brightdesk GitHub App credentials.
 
-Add the same token value as the repository Actions secret in each of the 29 approved Brightdesk repositories. Do not add it as a plaintext file, variable, workflow input, public log value or commit. Do not reuse `BRIGHTDESK_PROJECT_TOKEN`, `GITHUB_TOKEN`, or the read-only Brightdesk GitHub App credential.
+Add the same token value as the repository Actions secret in all 29 approved Brightdesk repositories. Do not put the value in chat, a source file, a repository variable, a workflow input, a public log or a commit.
 
-The secret setup is an owner-side GitHub settings action. The connected repository tools cannot create or read Actions secret values, so secret coverage must be verified without displaying the values.
+This is an owner-managed GitHub settings action. The connected repository tools used for this work cannot create, read or verify Actions secret values, so I have not claimed that the secret has been set.
 
-## Activation and verification
+## Validation status — 14 December 2026
 
-Event forwarding is not live for a repository until all of these are true:
+The central Assets PR is on current main history at exact head 7d6c5ee5cff8ad11fd3804dea700855736b049cb. The latest exact-head checks both passed:
+- [Assets quality run #49220082565](https://github.com/conz20/Brightdesk-Assets/actions/runs/49220082565): passed actionlint, the Assets Node regression suite, asset manifest validation, schema validation and the Project #4 workflow safety tests.
+- [Central event-forwarder run #49220082617](https://github.com/conz20/Brightdesk-Assets/actions/runs/49220082617): passed.
 
-1. The pinned publisher action and that repository's small event-forwarder workflow have been reviewed and merged.
-2. `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` is configured in that repository's Actions secrets.
-3. A real event is sent from that repository and a central Brightdesk-Assets run starts on protected `main`.
-4. The central run completes a full 29-repository reconciliation and reports safe aggregate results.
+Across the 28 source repositories, 13 latest exact-head event-forwarder checks completed successfully. The other 15 failed before runner assignment. Each of those 15 jobs was retried once; the second attempts again returned runner_id 0 and zero job steps. These outcomes do not show a failed assertion in the sender code because the jobs did not reach a runner. Separate application or repository quality checks must still be assessed independently—for example, the Suite PR's forwarder check passed while its application test workflows failed. The source PRs remain drafts and are not declared merge-ready.
 
-A missing token produces a warning and skips delivery; it must never be represented as a successful dispatch. Fork-originated pull-request workflows do not receive repository secrets and may not dispatch; the central 10-minute scan remains the recovery path.
+## Activation order
 
-## Security boundaries
+1. Review and merge Brightdesk-Assets PR #69 first, after the owner confirms the central change.
+2. Read the merged Assets action commit SHA and update all 28 source PR pins to that exact immutable revision.
+3. Configure BRIGHTDESK_PROJECT4_DISPATCH_TOKEN as an Actions secret in all 29 approved Brightdesk repositories.
+4. Re-run and pass the required exact-head checks for each source PR.
+5. Merge source forwarders only after their own checks pass.
+6. Observe real event notifications from multiple source repositories reaching the protected-main Assets receiver, and confirm a successful full reconciliation.
 
-- Source workflows run on GitHub-hosted `ubuntu-latest` and do not check out or execute pull-request source code.
-- Do not use `pull_request_target`.
-- The fine-grained dispatch token is limited to Brightdesk-Assets only.
-- The Project-board token stays in the final protected-main monitor step in Brightdesk-Assets. It is never passed to source workflows, reusable actions, or pull-request code.
-- The portfolio GitHub App remains read-only across the 29 repositories.
-- The source event is not trusted as work-item data; the central monitor obtains current source evidence itself.
-- The 10-minute checks run as scheduled jobs on standard GitHub-hosted Ubuntu runners in the public Brightdesk-Assets repository; no runner stays online between runs. Standard GitHub-hosted runner usage in public repositories is free. No external always-on server, private/self-hosted machine, paid compute, automatic merge or release is introduced.
+Event forwarding is not live for a repository until its workflow has been merged, the owner secret is configured and a real event is observed reaching the central receiver. The existing ten-minute full-portfolio reconciliation remains active as the fallback. No self-hosted runner, always-on server, paid compute, customer product dependency, automatic merge or automatic release is introduced.

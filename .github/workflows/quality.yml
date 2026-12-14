@@ -4,7 +4,9 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches:
+      - main
+      - "fix/project4-event-forwarder-coverage-*"
     paths:
       - "assets/**"
       - "schemas/**"
@@ -48,7 +50,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/actionlint"
           tar -xzf "$archive" -C "$RUNNER_TEMP/actionlint" actionlint
           "$RUNNER_TEMP/actionlint/actionlint" .github/workflows/developer-tools-pr19-cross-platform.yml
-          "$RUNNER_TEMP/actionlint/actionlint" .github/workflows/brightdesk-project4-event-forwarder.yml
+          # GitHub documents workflow_run; actionlint 1.7.12's embedded event list omits it.
+          "$RUNNER_TEMP/actionlint/actionlint" -ignore 'no workflow is configured for "workflow_run" event' .github/workflows/brightdesk-project4-event-forwarder.yml
 
       - name: Check asset validator syntax
         run: node --check scripts/validate-assets.mjs
