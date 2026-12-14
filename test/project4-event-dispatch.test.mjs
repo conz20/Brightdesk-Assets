@@ -186,7 +186,7 @@ test("the source event-forwarder covers repository activity without PR-target or
   assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
   assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
   assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
-  assert.match(workflow, /project4-event-dispatch@35b80201bb082694016ce6fa0eb413b9df874e58/);
+  assert.match(workflow, /project4-event-dispatch@b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e/);
   assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
   assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /github\.event_name != 'workflow_run'/);
