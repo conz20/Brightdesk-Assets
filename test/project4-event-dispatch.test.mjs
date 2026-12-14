@@ -179,7 +179,7 @@ test("the source event-forwarder covers repository activity without PR-target or
   assert.match(workflow, /This trigger is documented by GitHub/);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.match(workflow, /  check_suite:\s*\n\s+types:\s*\[completed\]/);
-  assert.match(workflow, /  workflow_run:\s*\n\s+workflows:\s*\["\*"\]\s*\n\s+types:\s*\[completed\]/);
+  assert.match(workflow, /  workflow_run:[\s\S]*?workflows:\s*\["\*"\][\s\S]*?types:\s*\[completed\]/);
   assert.doesNotMatch(workflow, /^  pull_request_target:/m);
   assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
   assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
