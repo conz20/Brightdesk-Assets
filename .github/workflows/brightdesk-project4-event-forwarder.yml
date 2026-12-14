@@ -50,6 +50,8 @@ on:
   # This trigger is documented by GitHub. The quality workflow narrowly ignores
   # actionlint 1.7.12's stale embedded event-name list for this one event only.
   workflow_run:
+    # Match every workflow name, then exclude this sender and the central monitor in the job condition.
+    workflows: ["*"]
     types: [completed]
   status:
   release:
@@ -80,7 +82,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Forward a minimal repository activity notification
-        uses: conz20/Brightdesk-Assets/.github/actions/project4-event-dispatch@e5cdd6fb84038a93ca592ce519d1a6433530f7ff
+        uses: conz20/Brightdesk-Assets/.github/actions/project4-event-dispatch@35b80201bb082694016ce6fa0eb413b9df874e58
         with:
           token: ${{ secrets.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN }}
           source_repository: ${{ github.repository }}
