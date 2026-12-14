@@ -1,17 +1,17 @@
 # Project #4 event delivery
 
-**Status as at 14 December 2026: implementation prepared for review; event delivery is NOT LIVE.**
+**Status as at 14 December 2026: the central receiver is deployed and the Brightdesk-Pages pilot is merged; live delivery remains BLOCKED because the Pages Actions secret was unavailable to the workflow.**
 
 Project #4 has one central receiver in the Brightdesk-Assets protected-main workflow. The receiver accepts the brightdesk_project4_source_activity repository-dispatch event, validates the owner, schema version, exact 29-repository allowlist and activity category, then runs the existing full reconciliation against the existing Project #4 board. The active ten-minute Australia/Sydney reconciliation remains the recovery path if an event notification is missed.
 
 ## Current implementation
 
-The central publisher/action and receiver changes are in [Brightdesk-Assets PR #69](https://github.com/conz20/Brightdesk-Assets/pull/69). Each of the other 28 Brightdesk repositories has one canonical draft source-forwarder PR. These changes are on review branches only; none of the 29 implementation PRs has been merged into main.
+The central publisher/action and receiver change is merged through [Brightdesk-Assets PR #69](https://github.com/conz20/Brightdesk-Assets/pull/69). The first source-forwarder pilot is merged through [Brightdesk-Pages PR #275](https://github.com/conz20/Brightdesk-Pages/pull/275). The remaining 27 source repositories each have one canonical draft source-forwarder PR. Only those reviewed branches are pending; do not treat the full 29-repository rollout as live.
 
 | Brightdesk repository | Canonical PR |
 | --- | ---: |
 | Brightdesk-suite | [#184](https://github.com/conz20/Brightdesk-suite/pull/184) |
-| Brightdesk-Pages | [#275](https://github.com/conz20/Brightdesk-Pages/pull/275) |
+| Brightdesk-Pages | [#275 — merged](https://github.com/conz20/Brightdesk-Pages/pull/275) |
 | Brightdesk-Sheets | [#76](https://github.com/conz20/Brightdesk-Sheets/pull/76) |
 | Brightdesk-Decks | [#73](https://github.com/conz20/Brightdesk-Decks/pull/73) |
 | Brightdesk-Notes | [#60](https://github.com/conz20/Brightdesk-Notes/pull/60) |
@@ -90,19 +90,29 @@ This is an owner-managed GitHub settings action. The connected repository tools 
 
 ## Validation status — 14 December 2026
 
-The central Assets PR is on current main history at exact head 7d6c5ee5cff8ad11fd3804dea700855736b049cb. The latest exact-head checks both passed:
-- [Assets quality run #49220082565](https://github.com/conz20/Brightdesk-Assets/actions/runs/49220082565): passed actionlint, the Assets Node regression suite, asset manifest validation, schema validation and the Project #4 workflow safety tests.
-- [Central event-forwarder run #49220082617](https://github.com/conz20/Brightdesk-Assets/actions/runs/49220082617): passed.
+The central Assets implementation is merged into protected `main` at `80cd74cedfce26ae9ee532878ae6e183119a62d2`. The workflow is active on the default branch:
+- [Assets quality push run #49224056514](https://github.com/conz20/Brightdesk-Assets/actions/runs/49224056514): passed.
+- [Assets event-forwarder workflow_run #49224096446](https://github.com/conz20/Brightdesk-Assets/actions/runs/49224096446): passed.
 
-Across the 28 source repositories, 13 latest exact-head event-forwarder checks completed successfully. The other 15 failed before runner assignment. Each of those 15 jobs was retried once; the second attempts again returned runner_id 0 and zero job steps. These outcomes do not show a failed assertion in the sender code because the jobs did not reach a runner. Separate application or repository quality checks must still be assessed independently—for example, the Suite PR's forwarder check passed while its application test workflows failed. The source PRs remain drafts and are not declared merge-ready.
+Across the 28 source repositories, 13 exact-head forwarder checks passed. The other 15 failed before runner assignment; each was retried once and again returned runner ID 0 with zero job steps. These failures did not execute sender assertions. Separate application or repository quality checks must be handled independently. Brightdesk-Pages is now merged as the first source pilot; the remaining 27 source PRs are still drafts.
+
+## First live pilot result — 14 December 2026
+
+Brightdesk-Pages PR [#275](https://github.com/conz20/Brightdesk-Pages/pull/275) passed the repository's three required branch-rule checks and was merged at `96c22464cf71db198cf7fb2c5c00dcca0fc8d5d9`. Its first protected-main sender run is [#49224332329](https://github.com/conz20/Brightdesk-Pages/actions/runs/49224332329).
+
+The run's GitHub Actions job log shows `PROJECT4_DISPATCH_TOKEN` was empty. The action emitted: “Project #4 event forwarding is not active because its owner-configured dispatch secret is missing.” It therefore did not send a repository_dispatch. No new corresponding repository_dispatch run appeared in Brightdesk-Assets. This is direct evidence that the exact `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` Actions secret is not available to the Pages workflow, even though a green run was reported.
+
+The current action's missing-secret branch currently reports a warning and exits successfully. A follow-up hardening change is being prepared so missing credentials fail visibly instead of producing a green-but-not-delivered run. The GitHub connection cannot read or inspect secret values; validation must use an actual delivery after the owner corrects the secret configuration.
 
 ## Activation order
 
-1. Review and merge Brightdesk-Assets PR #69 first, after the owner confirms the central change.
-2. Read the merged Assets action commit SHA and update all 28 source PR pins to that exact immutable revision.
-3. Configure BRIGHTDESK_PROJECT4_DISPATCH_TOKEN as an Actions secret in all 29 approved Brightdesk repositories.
-4. Re-run and pass the required exact-head checks for each source PR.
-5. Merge source forwarders only after their own checks pass.
-6. Observe real event notifications from multiple source repositories reaching the protected-main Assets receiver, and confirm a successful full reconciliation.
+1. The central Assets receiver is already merged and active on protected `main`.
+2. Verify that `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` exists as a **repository Actions secret** in Brightdesk-Pages, with the exact spelling and a non-empty value. The first live run proves the Pages job did not receive it. Check [Brightdesk-Pages Actions secrets](https://github.com/conz20/Brightdesk-Pages/settings/secrets/actions); use a repository secret or an organisation secret whose repository access includes Pages, not an Actions variable or an environment secret that the workflow does not select.
+3. After Pages receives the secret, observe a real event completing a 204 repository-dispatch request and a corresponding protected-main Assets repository_dispatch run. Do not infer delivery from a green sender run alone.
+4. Confirm the same secret is available in the other 28 approved Brightdesk repositories.
+5. Update all source pins to the final merged Assets action revision after the fail-closed action hardening is merged.
+6. Re-run and pass the required exact-head checks for each source PR. The 15 runner-allocation failures must be resolved before merging those PRs.
+7. Merge source forwarders only after their own checks pass.
+8. Observe notifications from multiple source repositories reaching the protected-main Assets receiver, and confirm a successful full reconciliation.
 
-Event forwarding is not live for a repository until its workflow has been merged, the owner secret is configured and a real event is observed reaching the central receiver. The existing ten-minute full-portfolio reconciliation remains active as the fallback. No self-hosted runner, always-on server, paid compute, customer product dependency, automatic merge or automatic release is introduced.
+Event forwarding is not live for a repository until its workflow has been merged, the owner secret is available, and a real event is observed reaching the central receiver. The existing ten-minute full-portfolio reconciliation remains the recovery path. No self-hosted runner, always-on server, paid compute, customer product dependency, automatic merge or automatic release is introduced.

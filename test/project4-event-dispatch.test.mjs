@@ -79,18 +79,20 @@ test("Project #4 event sender refuses unsupported activity names before making a
   assert.equal(calls, 0);
 });
 
-test("missing event-dispatch credentials skip forwarding without attempting a network request", async () => {
+test("missing event-dispatch credentials fail closed without attempting a network request", async () => {
   let calls = 0;
-  const result = await dispatchProject4SourceActivity({
-    token: "",
-    repository: "conz20/Brightdesk-Voice",
-    activity: "push",
-    fetchImpl: async () => {
-      calls += 1;
-      return { status: 204 };
-    }
-  });
-  assert.deepEqual(result, { status: "skipped", reason: "dispatch-token-not-configured" });
+  await assert.rejects(
+    dispatchProject4SourceActivity({
+      token: "",
+      repository: "conz20/Brightdesk-Voice",
+      activity: "push",
+      fetchImpl: async () => {
+        calls += 1;
+        return { status: 204 };
+      }
+    }),
+    /requires the owner-configured BRIGHTDESK_PROJECT4_DISPATCH_TOKEN secret/
+  );
   assert.equal(calls, 0);
 });
 

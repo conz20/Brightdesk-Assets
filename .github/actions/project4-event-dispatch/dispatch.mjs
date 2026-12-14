@@ -78,7 +78,7 @@ export async function dispatchProject4SourceActivity({
   fetchImpl = fetch
 } = {}) {
   if (typeof token !== "string" || token.trim().length === 0) {
-    return { status: "skipped", reason: "dispatch-token-not-configured" };
+    throw new Error("Project #4 event dispatch requires the owner-configured BRIGHTDESK_PROJECT4_DISPATCH_TOKEN secret.");
   }
   if (typeof fetchImpl !== "function") {
     throw new TypeError("Project #4 event sender requires a fetch implementation.");
