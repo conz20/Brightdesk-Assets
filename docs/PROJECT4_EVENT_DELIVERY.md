@@ -94,7 +94,7 @@ The central Assets implementation is merged into protected `main` at `80cd74cedf
 - [Assets quality push run #49224848612](https://github.com/conz20/Brightdesk-Assets/actions/runs/49224848612): passed on the hardened main revision.
 - [Assets event-forwarder workflow_run #49224885782](https://github.com/conz20/Brightdesk-Assets/actions/runs/49224885782): passed.
 
-Across the 28 source repositories, 13 exact-head forwarder checks passed. The other 15 failed before runner assignment; each was retried once and again returned runner ID 0 with zero job steps. These failures did not execute sender assertions. Separate application or repository quality checks must be handled independently. Brightdesk-Pages is now merged as the first source pilot; the remaining 27 source PRs are still drafts.
+Before the hardened action revision was deployed, 13 of 28 source-forwarder checks passed and 15 failed before runner assignment; each of those 15 was retried once and again returned runner ID 0 with zero job steps. Those earlier failures did not execute sender assertions. After the 27 non-Pages, non-Assets source PR branches were repinned to the fail-closed revision, all 27 latest event-forwarder run conclusions are failures. Direct logs from Brightdesk-Pages, Brightdesk-Sheets and Brightdesk-Planner show an empty dispatch-token input; the remaining source failures must be separated into credential and runner causes from their own job logs. Independent application/repository CI failures remain separate. The 27 PRs are still drafts; the Pages and Assets action-pin updates are separately tracked in PRs #310 and #90.
 
 ## First live pilot result — 14 December 2026
 
