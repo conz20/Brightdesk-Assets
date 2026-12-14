@@ -94,7 +94,7 @@ The central Assets PR is on current main history at exact head 7d6c5ee5cff8ad11f
 - [Assets quality run #49220082565](https://github.com/conz20/Brightdesk-Assets/actions/runs/49220082565): passed actionlint, the Assets Node regression suite, asset manifest validation, schema validation and the Project #4 workflow safety tests.
 - [Central event-forwarder run #49220082617](https://github.com/conz20/Brightdesk-Assets/actions/runs/49220082617): passed.
 
-Across the 28 source repositories, 13 latest exact-head event-forwarder checks completed successfully. The other 15 were reported as failed before runner assignment: GitHub returned runner_id 0 and no job steps. Those outcomes do not show a failed assertion in the sender code; the jobs did not reach a runner. Several repositories also have separate application or repository quality checks that need their own resolution. The source PRs remain drafts and are not declared merge-ready.
+Across the 28 source repositories, 13 latest exact-head event-forwarder checks completed successfully. The other 15 failed before runner assignment. Each of those 15 jobs was retried once; the second attempts again returned runner_id 0 and zero job steps. These outcomes do not show a failed assertion in the sender code because the jobs did not reach a runner. Separate application or repository quality checks must still be assessed independently—for example, the Suite PR's forwarder check passed while its application test workflows failed. The source PRs remain drafts and are not declared merge-ready.
 
 ## Activation order
 
