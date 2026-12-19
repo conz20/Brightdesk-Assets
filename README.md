@@ -103,6 +103,7 @@ The current Suite Home design concept is mirrored from Brightdesk-suite. It show
 | Collection | Current contents |
 | --- | --- |
 | **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and standalone-product wordmarks, Suite native marks, the shared standalone-product mark and the To Do/Workspace mark variant. |
+| **Suite Home concept** | Current Suite landing-page design concept from Brightdesk-suite. Clearly classified as concept artwork, not a verified running-app screenshot. |
 | **Product application icons** | The actual product icon SVGs copied unchanged from all ten product repositories. |
 | **Product workspace previews** | Product-specific workspace previews copied from their source repositories. These are design previews or proposed concepts, not verified screenshots. |
 | **Product social banners** | Original banners from all ten product repositories, plus the separate Brightdesk Help site social graphic. |
