@@ -51,12 +51,23 @@ test("source catalog traces every mirrored product file to its original reposito
   }
 });
 
-test("README points to the 48-file gallery and distinguishes previews from screenshots", async () => {
+test("the Pages and Sheets standalone-product wordmark is mirrored separately from the Office Suite wordmark", async () => {
+  const productLogo = await readFile(new URL("../assets/branding/brightdesk-product-logo.svg", import.meta.url), "utf8");
+  const suiteLogo = await readFile(new URL("../assets/branding/brightdesk-logo.svg", import.meta.url), "utf8");
+  const catalog = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
+
+  assertSelfContainedAccessibleSvg(productLogo, "standalone Pages/Sheets product wordmark");
+  assert.notEqual(productLogo, suiteLogo, "standalone product lockup must remain distinct from the Office Suite wordmark");
+  assert.ok(catalog.includes("assets/branding/brightdesk-product-logo.svg"), "standalone product wordmark path must be documented");
+  assert.ok(catalog.includes("8a89d2c5d8b7997ebde3e38b293adec4521b1374"), "standalone product wordmark source blob must be documented");
+});
+
+test("README points to the 49-file gallery and distinguishes previews from screenshots", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /48 SVG files/);
-  assert.match(gallery, /48 SVG files/);
+  assert.match(readme, /49 SVG files/);
+  assert.match(gallery, /49 SVG files/);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
 });
