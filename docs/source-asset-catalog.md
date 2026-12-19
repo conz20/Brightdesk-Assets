@@ -1,14 +1,17 @@
 # Source-mirrored Brightdesk artwork
 
-**Purpose:** This catalog records exact copies of artwork already maintained in the ten Brightdesk product repositories. The files are mirrored here so the shared asset library can offer a single, browsable home.
+**Purpose:** This catalog records exact copies of first-party visual artwork maintained in the ten Brightdesk product repositories, Brightdesk Wiki and Brightdesk Suite. The files are mirrored here so the shared asset library can offer a single, browsable home.
 
 ## Important distinctions
 
 - Product icons and social banners are the source-owned images used by or published with the corresponding product repositories.
-- Workspace previews are source-owned design previews and product concepts. They are **not** screenshots of running applications and do not prove that depicted features work.
+- Workspace previews and the Suite Home concept are source-owned design previews. They are **not** screenshots of running applications and do not prove that depicted features work.
+- Help workflow illustrations and the Help site social graphic are sourced from Brightdesk-Wiki. Documentation diagrams are not customer product screenshots.
 - None of these copied files is automatically approved for redistribution in customer installers. The approved distribution registry `assets/manifest.json` remains the authority and is unchanged.
 - No file has been redrawn, restyled, recoloured or otherwise altered during this mirror operation. The source Git blob SHA is recorded for exact comparison.
-- Product icon files were refreshed from each source repository's `main` branch on 2026-12-19. The ten workspace previews and ten social banners were checked against the same-day `main` trees and remain byte-for-byte unchanged from their 2026-11-14 source copies. The source path and Git blob SHA make each original content version traceable.
+- Product icon files were refreshed from each source repository's `main` branch on 2026-12-19. The ten workspace previews and ten product social banners were checked against the same-day `main` trees and remain byte-for-byte unchanged from their 2026-11-14 source copies.
+- Ten older Help workflow diagrams were replaced byte-for-byte with current Wiki `main` versions. Three additional current Help diagrams, one Help social graphic and the current Suite Home concept were added as separate source-mirrored assets.
+- The source path and Git blob SHA make each original content version traceable.
 
 ## Brightdesk identity
 
@@ -57,6 +60,30 @@
 | Product icon | `assets/product-icons/workspace.svg` | [Brightdesk-Workspace/assets/branding/icons/workspace.svg](https://github.com/conz20/Brightdesk-Workspace/blob/main/assets/branding/icons/workspace.svg) | `981cfb9e01ae43a745b2aa923fe4b2197c8efd65` |
 | Workspace preview | `assets/product-previews/workspace.svg` | [Brightdesk-Workspace/assets/previews/workspace.svg](https://github.com/conz20/Brightdesk-Workspace/blob/main/assets/previews/workspace.svg) | `2033fc5b28630a34f18dea768e2fb46ffce3b602` |
 | Social banner | `assets/social-previews/workspace.svg` | [Brightdesk-Workspace/assets/social-preview.svg](https://github.com/conz20/Brightdesk-Workspace/blob/main/assets/social-preview.svg) | `5ea9af0fd8b69bd9fa723af6725c37ed5703cdf3` |
+
+## Brightdesk Wiki and Suite artwork
+
+The ten current product-guide illustrations are mirrored from Brightdesk-Wiki's current `main` branch at commit `03b60c4450cb6039bbb9534bb08afc5b41c5b22e`. The three additional Help diagrams and Help social graphic are from the same source repository and branch. The Suite Home concept is from Brightdesk-suite's current `main` branch at commit `0f4b0abc852f9b25ae774244821d6da84012f0da`.
+
+| Asset type | Library file | Canonical source | Source Git blob SHA |
+| --- | --- | --- | --- |
+| Suite Home concept | `assets/suite-previews/brightdesk-home.svg` | [Brightdesk-suite/assets/product-experience/brightdesk-home.svg](https://github.com/conz20/Brightdesk-suite/blob/main/assets/product-experience/brightdesk-home.svg) | `e6fa9f057d9b9036fa6615760bdd2ca565f8a48c` |
+| Help site social graphic | `assets/social-previews/help-site.svg` | [Brightdesk-Wiki/docs/assets/images/brightdesk-help-social.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/docs/assets/images/brightdesk-help-social.svg) | `9780eae62fe3e13cda09c0b47b774b0b1fda06aa` |
+| Help suite map | `docs/media/brightdesk-suite-map.svg` | [Brightdesk-Wiki/assets/illustrations/brightdesk-suite-map.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/brightdesk-suite-map.svg) | `e26de2f2e4c13a61cc73f502406801c6b534efc1` |
+| Help workflow | `docs/media/help-workflow.svg` | [Brightdesk-Wiki/assets/illustrations/help-workflow.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/help-workflow.svg) | `9e71465e90aa9395c3c864f799edf874567d85c9` |
+| Offline-first privacy diagram | `docs/media/offline-first-privacy.svg` | [Brightdesk-Wiki/assets/illustrations/offline-first-privacy.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/offline-first-privacy.svg) | `f203fe28dd336985a818b43de598859341fd30ad` |
+| Product guide — Pages | `docs/media/guide-pages.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-pages.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-pages.svg) | `393eeaaac230cbba236703b48230d01ff56a703c` |
+| Product guide — Sheets | `docs/media/guide-sheets.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-sheets.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-sheets.svg) | `434709492beb61a4dc4d485979d644e50f678531` |
+| Product guide — Decks | `docs/media/guide-decks.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-decks.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-decks.svg) | `7b682046f50e30ac4da5915fc8153dd2650362b7` |
+| Product guide — Notes | `docs/media/guide-notes.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-notes.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-notes.svg) | `3cad50a0de574ba1d92da364e21df0db31d1160a` |
+| Product guide — Database | `docs/media/guide-database.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-database.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-database.svg) | `7182688f06f09f5c4d86fd845249cce604297cf1` |
+| Product guide — Forms | `docs/media/guide-forms.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-forms.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-forms.svg) | `f4ace4a4acbb7da5bb25e26cd9aea960656b7255` |
+| Product guide — Lists | `docs/media/guide-lists.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-lists.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-lists.svg) | `7770015fe6158f87ad8651bfacc3b2844d3b815d` |
+| Product guide — Planner | `docs/media/guide-planner.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-planner.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-planner.svg) | `17c8a8309acb3669d64313126bcfd9e237ecccbe` |
+| Product guide — To Do | `docs/media/guide-to-do.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-to-do.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-to-do.svg) | `7f92168ec96c7075cf14bd9f5f5d4290e7a254f3` |
+| Product guide — Workspace | `docs/media/guide-workspace.svg` | [Brightdesk-Wiki/assets/illustrations/workflows/guide-workspace.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-workspace.svg) | `fe31371e5b4b553c08ee9e51d50e3bc607acded3` |
+
+The Suite Home asset is **design concept artwork, not a verified application screenshot**. The Help graphics are documentation/social artwork. None of these files has been added to the distributable manifest or approved for customer installer bundling.
 
 ## Updating the mirrors
 
