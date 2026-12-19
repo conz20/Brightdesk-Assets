@@ -1,6 +1,8 @@
 # Project #4 event delivery
 
-**Status as at 14 December 2026: the central receiver is deployed and the Brightdesk-Pages pilot is merged; live delivery remains BLOCKED because the Pages Actions secret was unavailable to the workflow.**
+**Current status — 19 December 2026: NOT LIVE.** The central receiver is deployed and the Brightdesk-Pages source-forwarder pilot is merged, but the central source-event rollout remains blocked by an unavailable dispatch secret. The latest Assets self-forwarder run [#50485298848](https://github.com/conz20/Brightdesk-Assets/actions/runs/50485298848) completed on 19 December with an overall successful workflow conclusion, but its job log shows `PROJECT4_DISPATCH_TOKEN` was empty and the action sent no dispatch. The latest recorded real Assets `repository_dispatch` run is [#49162002205](https://github.com/conz20/Brightdesk-Assets/actions/runs/49162002205), created on 13 December 2026. A green sender workflow is not proof of delivery.
+
+**Current PR snapshot — 19 December 2026:** Brightdesk-Pages PR #275 is merged; all 27 other canonical source-forwarder PRs remain open drafts. Brightdesk-Assets PR #90 and Brightdesk-Pages PR #310, which update their self-forwarder pins, also remain open drafts. The 29-repository rollout must not be described as live until a source run reports a successful 204 dispatch and a matching protected-main Assets `repository_dispatch` run is observed.
 
 Project #4 has one central receiver in the Brightdesk-Assets protected-main workflow. The receiver accepts the brightdesk_project4_source_activity repository-dispatch event, validates the owner, schema version, exact 29-repository allowlist and activity category, then runs the existing full reconciliation against the existing Project #4 board. The active ten-minute Australia/Sydney reconciliation remains the recovery path if an event notification is missed.
 
