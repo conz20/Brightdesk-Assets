@@ -2,7 +2,7 @@
 
 **These are the actual source assets copied from Brightdesk's product repositories, Brightdesk Wiki and Brightdesk Suite source files.** Every preview below opens the exact SVG stored in this repository.
 
-This gallery groups **57 source-mirrored SVG files** in six collections: 6 identity artwork files, 10 product application icons, 1 Suite Home design concept, 10 workspace previews, 11 social banners and 19 documentation diagrams. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 65 SVG files in total.
+This gallery groups **71 source-mirrored SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home design concept, 10 workspace previews, 11 social banners, 19 Help/governance diagrams and 14 additional source mirrors from Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 79 SVG files in total.
 
 ## Brightdesk identity (6)
 
