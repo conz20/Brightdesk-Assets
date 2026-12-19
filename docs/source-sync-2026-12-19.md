@@ -29,6 +29,18 @@ The current standalone-product wordmark is now mirrored separately at `assets/br
 
 The existing `assets/branding/brightdesk-logo.svg` remains the historical Brightdesk Office Suite wordmark and was not replaced. This keeps the shared Suite identity separate from the standalone Pages/Sheets product lockup.
 
+## Additional Brightdesk brand marks
+
+Three additional first-party marks were missing from the shared mirror. Each was copied unchanged from its current source file and the resulting Assets blob SHA matches the source blob SHA exactly.
+
+| Asset | Assets library file | Canonical source file | Source and mirrored Git blob SHA |
+| --- | --- | --- | --- |
+| Office Suite native application mark | `assets/branding/brightdesk-suite-mark.svg` | [Brightdesk-suite/src/assets/brand/brightdesk-suite-mark.svg](https://github.com/conz20/Brightdesk-suite/blob/main/src/assets/brand/brightdesk-suite-mark.svg) | `76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd` |
+| Office Suite secondary mark | `assets/branding/brightdesk-suite-secondary-mark.svg` | [Brightdesk-suite/src/assets/brand/brightdesk-mark.svg](https://github.com/conz20/Brightdesk-suite/blob/main/src/assets/brand/brightdesk-mark.svg) | `77e44ebf54fdfae670952bec2a389a647bf58ce7` |
+| To Do/Workspace standalone mark variant | `assets/branding/brightdesk-mark-todo-workspace.svg` | [Brightdesk-To-Do/assets/branding/mark.svg](https://github.com/conz20/Brightdesk-To-Do/blob/main/assets/branding/mark.svg), identical to [Brightdesk-Workspace/assets/branding/mark.svg](https://github.com/conz20/Brightdesk-Workspace/blob/main/assets/branding/mark.svg) | `3e84734f191fab9858541d53060211d4359aa107` |
+
+The existing shared mark at `assets/branding/brightdesk-mark.svg` remains the separate Pages/Sheets/Decks/Notes/Database/Forms/Lists/Planner variant. The Office Suite wordmark and standalone Pages/Sheets product wordmark also remain separate. These additions do not replace or delete any prior identity asset.
+
 ## Other artwork checked
 
 The current `main` trees for all ten product repositories were checked for the existing workspace preview and social-banner source paths. All ten workspace previews and all ten social banners still match the source Git blob SHAs already recorded in the catalog, so those twenty files were correctly left unchanged.
@@ -44,6 +56,6 @@ These repositories have received substantial work since the previous Assets upda
 
 ## Approval and screenshot status
 
-This sync changes only source-mirrored product icon and standalone-product wordmark artwork and their provenance documentation. It does **not** add entries to `assets/manifest.json`, change redistribution or customer-installer bundling approvals, or modify the existing approval scope of the open draft PR #27. A file being mirrored from a first-party product repository is not itself approval to redistribute it in installers.
+This sync changes only source-mirrored product icons and first-party identity artwork plus their provenance documentation. It does **not** add entries to `assets/manifest.json`, change redistribution or customer-installer bundling approvals, or modify the existing approval scope of the open draft PR #27. A file being mirrored from a first-party product repository is not itself approval to redistribute it in installers.
 
 No product previews or diagrams have been reclassified as verified application screenshots. Genuine screenshots still require capture from tested running builds and exact workflow evidence as described by the repository's screenshot policy.
