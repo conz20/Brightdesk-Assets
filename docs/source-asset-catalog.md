@@ -85,6 +85,67 @@ The ten current product-guide illustrations are mirrored from Brightdesk-Wiki's 
 
 The Suite Home asset is **design concept artwork, not a verified application screenshot**. The Help graphics are documentation/social artwork. None of these files has been added to the distributable manifest or approved for customer installer bundling.
 
+
+## Portfolio-wide source coverage — 20 December 2026
+
+The shared artwork inventory was checked against the current `main` trees of the exact 29-repository Brightdesk portfolio (including this repository). Source mirrors are kept byte-for-byte; duplicate copies embedded in product source trees or vendored dependencies are not copied again. The approved installer registry remains separate.
+
+| Brightdesk repository | Source artwork represented in this library | Handling |
+| --- | --- | --- |
+| Brightdesk-suite | Suite identity, ten product icons, Suite Home concept | Mirrored in the identity, product-icon and suite-preview collections |
+| Brightdesk-Pages | Pages identity, icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-Sheets | Sheets identity, icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-Decks | Decks icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-Notes | Notes icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-Database | Database icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-Forms | Forms icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-AI | Portfolio architecture diagram | Source identified; not copied into customer artwork collections because it is internal architecture documentation |
+| Brightdesk-Lists | Lists icon, workspace preview, social banner, brand mark | Mirrored; only the exact Lists mark has installer approval |
+| Brightdesk-Planner | Planner icon, workspace preview, social banner | Mirrored in the matching collections |
+| Brightdesk-To-Do | To Do icon, workspace preview, social banner, mark variant | Mirrored in the matching collections |
+| Brightdesk-Workspace | Workspace icon, workspace preview, social banner, mark variant | Mirrored in the matching collections |
+| Brightdesk-Fonts | Font families and font licence/source material | Ownership remains in Brightdesk-Fonts; not duplicated here |
+| Brightdesk-Localization | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Engine | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Design-System | Eight shared placeholders and navigation-states diagram | Placeholders already mirrored; navigation diagram newly mirrored below |
+| Brightdesk-Common-Libs | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Common-Actions | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Developer-Tools | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Extensions | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Wiki | Ten Help product icons, ten workflow illustrations, suite/help/privacy diagrams, Help social graphic and favicon | Existing Help artwork retained; distinct Wiki icons and favicon newly mirrored |
+| Brightdesk-Release-Tools | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Services | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Type-Preview | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Printing | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Voice | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Archives | Archive emblem and recovery/protection model diagram | Newly mirrored as source artwork; diagram remains documentation/design material, not a verified implementation claim |
+| Brightdesk-Resource-Delivery | No standalone visual asset files found in the current repository tree | No mirror required |
+| Brightdesk-Assets | Shared identity, product artwork, placeholders, previews, Help media and source-mirror catalogue | This repository is the central library and source of its own original artwork |
+
+### Newly mirrored files
+
+| Library file | Source repository/path | Source Git blob SHA |
+| --- | --- | --- |
+| `assets/source-mirrors/archives/brightdesk-archive-mark.svg` | [Brightdesk-Archives/assets/brightdesk-archive-mark.svg](https://github.com/conz20/Brightdesk-Archives/blob/main/assets/brightdesk-archive-mark.svg) | `bf3d4f8ab0a1be8294b9f403e6336f6321deddf4` |
+| `assets/source-mirrors/archives/brightdesk-protection-model.svg` | [Brightdesk-Archives/assets/brightdesk-protection-model.svg](https://github.com/conz20/Brightdesk-Archives/blob/main/assets/brightdesk-protection-model.svg) | `dd9b00443337f2e7cb4f341b1333f587ba319a3f` |
+| `assets/source-mirrors/design-system/navigation-states.svg` | [Brightdesk-Design-System/assets/navigation-states.svg](https://github.com/conz20/Brightdesk-Design-System/blob/main/assets/navigation-states.svg) | `cf8c4cdf239f8096fd9bf892fd1620ef13bf85a8` |
+| `assets/source-mirrors/wiki/icons/database.svg` | [Brightdesk-Wiki/assets/icons/database.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/database.svg) | `f9f9bfde60e14e34c82d7aafd5d72a1343839847` |
+| `assets/source-mirrors/wiki/icons/decks.svg` | [Brightdesk-Wiki/assets/icons/decks.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/decks.svg) | `c5595d08fa9280893fb8db289be5a762ee861fcb` |
+| `assets/source-mirrors/wiki/icons/forms.svg` | [Brightdesk-Wiki/assets/icons/forms.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/forms.svg) | `7dab401a21056aa6087d9359007d76180a3528dd` |
+| `assets/source-mirrors/wiki/icons/lists.svg` | [Brightdesk-Wiki/assets/icons/lists.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/lists.svg) | `7673e384fb0c7d03719206a7a64f8c1433de9bb8` |
+| `assets/source-mirrors/wiki/icons/notes.svg` | [Brightdesk-Wiki/assets/icons/notes.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/notes.svg) | `6bd098e2c4f656cf8be80d59c270d4371bb8ccc4` |
+| `assets/source-mirrors/wiki/icons/pages.svg` | [Brightdesk-Wiki/assets/icons/pages.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/pages.svg) | `68babb12d98a85373b82bba5fef413b3bfe233c4` |
+| `assets/source-mirrors/wiki/icons/planner.svg` | [Brightdesk-Wiki/assets/icons/planner.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/planner.svg) | `1794a5a2cd88e173b35f3d40af2806ef3fdfa253` |
+| `assets/source-mirrors/wiki/icons/sheets.svg` | [Brightdesk-Wiki/assets/icons/sheets.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/sheets.svg) | `664bbd20124d783b5cfa16f8fc6b2fc893e6e819` |
+| `assets/source-mirrors/wiki/icons/to-do.svg` | [Brightdesk-Wiki/assets/icons/to-do.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/to-do.svg) | `29515519d0a0cfe637cfb86ca771aa3d018c0660` |
+| `assets/source-mirrors/wiki/icons/workspace.svg` | [Brightdesk-Wiki/assets/icons/workspace.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/icons/workspace.svg) | `3190cb203c3ff170bf3e13b71c83bf4a448477c2` |
+| `assets/source-mirrors/wiki/brightdesk-help-favicon.svg` | [Brightdesk-Wiki/docs/favicon.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/docs/favicon.svg) | `4cc02df2b7e73ee3ced723321545c21cf2d45e7b` |
+
+The newly mirrored Wiki icons are deliberately kept separate from the ten product application icons: the Help site has its own icon artwork and the files are not byte-identical. The Archives diagram contains an explicit implementation-in-progress label and is retained as source artwork only. No newly mirrored file is added to `assets/manifest.json`; none gains customer installer approval by being mirrored.
+
+The Fonts repository remains the authoritative home for font binaries and licences. The shared catalogue records that ownership rather than creating another uncontrolled font distribution point. Vendored font copies and repeated product-level copies are not duplicated in this repository.
+
+
 ## Updating the mirrors
 
 When a product repository changes one of these source assets, update the matching file here from the new source version and update its source Git blob SHA in this catalog. Do not alter the mirrored artwork locally in a way that makes it diverge from the product source. If a central-only adaptation is needed, store it separately and label it as an adaptation.
