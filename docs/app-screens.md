@@ -8,7 +8,7 @@ Twenty pictures of the ten Brightdesk products, in `assets/app-screens/`.
 
 - **What was running:** each product's unmodified `main` source at the commit below, version 0.1.0, in Electron 45.8.0 on Linux.
 - **How:** each product opened with a new profile at 1440 by 920, then was filled with sample content about a made-up community garden. No real people or data appear. The picture is the product's own window content, so it has no minimise, maximise or close buttons.
-- **Sheets in dark mode** uses plain cells. A formatted table in dark mode has pale rows with pale text, which is a known fault in Sheets at this commit.
+- **Sheets in dark mode** was retaken after a fix that keeps text readable on filled cells, so its source commit is newer than the light picture.
 - **Status:** real product pictures, but not `verified-screenshot` under [asset governance](asset-governance.md). They are not tied to a tested installer or workflow run, and they do not cover Windows or macOS.
 - **Packaging:** not in `assets/manifest.json` and not approved for customer installers.
 
@@ -17,7 +17,7 @@ Twenty pictures of the ten Brightdesk products, in `assets/app-screens/`.
 | Pages | light | `assets/app-screens/pages-light.png` | `conz20/Brightdesk-Pages` | `19b4830fa6a43dba0253417755001c13fdaabee2` | `7f79a5f95501731d25dafd42a4e071891cdfdde6c5b6304249a86b72e2785728` |
 | Pages | dark | `assets/app-screens/pages-dark.png` | `conz20/Brightdesk-Pages` | `19b4830fa6a43dba0253417755001c13fdaabee2` | `e874928b786193420f074466ccbc54f62fe9f3c05b7c8e0b041267b671070b09` |
 | Sheets | light | `assets/app-screens/sheets-light.png` | `conz20/Brightdesk-Sheets` | `f1dbd3d4ffce40ddb74f9419abdb5d812e6da745` | `f52c0e514a6f667e6770ff6e2dca477bee0bc418a0edb2eb91c83d4db7ec8afe` |
-| Sheets | dark | `assets/app-screens/sheets-dark.png` | `conz20/Brightdesk-Sheets` | `f1dbd3d4ffce40ddb74f9419abdb5d812e6da745` | `bca0d7dd750ea64ecfcae063dd2bf159dc0faafc5812c18cb70b93e69ccba89b` |
+| Sheets | dark | `assets/app-screens/sheets-dark.png` | `conz20/Brightdesk-Sheets` | `be8576b2fa6791fd3908a1daffb5c84efec2630b` | `1cf015ddc763202e393d43cdeb2f78aefd6770594a0f58a07f3e6554eba4d9d7` |
 | Decks | light | `assets/app-screens/decks-light.png` | `conz20/Brightdesk-Decks` | `ba4db1250c3b275e128538ada86ee76df8982719` | `dd9dff362c8c0ade4b3dcbb662bdf3e63ad2ebce2e236f459101aa3102cc4651` |
 | Decks | dark | `assets/app-screens/decks-dark.png` | `conz20/Brightdesk-Decks` | `ba4db1250c3b275e128538ada86ee76df8982719` | `f92d4a2b67900a4c27712aceaba8b398aa02924aaf62fcc00434b547da7323b9` |
 | Notes | light | `assets/app-screens/notes-light.png` | `conz20/Brightdesk-Notes` | `788b5a0ca8689224d387f3bfb1346a94d5e9378d` | `78ceda73b23afcac03ca561ee67ff3a7c813ab2354cf3db8089482bb2133d819` |
@@ -37,7 +37,7 @@ Twenty pictures of the ten Brightdesk products, in `assets/app-screens/`.
 
 ## Redrawn artwork
 
-On 20 December 2026 the owner asked for the README artwork to match the current products. These 32 SVG files were redrawn here. They are no longer copies of the files in the product, Suite or Wiki repositories, so **do not overwrite them from those repositories**.
+On 20 December 2026 the owner asked for the README artwork to match the current products. These 32 SVG files were redrawn here. They now start here, and copies were sent to the ten product repositories, the Suite and the Wiki the same day. Change them here first, then copy them out. **Do not overwrite them from those repositories.**
 
 - **Windows:** vector drawings made from the same running products as the light pictures above. Soft shadows and the Decks rulers are left out, because they could only be stored as embedded photos. Suite Home is from `conz20/Brightdesk-suite` commit `7b3dbc7a7e38729ee4595f6800c773d229a06637`.
 - **Banners:** each product's logo, its colour from the Brightdesk visual standard, and its window.

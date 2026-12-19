@@ -4,7 +4,7 @@
 
 ## Important distinctions
 
-- **Redrawn files are owned here.** The ten product windows, ten product banners, Suite Home, the Suite map and the ten product guides no longer match their old source repositories. Do not overwrite them from those repositories. See the [artwork record](app-screens.md#redrawn-artwork).
+- **Redrawn files are owned here.** The ten product windows, ten product banners, Suite Home, the Suite map and the ten product guides now start here and are copied out to the other repositories. Do not overwrite them from those repositories. See the [artwork record](app-screens.md#redrawn-artwork).
 - Product icons are exact copies from the product repositories.
 - Product windows and Suite Home are vector drawings of the real products. They are **not** verified screenshots and do not prove that a feature works.
 - The other Help illustrations and the Help site social graphic are sourced from Brightdesk-Wiki. Documentation diagrams are not customer product screenshots.
