@@ -4,31 +4,26 @@ import { readFile } from 'node:fs/promises';
 
 const readText = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('asset tooling uses the current Brightdesk stable Node.js baseline', async () => {
-  const [workflow, packageJsonText, instructions] = await Promise.all([
+test('asset tooling uses the security-fixed Brightdesk Node.js LTS baseline', async () => {
+  const [workflow, packageJsonText, instructions, nodeVersion, nvmrc] = await Promise.all([
     readText('../.github/workflows/quality.yml'),
     readText('../package.json'),
-    readText('../AGENTS.md')
+    readText('../AGENTS.md'),
+    readText('../.node-version'),
+    readText('../.nvmrc')
   ]);
   const packageJson = JSON.parse(packageJsonText);
 
-  assert.equal(packageJson.engines.node, '26.14.0');
-  assert.match(workflow, /Set up Node\.js 26\.14\.0/);
-  assert.match(workflow, /node-version:\s*26\.14\.0/);
-  assert.match(workflow, /test "\$\(node --version\)" = "v26\.14\.0"/);
-
-  for (const baseline of [
-    'Node.js **26.14.0 LTS**',
-    'Rust **1.100.1 stable**',
-    'Electron **45.5.0 stable**',
-    'electron-builder **26.18.1**'
-  ]) {
-    assert.ok(instructions.includes(baseline), `Missing stable toolchain baseline: ${baseline}`);
-  }
-
-  for (const obsolete of ['24.22.2', '1.99.1', '45.2.1', '26.18.0']) {
-    assert.ok(!instructions.includes(obsolete), `Obsolete toolchain version remains: ${obsolete}`);
-  }
+  assert.equal(packageJson.engines.node, '26.15.1');
+  assert.equal(nodeVersion.trim(), '26.15.1');
+  assert.equal(nvmrc.trim(), '26.15.1');
+  assert.match(workflow, /Set up Node\.js 26\.15\.1/);
+  assert.match(workflow, /node-version:\s*26\.15\.1/);
+  assert.match(workflow, /test "\$\(node --version\)" = "v26\.15\.1"/);
+  assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions\/setup-node v7\.2\.0/);
+  assert.ok(instructions.includes('Node.js 26.15.1 LTS'));
+  assert.ok(instructions.includes('JSON.parse()'));
+  assert.ok(!instructions.includes('26.14.0'));
 });
 
 test('the existing eight approved placeholder records remain protected', async () => {

@@ -1,6 +1,6 @@
 # Brightdesk asset governance
 
-assets/manifest.json is the registry of approved distributable visual assets. An empty registry is valid and intentional: no artwork, screenshot or third-party item is approved merely because a file exists in this repository.
+`assets/manifest.json` is the registry of approved distributable visual assets. It currently contains exactly eight approved original Brightdesk placeholder illustrations, each with individual file and rights-evidence SHA-256 records and explicit local-bundling scope for Brightdesk Suite and all ten products. No product icon, logo, preview, diagram or other artwork becomes approved merely because it is present in this repository. Add a separate registry entry only after the exact item has complete provenance, rights evidence and explicit redistribution and installer-bundling approval.
 
 ## Ownership boundaries
 
@@ -27,9 +27,9 @@ Concepts, mockups, diagrams and marketing compositions must be labelled honestly
 
 The initial validator supports GIF, ICO, ICNS, JPEG, PDF, PNG, SVG, WebM, WebP and MP4. It validates metadata, path safety, regular-file status, basic file signatures and SHA-256 for assets and rights evidence. Signature checks do not replace full media decoding or SVG sanitisation. The tool does not approve licences, prove ownership or prove that screenshot workflow links remain available; those remain separate review gates.
 
-Run from the repository root with Node.js 24.22.2:
+Run from the repository root with Node.js 26.15.1 LTS:
 
     npm test
     npm run validate
 
-No font binaries or product screenshots are included by this initial implementation. Add only assets that have completed the required review.
+Font binaries remain owned by Brightdesk-Fonts; verified product screenshots are not yet present. Add only assets that have completed the required review.

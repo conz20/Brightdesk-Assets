@@ -31,7 +31,7 @@ function inspectXmlElements(source) {
 }
 
 test("documentation SVGs are accessible, self-contained and structurally balanced", async () => {
-  assert.ok(svgFiles.length >= 16, "expected the two original, four governance and ten product-guide diagrams");
+  assert.equal(svgFiles.length, 19, "expected thirteen current Help/product-guide and six governance diagrams");
 
   for (const filename of svgFiles) {
     const source = await readFile(new URL(filename, mediaDirectory), "utf8");

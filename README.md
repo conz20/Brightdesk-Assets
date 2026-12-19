@@ -11,7 +11,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 This repository supports Brightdesk Suite and its ten approved customer products. It is engineering infrastructure, not a customer product, runtime asset server or CDN. Product builds must bundle approved files locally.
 
-**See the artwork below:** the README now displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse all **48 SVG files**, including social banners and documentation diagrams.
+**See the artwork below:** the README now displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **57 source-mirrored SVGs** across the identity, icon, preview, banner and diagram collections; the eight approved placeholders are shown separately.
 
 ## The ten product artwork previews
 
@@ -92,24 +92,31 @@ These are the actual source-owned SVG preview files copied unchanged from the pr
 </tbody>
 </table>
 
+## Brightdesk Suite Home design concept
+
+The current Suite Home design concept is mirrored from Brightdesk-suite. It shows the landing experience and the ten product cards. **It is concept artwork, not a screenshot of a running application or evidence that the depicted features have passed acceptance testing.**
+
+<p align="center"><a href="assets/suite-previews/brightdesk-home.svg"><img src="assets/suite-previews/brightdesk-home.svg" alt="Brightdesk Suite Home design concept with all ten product cards; not a verified application screenshot" width="100%"></a></p>
+
 ## What is in the library
 
 | Collection | Current contents |
 | --- | --- |
-| **Brightdesk identity** | Original Suite wordmark and geometric brand mark. |
+| **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and standalone-product wordmarks, Suite native marks, the shared standalone-product mark and the To Do/Workspace mark variant. |
+| **Suite Home concept** | Current Suite landing-page design concept from Brightdesk-suite. Clearly classified as concept artwork, not a verified running-app screenshot. |
 | **Product application icons** | The actual product icon SVGs copied unchanged from all ten product repositories. |
 | **Product workspace previews** | Product-specific workspace previews copied from their source repositories. These are design previews or proposed concepts, not verified screenshots. |
-| **Product social banners** | Original social/metadata preview banners from all ten product repositories. |
-| **Help and governance diagrams** | Ten product-guide workflow diagrams and six asset-library, offline-delivery and screenshot-evidence diagrams. |
+| **Product social banners** | Original banners from all ten product repositories, plus the separate Brightdesk Help site social graphic. |
+| **Help and governance diagrams** | Ten refreshed product-guide workflow diagrams, three current Help diagrams and six asset-library, offline-delivery and screenshot-evidence diagrams. |
 | **Verified product screenshots** | Not yet available. Genuine screenshots must be captured from tested running builds and tied to the exact workflow evidence. |
 
 ## Browse the artwork
 
-The [complete SVG asset gallery](ASSET-GALLERY.md) displays and links to every image in one place. It is organised into Brightdesk identity, product icons, product workspace previews, social banners and documentation diagrams.
+The [complete SVG asset gallery](ASSET-GALLERY.md) displays identity, product icons, the Suite Home concept, product previews, social banners and documentation diagrams in one place.
 
-The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. The copied icons, previews and banners are unchanged from those sources.
+The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. On **19 December 2026**, the ten product icons were refreshed; the ten product-guide illustrations were replaced byte-for-byte with current Wiki `main` versions; three new Help diagrams, a Help social graphic and the current Suite Home concept were added with exact provenance. The ten product workspace previews and ten product social banners were already current. See the [19 December source-sync record](docs/source-sync-2026-12-19.md). This provenance refresh does not add installer redistribution approval. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
 
-The [logo and brand asset location register](docs/logo-location-register.md) records the **29 November 2026 audit of 28 repositories**. That dated audit predates the 1 December inventory of 29 total repositories (28 working repositories plus Brightdesk-Archives), so it is not a complete current-portfolio audit and does not yet include Brightdesk-Resource-Delivery.
+The [logo and brand asset location register](docs/logo-location-register.md) was refreshed on **19 December 2026** against the current Suite and ten product `main` branches. The 29 November audit is preserved in [the historical register archive](docs/archive/logo-location-register-2026-11-29.md).
 
 ## Screenshot status
 
@@ -121,10 +128,13 @@ See [the screenshot coverage plan](docs/media/screenshot-coverage-plan.svg), [ev
 
 ## Supporting documentation SVGs
 
-The following 16 SVGs are original help, workflow and governance diagrams. They are documentation illustrations, not screenshots of running product builds.
+The following 19 SVGs are original Help, workflow and governance diagrams. They are documentation illustrations, not screenshots of running product builds.
 
 | Diagram | File |
 | --- | --- |
+| Brightdesk Suite product map | [docs/media/brightdesk-suite-map.svg](docs/media/brightdesk-suite-map.svg) |
+| Brightdesk Help workflow | [docs/media/help-workflow.svg](docs/media/help-workflow.svg) |
+| Brightdesk local-first privacy model | [docs/media/offline-first-privacy.svg](docs/media/offline-first-privacy.svg) |
 | Asset approval pipeline | [docs/media/asset-approval-pipeline.svg](docs/media/asset-approval-pipeline.svg) |
 | Asset library blueprint | [docs/media/asset-library-blueprint.svg](docs/media/asset-library-blueprint.svg) |
 | Product guide — Database | [docs/media/guide-database.svg](docs/media/guide-database.svg) |
@@ -144,13 +154,14 @@ The following 16 SVGs are original help, workflow and governance diagrams. They 
 
 ## Current approval status
 
-**Reviewed: 2 December 2026.**
+**Reviewed: 19 December 2026.**
 
 - `assets/manifest.json` is the distribution approval registry. Eight original Brightdesk placeholder illustrations are now registered with stable IDs, SHA-256 values, provenance, rights evidence and explicit bundling approval.
 - These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
-- Other artwork still requires its own provenance, rights evidence, explicit redistribution approval, bundling permission and SHA-256 record before inclusion in customer builds.
-- The Lists mark and product-icon change remains in draft [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27); it has not been merged into `main`. Do not treat that proposal as approved for customer bundling until owner review, rights/redistribution approval and required verification are complete.
-- Placeholder illustrations are not verified product screenshots or evidence of implemented functionality.
+- The ten product icons and six identity files have recorded source provenance, but this does not by itself approve new redistribution or customer-installer bundling.
+- The separate first-party artwork-rights proposal [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27) remains open as a draft and unmerged. Do not extend its stated product scope by inference.
+- The source-mirror and documentation refresh is in open draft [PR #91](https://github.com/conz20/Brightdesk-Assets/pull/91); it does not change `assets/manifest.json` or packaging approvals.
+- Placeholder illustrations and product workspace previews are not verified application screenshots.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
 
@@ -169,7 +180,7 @@ Customer products must bundle approved assets locally. Do not add runtime networ
 
 ## Validation
 
-Use Node.js **26.14.0**. No runtime dependencies are required.
+Use Node.js **26.15.1 LTS**. No runtime dependencies are required.
 
 ```sh
 npm test
@@ -186,56 +197,10 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 
 ## Development runtime
 
-Brightdesk Assets uses Node.js **26.14.0 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
+Brightdesk Assets uses Node.js **26.15.1 LTS** for catalogue, provenance and asset-verification checks. The security-fixed version is pinned in the local version selectors, package manifest and GitHub-hosted quality workflow.
 
-## Project #4 validation runner
+## Project #4 automation status
 
-The owner-only workflow at `.github/workflows/brightdesk-project4-monitor.yml` uses free GitHub-hosted Linux runners. Feature-branch validation checks out pinned private source revisions with short-lived read-only access, verifies the exact commit SHAs, and runs focused regression suites. Private test names, paths and raw diagnostics stay on the temporary runner; public logs receive only aggregate counts and redacted failure identifiers.
+**Event forwarding is not live as at 19 December 2026.** The central receiver is deployed and the Brightdesk-Pages source-forwarder pilot is merged, but the latest Assets self-forwarder run [#50486593943](https://github.com/conz20/Brightdesk-Assets/actions/runs/50486593943) completed without dispatching because its `PROJECT4_DISPATCH_TOKEN` input was empty. The latest recorded actual `repository_dispatch` run is [#49162002205](https://github.com/conz20/Brightdesk-Assets/actions/runs/49162002205), from 13 December. A green sender workflow alone is not evidence of delivery.
 
-The monitor decides whether a pull request may enter **In review** using the aggregate commit `StatusCheckRollup`: the reported commit SHA must equal the PR's current head SHA, the combined state must be `SUCCESS`, and every reported check-run and legacy status-context count must be `SUCCESS`. Skipped, neutral, queued, pending, cancelled, failed, missing or inconsistent evidence is not accepted. The portfolio GitHub App token reads repository contents, issues, pull requests and exact-head checks; individual check details are never queried.
-
-The Project-board credential is supplied only to the monitor step running approved code on protected `main`. Assets PR #59 is merged: the existing protected-main monitor reconciles the existing board on an **every-10-minute schedule** (`*/10 * * * *`, Australia/Sydney); main pushes and feature-branch validations remain dry-run; manual dispatch defaults to dry-run and requires the owner to set `apply=true` on protected `main`. There is no `/project4 apply` comment trigger, no workflow self-reenable job and no Actions write permission. The existing 29-repository issue/PR/branch inventory and 50-operation cap remain in force; Priority values are not guessed. Brightdesk-AI PR #64 separately proposes review, commit, release, artifact and agent-activity collectors; its exact-head code tests pass, but the App's portfolio-wide Actions: read permission remains blocked.
-
-## Project #4 board credential
-
-The Project board is user-owned. The existing `BRIGHTDESK_PROJECT_TOKEN` is a classic personal access token with the `project` scope and is write-capable. It is exposed only to the final monitor step on protected `main`; feature-branch validation never receives it. The scheduled 10-minute runs can apply the bounded reconciliation; pushes remain dry-run; manual dispatch defaults to dry-run and requires explicit owner `apply=true`. The monitor also receives `GITHUB_TOKEN` with `Actions: read` scoped only to Brightdesk-Assets so it can find its own previous successful sweep; that token is passed only to the final main-branch monitor step. The GitHub App token remains read-only for repository contents, issues, pull requests and check rollups. The App's separate Actions: read permission across all 29 repositories is not granted, so PR #64's full workflow/artifact collector remains blocked. Token values and raw scope headers are never printed.
-
-### Current protected-main status — 8 December 2026
-
-Brightdesk-Assets PR [#54](https://github.com/conz20/Brightdesk-Assets/pull/54) merged the read-only safety boundary on 8 December. The subsequent bounded reconciliation change, PR [#59](https://github.com/conz20/Brightdesk-Assets/pull/59), merged on 8 December 2026 at 03:01:42 UTC as commit `a6a73089a6ec1c14785a9fe28c1f8ec929865d06`.
-
-The single protected-main workflow is scheduled for **every 10 minutes** in Australia/Sydney (`*/10 * * * *`) and has these trigger rules:
-
-- Scheduled runs on protected `main` run the capped 29-repository reconciliation.
-- Main pushes and all feature-branch validation runs are dry-run only.
-- Manual dispatch defaults to dry-run; a one-off write requires the owner to explicitly set `apply=true` on protected `main`.
-- There is no issue-comment apply trigger, Actions: write permission or schedule self-reenable path.
-- The 50-operation cap, fail-closed source-inventory checks, existing board-only target and no-guess Priority rule remain in force.
-
-The 10-minute schedule is active on protected `main` following the merge of [Brightdesk-Assets PR #66](https://github.com/conz20/Brightdesk-Assets/pull/66). The first scheduled execution on the merged revision still needs to be observed. Do not claim board changes until GitHub records a successful scheduled run and the resulting report confirms completed mutations.
-
-The latest successful protected-main execution is push-triggered [run #361](https://github.com/conz20/Brightdesk-Assets/actions/runs/47976010475), against exact Assets main `6e5b82c3e7fc91f20f7dc231216356beeec24d70`. It completed on GitHub-hosted Ubuntu in **dry-run** mode and reported:
-
-- **29 repositories checked.**
-- **495 open issues and pull requests.**
-- **628 existing Project cards** and **47 missing cards**.
-- **17 proposed changes**, representing **49 planned operations**.
-- **31 deferred items**, **0 failed operations**, and **0 completed Project mutations**.
-- **0 missing Workstream values**. The monitor reported **628 blank Priority values** and left them unchanged rather than guessing.
-
-Run #361 was triggered by a push, so its zero mutations are expected and it is not proof of the new 10-minute scheduled write path. The earlier 7 December scheduled execution [#47734050894](https://github.com/conz20/Brightdesk-Assets/actions/runs/47734050894) completed 10 mutations across four reported changes on an earlier workflow revision. That is historical evidence only and does not grant permission for additional writes or justify rollback of later owner edits.
-
-[PR #55](https://github.com/conz20/Brightdesk-Assets/pull/55) remains a draft proposal for additional read-only Actions evidence. It cannot complete the portfolio workflow-run/artifact inventory until the installed GitHub App has Actions: read across the 29 repositories; the current installation does not grant that permission. [PR #56](https://github.com/conz20/Brightdesk-Assets/pull/56) was closed unmerged as superseded by merged PR #59. The current default-branch reconciliation workflow is active; it is not a draft proposal.
-
-### First live dry-run — 4 December 2026
-
-The first protected-main run [47197495129](https://github.com/conz20/Brightdesk-Assets/actions/runs/47197495129) successfully minted the short-lived portfolio token, checked out the private monitor source, and started Node.js 26.14.0 and Brightdesk-AI's Node.js 24.22.2 runtime. The monitor then failed closed with a GitHub permission denial. Both token variables were injected; no Project #4 mutation occurred. A follow-up change requests only the read-only Checks and Commit statuses access required by the aggregate PR check rollup and improves the safe error category so the next dry-run can identify the exact denied operation.
-
-
-## Project #4 event delivery
-
-Brightdesk's existing Project #4 board receives minimal activity notifications from the exact 29-repository Brightdesk portfolio through the central protected-main monitor. The source publisher sends only the repository identity and activity category; the monitor independently reads current state before making board updates. The active 10-minute Australia/Sydney reconciliation remains the recovery path.
-
-The central event publisher and receiver are deployed through [Brightdesk-Assets PR #69](https://github.com/conz20/Brightdesk-Assets/pull/69). The first source pilot, [Brightdesk-Pages PR #275](https://github.com/conz20/Brightdesk-Pages/pull/275), is also merged. The remaining 27 source-forwarder PRs are drafts. The workflows cover default-branch pushes, repository create/delete events, issues and comments, pull requests and reviews, check runs and suites, commit statuses, releases and completed workflows. Event payloads contain only the approved repository name, activity category and schema version.
-
-**Activation status: NOT LIVE.** The first live Pages run [#49224332329](https://github.com/conz20/Brightdesk-Pages/actions/runs/49224332329) and later sender checks for Pages, Sheets and Planner showed that `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` was empty in the runner. [Brightdesk-Assets PR #88](https://github.com/conz20/Brightdesk-Assets/pull/88) now makes missing credentials fail visibly. The 27 non-Pages, non-Assets source PR branches are pinned to the hardened action; the Pages main pin update is in [PR #310](https://github.com/conz20/Brightdesk-Pages/pull/310), and the Assets self-forwarder pin update is in [PR #90](https://github.com/conz20/Brightdesk-Assets/pull/90). Both remain draft until the secret is available. Verify the exact repository Actions secret in [Brightdesk-Pages settings](https://github.com/conz20/Brightdesk-Pages/settings/secrets/actions), then confirm a 204 dispatch and matching protected-main Assets run before treating the pilot as live. The token must be limited to Contents: write on Brightdesk-Assets only; it is separate from the Project board token and read-only GitHub App credentials. See [Project #4 event delivery](docs/PROJECT4_EVENT_DELIVERY.md) for the design and least-privilege requirements.
+The remaining 27 source-forwarder PRs are still open drafts. Assets PR #90 and Pages PR #310, which update their self-forwarder action pins, are also open drafts. See [the current Project #4 delivery record](docs/PROJECT4_EVENT_DELIVERY.md) for the PR list, activation requirements and run evidence. The older 8 December README operations report is preserved in [the archive](docs/archive/README-project4-operations-2026-12-08.md).

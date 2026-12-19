@@ -3,16 +3,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const products = [
-  { slug: "pages", repo: "Brightdesk-Pages", iconSha: "8e4cb35ea5918f62d2102775b1f5608eb59d64f8", previewSha: "23304786b7ef0efdc1284c7edb456a43f1553d8c", socialSha: "93ff885a7d0aca2b14a79a31dd6387acfe33145a" },
-  { slug: "sheets", repo: "Brightdesk-Sheets", iconSha: "3765d1a63bcf205fec4af0ea69940ac07c2bb6db", previewSha: "fec0e85f4f13abef89196429f903d2d67776fe1b", socialSha: "93bee927a35814426e6a23e762d4317ffd3be383" },
-  { slug: "decks", repo: "Brightdesk-Decks", iconSha: "49e17f01dd97e0d2e300166c82b60d5ff097edd5", previewSha: "fd2ed65bcf0b8dd32e0602befde12a1e538eb01a", socialSha: "0067a43ff091a2ca864a16d5234a90266d74ba14" },
-  { slug: "notes", repo: "Brightdesk-Notes", iconSha: "3a9332cef159babab6a5bd4642fec0d9e13e7e5f", previewSha: "4f2cd74a5cbc36e35fdc4cd624a5dcbfb193293e", socialSha: "c4199aedb33f834ef2a8b2410e79428f1c9f2238" },
-  { slug: "database", repo: "Brightdesk-Database", iconSha: "3dfc2df71ddde40e16f501f1d36f83ad91d52c57", previewSha: "52105007d9bbd7f9c74307738db67a343397aec9", socialSha: "fecd52b777349e80c5b569dfe444be5d2ee517e9" },
-  { slug: "forms", repo: "Brightdesk-Forms", iconSha: "71b9c017ac89c6b2a86b52c9f0c168d38da65fb4", previewSha: "b8bab38883a2920d9fb502567143105c65de112d", socialSha: "6688920eeb87550cdcd391f011cd3194176c0c71" },
-  { slug: "lists", repo: "Brightdesk-Lists", iconSha: "10034aab944ffc94b6027b600b06beb5cce465b6", previewSha: "91d08eb9d06ef1b8e8263ec3de3a53362bc648dc", socialSha: "86e5e5f656b27addfd346c3eff8dbc4efe764621" },
-  { slug: "planner", repo: "Brightdesk-Planner", iconSha: "c5781db09487556b62a38e935afa05a9789be890", previewSha: "0e5ddd4173c06c9c21a794467ace93ee3e0d4d12", socialSha: "d8e676258f86415667ad4cd6e769c51c9b0c4c68" },
-  { slug: "todo", repo: "Brightdesk-To-Do", iconSha: "8856d1365bdc600780f99e8baa3d359e8e78fd0f", previewSha: "f273ed2df2a668ed6678f06d21c7f2415227ec70", socialSha: "cc0912c03753e05f06c8479ca9b38e913542825c" },
-  { slug: "workspace", repo: "Brightdesk-Workspace", iconSha: "79ef8dceb5f0d9a43cb2cfbc8d7a0d2a4dce96ef", previewSha: "2033fc5b28630a34f18dea768e2fb46ffce3b602", socialSha: "5ea9af0fd8b69bd9fa723af6725c37ed5703cdf3" },
+  { slug: "pages", repo: "Brightdesk-Pages", iconSha: "c4e293b083b8776b2f976dcf765f1d245ae78b0c", previewSha: "23304786b7ef0efdc1284c7edb456a43f1553d8c", socialSha: "93ff885a7d0aca2b14a79a31dd6387acfe33145a" },
+  { slug: "sheets", repo: "Brightdesk-Sheets", iconSha: "066244e06f2f708debd2033a3f6fed9e46c427d0", previewSha: "fec0e85f4f13abef89196429f903d2d67776fe1b", socialSha: "93bee927a35814426e6a23e762d4317ffd3be383" },
+  { slug: "decks", repo: "Brightdesk-Decks", iconSha: "4a9843d7fc8611ab0c7b7a4cf384c6b45a40a5fa", previewSha: "fd2ed65bcf0b8dd32e0602befde12a1e538eb01a", socialSha: "0067a43ff091a2ca864a16d5234a90266d74ba14" },
+  { slug: "notes", repo: "Brightdesk-Notes", iconSha: "7cea09fd1d6672707e7944cdc51d36fa4cac42dc", previewSha: "4f2cd74a5cbc36e35fdc4cd624a5dcbfb193293e", socialSha: "c4199aedb33f834ef2a8b2410e79428f1c9f2238" },
+  { slug: "database", repo: "Brightdesk-Database", iconSha: "04064f5acedd9cb23a5b3581a9a93e3300d4af43", previewSha: "52105007d9bbd7f9c74307738db67a343397aec9", socialSha: "fecd52b777349e80c5b569dfe444be5d2ee517e9" },
+  { slug: "forms", repo: "Brightdesk-Forms", iconSha: "1ced45d0cfbcd78d4771ec5b62b1fd645c407f51", previewSha: "b8bab38883a2920d9fb502567143105c65de112d", socialSha: "6688920eeb87550cdcd391f011cd3194176c0c71" },
+  { slug: "lists", repo: "Brightdesk-Lists", iconSha: "23235a05cef5731ebf3dcf98e256ce62e58d1804", previewSha: "91d08eb9d06ef1b8e8263ec3de3a53362bc648dc", socialSha: "86e5e5f656b27addfd346c3eff8dbc4efe764621" },
+  { slug: "planner", repo: "Brightdesk-Planner", iconSha: "4a585ed5dd10cb5b98e8fb1410f0d4d28479c660", previewSha: "0e5ddd4173c06c9c21a794467ace93ee3e0d4d12", socialSha: "d8e676258f86415667ad4cd6e769c51c9b0c4c68" },
+  { slug: "todo", repo: "Brightdesk-To-Do", iconSha: "b6da06eb332b26398a3f89ab77a68aa4d3d99778", previewSha: "f273ed2df2a668ed6678f06d21c7f2415227ec70", socialSha: "cc0912c03753e05f06c8479ca9b38e913542825c" },
+  { slug: "workspace", repo: "Brightdesk-Workspace", iconSha: "981cfb9e01ae43a745b2aa923fe4b2197c8efd65", previewSha: "2033fc5b28630a34f18dea768e2fb46ffce3b602", socialSha: "5ea9af0fd8b69bd9fa723af6725c37ed5703cdf3" },
 ];
 
 function assertSelfContainedAccessibleSvg(source, filename) {
@@ -51,12 +51,64 @@ test("source catalog traces every mirrored product file to its original reposito
   }
 });
 
-test("README points to the 48-file gallery and distinguishes previews from screenshots", async () => {
+test("the Pages and Sheets standalone-product wordmark is mirrored separately from the Office Suite wordmark", async () => {
+  const productLogo = await readFile(new URL("../assets/branding/brightdesk-product-logo.svg", import.meta.url), "utf8");
+  const suiteLogo = await readFile(new URL("../assets/branding/brightdesk-logo.svg", import.meta.url), "utf8");
+  const catalog = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
+
+  assertSelfContainedAccessibleSvg(productLogo, "standalone Pages/Sheets product wordmark");
+  assert.notEqual(productLogo, suiteLogo, "standalone product lockup must remain distinct from the Office Suite wordmark");
+  assert.ok(catalog.includes("assets/branding/brightdesk-product-logo.svg"), "standalone product wordmark path must be documented");
+  assert.ok(catalog.includes("8a89d2c5d8b7997ebde3e38b293adec4521b1374"), "standalone product wordmark source blob must be documented");
+});
+
+test("all six Brightdesk identity assets remain distinct and source-traceable", async () => {
+  const assets = [
+    ["brightdesk-logo.svg", "912e04ca6b06c48269138e0831a7aa1b49175312"],
+    ["brightdesk-product-logo.svg", "8a89d2c5d8b7997ebde3e38b293adec4521b1374"],
+    ["brightdesk-mark.svg", "5a9f9bc0da0ad4888865e79de2a42f688f2a53d5"],
+    ["brightdesk-suite-mark.svg", "76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd"],
+    ["brightdesk-suite-secondary-mark.svg", "77e44ebf54fdfae670952bec2a389a647bf58ce7"],
+    ["brightdesk-mark-todo-workspace.svg", "3e84734f191fab9858541d53060211d4359aa107"],
+  ];
+  const catalogue = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
+  const contents = [];
+  for (const [filename, sourceSha] of assets) {
+    const svg = await readFile(new URL("../assets/branding/" + filename, import.meta.url), "utf8");
+    assertSelfContainedAccessibleSvg(svg, filename);
+    assert.ok(catalogue.includes(sourceSha), filename + " source blob must be documented");
+    contents.push(svg);
+  }
+
+  assert.notEqual(contents[0], contents[1], "Office Suite and standalone Pages/Sheets wordmarks must remain distinct");
+  assert.notEqual(contents[2], contents[5], "shared and To Do/Workspace marks must remain distinct");
+  assert.notEqual(contents[3], contents[4], "Office Suite primary and secondary marks must remain distinct");
+});
+
+
+test("Suite Home concept and Help social artwork are mirrored and source-traceable", async () => {
+  const suiteHome = await readFile(new URL("../assets/suite-previews/brightdesk-home.svg", import.meta.url), "utf8");
+  const helpSocial = await readFile(new URL("../assets/social-previews/help-site.svg", import.meta.url), "utf8");
+  const catalogue = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
+
+  assertSelfContainedAccessibleSvg(suiteHome, "Brightdesk Suite Home design concept");
+  assertSelfContainedAccessibleSvg(helpSocial, "Brightdesk Help social graphic");
+  assert.ok(catalogue.includes("e6fa9f057d9b9036fa6615760bdd2ca565f8a48c"), "Suite concept source blob must be recorded");
+  assert.ok(catalogue.includes("9780eae62fe3e13cda09c0b47b774b0b1fda06aa"), "Help social source blob must be recorded");
+  assert.ok(readme.includes("assets/suite-previews/brightdesk-home.svg"), "README must show the Suite concept");
+  assert.ok(gallery.includes("assets/social-previews/help-site.svg"), "Gallery must show Help social artwork");
+});
+
+test("README points to the 57-file gallery and distinguishes previews from screenshots", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /48 SVG files/);
-  assert.match(gallery, /48 SVG files/);
+  assert.match(readme, /57 source-mirrored SVGs/);
+  assert.match(gallery, /57 source-mirrored SVG files/);
+  assert.match(gallery, /65 SVG files in total/);
+  assert.match(gallery, /eight approved placeholder illustrations are listed separately/i);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
 });

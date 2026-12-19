@@ -1,48 +1,57 @@
-# Product guide illustration provenance
+# Product guide and Help illustration provenance
 
-**Recorded:** 14 November 2026
+**Last refreshed:** 19 December 2026
 
 ## Purpose and boundary
 
-This record tracks ten original Brightdesk workflow illustrations copied into the shared Brightdesk Assets library. Each diagram explains a simple three-step workflow for one of the ten approved customer products.
+This record tracks ten current Brightdesk product-guide illustrations and three additional Brightdesk Help diagrams copied from the official Brightdesk-Wiki repository. Each product-guide illustration explains a simple three-step workflow for one of the ten approved customer products.
 
 These SVGs are **documentation illustrations only**. They are not screenshots from running applications, verified UI captures, proof of feature implementation, or distributable customer product assets. They are not listed in `assets/manifest.json`. Genuine screenshots require a tested live build and exact source/workflow provenance as defined in [asset governance](asset-governance.md).
 
-## Source
+## Canonical source
 
 - Repository: [conz20/Brightdesk-Wiki](https://github.com/conz20/Brightdesk-Wiki)
-- Source branch at copy time: `improve/customer-search-examples-2026-11-14`
-- Exact source revision: [`6c39f32d542debb7de899c6718127bba9755ba73`](https://github.com/conz20/Brightdesk-Wiki/commit/6c39f32d542debb7de899c6718127bba9755ba73)
-- Original directory: `docs/assets/images/`
+- Source branch: `main`
+- Exact source revision checked: [`03b60c4450cb6039bbb9534bb08afc5b41c5b22e`](https://github.com/conz20/Brightdesk-Wiki/commit/03b60c4450cb6039bbb9534bb08afc5b41c5b22e)
+- Product-guide source directory: `assets/illustrations/workflows/`
+- Additional Help illustration directory: `assets/illustrations/`
 - Destination directory: `Brightdesk-Assets/docs/media/`
 
-## File mapping
+## Product-guide file mapping
 
-| Product | Source file | Source blob | Shared library file |
+| Product | Current source file | Source blob | Shared library file |
 | --- | --- | --- | --- |
-| Pages | `docs/assets/images/guide-pages.svg` | [`f25ffde`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-pages.svg) | `docs/media/guide-pages.svg` |
-| Sheets | `docs/assets/images/guide-sheets.svg` | [`590a6ef`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-sheets.svg) | `docs/media/guide-sheets.svg` |
-| Decks | `docs/assets/images/guide-decks.svg` | [`68aef61`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-decks.svg) | `docs/media/guide-decks.svg` |
-| Notes | `docs/assets/images/guide-notes.svg` | [`9fa8db7`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-notes.svg) | `docs/media/guide-notes.svg` |
-| Database | `docs/assets/images/guide-database.svg` | [`e58fbd1`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-database.svg) | `docs/media/guide-database.svg` |
-| Forms | `docs/assets/images/guide-forms.svg` | [`044d86f`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-forms.svg) | `docs/media/guide-forms.svg` |
-| Lists | `docs/assets/images/guide-lists.svg` | [`617fa29`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-lists.svg) | `docs/media/guide-lists.svg` |
-| Planner | `docs/assets/images/guide-planner.svg` | [`612f952`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-planner.svg) | `docs/media/guide-planner.svg` |
-| To Do | `docs/assets/images/guide-to-do.svg` | [`ba7db75`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-to-do.svg) | `docs/media/guide-to-do.svg` |
-| Workspace | `docs/assets/images/guide-workspace.svg` | [`a934c9f`](https://github.com/conz20/Brightdesk-Wiki/blob/6c39f32d542debb7de899c6718127bba9755ba73/docs/assets/images/guide-workspace.svg) | `docs/media/guide-workspace.svg` |
+| Pages | `assets/illustrations/workflows/guide-pages.svg` | `393eeaaac230cbba236703b48230d01ff56a703c` | `docs/media/guide-pages.svg` |
+| Sheets | `assets/illustrations/workflows/guide-sheets.svg` | `434709492beb61a4dc4d485979d644e50f678531` | `docs/media/guide-sheets.svg` |
+| Decks | `assets/illustrations/workflows/guide-decks.svg` | `7b682046f50e30ac4da5915fc8153dd2650362b7` | `docs/media/guide-decks.svg` |
+| Notes | `assets/illustrations/workflows/guide-notes.svg` | `3cad50a0de574ba1d92da364e21df0db31d1160a` | `docs/media/guide-notes.svg` |
+| Database | `assets/illustrations/workflows/guide-database.svg` | `7182688f06f09f5c4d86fd845249cce604297cf1` | `docs/media/guide-database.svg` |
+| Forms | `assets/illustrations/workflows/guide-forms.svg` | `f4ace4a4acbb7da5bb25e26cd9aea960656b7255` | `docs/media/guide-forms.svg` |
+| Lists | `assets/illustrations/workflows/guide-lists.svg` | `7770015fe6158f87ad8651bfacc3b2844d3b815d` | `docs/media/guide-lists.svg` |
+| Planner | `assets/illustrations/workflows/guide-planner.svg` | `17c8a8309acb3669d64313126bcfd9e237ecccbe` | `docs/media/guide-planner.svg` |
+| To Do | `assets/illustrations/workflows/guide-to-do.svg` | `7f92168ec96c7075cf14bd9f5f5d4290e7a254f3` | `docs/media/guide-to-do.svg` |
+| Workspace | `assets/illustrations/workflows/guide-workspace.svg` | `fe31371e5b4b553c08ee9e51d50e3bc607acded3` | `docs/media/guide-workspace.svg` |
+
+## Additional Help diagrams
+
+| Diagram | Current source file | Source blob | Shared library file |
+| --- | --- | --- | --- |
+| Brightdesk Suite map | `assets/illustrations/brightdesk-suite-map.svg` | `e26de2f2e4c13a61cc73f502406801c6b534efc1` | `docs/media/brightdesk-suite-map.svg` |
+| Help workflow | `assets/illustrations/help-workflow.svg` | `9e71465e90aa9395c3c864f799edf874567d85c9` | `docs/media/help-workflow.svg` |
+| Local-first privacy model | `assets/illustrations/offline-first-privacy.svg` | `f203fe28dd336985a818b43de598859341fd30ad` | `docs/media/offline-first-privacy.svg` |
+
+The separate Help site social graphic is mirrored at `assets/social-previews/help-site.svg` from `docs/assets/images/brightdesk-help-social.svg` (source blob `9780eae62fe3e13cda09c0b47b774b0b1fda06aa`). It is Help website social artwork, not one of the ten product social banners.
 
 ## Validation at import
 
-All ten source files were checked before copying. Each has an SVG root, namespace and scalable viewBox; an accessible `role="img"` with `aria-labelledby="title desc"`; a non-empty title and description; balanced XML elements; and no scripts, embedded images, foreign HTML or remote resource references.
-
-The Assets repository's `test/documentation-media.test.mjs` rechecks every SVG in `docs/media/` during `npm test`, and requires every one to be linked from the root README.
+All ten updated product guides and the three added Help diagrams are validated by `test/documentation-media.test.mjs`. That check verifies the SVG namespace and viewBox, accessible title and description, absence of embedded scripts, images, foreign HTML or external resource references, balanced XML structure, README linkage, and exclusion from the distributable asset manifest.
 
 ## Approval status
 
-- Documentation-only: yes.
-- Original Brightdesk workflow illustrations: yes, based on source repository and provenance above.
+- Documentation-only illustrations: yes.
+- Original Brightdesk Help diagrams based on their current source repository and provenance: yes.
 - Verified product screenshots: no.
 - Approved distributable manifest entries: no.
 - Customer runtime bundle assets: no.
 
-Do not present any of these diagrams as a product screenshot or as evidence that the illustrated workflow passed a real application acceptance test.
+Do not present any of these diagrams as product screenshots or as evidence that the illustrated workflow passed a real application acceptance test.

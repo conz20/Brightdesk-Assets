@@ -1,16 +1,31 @@
 # Brightdesk complete SVG asset gallery
 
-**These are the actual source assets copied from Brightdesk's product repositories and shared identity files.** Every preview below opens the exact SVG stored in this repository.
+**These are the actual source assets copied from Brightdesk's product repositories, Brightdesk Wiki and Brightdesk Suite source files.** Every preview below opens the exact SVG stored in this repository.
 
-This gallery contains **48 SVG files** in five collections: 2 identity marks, 10 product application icons, 10 workspace previews, 10 social banners and 16 documentation diagrams.
+This gallery groups **57 source-mirrored SVG files** in six collections: 6 identity artwork files, 10 product application icons, 1 Suite Home design concept, 10 workspace previews, 11 social banners and 19 documentation diagrams. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 65 SVG files in total.
 
-## Brightdesk identity (2)
+## Brightdesk identity (6)
 
 <table>
 <thead><tr><th>Asset</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
-<tr><td><strong>Brightdesk wordmark</strong></td><td><a href="assets/branding/brightdesk-logo.svg"><img src="assets/branding/brightdesk-logo.svg" alt="Original Brightdesk Office Suite wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-logo.svg">Open SVG</a></td></tr>
-<tr><td><strong>Brightdesk mark</strong></td><td><a href="assets/branding/brightdesk-mark.svg"><img src="assets/branding/brightdesk-mark.svg" alt="Original four-panel Brightdesk mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Office Suite wordmark</strong></td><td><a href="assets/branding/brightdesk-logo.svg"><img src="assets/branding/brightdesk-logo.svg" alt="Original Brightdesk Office Suite wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-logo.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk standalone product wordmark (Pages and Sheets)</strong></td><td><a href="assets/branding/brightdesk-product-logo.svg"><img src="assets/branding/brightdesk-product-logo.svg" alt="Brightdesk Pages and Sheets standalone product wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-product-logo.svg">Open SVG</a></td></tr>
+<tr><td><strong>Shared standalone-product mark (Pages, Sheets, Decks, Notes, Database, Forms, Lists and Planner)</strong></td><td><a href="assets/branding/brightdesk-mark.svg"><img src="assets/branding/brightdesk-mark.svg" alt="Shared Brightdesk standalone-product mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Office Suite native application mark</strong></td><td><a href="assets/branding/brightdesk-suite-mark.svg"><img src="assets/branding/brightdesk-suite-mark.svg" alt="Brightdesk Office Suite native application mark" width="100"></a></td><td><a href="assets/branding/brightdesk-suite-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Office Suite secondary mark</strong></td><td><a href="assets/branding/brightdesk-suite-secondary-mark.svg"><img src="assets/branding/brightdesk-suite-secondary-mark.svg" alt="Brightdesk Office Suite secondary brand mark" width="100"></a></td><td><a href="assets/branding/brightdesk-suite-secondary-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk To Do and Workspace mark variant</strong></td><td><a href="assets/branding/brightdesk-mark-todo-workspace.svg"><img src="assets/branding/brightdesk-mark-todo-workspace.svg" alt="Brightdesk To Do and Workspace alternate brand mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark-todo-workspace.svg">Open SVG</a></td></tr>
+</tbody>
+</table>
+
+## Brightdesk Suite Home design concept (1)
+
+This is the current Suite Home design concept mirrored from Brightdesk-suite. It is concept artwork, not a screenshot of a running application.
+
+<table>
+<thead><tr><th>Concept</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
+<tbody>
+<tr><td><strong>Brightdesk Suite Home</strong></td><td><a href="assets/suite-previews/brightdesk-home.svg"><img src="assets/suite-previews/brightdesk-home.svg" alt="Brightdesk Suite Home design concept, not a verified application screenshot" width="420"></a></td><td><a href="assets/suite-previews/brightdesk-home.svg">Open SVG</a></td></tr>
 </tbody>
 </table>
 
@@ -54,7 +69,7 @@ These are the product-specific workspace previews from the source repositories. 
 </tbody>
 </table>
 
-## Product social banners (10)
+## Product and Help social banners (11)
 
 These are the original product-specific social/metadata preview banners copied from the source repositories.
 
@@ -71,16 +86,20 @@ These are the original product-specific social/metadata preview banners copied f
 <tr><td><strong>Planner</strong></td><td><a href="assets/social-previews/planner.svg"><img src="assets/social-previews/planner.svg" alt="Brightdesk Planner social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/planner.svg">Open Planner social banner SVG</a></td></tr>
 <tr><td><strong>To Do</strong></td><td><a href="assets/social-previews/todo.svg"><img src="assets/social-previews/todo.svg" alt="Brightdesk To Do social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/todo.svg">Open To Do social banner SVG</a></td></tr>
 <tr><td><strong>Workspace</strong></td><td><a href="assets/social-previews/workspace.svg"><img src="assets/social-previews/workspace.svg" alt="Brightdesk Workspace social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/workspace.svg">Open Workspace social banner SVG</a></td></tr>
+<tr><td><strong>Brightdesk Help</strong></td><td><a href="assets/social-previews/help-site.svg"><img src="assets/social-previews/help-site.svg" alt="Brightdesk Help site social preview graphic" width="320"></a></td><td><a href="assets/social-previews/help-site.svg">Open Brightdesk Help social SVG</a></td></tr>
 </tbody>
 </table>
 
-## Documentation diagrams (16)
+## Documentation diagrams (19)
 
 These are helpful illustrations for asset governance, screenshots and product help. They remain documentation, not product screenshots or distributable customer artwork.
 
 <table>
 <thead><tr><th>Diagram</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
+<tr><td><strong>Brightdesk Suite product map</strong></td><td><a href="docs/media/brightdesk-suite-map.svg"><img src="docs/media/brightdesk-suite-map.svg" alt="Brightdesk Suite product map illustration" width="320"></a></td><td><a href="docs/media/brightdesk-suite-map.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Help workflow</strong></td><td><a href="docs/media/help-workflow.svg"><img src="docs/media/help-workflow.svg" alt="Brightdesk Help workflow illustration" width="320"></a></td><td><a href="docs/media/help-workflow.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk local-first privacy model</strong></td><td><a href="docs/media/offline-first-privacy.svg"><img src="docs/media/offline-first-privacy.svg" alt="Brightdesk local-first privacy model illustration" width="320"></a></td><td><a href="docs/media/offline-first-privacy.svg">Open SVG</a></td></tr>
 <tr><td><strong>Product guide — Database</strong></td><td><a href="docs/media/guide-database.svg"><img src="docs/media/guide-database.svg" alt="Product guide — Database" width="320"></a></td><td><a href="docs/media/guide-database.svg">Open SVG</a></td></tr>
 <tr><td><strong>Product guide — Decks</strong></td><td><a href="docs/media/guide-decks.svg"><img src="docs/media/guide-decks.svg" alt="Product guide — Decks" width="320"></a></td><td><a href="docs/media/guide-decks.svg">Open SVG</a></td></tr>
 <tr><td><strong>Product guide — Forms</strong></td><td><a href="docs/media/guide-forms.svg"><img src="docs/media/guide-forms.svg" alt="Product guide — Forms" width="320"></a></td><td><a href="docs/media/guide-forms.svg">Open SVG</a></td></tr>
