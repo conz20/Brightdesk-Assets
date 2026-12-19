@@ -198,6 +198,20 @@ test("the central receiver retains workflow_run support for validated workflow c
   assert.ok(JSON.parse(activityAllowlist[1]).includes("workflow_run"), "receiver may accept a future authorised workflow_run publisher");
 });
 
+
+test("the Assets self-forwarder uses only its repository-scoped GITHUB_TOKEN and leaves PR reviews to polling", async () => {
+  const workflow = await readFile(
+    new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
+    "utf8"
+  );
+  const job = workflow.match(/  forward:\n([\s\S]*?)(?=\n  [A-Za-z0-9_-]+:\n|$)/)?.[1] || "";
+  assert.match(job, /permissions:\s*\n\s+contents:\s*write/);
+  assert.match(job, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
+  assert.doesNotMatch(job, /secrets\./);
+  assert.doesNotMatch(job, /BRIGHTDESK_PROJECT_TOKEN/);
+  assert.doesNotMatch(workflow, /^  pull_request(?:_review|_review_comment)?:/m);
+});
+
 test("the source event-forwarder covers repository activity without PR-target or recursive workflow triggers", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
@@ -205,16 +219,18 @@ test("the source event-forwarder covers repository activity without PR-target or
   );
   const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
   assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
-  assert.match(workflow, /  pull_request:\s*\n\s+types:/);
+  assert.doesNotMatch(workflow, /^  pull_request(?:_review|_review_comment)?:/m);
   assert.match(workflow, /^  workflow_run:/m);
   assert.match(workflow, /This trigger is documented by GitHub/);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.match(workflow, /  check_suite:\s*\n\s+types:\s*\[completed\]/);
   assert.match(workflow, /  workflow_run:[\s\S]*?workflows:\s*\["\*"\][\s\S]*?types:\s*\[completed\]/);
   assert.doesNotMatch(workflow, /^  pull_request_target:/m);
-  assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
-  assert.match(workflow, /secrets\.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN/);
-  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT_TOKEN|GITHUB_TOKEN/);
+  assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
+  assert.match(workflow, /permissions:\s*\n\s+contents:\s*write/);
+  assert.match(workflow, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
+  assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT4_DISPATCH_TOKEN|BRIGHTDESK_PROJECT_TOKEN/);
+  assert.doesNotMatch(workflow, /issues:\s*write|pull-requests:\s*write|actions:\s*write/);
   assert.match(workflow, /project4-event-dispatch@b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e/);
   assert.doesNotMatch(workflow, /github\.event\.workflow\.name/);
   assert.match(workflow, /github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main'/);

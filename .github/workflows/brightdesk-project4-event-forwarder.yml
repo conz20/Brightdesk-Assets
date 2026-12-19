@@ -1,8 +1,8 @@
 name: "Brightdesk Project #4 event forwarding"
 
 on:
-  # Only default-branch pushes execute trusted sender code. PR and workflow_run events
-  # cover feature-branch activity without running untrusted branch workflow definitions.
+  # Only trusted repository activity is forwarded. Pull-request creation and review
+  # events remain covered by the protected-main polling monitor.
   push:
     branches:
       - main
@@ -23,25 +23,6 @@ on:
       - deleted
       - transferred
   issue_comment:
-    types: [created, edited, deleted]
-  pull_request:
-    types:
-      - opened
-      - edited
-      - closed
-      - reopened
-      - synchronize
-      - ready_for_review
-      - converted_to_draft
-      - review_requested
-      - review_request_removed
-      - assigned
-      - unassigned
-      - labeled
-      - unlabeled
-  pull_request_review:
-    types: [submitted, edited, dismissed]
-  pull_request_review_comment:
     types: [created, edited, deleted]
   check_run:
     types: [created, rerequested, completed, requested_action]
@@ -69,6 +50,10 @@ concurrency:
 jobs:
   forward:
     name: Project #4 event forwarding
+    # This sender dispatches only to its own repository. A repository-scoped GITHUB_TOKEN
+    # is sufficient; no cross-repository dispatch PAT or board token is needed here.
+    permissions:
+      contents: write
     if: >-
       github.repository_owner == 'conz20' &&
       (github.event_name != 'push' || github.ref == 'refs/heads/main') &&
@@ -84,6 +69,6 @@ jobs:
       - name: Forward a minimal repository activity notification
         uses: conz20/Brightdesk-Assets/.github/actions/project4-event-dispatch@b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e
         with:
-          token: ${{ secrets.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN }}
+          token: ${{ github.token }}
           source_repository: ${{ github.repository }}
           source_activity: ${{ github.event_name }}
