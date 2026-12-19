@@ -103,11 +103,11 @@ test('validation push token is Contents-read-only and limited to the approved pr
 test('portfolio read token is restricted to the exact 29 Brightdesk repositories and read-only permissions', () => {
   const step = workflowStep('Create short-lived portfolio read token for main monitoring');
   assert.ok(step);
-  const repositoryBlock = step.match(/repositories:\\s*\\|\\s*\\n((?:\\s+[A-Za-z0-9._-]+\\s*\\n)+)/);
+  const repositoryBlock = step.match(/repositories:\s*\|\s*\n((?:\s+[A-Za-z0-9._-]+\s*\n)+)/);
   assert.ok(repositoryBlock, 'the protected-main monitor token has an explicit repository allowlist');
   const scopedRepositories = repositoryBlock[1]
     .trim()
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .map((name) => 'conz20/' + name.trim())
     .sort();
   assert.deepEqual(scopedRepositories, [...PROJECT4_ALLOWED_REPOSITORIES].sort(),
