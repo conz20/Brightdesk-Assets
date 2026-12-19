@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Brightdesk Workspace icon</title>
+<desc id="desc">A desktop workspace window with a navigation rail, a page panel and two organised content blocks.</desc>
+<rect x="8" y="8" width="112" height="112" rx="26" fill="#edf2fb"/>
+<rect x="18" y="23" width="92" height="82" rx="10" fill="#ffffff" stroke="#5c6dbe" stroke-width="4"/>
+<path d="M18 43h92" stroke="#5c6dbe" stroke-width="3"/>
+<circle cx="30" cy="33" r="3" fill="#5c6dbe"/>
+<circle cx="40" cy="33" r="3" fill="#9ba8dd"/>
+<circle cx="50" cy="33" r="3" fill="#c3cbed"/>
+<rect x="29" y="54" width="23" height="39" rx="4" fill="#e0e6ff"/>
+<path d="M35 64h11M35 72h11M35 80h8" stroke="#5c6dbe" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="61" y="54" width="37" height="16" rx="4" fill="#e9edf9"/>
+<rect x="61" y="77" width="37" height="16" rx="4" fill="#e8f3ed"/>
+<path d="M68 62h22M68 85h12" stroke="#7180bd" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M85 84l3 3 5-6" fill="none" stroke="#39855f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
