@@ -2,7 +2,7 @@
 
 **These are the actual source assets copied from Brightdesk's product repositories and shared identity files.** Every preview below opens the exact SVG stored in this repository.
 
-This gallery contains **52 SVG files** in five collections: 6 identity artwork files, 10 product application icons, 10 workspace previews, 10 social banners and 16 documentation diagrams.
+This gallery groups **52 source-mirrored SVG files** in five collections: 6 identity artwork files, 10 product application icons, 10 workspace previews, 10 social banners and 16 documentation diagrams. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 60 SVG files in total.
 
 ## Brightdesk identity (6)
 
