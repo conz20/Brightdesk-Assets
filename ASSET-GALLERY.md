@@ -2,16 +2,19 @@
 
 **These are the actual source assets copied from Brightdesk's product repositories and shared identity files.** Every preview below opens the exact SVG stored in this repository.
 
-This gallery contains **49 SVG files** in five collections: 3 identity artwork files, 10 product application icons, 10 workspace previews, 10 social banners and 16 documentation diagrams.
+This gallery contains **52 SVG files** in five collections: 6 identity artwork files, 10 product application icons, 10 workspace previews, 10 social banners and 16 documentation diagrams.
 
-## Brightdesk identity (3)
+## Brightdesk identity (6)
 
 <table>
 <thead><tr><th>Asset</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
 <tr><td><strong>Brightdesk Office Suite wordmark</strong></td><td><a href="assets/branding/brightdesk-logo.svg"><img src="assets/branding/brightdesk-logo.svg" alt="Original Brightdesk Office Suite wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-logo.svg">Open SVG</a></td></tr>
 <tr><td><strong>Brightdesk standalone product wordmark (Pages and Sheets)</strong></td><td><a href="assets/branding/brightdesk-product-logo.svg"><img src="assets/branding/brightdesk-product-logo.svg" alt="Brightdesk Pages and Sheets standalone product wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-product-logo.svg">Open SVG</a></td></tr>
-<tr><td><strong>Brightdesk mark</strong></td><td><a href="assets/branding/brightdesk-mark.svg"><img src="assets/branding/brightdesk-mark.svg" alt="Original four-panel Brightdesk mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Shared standalone-product mark (Pages, Sheets, Decks, Notes, Database, Forms, Lists and Planner)</strong></td><td><a href="assets/branding/brightdesk-mark.svg"><img src="assets/branding/brightdesk-mark.svg" alt="Shared Brightdesk standalone-product mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Office Suite native application mark</strong></td><td><a href="assets/branding/brightdesk-suite-mark.svg"><img src="assets/branding/brightdesk-suite-mark.svg" alt="Brightdesk Office Suite native application mark" width="100"></a></td><td><a href="assets/branding/brightdesk-suite-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Office Suite secondary mark</strong></td><td><a href="assets/branding/brightdesk-suite-secondary-mark.svg"><img src="assets/branding/brightdesk-suite-secondary-mark.svg" alt="Brightdesk Office Suite secondary brand mark" width="100"></a></td><td><a href="assets/branding/brightdesk-suite-secondary-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk To Do and Workspace mark variant</strong></td><td><a href="assets/branding/brightdesk-mark-todo-workspace.svg"><img src="assets/branding/brightdesk-mark-todo-workspace.svg" alt="Brightdesk To Do and Workspace alternate brand mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark-todo-workspace.svg">Open SVG</a></td></tr>
 </tbody>
 </table>
 
