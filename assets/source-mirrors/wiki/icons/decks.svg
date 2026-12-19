@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Brightdesk Decks icon</title>
+<desc id="desc">A presentation slide on a stand with a title, chart and purple play marker.</desc>
+<rect x="8" y="8" width="112" height="112" rx="26" fill="#f1edff"/>
+<rect x="20" y="24" width="88" height="60" rx="8" fill="#ffffff" stroke="#6548ad" stroke-width="4"/>
+<rect x="32" y="36" width="39" height="7" rx="3" fill="#6548ad"/>
+<path d="M32 51h28M32 59h22" fill="none" stroke="#9b8bc5" stroke-width="3" stroke-linecap="round"/>
+<path d="M76 67V56a12 12 0 0 1 12 11z" fill="#c7b9f4"/>
+<path d="M76 67h12a12 12 0 1 1-12-12z" fill="#6548ad"/>
+<path d="M64 84v13M43 100h42" fill="none" stroke="#6548ad" stroke-width="4" stroke-linecap="round"/>
+<circle cx="94" cy="95" r="15" fill="#ffffff" stroke="#9a85d0" stroke-width="3"/>
+<path d="M90 87l12 8-12 8z" fill="#6548ad"/>
+</svg>
