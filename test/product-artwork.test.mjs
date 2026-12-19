@@ -62,12 +62,35 @@ test("the Pages and Sheets standalone-product wordmark is mirrored separately fr
   assert.ok(catalog.includes("8a89d2c5d8b7997ebde3e38b293adec4521b1374"), "standalone product wordmark source blob must be documented");
 });
 
-test("README points to the 49-file gallery and distinguishes previews from screenshots", async () => {
+test("all six Brightdesk identity assets remain distinct and source-traceable", async () => {
+  const assets = [
+    ["brightdesk-logo.svg", "912e04ca6b06c48269138e0831a7aa1b49175312"],
+    ["brightdesk-product-logo.svg", "8a89d2c5d8b7997ebde3e38b293adec4521b1374"],
+    ["brightdesk-mark.svg", "5a9f9bc0da0ad4888865e79de2a42f688f2a53d5"],
+    ["brightdesk-suite-mark.svg", "76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd"],
+    ["brightdesk-suite-secondary-mark.svg", "77e44ebf54fdfae670952bec2a389a647bf58ce7"],
+    ["brightdesk-mark-todo-workspace.svg", "3e84734f191fab9858541d53060211d4359aa107"],
+  ];
+  const catalogue = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
+  const contents = [];
+  for (const [filename, sourceSha] of assets) {
+    const svg = await readFile(new URL("../assets/branding/" + filename, import.meta.url), "utf8");
+    assertSelfContainedAccessibleSvg(svg, filename);
+    assert.ok(catalogue.includes(sourceSha), filename + " source blob must be documented");
+    contents.push(svg);
+  }
+
+  assert.notEqual(contents[0], contents[1], "Office Suite and standalone Pages/Sheets wordmarks must remain distinct");
+  assert.notEqual(contents[2], contents[5], "shared and To Do/Workspace marks must remain distinct");
+  assert.notEqual(contents[3], contents[4], "Office Suite primary and secondary marks must remain distinct");
+});
+
+test("README points to the 52-file gallery and distinguishes previews from screenshots", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /49 SVG files/);
-  assert.match(gallery, /49 SVG files/);
+  assert.match(readme, /52 SVG files/);
+  assert.match(gallery, /52 SVG files/);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
 });
