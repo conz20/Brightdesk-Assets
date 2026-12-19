@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { PROJECT4_ALLOWED_REPOSITORIES } from "../.github/actions/project4-event-dispatch/dispatch.mjs";
 
 const workflow = fs.readFileSync(
   new URL('../.github/workflows/brightdesk-project4-monitor.yml', import.meta.url),
@@ -27,9 +28,10 @@ test('Project #4 workflow permits owner-only branch validation and protected-mai
   assert.ok(activityAllowlist, "dispatch checks the source activity allowlist");
   const repositories = JSON.parse(repositoryAllowlist[1]);
   const activities = JSON.parse(activityAllowlist[1]);
+  assert.deepEqual([...repositories].sort(), [...PROJECT4_ALLOWED_REPOSITORIES].sort(),
+    "the Project #4 receiver must enforce the same exact repository allowlist as the event sender");
   assert.equal(repositories.length, 29);
   assert.equal(new Set(repositories).size, 29);
-  assert.ok(repositories.includes("conz20/Brightdesk-Archives"));
   assert.ok(activities.includes("push"));
   assert.ok(activities.includes("pull_request_review"));
   assert.ok(activities.includes("check_suite"));
@@ -98,9 +100,19 @@ test('validation push token is Contents-read-only and limited to the approved pr
   assert.equal(step.includes('permission-statuses:'), false);
 });
 
-test('portfolio read token is reserved for protected main monitoring', () => {
+test('portfolio read token is restricted to the exact 29 Brightdesk repositories and read-only permissions', () => {
   const step = workflowStep('Create short-lived portfolio read token for main monitoring');
   assert.ok(step);
+  const repositoryBlock = step.match(/repositories:\s*\|\s*\n((?:\s+[A-Za-z0-9._-]+\s*\n)+)/);
+  assert.ok(repositoryBlock, 'the protected-main monitor token has an explicit repository allowlist');
+  const scopedRepositories = repositoryBlock[1]
+    .trim()
+    .split(/\r?\n/)
+    .map((name) => 'conz20/' + name.trim())
+    .sort();
+  assert.deepEqual(scopedRepositories, [...PROJECT4_ALLOWED_REPOSITORIES].sort(),
+    'the Actions App token scope must match the event sender and receiver allowlist exactly');
+  assert.equal(scopedRepositories.length, 29);
   assert.ok(step.includes("if: github.ref == 'refs/heads/main'"));
   assert.ok(step.includes('permission-contents: read'));
   assert.ok(step.includes('permission-issues: read'));
