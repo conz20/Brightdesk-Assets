@@ -85,13 +85,29 @@ test("all six Brightdesk identity assets remain distinct and source-traceable", 
   assert.notEqual(contents[3], contents[4], "Office Suite primary and secondary marks must remain distinct");
 });
 
-test("README points to the 52-file gallery and distinguishes previews from screenshots", async () => {
+
+test("Suite Home concept and Help social artwork are mirrored and source-traceable", async () => {
+  const suiteHome = await readFile(new URL("../assets/suite-previews/brightdesk-home.svg", import.meta.url), "utf8");
+  const helpSocial = await readFile(new URL("../assets/social-previews/help-site.svg", import.meta.url), "utf8");
+  const catalogue = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
+
+  assertSelfContainedAccessibleSvg(suiteHome, "Brightdesk Suite Home design concept");
+  assertSelfContainedAccessibleSvg(helpSocial, "Brightdesk Help social graphic");
+  assert.ok(catalogue.includes("e6fa9f057d9b9036fa6615760bdd2ca565f8a48c"), "Suite concept source blob must be recorded");
+  assert.ok(catalogue.includes("9780eae62fe3e13cda09c0b47b774b0b1fda06aa"), "Help social source blob must be recorded");
+  assert.ok(readme.includes("assets/suite-previews/brightdesk-home.svg"), "README must show the Suite concept");
+  assert.ok(gallery.includes("assets/social-previews/help-site.svg"), "Gallery must show Help social artwork");
+});
+
+test("README points to the 57-file gallery and distinguishes previews from screenshots", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /52 source-mirrored SVGs/);
-  assert.match(gallery, /52 source-mirrored SVG files/);
-  assert.match(gallery, /60 SVG files in total/);
+  assert.match(readme, /57 source-mirrored SVGs/);
+  assert.match(gallery, /57 source-mirrored SVG files/);
+  assert.match(gallery, /65 SVG files in total/);
   assert.match(gallery, /eight approved placeholder illustrations are listed separately/i);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
