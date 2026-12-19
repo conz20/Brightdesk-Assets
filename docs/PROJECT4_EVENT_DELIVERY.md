@@ -1,8 +1,10 @@
 # Project #4 event delivery
 
-**Current status — 19 December 2026: NOT LIVE.** The central receiver is deployed and the Brightdesk-Pages source-forwarder pilot is merged, but event delivery remains blocked by the missing owner-configured `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN`. The latest confirmed Assets `repository_dispatch` run is [#49162002205](https://github.com/conz20/Brightdesk-Assets/actions/runs/49162002205), created on 13 December 2026. The 19 December Assets self-forwarder run [#50486593943](https://github.com/conz20/Brightdesk-Assets/actions/runs/50486593943) used the previous, non-fail-closed action pin and skipped with a warning. After PR #93 merged the hardened pin `b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e`, the follow-on run [#50490388061](https://github.com/conz20/Brightdesk-Assets/actions/runs/50490388061) downloaded that exact revision and failed closed on the empty secret with the explicit missing-secret error. This confirms the silent-skip gap is closed; it does not mean delivery is live. No sender run should be treated as successful delivery without a 204 response and a matching protected-main Assets `repository_dispatch` run.
+**Current status — 20 December 2026: Project #4 board reconciliation is ACTIVE; source-event acceleration is optional.** The protected-main polling monitor is the working board-update path and does not depend on `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN`. The latest verified scheduled run [#50459719847](https://github.com/conz20/Brightdesk-Assets/actions/runs/50459719847), completed on 19 December, checked all 29 approved Brightdesk repositories, ran with `PROJECT4_DRY_RUN=false`, applied 22 board changes and reported zero failed operations. It used the separate read-only 29-repository GitHub App token and the existing protected-main `BRIGHTDESK_PROJECT_TOKEN`. The monitor workflow is configured for a ten-minute Australia/Sydney schedule, but observed scheduled-run history has multi-hour gaps; GitHub Actions scheduling is best-effort, so a ten-minute execution interval is not guaranteed.
 
-**Current PR snapshot — 19 December 2026:** Brightdesk-Pages PR #275 is merged; all 27 other canonical source-forwarder PRs remain open drafts. The Brightdesk-Assets self-forwarder now pins the hardened action revision through merged PR #93. Brightdesk-Pages PR #310 remains a draft self-forwarder pin update. The 29-repository rollout must not be described as live until a source run reports a successful 204 dispatch and a matching protected-main Assets `repository_dispatch` run is observed.
+The Assets self-forwarder is updated in PR #96 to use the repository-scoped `GITHUB_TOKEN` with `contents: write` only for its minimal self-dispatch to Brightdesk-Assets. This removes the separate dispatch-secret requirement for Assets itself. Fork-originated pull-request events are skipped by the sender and remain covered by polling. Other source repositories that want immediate cross-repository notifications still need their own explicitly configured dispatch credential; that optional path is not a blocker to board reconciliation. The last observed older Assets sender run [#50490388061](https://github.com/conz20/Brightdesk-Assets/actions/runs/50490388061) failed because it used the previous secret-dependent configuration; the new self-dispatch implementation is being validated in PR #96.
+
+**Current PR snapshot — 20 December 2026:** Brightdesk-Pages PR #275 is merged; the other 27 canonical source-forwarder PRs remain drafts. Assets PR #96 replaces the local Assets self-dispatch credential with repository-scoped `GITHUB_TOKEN`. Pages PR #310 remains a draft for optional cross-repository event acceleration. Project #4 board reconciliation is already active through the protected-main polling monitor; event notifications are an optional latency improvement.
 
 Project #4 has one central receiver in the Brightdesk-Assets protected-main workflow. The receiver accepts the brightdesk_project4_source_activity repository-dispatch event, validates the owner, schema version, exact 29-repository allowlist and activity category, then runs the existing full reconciliation against the existing Project #4 board. The active ten-minute Australia/Sydney reconciliation remains the recovery path if an event notification is missed.
 
@@ -74,21 +76,13 @@ The source workflows:
 
 The central receiver independently validates the source owner, exact 29-repository allowlist, schema version and activity category, then re-reads current repository state. It does not treat the event payload as an instruction to create or update a board card. The Project-board token remains exclusively in the protected-main monitor path and is never passed to source workflows.
 
-## Owner-side one-time credential setup
+## Optional cross-repository event-notification credential
 
-Each of the 29 Brightdesk repositories needs an Actions secret named **BRIGHTDESK_PROJECT4_DISPATCH_TOKEN**.
+The Assets repository's own sender does not require a personal access token. It uses the repository-scoped `GITHUB_TOKEN` with only `contents: write` in the sender job to dispatch the minimal event back to Brightdesk-Assets. GitHub documents that `repository_dispatch` events initiated with `GITHUB_TOKEN` can start workflows; the token remains limited to the repository that created it. The source sender never receives the board token.
 
-The secret value must be a fine-grained personal access token owned by conz20, configured with:
-- Resource owner: conz20.
-- Repository access: only Brightdesk-Assets.
-- Repository permission: Contents: read and write.
-- No access to the other 28 repositories and no additional write permissions.
+The other 28 source repositories use a separate cross-repository event-notification path. If immediate event-driven reconciliation is desired from those repositories, each needs an Actions secret named `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN`, containing a fine-grained personal access token owned by conz20 and scoped only to Contents: write on Brightdesk-Assets. This is optional acceleration only; the protected-main polling monitor already checks the full 29-repository allowlist and updates the existing board.
 
-The token is used only to send the repository-dispatch notification to Brightdesk-Assets. It cannot read or change the source repository, and it cannot modify Project #4 directly. It is separate from BRIGHTDESK_PROJECT_TOKEN, GITHUB_TOKEN and the read-only Brightdesk GitHub App credentials.
-
-Add the same token value as the repository Actions secret in all 29 approved Brightdesk repositories. Do not put the value in chat, a source file, a repository variable, a workflow input, a public log or a commit.
-
-This is an owner-managed GitHub settings action. The connected repository tools used for this work cannot create, read or verify Actions secret values, so I have not claimed that the secret has been set.
+Do not put token values in chat, source files, repository variables, workflow inputs, public logs or commits. The connected repository tools cannot create, read or verify Actions secret values.
 
 ## Validation status — 14 December 2026
 
@@ -106,15 +100,11 @@ The run's GitHub Actions job log shows `PROJECT4_DISPATCH_TOKEN` was empty. The 
 
 The missing-secret behavior is fail-closed in the hardened action merged through [Brightdesk-Assets PR #88](https://github.com/conz20/Brightdesk-Assets/pull/88), at revision `b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e`. The regression suite verifies that an empty token stops before any network request. The 27 non-Pages, non-Assets source PR branches pin this hardened revision. On 19 December, an audit found that the Assets workflow still referenced the older `35b80201bb082694016ce6fa0eb413b9df874e58` action revision, whose empty-token behavior only warned and skipped. That mismatch is corrected by [Brightdesk-Assets PR #93](https://github.com/conz20/Brightdesk-Assets/pull/93), which updates the workflow pin and its regression assertion. The Pages main-branch pin update remains proposed in [Brightdesk-Pages PR #310](https://github.com/conz20/Brightdesk-Pages/pull/310). The GitHub connection cannot read or inspect secret values; validation must use an actual delivery after the owner corrects the secret configuration.
 
-## Activation order
+## Operating model and optional activation
 
-1. The central Assets receiver is already merged and active on protected `main`.
-2. Verify that `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` exists as a **repository Actions secret** in Brightdesk-Pages, with the exact spelling and a non-empty value. The first live run proves the Pages job did not receive it. Check [Brightdesk-Pages Actions secrets](https://github.com/conz20/Brightdesk-Pages/settings/secrets/actions); use a repository secret or an organisation secret whose repository access includes Pages, not an Actions variable or an environment secret that the workflow does not select.
-3. After Pages receives the secret, observe a real event completing a 204 repository-dispatch request and a corresponding protected-main Assets repository_dispatch run. Do not infer delivery from a green sender run alone.
-4. Confirm the same secret is available in the other 28 approved Brightdesk repositories.
-5. The 27 remaining source PR branches and the Assets self-forwarder pin the merged fail-closed action revision `b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e`; the Pages main-branch pin is proposed in PR #310.
-6. Re-run and pass the required exact-head checks for each source PR. The 15 runner-allocation failures must be resolved before merging those PRs.
-7. Merge source forwarders only after their own checks pass.
-8. Observe notifications from multiple source repositories reaching the protected-main Assets receiver, and confirm a successful full reconciliation.
-
+1. The protected-main polling monitor is the primary Project #4 board-update path. It uses its read-only GitHub App token to inspect the exact 29-repository allowlist and the board token only inside the protected-main monitor job.
+2. The Assets self-forwarder uses its own repository-scoped `GITHUB_TOKEN` for self-dispatch. It does not need a separate PAT or any access to the other 28 repositories.
+3. The ten-minute cron is a requested schedule, not a guaranteed service interval. Review actual Actions run history and run logs when checking freshness; the current evidence shows the monitor can reconcile all 29 repositories and update the board, but executions have not consistently appeared every ten minutes.
+4. For immediate event notifications from the other 28 repositories, configure `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` as a repository Actions secret in each source repository, then merge and validate its canonical sender PR. This is optional and must not be treated as a prerequisite for board reconciliation.
+5. A live cross-repository event is confirmed only when a sender reports HTTP 204 and a matching protected-main Assets `repository_dispatch` run is observed. A green sender job alone is not evidence of delivery.
 Event forwarding is not live for a repository until its workflow has been merged, the owner secret is available, and a real event is observed reaching the central receiver. The existing ten-minute full-portfolio reconciliation remains the recovery path. No self-hosted runner, always-on server, paid compute, customer product dependency, automatic merge or automatic release is introduced.
