@@ -1,26 +1,26 @@
 # Brightdesk complete SVG asset gallery
 
-**These are the actual source assets copied from Brightdesk's product repositories, Brightdesk Wiki and Brightdesk Suite source files.** Every preview below opens the exact SVG stored in this repository.
+**These are Brightdesk's own source assets.** Most are exact copies from the product, Suite and Wiki repositories. 32 were redrawn here on 20 December 2026 to match the current products; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Every preview below opens the exact SVG stored in this repository.
 
-This gallery groups **71 source-mirrored SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home design concept, 10 workspace previews, 11 social banners, 19 Help/governance diagrams and 14 additional source mirrors from Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 79 SVG files in total.
+This gallery groups **71 first-party SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home window, 10 product windows, 11 social banners, 19 Help/governance diagrams and 14 additional source mirrors from Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 79 SVG files in total.
 
-## The ten real app windows (20 pictures)
+## The ten products (20 pictures)
 
-Pictures of the apps running from source on Linux on 20 December 2026. These PNG files are separate from the SVG counts above. See the [app screen record](docs/app-screens.md).
+Pictures of the real products running from source on Linux on 20 December 2026, with sample content. These PNG files are separate from the SVG counts above. See the [product picture record](docs/app-screens.md).
 
 <table>
-<thead><tr><th>App</th><th>Light</th><th>Dark</th></tr></thead>
+<thead><tr><th>Product</th><th>Light</th><th>Dark</th></tr></thead>
 <tbody>
-<tr><td><strong>Pages</strong></td><td><a href="assets/app-screens/pages-light.png"><img src="assets/app-screens/pages-light.png" alt="Brightdesk Pages app window, light mode" width="380"></a></td><td><a href="assets/app-screens/pages-dark.png"><img src="assets/app-screens/pages-dark.png" alt="Brightdesk Pages app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Sheets</strong></td><td><a href="assets/app-screens/sheets-light.png"><img src="assets/app-screens/sheets-light.png" alt="Brightdesk Sheets app window, light mode" width="380"></a></td><td><a href="assets/app-screens/sheets-dark.png"><img src="assets/app-screens/sheets-dark.png" alt="Brightdesk Sheets app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Decks</strong></td><td><a href="assets/app-screens/decks-light.png"><img src="assets/app-screens/decks-light.png" alt="Brightdesk Decks app window, light mode" width="380"></a></td><td><a href="assets/app-screens/decks-dark.png"><img src="assets/app-screens/decks-dark.png" alt="Brightdesk Decks app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Notes</strong></td><td><a href="assets/app-screens/notes-light.png"><img src="assets/app-screens/notes-light.png" alt="Brightdesk Notes app window, light mode" width="380"></a></td><td><a href="assets/app-screens/notes-dark.png"><img src="assets/app-screens/notes-dark.png" alt="Brightdesk Notes app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Database</strong></td><td><a href="assets/app-screens/database-light.png"><img src="assets/app-screens/database-light.png" alt="Brightdesk Database app window, light mode" width="380"></a></td><td><a href="assets/app-screens/database-dark.png"><img src="assets/app-screens/database-dark.png" alt="Brightdesk Database app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Forms</strong></td><td><a href="assets/app-screens/forms-light.png"><img src="assets/app-screens/forms-light.png" alt="Brightdesk Forms app window, light mode" width="380"></a></td><td><a href="assets/app-screens/forms-dark.png"><img src="assets/app-screens/forms-dark.png" alt="Brightdesk Forms app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Lists</strong></td><td><a href="assets/app-screens/lists-light.png"><img src="assets/app-screens/lists-light.png" alt="Brightdesk Lists app window, light mode" width="380"></a></td><td><a href="assets/app-screens/lists-dark.png"><img src="assets/app-screens/lists-dark.png" alt="Brightdesk Lists app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Planner</strong></td><td><a href="assets/app-screens/planner-light.png"><img src="assets/app-screens/planner-light.png" alt="Brightdesk Planner app window, light mode" width="380"></a></td><td><a href="assets/app-screens/planner-dark.png"><img src="assets/app-screens/planner-dark.png" alt="Brightdesk Planner app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>To Do</strong></td><td><a href="assets/app-screens/todo-light.png"><img src="assets/app-screens/todo-light.png" alt="Brightdesk To Do app window, light mode" width="380"></a></td><td><a href="assets/app-screens/todo-dark.png"><img src="assets/app-screens/todo-dark.png" alt="Brightdesk To Do app window, dark mode" width="380"></a></td></tr>
-<tr><td><strong>Workspace</strong></td><td><a href="assets/app-screens/workspace-light.png"><img src="assets/app-screens/workspace-light.png" alt="Brightdesk Workspace app window, light mode" width="380"></a></td><td><a href="assets/app-screens/workspace-dark.png"><img src="assets/app-screens/workspace-dark.png" alt="Brightdesk Workspace app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Pages</strong></td><td><a href="assets/app-screens/pages-light.png"><img src="assets/app-screens/pages-light.png" alt="Brightdesk Pages window, light mode" width="380"></a></td><td><a href="assets/app-screens/pages-dark.png"><img src="assets/app-screens/pages-dark.png" alt="Brightdesk Pages window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Sheets</strong></td><td><a href="assets/app-screens/sheets-light.png"><img src="assets/app-screens/sheets-light.png" alt="Brightdesk Sheets window, light mode" width="380"></a></td><td><a href="assets/app-screens/sheets-dark.png"><img src="assets/app-screens/sheets-dark.png" alt="Brightdesk Sheets window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Decks</strong></td><td><a href="assets/app-screens/decks-light.png"><img src="assets/app-screens/decks-light.png" alt="Brightdesk Decks window, light mode" width="380"></a></td><td><a href="assets/app-screens/decks-dark.png"><img src="assets/app-screens/decks-dark.png" alt="Brightdesk Decks window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Notes</strong></td><td><a href="assets/app-screens/notes-light.png"><img src="assets/app-screens/notes-light.png" alt="Brightdesk Notes window, light mode" width="380"></a></td><td><a href="assets/app-screens/notes-dark.png"><img src="assets/app-screens/notes-dark.png" alt="Brightdesk Notes window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Database</strong></td><td><a href="assets/app-screens/database-light.png"><img src="assets/app-screens/database-light.png" alt="Brightdesk Database window, light mode" width="380"></a></td><td><a href="assets/app-screens/database-dark.png"><img src="assets/app-screens/database-dark.png" alt="Brightdesk Database window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Forms</strong></td><td><a href="assets/app-screens/forms-light.png"><img src="assets/app-screens/forms-light.png" alt="Brightdesk Forms window, light mode" width="380"></a></td><td><a href="assets/app-screens/forms-dark.png"><img src="assets/app-screens/forms-dark.png" alt="Brightdesk Forms window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Lists</strong></td><td><a href="assets/app-screens/lists-light.png"><img src="assets/app-screens/lists-light.png" alt="Brightdesk Lists window, light mode" width="380"></a></td><td><a href="assets/app-screens/lists-dark.png"><img src="assets/app-screens/lists-dark.png" alt="Brightdesk Lists window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Planner</strong></td><td><a href="assets/app-screens/planner-light.png"><img src="assets/app-screens/planner-light.png" alt="Brightdesk Planner window, light mode" width="380"></a></td><td><a href="assets/app-screens/planner-dark.png"><img src="assets/app-screens/planner-dark.png" alt="Brightdesk Planner window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>To Do</strong></td><td><a href="assets/app-screens/todo-light.png"><img src="assets/app-screens/todo-light.png" alt="Brightdesk To Do window, light mode" width="380"></a></td><td><a href="assets/app-screens/todo-dark.png"><img src="assets/app-screens/todo-dark.png" alt="Brightdesk To Do window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Workspace</strong></td><td><a href="assets/app-screens/workspace-light.png"><img src="assets/app-screens/workspace-light.png" alt="Brightdesk Workspace window, light mode" width="380"></a></td><td><a href="assets/app-screens/workspace-dark.png"><img src="assets/app-screens/workspace-dark.png" alt="Brightdesk Workspace window, dark mode" width="380"></a></td></tr>
 </tbody>
 </table>
 
@@ -38,14 +38,14 @@ Pictures of the apps running from source on Linux on 20 December 2026. These PNG
 </tbody>
 </table>
 
-## Brightdesk Suite Home design concept (1)
+## Brightdesk Suite Home window (1)
 
-This is the current Suite Home design concept mirrored from Brightdesk-suite. It is concept artwork, not a screenshot of a running application.
+A vector drawing of the real Suite Home window. It is not a verified screenshot.
 
 <table>
-<thead><tr><th>Concept</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
+<thead><tr><th>Window</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
-<tr><td><strong>Brightdesk Suite Home</strong></td><td><a href="assets/suite-previews/brightdesk-home.svg"><img src="assets/suite-previews/brightdesk-home.svg" alt="Brightdesk Suite Home design concept, not a verified application screenshot" width="420"></a></td><td><a href="assets/suite-previews/brightdesk-home.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Suite Home</strong></td><td><a href="assets/suite-previews/brightdesk-home.svg"><img src="assets/suite-previews/brightdesk-home.svg" alt="Brightdesk Suite Home window with all ten products" width="420"></a></td><td><a href="assets/suite-previews/brightdesk-home.svg">Open SVG</a></td></tr>
 </tbody>
 </table>
 
@@ -69,43 +69,43 @@ These are copied unchanged from the corresponding product repositories' icon fil
 </tbody>
 </table>
 
-## Product workspace previews (10)
+## Product windows (10)
 
-These are the product-specific workspace previews from the source repositories. Some are explicitly labelled design previews or proposed concepts. **They are not verified screenshots of running software.**
+Vector drawings made from the real product windows, with sample content. **They are not verified screenshots of an installed product.**
 
 <table>
 <thead><tr><th>Product</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
-<tr><td><strong>Pages</strong></td><td><a href="assets/product-previews/pages.svg"><img src="assets/product-previews/pages.svg" alt="Brightdesk Pages workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/pages.svg">Open Pages workspace SVG</a></td></tr>
-<tr><td><strong>Sheets</strong></td><td><a href="assets/product-previews/sheets.svg"><img src="assets/product-previews/sheets.svg" alt="Brightdesk Sheets workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/sheets.svg">Open Sheets workspace SVG</a></td></tr>
-<tr><td><strong>Decks</strong></td><td><a href="assets/product-previews/decks.svg"><img src="assets/product-previews/decks.svg" alt="Brightdesk Decks workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/decks.svg">Open Decks workspace SVG</a></td></tr>
-<tr><td><strong>Notes</strong></td><td><a href="assets/product-previews/notes.svg"><img src="assets/product-previews/notes.svg" alt="Brightdesk Notes workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/notes.svg">Open Notes workspace SVG</a></td></tr>
-<tr><td><strong>Database</strong></td><td><a href="assets/product-previews/database.svg"><img src="assets/product-previews/database.svg" alt="Brightdesk Database workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/database.svg">Open Database workspace SVG</a></td></tr>
-<tr><td><strong>Forms</strong></td><td><a href="assets/product-previews/forms.svg"><img src="assets/product-previews/forms.svg" alt="Brightdesk Forms workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/forms.svg">Open Forms workspace SVG</a></td></tr>
-<tr><td><strong>Lists</strong></td><td><a href="assets/product-previews/lists.svg"><img src="assets/product-previews/lists.svg" alt="Brightdesk Lists workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/lists.svg">Open Lists workspace SVG</a></td></tr>
-<tr><td><strong>Planner</strong></td><td><a href="assets/product-previews/planner.svg"><img src="assets/product-previews/planner.svg" alt="Brightdesk Planner workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/planner.svg">Open Planner workspace SVG</a></td></tr>
-<tr><td><strong>To Do</strong></td><td><a href="assets/product-previews/todo.svg"><img src="assets/product-previews/todo.svg" alt="Brightdesk To Do workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/todo.svg">Open To Do workspace SVG</a></td></tr>
-<tr><td><strong>Workspace</strong></td><td><a href="assets/product-previews/workspace.svg"><img src="assets/product-previews/workspace.svg" alt="Brightdesk Workspace workspace preview from its source product repository, not a verified screenshot" width="320"></a></td><td><a href="assets/product-previews/workspace.svg">Open Workspace workspace SVG</a></td></tr>
+<tr><td><strong>Pages</strong></td><td><a href="assets/product-previews/pages.svg"><img src="assets/product-previews/pages.svg" alt="Brightdesk Pages window with sample content" width="320"></a></td><td><a href="assets/product-previews/pages.svg">Open Pages window SVG</a></td></tr>
+<tr><td><strong>Sheets</strong></td><td><a href="assets/product-previews/sheets.svg"><img src="assets/product-previews/sheets.svg" alt="Brightdesk Sheets window with sample content" width="320"></a></td><td><a href="assets/product-previews/sheets.svg">Open Sheets window SVG</a></td></tr>
+<tr><td><strong>Decks</strong></td><td><a href="assets/product-previews/decks.svg"><img src="assets/product-previews/decks.svg" alt="Brightdesk Decks window with sample content" width="320"></a></td><td><a href="assets/product-previews/decks.svg">Open Decks window SVG</a></td></tr>
+<tr><td><strong>Notes</strong></td><td><a href="assets/product-previews/notes.svg"><img src="assets/product-previews/notes.svg" alt="Brightdesk Notes window with sample content" width="320"></a></td><td><a href="assets/product-previews/notes.svg">Open Notes window SVG</a></td></tr>
+<tr><td><strong>Database</strong></td><td><a href="assets/product-previews/database.svg"><img src="assets/product-previews/database.svg" alt="Brightdesk Database window with sample content" width="320"></a></td><td><a href="assets/product-previews/database.svg">Open Database window SVG</a></td></tr>
+<tr><td><strong>Forms</strong></td><td><a href="assets/product-previews/forms.svg"><img src="assets/product-previews/forms.svg" alt="Brightdesk Forms window with sample content" width="320"></a></td><td><a href="assets/product-previews/forms.svg">Open Forms window SVG</a></td></tr>
+<tr><td><strong>Lists</strong></td><td><a href="assets/product-previews/lists.svg"><img src="assets/product-previews/lists.svg" alt="Brightdesk Lists window with sample content" width="320"></a></td><td><a href="assets/product-previews/lists.svg">Open Lists window SVG</a></td></tr>
+<tr><td><strong>Planner</strong></td><td><a href="assets/product-previews/planner.svg"><img src="assets/product-previews/planner.svg" alt="Brightdesk Planner window with sample content" width="320"></a></td><td><a href="assets/product-previews/planner.svg">Open Planner window SVG</a></td></tr>
+<tr><td><strong>To Do</strong></td><td><a href="assets/product-previews/todo.svg"><img src="assets/product-previews/todo.svg" alt="Brightdesk To Do window with sample content" width="320"></a></td><td><a href="assets/product-previews/todo.svg">Open To Do window SVG</a></td></tr>
+<tr><td><strong>Workspace</strong></td><td><a href="assets/product-previews/workspace.svg"><img src="assets/product-previews/workspace.svg" alt="Brightdesk Workspace window with sample content" width="320"></a></td><td><a href="assets/product-previews/workspace.svg">Open Workspace window SVG</a></td></tr>
 </tbody>
 </table>
 
 ## Product and Help social banners (11)
 
-These are the original product-specific social/metadata preview banners copied from the source repositories.
+Ten banners with each product's current logo, colour and window, plus the Brightdesk Help graphic from the Wiki.
 
 <table>
 <thead><tr><th>Product</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
-<tr><td><strong>Pages</strong></td><td><a href="assets/social-previews/pages.svg"><img src="assets/social-previews/pages.svg" alt="Brightdesk Pages social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/pages.svg">Open Pages social banner SVG</a></td></tr>
-<tr><td><strong>Sheets</strong></td><td><a href="assets/social-previews/sheets.svg"><img src="assets/social-previews/sheets.svg" alt="Brightdesk Sheets social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/sheets.svg">Open Sheets social banner SVG</a></td></tr>
-<tr><td><strong>Decks</strong></td><td><a href="assets/social-previews/decks.svg"><img src="assets/social-previews/decks.svg" alt="Brightdesk Decks social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/decks.svg">Open Decks social banner SVG</a></td></tr>
-<tr><td><strong>Notes</strong></td><td><a href="assets/social-previews/notes.svg"><img src="assets/social-previews/notes.svg" alt="Brightdesk Notes social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/notes.svg">Open Notes social banner SVG</a></td></tr>
-<tr><td><strong>Database</strong></td><td><a href="assets/social-previews/database.svg"><img src="assets/social-previews/database.svg" alt="Brightdesk Database social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/database.svg">Open Database social banner SVG</a></td></tr>
-<tr><td><strong>Forms</strong></td><td><a href="assets/social-previews/forms.svg"><img src="assets/social-previews/forms.svg" alt="Brightdesk Forms social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/forms.svg">Open Forms social banner SVG</a></td></tr>
-<tr><td><strong>Lists</strong></td><td><a href="assets/social-previews/lists.svg"><img src="assets/social-previews/lists.svg" alt="Brightdesk Lists social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/lists.svg">Open Lists social banner SVG</a></td></tr>
-<tr><td><strong>Planner</strong></td><td><a href="assets/social-previews/planner.svg"><img src="assets/social-previews/planner.svg" alt="Brightdesk Planner social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/planner.svg">Open Planner social banner SVG</a></td></tr>
-<tr><td><strong>To Do</strong></td><td><a href="assets/social-previews/todo.svg"><img src="assets/social-previews/todo.svg" alt="Brightdesk To Do social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/todo.svg">Open To Do social banner SVG</a></td></tr>
-<tr><td><strong>Workspace</strong></td><td><a href="assets/social-previews/workspace.svg"><img src="assets/social-previews/workspace.svg" alt="Brightdesk Workspace social preview banner from its source product repository" width="320"></a></td><td><a href="assets/social-previews/workspace.svg">Open Workspace social banner SVG</a></td></tr>
+<tr><td><strong>Pages</strong></td><td><a href="assets/social-previews/pages.svg"><img src="assets/social-previews/pages.svg" alt="Brightdesk Pages banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/pages.svg">Open Pages social banner SVG</a></td></tr>
+<tr><td><strong>Sheets</strong></td><td><a href="assets/social-previews/sheets.svg"><img src="assets/social-previews/sheets.svg" alt="Brightdesk Sheets banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/sheets.svg">Open Sheets social banner SVG</a></td></tr>
+<tr><td><strong>Decks</strong></td><td><a href="assets/social-previews/decks.svg"><img src="assets/social-previews/decks.svg" alt="Brightdesk Decks banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/decks.svg">Open Decks social banner SVG</a></td></tr>
+<tr><td><strong>Notes</strong></td><td><a href="assets/social-previews/notes.svg"><img src="assets/social-previews/notes.svg" alt="Brightdesk Notes banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/notes.svg">Open Notes social banner SVG</a></td></tr>
+<tr><td><strong>Database</strong></td><td><a href="assets/social-previews/database.svg"><img src="assets/social-previews/database.svg" alt="Brightdesk Database banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/database.svg">Open Database social banner SVG</a></td></tr>
+<tr><td><strong>Forms</strong></td><td><a href="assets/social-previews/forms.svg"><img src="assets/social-previews/forms.svg" alt="Brightdesk Forms banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/forms.svg">Open Forms social banner SVG</a></td></tr>
+<tr><td><strong>Lists</strong></td><td><a href="assets/social-previews/lists.svg"><img src="assets/social-previews/lists.svg" alt="Brightdesk Lists banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/lists.svg">Open Lists social banner SVG</a></td></tr>
+<tr><td><strong>Planner</strong></td><td><a href="assets/social-previews/planner.svg"><img src="assets/social-previews/planner.svg" alt="Brightdesk Planner banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/planner.svg">Open Planner social banner SVG</a></td></tr>
+<tr><td><strong>To Do</strong></td><td><a href="assets/social-previews/todo.svg"><img src="assets/social-previews/todo.svg" alt="Brightdesk To Do banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/todo.svg">Open To Do social banner SVG</a></td></tr>
+<tr><td><strong>Workspace</strong></td><td><a href="assets/social-previews/workspace.svg"><img src="assets/social-previews/workspace.svg" alt="Brightdesk Workspace banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/workspace.svg">Open Workspace social banner SVG</a></td></tr>
 <tr><td><strong>Brightdesk Help</strong></td><td><a href="assets/social-previews/help-site.svg"><img src="assets/social-previews/help-site.svg" alt="Brightdesk Help site social preview graphic" width="320"></a></td><td><a href="assets/social-previews/help-site.svg">Open Brightdesk Help social SVG</a></td></tr>
 </tbody>
 </table>
@@ -141,11 +141,11 @@ These are helpful illustrations for asset governance, screenshots and product he
 
 ## Source and distribution records
 
-- [Source-mirrored asset catalog](docs/source-asset-catalog.md) records the original repository, source path and source Git blob SHA for every mirrored product/brand file.
+- [Source-mirrored asset catalog](docs/source-asset-catalog.md) records the original repository, source path and source Git blob SHA for every mirrored product/brand file. The [artwork record](docs/app-screens.md#redrawn-artwork) covers the redrawn files.
 - [Asset governance](docs/asset-governance.md) explains approval and packaging requirements.
 - [Approved asset manifest](assets/manifest.json) remains the only distribution approval registry.
 
-**Screenshot status:** There are still no verified screenshots captured from the actual running Suite or products. Genuine screenshots must be captured from a tested build and linked to its exact version, commit and successful workflow evidence. Workspace previews above must not be substituted for those captures.
+**Screenshot status:** There are still no verified screenshots. The pictures and windows above come from the real products running from source, not from a tested installer. Verified screenshots must be captured from a tested build and linked to its exact version, commit and successful workflow evidence. The pictures above must not be substituted for those captures.
 
 
 ## Approved placeholder artwork
@@ -165,7 +165,7 @@ These eight original SVG illustrations are approved for local bundling in Bright
 
 ## Other approved brand artwork
 
-The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. It is one of the six identity artworks already counted in the 57 source-mirrored SVG collection. The approval does not extend to any other product or identity asset. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
+The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. It is one of the six identity artworks already counted in the 71-file SVG collection. The approval does not extend to any other product or identity asset. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
 
 
 
