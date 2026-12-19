@@ -107,7 +107,7 @@ These are the actual source-owned SVG preview files copied unchanged from the pr
 
 The [complete SVG asset gallery](ASSET-GALLERY.md) displays and links to every image in one place. It is organised into Brightdesk identity, product icons, product workspace previews, social banners and documentation diagrams.
 
-The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. The copied icons, previews and banners are unchanged from those sources.
+The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. On **19 December 2026**, all ten product-icon SVGs were refreshed byte-for-byte from their current product `main` branches. The ten workspace previews and ten social banners were checked against their current sources and were already up to date. See the [19 December source-sync record](docs/source-sync-2026-12-19.md). This is a provenance refresh only; it does not add installer redistribution approval. Font files, local font-preview infrastructure and shared voice engineering remain maintained in their respective Brightdesk repositories rather than being duplicated here.
 
 The [logo and brand asset location register](docs/logo-location-register.md) records the **29 November 2026 audit of 28 repositories**. That dated audit predates the 1 December inventory of 29 total repositories (28 working repositories plus Brightdesk-Archives), so it is not a complete current-portfolio audit and does not yet include Brightdesk-Resource-Delivery.
 
