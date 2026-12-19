@@ -17,10 +17,10 @@ test('asset tooling uses the security-fixed Brightdesk Node.js LTS baseline', as
   assert.equal(packageJson.engines.node, '26.15.1');
   assert.equal(nodeVersion.trim(), '26.15.1');
   assert.equal(nvmrc.trim(), '26.15.1');
-  assert.match(workflow, /Set up Node\\.js 26\\.15\\.1/);
-  assert.match(workflow, /node-version:\\s*26\\.15\\.1/);
-  assert.match(workflow, /test "\\$\\(node --version\\)" = "v26\\.15\\.1"/);
-  assert.match(workflow, /actions\\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions\\/setup-node v7\\.2\\.0/);
+  assert.match(workflow, /Set up Node\.js 26\.15\.1/);
+  assert.match(workflow, /node-version:\s*26\.15\.1/);
+  assert.match(workflow, /test "\$\(node --version\)" = "v26\.15\.1"/);
+  assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions\/setup-node v7\.2\.0/);
   assert.ok(instructions.includes('Node.js 26.15.1 LTS'));
   assert.ok(instructions.includes('JSON.parse()'));
   assert.ok(!instructions.includes('26.14.0'));
