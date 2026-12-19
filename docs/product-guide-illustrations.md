@@ -10,7 +10,7 @@ These SVGs are **documentation illustrations only**. They are not screenshots fr
 
 ## Redrawn on 20 December 2026
 
-The ten product guides and the Suite map now use the current product logos and colours. Their drawings and words are the same. They are owned here and no longer match the Wiki files below, which record where they came from. Their current fingerprints are in the [artwork record](app-screens.md#redrawn-artwork).
+The ten product guides and the Suite map now use the current product logos and colours. Their drawings and words are the same. They now start here and are copied to the Wiki. The table below records the Wiki versions they came from. Their current fingerprints are in the [artwork record](app-screens.md#redrawn-artwork).
 
 ## Original source
 
