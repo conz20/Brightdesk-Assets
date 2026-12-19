@@ -101,13 +101,13 @@ test("Suite Home concept and Help social artwork are mirrored and source-traceab
   assert.ok(gallery.includes("assets/social-previews/help-site.svg"), "Gallery must show Help social artwork");
 });
 
-test("README points to the 57-file gallery and distinguishes previews from screenshots", async () => {
+test("README points to the 71-file gallery and distinguishes previews from screenshots", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /57 source-mirrored SVGs/);
-  assert.match(gallery, /57 source-mirrored SVG files/);
-  assert.match(gallery, /65 SVG files in total/);
+  assert.match(readme, /71 source-mirrored SVGs/);
+  assert.match(gallery, /71 source-mirrored SVG files/);
+  assert.match(gallery, /79 SVG files in total/);
   assert.match(gallery, /eight approved placeholder illustrations are listed separately/i);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
