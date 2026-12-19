@@ -69,9 +69,16 @@ concurrency:
 jobs:
   forward:
     name: Project #4 event forwarding
+    # This sender dispatches only to its own repository. A repository-scoped GITHUB_TOKEN
+    # is sufficient; no cross-repository dispatch PAT or board token is needed here.
+    permissions:
+      contents: write
     if: >-
       github.repository_owner == 'conz20' &&
       (github.event_name != 'push' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'pull_request_review_comment' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'check_run' ||
         (github.event.check_run.name != 'Project #4 event forwarding' &&
          github.event.check_run.name != 'Validate, reconcile or receive approved Project #4 repository activity')) &&
@@ -84,6 +91,6 @@ jobs:
       - name: Forward a minimal repository activity notification
         uses: conz20/Brightdesk-Assets/.github/actions/project4-event-dispatch@b1c2dc72d5dd7fd6f25a34eb6157cdaa162dcf5e
         with:
-          token: ${{ secrets.BRIGHTDESK_PROJECT4_DISPATCH_TOKEN }}
+          token: ${{ github.token }}
           source_repository: ${{ github.repository }}
           source_activity: ${{ github.event_name }}
