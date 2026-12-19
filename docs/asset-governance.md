@@ -32,4 +32,4 @@ Run from the repository root with Node.js 26.15.1 LTS:
     npm test
     npm run validate
 
-Font binaries remain owned by Brightdesk-Fonts; verified product screenshots are not yet present. Add only assets that have completed the required review.
+Font binaries remain owned by Brightdesk-Fonts; verified product screenshots are not yet present. The [product pictures](app-screens.md) come from source, not a tested installer. Add only assets that have completed the required review.

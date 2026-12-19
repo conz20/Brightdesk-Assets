@@ -21,12 +21,35 @@ test("every app has its own light and dark picture, recorded by exact hash", asy
   assert.equal(hashes.size, expected.length, "no two pictures may be the same file");
 });
 
-test("the README shows the real apps before the older mock-ups", async () => {
+test("the README shows every product window with links to its pictures and banner", async () => {
   const readme = await read("README.md");
-  const mockups = readme.indexOf("assets/product-previews/");
   for (const slug of slugs) {
-    const screen = readme.indexOf(`<img src="assets/app-screens/${slug}-light.png"`);
-    assert.ok(screen > -1 && screen < mockups, slug + " must appear before the mock-ups");
+    assert.ok(readme.includes(`<img src="assets/product-previews/${slug}.svg"`), slug + " window must be visible");
+    for (const path of [`assets/app-screens/${slug}-light.png`, `assets/app-screens/${slug}-dark.png`, `assets/social-previews/${slug}.svg`])
+      assert.ok(readme.includes(`href="${path}"`), path + " must be linked");
   }
-  assert.match(readme, /older design mock-ups\. The apps no longer look like this/);
+});
+
+test("redrawn artwork matches its record, so an old copy cannot replace it unnoticed", async () => {
+  const record = await read("docs/app-screens.md");
+  const rows = [...record.matchAll(/^\| [^|]+ \| `([^`]+\.svg)` \| `([0-9a-f]{40})` \|/gm)];
+  assert.equal(rows.length, 32);
+  for (const [, path, sha] of rows) {
+    const body = await readFile(new URL(path, root));
+    const actual = createHash("sha1").update(`blob ${body.length}\0`).update(body).digest("hex");
+    assert.equal(actual, sha, path + " must match its recorded fingerprint");
+  }
+});
+
+test("banners, the Suite map and the guides use each product's own colour", async () => {
+  const colours = ["4650d0", "12703f", "b24a00", "0b6480", "7433a8", "b13a33", "0a665e", "2b52c0", "2f6e1d", "5a55b8"];
+  const map = (await read("docs/media/brightdesk-suite-map.svg")).toLowerCase();
+  for (const [i, slug] of slugs.entries()) {
+    const colour = "#" + colours[i];
+    const guide = await read(`docs/media/guide-${slug === "todo" ? "to-do" : slug}.svg`);
+    assert.ok(guide.toLowerCase().includes(`r="14" fill="${colour}"`), slug + " guide colour");
+    assert.ok((await read(`assets/social-previews/${slug}.svg`)).toLowerCase().includes(colour), slug + " banner colour");
+    assert.ok((await read(`assets/product-icons/${slug}.svg`)).toLowerCase().includes(colour), slug + " logo colour");
+    assert.ok(map.includes(`stop-color="${colour}"`), slug + " logo on the Suite map");
+  }
 });

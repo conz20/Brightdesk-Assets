@@ -1,14 +1,18 @@
 # Product guide and Help illustration provenance
 
-**Last refreshed:** 19 December 2026
+**Last refreshed:** 20 December 2026
 
 ## Purpose and boundary
 
-This record tracks ten current Brightdesk product-guide illustrations and three additional Brightdesk Help diagrams copied from the official Brightdesk-Wiki repository. Each product-guide illustration explains a simple three-step workflow for one of the ten approved customer products.
+This record tracks ten current Brightdesk product-guide illustrations and three additional Brightdesk Help diagrams that began as copies from the official Brightdesk-Wiki repository. Each product-guide illustration explains a simple three-step workflow for one of the ten approved customer products.
 
 These SVGs are **documentation illustrations only**. They are not screenshots from running applications, verified UI captures, proof of feature implementation, or distributable customer product assets. They are not listed in `assets/manifest.json`. Genuine screenshots require a tested live build and exact source/workflow provenance as defined in [asset governance](asset-governance.md).
 
-## Canonical source
+## Redrawn on 20 December 2026
+
+The ten product guides and the Suite map now use the current product logos and colours. Their drawings and words are the same. They are owned here and no longer match the Wiki files below, which record where they came from. Their current fingerprints are in the [artwork record](app-screens.md#redrawn-artwork).
+
+## Original source
 
 - Repository: [conz20/Brightdesk-Wiki](https://github.com/conz20/Brightdesk-Wiki)
 - Source branch: `main`
