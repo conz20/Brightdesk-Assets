@@ -52,17 +52,11 @@ Do not change repository visibility, access permissions, branch protection, secr
 
 ## Toolchains and dependencies
 
-The Brightdesk-wide stable baselines checked against official upstream releases on 2 December 2026 are:
-- Node.js **26.14.0 LTS**;
-- Rust **1.100.1 stable**;
-- Electron **45.5.0 stable**; and
-- electron-builder **26.18.1**.
+Brightdesk-Assets uses **Node.js 26.15.1 LTS** for local asset validation and GitHub-hosted quality checks. This repository pin was refreshed on 19 December 2026 to the security-fixed LTS release. Node.js 26.15.1 contains the fix for the critical `JSON.parse()` memory-corruption issue affecting earlier Node.js 26 releases. See the [official Node.js security notice](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability) and [26.15.1 release notes](https://nodejs.org/en/blog/release/v26.15.1).
 
-Use only the tools this repository actually needs. Brightdesk Assets currently uses Node.js for local asset validation and GitHub-hosted quality checks. It does not use Rust, Electron or electron-builder. Do not add those tools merely to match other repositories.
+The exact repository pin is kept aligned across `.node-version`, `.nvmrc`, `package.json`, the quality workflow and its regression test. This repository does not use Rust, Electron or electron-builder; do not add them merely to mirror other Brightdesk toolchains.
 
-Before a future version update, verify the latest official upstream stable release and security advisories. Use stable, non-prerelease releases only; do not use Alpha, Beta, Release Candidate, Nightly or other prerelease versions. Update applicable manifests, lockfiles, runtime selectors, workflow pins, tests and documentation together. Do not downgrade unrelated tools or introduce workarounds that conflict with the approved stable baselines.
-
-Keep dependencies minimal and prefer the existing validation scripts.
+Before the next version update, verify the latest official stable Node.js LTS patch and relevant security advisories. Use stable, non-prerelease releases only. Update all applicable selectors, workflow pins, tests and documentation together. Keep dependencies minimal and prefer the existing validation scripts.
 
 ## Documentation and evidence
 
