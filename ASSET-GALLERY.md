@@ -142,3 +142,8 @@ These eight original SVG illustrations are approved for local bundling in Bright
 | Video | ![Video placeholder](assets/placeholders/video.svg) |
 | Audio | ![Audio placeholder](assets/placeholders/audio.svg) |
 | Generic file | ![File placeholder](assets/placeholders/file.svg) |
+
+## Other approved brand artwork
+
+The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. It is one of the six identity artworks already counted in the 57 source-mirrored SVG collection. The approval does not extend to any other product or identity asset. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
+
