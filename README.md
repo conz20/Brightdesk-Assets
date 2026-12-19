@@ -11,9 +11,85 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 This repository supports Brightdesk Suite and its ten approved customer products. It is engineering infrastructure, not a customer product, runtime asset server or CDN. Product builds must bundle approved files locally.
 
-**See the artwork below:** the README displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **71 source-mirrored SVGs** across product artwork, Help media and portfolio support diagrams. The [29-repository source coverage register](docs/source-asset-catalog.md#portfolio-wide-source-coverage--20-december-2026) records provenance, newly mirrored Archives/Design-System/Wiki artwork, and assets intentionally retained in their owner repositories.
+**See the artwork below:** the README shows all ten real app windows and application icons, with the older mock-ups kept below them. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **71 source-mirrored SVGs** across product artwork, Help media and portfolio support diagrams. The [29-repository source coverage register](docs/source-asset-catalog.md#portfolio-wide-source-coverage--20-december-2026) records provenance, newly mirrored Archives/Design-System/Wiki artwork, and assets intentionally retained in their owner repositories.
+
+## The ten Brightdesk apps
+
+These are pictures of the real apps running, taken on 20 December 2026. Select one to see it full size. Each app also has a dark picture.
+
+<table>
+<tbody>
+<tr>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/pages.svg" alt="" width="28"> Pages</h3>
+<a href="assets/app-screens/pages-light.png"><img src="assets/app-screens/pages-light.png" alt="Brightdesk Pages app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/pages-light.png">Light</a> · <a href="assets/app-screens/pages-dark.png">Dark</a> · <a href="assets/product-icons/pages.svg">Icon</a></p>
+</td>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/sheets.svg" alt="" width="28"> Sheets</h3>
+<a href="assets/app-screens/sheets-light.png"><img src="assets/app-screens/sheets-light.png" alt="Brightdesk Sheets app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/sheets-light.png">Light</a> · <a href="assets/app-screens/sheets-dark.png">Dark</a> · <a href="assets/product-icons/sheets.svg">Icon</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/decks.svg" alt="" width="28"> Decks</h3>
+<a href="assets/app-screens/decks-light.png"><img src="assets/app-screens/decks-light.png" alt="Brightdesk Decks app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/decks-light.png">Light</a> · <a href="assets/app-screens/decks-dark.png">Dark</a> · <a href="assets/product-icons/decks.svg">Icon</a></p>
+</td>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/notes.svg" alt="" width="28"> Notes</h3>
+<a href="assets/app-screens/notes-light.png"><img src="assets/app-screens/notes-light.png" alt="Brightdesk Notes app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/notes-light.png">Light</a> · <a href="assets/app-screens/notes-dark.png">Dark</a> · <a href="assets/product-icons/notes.svg">Icon</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/database.svg" alt="" width="28"> Database</h3>
+<a href="assets/app-screens/database-light.png"><img src="assets/app-screens/database-light.png" alt="Brightdesk Database app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/database-light.png">Light</a> · <a href="assets/app-screens/database-dark.png">Dark</a> · <a href="assets/product-icons/database.svg">Icon</a></p>
+</td>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/forms.svg" alt="" width="28"> Forms</h3>
+<a href="assets/app-screens/forms-light.png"><img src="assets/app-screens/forms-light.png" alt="Brightdesk Forms app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/forms-light.png">Light</a> · <a href="assets/app-screens/forms-dark.png">Dark</a> · <a href="assets/product-icons/forms.svg">Icon</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/lists.svg" alt="" width="28"> Lists</h3>
+<a href="assets/app-screens/lists-light.png"><img src="assets/app-screens/lists-light.png" alt="Brightdesk Lists app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/lists-light.png">Light</a> · <a href="assets/app-screens/lists-dark.png">Dark</a> · <a href="assets/product-icons/lists.svg">Icon</a></p>
+</td>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/planner.svg" alt="" width="28"> Planner</h3>
+<a href="assets/app-screens/planner-light.png"><img src="assets/app-screens/planner-light.png" alt="Brightdesk Planner app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/planner-light.png">Light</a> · <a href="assets/app-screens/planner-dark.png">Dark</a> · <a href="assets/product-icons/planner.svg">Icon</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/todo.svg" alt="" width="28"> To Do</h3>
+<a href="assets/app-screens/todo-light.png"><img src="assets/app-screens/todo-light.png" alt="Brightdesk To Do app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/todo-light.png">Light</a> · <a href="assets/app-screens/todo-dark.png">Dark</a> · <a href="assets/product-icons/todo.svg">Icon</a></p>
+</td>
+<td align="center" valign="top" width="50%">
+<h3><img src="assets/product-icons/workspace.svg" alt="" width="28"> Workspace</h3>
+<a href="assets/app-screens/workspace-light.png"><img src="assets/app-screens/workspace-light.png" alt="Brightdesk Workspace app window, light mode" width="420"></a>
+<p><a href="assets/app-screens/workspace-light.png">Light</a> · <a href="assets/app-screens/workspace-dark.png">Dark</a> · <a href="assets/product-icons/workspace.svg">Icon</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+
+The pictures show version 0.1.0 from source, on Linux, opened for the first time with nothing in it. They do not show Windows or Mac, or prove that a feature works. The [app screen record](docs/app-screens.md) lists the exact source of each picture.
 
 ## The ten product artwork previews
+
+**These are older design mock-ups. The apps no longer look like this.** They are kept as a record.
+
+<details>
+<summary>Show the older mock-ups</summary>
 
 These are the actual source-owned SVG preview files copied unchanged from the product repositories. They are useful for reviewing the intended visual direction and artwork currently held in this library. **They are not screenshots of running applications and do not prove that the pictured interface or features are implemented.** Select any large preview to open its original SVG.
 
@@ -92,6 +168,8 @@ These are the actual source-owned SVG preview files copied unchanged from the pr
 </tbody>
 </table>
 
+</details>
+
 ## Brightdesk Suite Home design concept
 
 The current Suite Home design concept is mirrored from Brightdesk-suite. It shows the landing experience and the ten product cards. **It is concept artwork, not a screenshot of a running application or evidence that the depicted features have passed acceptance testing.**
@@ -105,7 +183,8 @@ The current Suite Home design concept is mirrored from Brightdesk-suite. It show
 | **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and standalone-product wordmarks, Suite native marks, the shared standalone-product mark and the To Do/Workspace mark variant. |
 | **Suite Home concept** | Current Suite landing-page design concept from Brightdesk-suite. Clearly classified as concept artwork, not a verified running-app screenshot. |
 | **Product application icons** | The actual product icon SVGs copied unchanged from all ten product repositories. |
-| **Product workspace previews** | Product-specific workspace previews copied from their source repositories. These are design previews or proposed concepts, not verified screenshots. |
+| **App screens** | Twenty pictures of the ten real apps running from source, in light and dark mode. See the [app screen record](docs/app-screens.md). |
+| **Product workspace previews** | Older design mock-ups copied from the product repositories. The apps no longer look like this. |
 | **Product social banners** | Original banners from all ten product repositories, plus the separate Brightdesk Help site social graphic. |
 | **Help and governance diagrams** | Ten refreshed product-guide workflow diagrams, three current Help diagrams and six asset-library, offline-delivery and screenshot-evidence diagrams. |
 | **Verified product screenshots** | Not yet available. Genuine screenshots must be captured from tested running builds and tied to the exact workflow evidence. |
@@ -120,7 +199,7 @@ The [logo and brand asset location register](docs/logo-location-register.md) was
 
 ## Screenshot status
 
-**No verified application screenshots are available yet.** The screenshot coverage plan includes Brightdesk Suite and the ten approved products across Windows, macOS and Linux. All 33 product/platform targets remain planned until captured.
+**No verified application screenshots are available yet.** The [app screens](docs/app-screens.md) are real, but they come from source on Linux and are not tied to a tested installer, so they do not count as verified. The screenshot coverage plan includes Brightdesk Suite and the ten approved products across Windows, macOS and Linux. All 33 product/platform targets remain planned until captured.
 
 A product preview, illustration, mock-up or social banner is **not** a genuine application screenshot. A verified screenshot must be captured from the actual running product build and recorded with the product, platform, app version, exact source commit, tested workflow and matching successful workflow evidence.
 
