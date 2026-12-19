@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="190" viewBox="0 0 420 190" role="img" aria-labelledby="title desc">
+  <title id="title">Brightdesk Archives emblem</title>
+  <desc id="desc">An archive cabinet above four clearly separated symbols: the Version History timeline, the Previous Versions view of eligible earlier entries, the protected Safe Version designation and the action to restore a previous version.</desc>
+  <defs>
+    <linearGradient id="cabinet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D8AC3"/><stop offset="1" stop-color="#24658F"/></linearGradient>
+    <marker id="emblemRestoreArrow" markerWidth="7" markerHeight="7" viewBox="0 0 7 7" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#346D9D"/></marker>
+  </defs>
+  <g fill="none" stroke="#183B59" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 18 L164 7 H256 L270 18 V105 H150 Z"/><path d="M164 7 V22 H270"/>
+  </g>
+  <rect x="166" y="34" width="88" height="58" rx="7" fill="url(#cabinet)"/>
+  <path d="M181 49 H239 M181 61 H239 M181 73 H226" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(6 123)">
+    <rect width="96" height="48" rx="10" fill="#F2EEFC" stroke="#D9D0F0"/>
+    <path d="M9 13 H28 M9 21 H28 M9 29 H23" stroke="#6655A7" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="31" cy="29" r="3.2" fill="#6655A7"/>
+    <text x="39" y="29" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="8.5" font-weight="800" fill="#55478D">HISTORY</text>
+  </g>
+  <g transform="translate(110 123)">
+    <rect width="96" height="48" rx="10" fill="#EFF8F9" stroke="#BBDDE0"/>
+    <path d="M9 12 H25 L30 17 V35 H9 Z M25 12 V17 H30" fill="#FFFFFF" stroke="#237B89" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M13 22 H25 M13 27 H22" stroke="#237B89" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="37" y="29" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="8" font-weight="800" fill="#226D78">PREVIOUS</text>
+  </g>
+  <g transform="translate(214 123)">
+    <rect width="96" height="48" rx="10" fill="#EFF7F2" stroke="#C6E3D4"/>
+    <path d="M22 7 L35 12 V24 C35 32 29 37 22 41 C15 37 9 32 9 24 V12 Z" fill="#FFFFFF" stroke="#23805F" stroke-width="1.9"/>
+    <path d="M15 24 L20 29 L29 19" fill="none" stroke="#23805F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="42" y="29" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="8.5" font-weight="800" fill="#247A5F">SAFE</text>
+  </g>
+  <g transform="translate(318 123)">
+    <rect width="96" height="48" rx="10" fill="#E8F0F8" stroke="#C9D8E7"/>
+    <path id="emblemRestoreArrowPath" d="M30 15 A13 13 0 1 0 30 32" fill="none" stroke="#346D9D" stroke-width="2.6" stroke-linecap="butt" marker-end="url(#emblemRestoreArrow)"/>
+    <text x="43" y="29" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="7.7" font-weight="800" fill="#346D9D">RESTORE</text>
+  </g>
+</svg>
