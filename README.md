@@ -11,7 +11,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 This repository supports Brightdesk Suite and its ten approved customer products. It is engineering infrastructure, not a customer product, runtime asset server or CDN. Product builds must bundle approved files locally.
 
-**See the artwork below:** the README now displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **52 source-mirrored SVGs** across the identity, icon, preview, banner and diagram collections; the eight approved placeholders are shown separately.
+**See the artwork below:** the README now displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **57 source-mirrored SVGs** across the identity, icon, preview, banner and diagram collections; the eight approved placeholders are shown separately.
 
 ## The ten product artwork previews
 
@@ -92,6 +92,12 @@ These are the actual source-owned SVG preview files copied unchanged from the pr
 </tbody>
 </table>
 
+## Brightdesk Suite Home design concept
+
+The current Suite Home design concept is mirrored from Brightdesk-suite. It shows the landing experience and the ten product cards. **It is concept artwork, not a screenshot of a running application or evidence that the depicted features have passed acceptance testing.**
+
+<p align="center"><a href="assets/suite-previews/brightdesk-home.svg"><img src="assets/suite-previews/brightdesk-home.svg" alt="Brightdesk Suite Home design concept with all ten product cards; not a verified application screenshot" width="100%"></a></p>
+
 ## What is in the library
 
 | Collection | Current contents |
@@ -99,15 +105,15 @@ These are the actual source-owned SVG preview files copied unchanged from the pr
 | **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and standalone-product wordmarks, Suite native marks, the shared standalone-product mark and the To Do/Workspace mark variant. |
 | **Product application icons** | The actual product icon SVGs copied unchanged from all ten product repositories. |
 | **Product workspace previews** | Product-specific workspace previews copied from their source repositories. These are design previews or proposed concepts, not verified screenshots. |
-| **Product social banners** | Original social/metadata preview banners from all ten product repositories. |
-| **Help and governance diagrams** | Ten product-guide workflow diagrams and six asset-library, offline-delivery and screenshot-evidence diagrams. |
+| **Product social banners** | Original banners from all ten product repositories, plus the separate Brightdesk Help site social graphic. |
+| **Help and governance diagrams** | Ten refreshed product-guide workflow diagrams, three current Help diagrams and six asset-library, offline-delivery and screenshot-evidence diagrams. |
 | **Verified product screenshots** | Not yet available. Genuine screenshots must be captured from tested running builds and tied to the exact workflow evidence. |
 
 ## Browse the artwork
 
-The [complete SVG asset gallery](ASSET-GALLERY.md) displays and links to every image in one place. It is organised into Brightdesk identity, product icons, product workspace previews, social banners and documentation diagrams.
+The [complete SVG asset gallery](ASSET-GALLERY.md) displays identity, product icons, the Suite Home concept, product previews, social banners and documentation diagrams in one place.
 
-The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. On **19 December 2026**, all ten product-icon SVGs were refreshed byte-for-byte from their current product `main` branches, and the newer Pages/Sheets standalone-product wordmark was added as a separate file. The ten workspace previews and ten social banners were checked against their current sources and were already up to date. See the [19 December source-sync record](docs/source-sync-2026-12-19.md). This is a provenance refresh only; it does not add installer redistribution approval. Font files, local font-preview infrastructure and shared voice engineering remain maintained in their respective Brightdesk repositories rather than being duplicated here.
+The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. On **19 December 2026**, the ten product icons were refreshed; the ten product-guide illustrations were replaced byte-for-byte with current Wiki `main` versions; three new Help diagrams, a Help social graphic and the current Suite Home concept were added with exact provenance. The ten product workspace previews and ten product social banners were already current. See the [19 December source-sync record](docs/source-sync-2026-12-19.md). This provenance refresh does not add installer redistribution approval. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
 
 The [logo and brand asset location register](docs/logo-location-register.md) was refreshed on **19 December 2026** against the current Suite and ten product `main` branches. The 29 November audit is preserved in [the historical register archive](docs/archive/logo-location-register-2026-11-29.md).
 
@@ -121,10 +127,13 @@ See [the screenshot coverage plan](docs/media/screenshot-coverage-plan.svg), [ev
 
 ## Supporting documentation SVGs
 
-The following 16 SVGs are original help, workflow and governance diagrams. They are documentation illustrations, not screenshots of running product builds.
+The following 19 SVGs are original Help, workflow and governance diagrams. They are documentation illustrations, not screenshots of running product builds.
 
 | Diagram | File |
 | --- | --- |
+| Brightdesk Suite product map | [docs/media/brightdesk-suite-map.svg](docs/media/brightdesk-suite-map.svg) |
+| Brightdesk Help workflow | [docs/media/help-workflow.svg](docs/media/help-workflow.svg) |
+| Brightdesk local-first privacy model | [docs/media/offline-first-privacy.svg](docs/media/offline-first-privacy.svg) |
 | Asset approval pipeline | [docs/media/asset-approval-pipeline.svg](docs/media/asset-approval-pipeline.svg) |
 | Asset library blueprint | [docs/media/asset-library-blueprint.svg](docs/media/asset-library-blueprint.svg) |
 | Product guide — Database | [docs/media/guide-database.svg](docs/media/guide-database.svg) |
