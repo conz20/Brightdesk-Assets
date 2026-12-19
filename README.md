@@ -11,7 +11,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 This repository supports Brightdesk Suite and its ten approved customer products. It is engineering infrastructure, not a customer product, runtime asset server or CDN. Product builds must bundle approved files locally.
 
-**See the artwork below:** the README now displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse all **52 SVG files**, including social banners and documentation diagrams.
+**See the artwork below:** the README now displays all ten product workspace previews and application icons. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **52 source-mirrored SVGs** across the identity, icon, preview, banner and diagram collections; the eight approved placeholders are shown separately.
 
 ## The ten product artwork previews
 
@@ -187,7 +187,7 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 
 ## Development runtime
 
-Brightdesk Assets uses Node.js **26.14.0 LTS** for catalogue, provenance and asset-verification checks. The version is pinned in the package manifest and GitHub-hosted quality workflow.
+Brightdesk Assets uses Node.js **26.15.1 LTS** for catalogue, provenance and asset-verification checks. The security-fixed version is pinned in the local version selectors, package manifest and GitHub-hosted quality workflow.
 
 ## Project #4 automation status
 
