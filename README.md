@@ -154,13 +154,13 @@ The following 19 SVGs are original Help, workflow and governance diagrams. They 
 
 ## Current approval status
 
-**Reviewed: 19 December 2026.**
+**Reviewed: 20 December 2026.**
 
-- `assets/manifest.json` is the distribution approval registry. Eight original Brightdesk placeholder illustrations are now registered with stable IDs, SHA-256 values, provenance, rights evidence and explicit bundling approval.
+- `assets/manifest.json` is the distribution approval registry. It contains eight approved Brightdesk placeholder illustrations and one separately approved Brightdesk Lists brand mark, each with stable IDs, SHA-256 values, provenance and rights evidence.
 - These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
-- The ten product icons and six identity files have recorded source provenance, but this does not by itself approve new redistribution or customer-installer bundling.
-- The separate first-party artwork-rights proposal [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27) remains open as a draft and unmerged. Do not extend its stated product scope by inference.
-- The source-mirror and documentation refresh is in open draft [PR #91](https://github.com/conz20/Brightdesk-Assets/pull/91); it does not change `assets/manifest.json` or packaging approvals.
+- The ten product icons and the remaining five identity files have source provenance but no customer-installer redistribution approval. The Lists mark is approved only for Brightdesk Lists installers; see its [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
+- The older first-party rights proposal [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27) was closed as superseded. Its ten product-icon approvals refer to older file hashes and do not authorise the refreshed icons. The unchanged Lists mark approval is recorded separately; no icon approval is inferred.
+- The source-mirror and documentation refresh was merged through [PR #91](https://github.com/conz20/Brightdesk-Assets/pull/91). This separate rights update registers only the unchanged Lists brand mark; the ten refreshed product icons remain unapproved for installer distribution.
 - Placeholder illustrations and product workspace previews are not verified application screenshots.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
@@ -193,6 +193,11 @@ npm run validate
 Eight original, Brightdesk-specific SVG illustrations cover image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews. They are registered and approved for local bundling across Brightdesk Suite and its ten products. They are not verified product screenshots.
 
 See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights record](docs/rights/placeholder-artwork-rights.md) for intended use, provenance and approval details. The source artwork belongs here; reusable UI components belong in Brightdesk-Design-System.
+
+## Approved Lists brand mark
+
+The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. This approval does not extend to Notes, the Suite, other products or any product icon. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
+
 
 
 ## Development runtime
