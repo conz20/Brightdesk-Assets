@@ -1,8 +1,8 @@
 name: "Brightdesk Project #4 event forwarding"
 
 on:
-  # Only default-branch pushes execute trusted sender code. PR and workflow_run events
-  # cover feature-branch activity without running untrusted branch workflow definitions.
+  # Only trusted repository activity is forwarded. Pull-request creation and review
+  # events remain covered by the protected-main polling monitor.
   push:
     branches:
       - main
@@ -23,25 +23,6 @@ on:
       - deleted
       - transferred
   issue_comment:
-    types: [created, edited, deleted]
-  pull_request:
-    types:
-      - opened
-      - edited
-      - closed
-      - reopened
-      - synchronize
-      - ready_for_review
-      - converted_to_draft
-      - review_requested
-      - review_request_removed
-      - assigned
-      - unassigned
-      - labeled
-      - unlabeled
-  pull_request_review:
-    types: [submitted, edited, dismissed]
-  pull_request_review_comment:
     types: [created, edited, deleted]
   check_run:
     types: [created, rerequested, completed, requested_action]
@@ -76,9 +57,6 @@ jobs:
     if: >-
       github.repository_owner == 'conz20' &&
       (github.event_name != 'push' || github.ref == 'refs/heads/main') &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name != 'pull_request_review_comment' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'check_run' ||
         (github.event.check_run.name != 'Project #4 event forwarding' &&
          github.event.check_run.name != 'Validate, reconcile or receive approved Project #4 repository activity')) &&
