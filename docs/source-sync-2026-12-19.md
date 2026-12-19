@@ -1,6 +1,6 @@
 # Brightdesk Assets source sync — 19 December 2026
 
-**Scope:** the 29-repository Brightdesk portfolio, excluding the separate Hide Gemini extension. This update refreshes the ten product-icon mirrors in Brightdesk-Assets from the corresponding product repositories' current `main` branches.
+**Scope:** the 29-repository Brightdesk portfolio, excluding the separate Hide Gemini extension. This update refreshes the ten product-icon mirrors and adds the separate Pages/Sheets standalone-product wordmark from the corresponding product repositories' current `main` branches. The shared Office Suite wordmark is preserved unchanged.
 
 ## Product icon mirrors
 
@@ -19,6 +19,16 @@ Each file was fetched from the source repository and copied unchanged. The resul
 | To Do | `assets/product-icons/todo.svg` | [Brightdesk-To-Do/assets/branding/icons/to-do.svg](https://github.com/conz20/Brightdesk-To-Do/blob/main/assets/branding/icons/to-do.svg) | `b6da06eb332b26398a3f89ab77a68aa4d3d99778` |
 | Workspace | `assets/product-icons/workspace.svg` | [Brightdesk-Workspace/assets/branding/icons/workspace.svg](https://github.com/conz20/Brightdesk-Workspace/blob/main/assets/branding/icons/workspace.svg) | `981cfb9e01ae43a745b2aa923fe4b2197c8efd65` |
 
+## Standalone Pages and Sheets product wordmark
+
+The current standalone-product wordmark is now mirrored separately at `assets/branding/brightdesk-product-logo.svg`. Its current source is [Brightdesk-Pages/assets/brand/brightdesk-logo.svg](https://github.com/conz20/Brightdesk-Pages/blob/main/assets/brand/brightdesk-logo.svg); the matching [Brightdesk-Sheets source](https://github.com/conz20/Brightdesk-Sheets/blob/main/assets/brand/brightdesk-logo.svg) has the same exact Git blob SHA.
+
+| Assets library file | Canonical source files | Source and mirrored Git blob SHA |
+| --- | --- | --- |
+| `assets/branding/brightdesk-product-logo.svg` | Pages and Sheets `assets/brand/brightdesk-logo.svg` | `8a89d2c5d8b7997ebde3e38b293adec4521b1374` |
+
+The existing `assets/branding/brightdesk-logo.svg` remains the historical Brightdesk Office Suite wordmark and was not replaced. This keeps the shared Suite identity separate from the standalone Pages/Sheets product lockup.
+
 ## Other artwork checked
 
 The current `main` trees for all ten product repositories were checked for the existing workspace preview and social-banner source paths. All ten workspace previews and all ten social banners still match the source Git blob SHAs already recorded in the catalog, so those twenty files were correctly left unchanged.
@@ -34,6 +44,6 @@ These repositories have received substantial work since the previous Assets upda
 
 ## Approval and screenshot status
 
-This sync changes only the source-mirrored icon artwork and its provenance documentation. It does **not** add entries to `assets/manifest.json`, change redistribution or customer-installer bundling approvals, or modify the existing approval scope of the open draft PR #27. A file being mirrored from a first-party product repository is not itself approval to redistribute it in installers.
+This sync changes only source-mirrored product icon and standalone-product wordmark artwork and their provenance documentation. It does **not** add entries to `assets/manifest.json`, change redistribution or customer-installer bundling approvals, or modify the existing approval scope of the open draft PR #27. A file being mirrored from a first-party product repository is not itself approval to redistribute it in installers.
 
 No product previews or diagrams have been reclassified as verified application screenshots. Genuine screenshots still require capture from tested running builds and exact workflow evidence as described by the repository's screenshot policy.
