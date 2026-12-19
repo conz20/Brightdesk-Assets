@@ -41,6 +41,30 @@ Three additional first-party marks were missing from the shared mirror. Each was
 
 The existing shared mark at `assets/branding/brightdesk-mark.svg` remains the separate Pages/Sheets/Decks/Notes/Database/Forms/Lists/Planner variant. The Office Suite wordmark and standalone Pages/Sheets product wordmark also remain separate. These additions do not replace or delete any prior identity asset.
 
+## Help illustrations and Suite Home concept
+
+The ten older Help workflow illustrations were replaced byte-for-byte with the current source versions from Brightdesk-Wiki `main`, commit `03b60c4450cb6039bbb9534bb08afc5b41c5b22e`. Their canonical source paths are now `assets/illustrations/workflows/guide-<product>.svg`, rather than the former historical `docs/assets/images/` location. Three additional current Wiki diagrams were added at `docs/media/brightdesk-suite-map.svg`, `docs/media/help-workflow.svg` and `docs/media/offline-first-privacy.svg`. The Help site social graphic was added at `assets/social-previews/help-site.svg`.
+
+The current Suite Home concept used by the Brightdesk-suite README was mirrored to `assets/suite-previews/brightdesk-home.svg` from Brightdesk-suite `main`, commit `0f4b0abc852f9b25ae774244821d6da84012f0da`. It is labelled as design concept artwork, not a verified screenshot. An old, unused Suite dashboard concept and the legacy 2024 hero composite were not copied; the latter contains misleading, non-verified screen imagery. No source files were deleted from their owning repositories.
+
+| Assets library file | Canonical source | Source Git blob SHA |
+| --- | --- | --- |
+| `docs/media/guide-pages.svg` | [Wiki guide-pages.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-pages.svg) | `393eeaaac230cbba236703b48230d01ff56a703c` |
+| `docs/media/guide-sheets.svg` | [Wiki guide-sheets.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-sheets.svg) | `434709492beb61a4dc4d485979d644e50f678531` |
+| `docs/media/guide-decks.svg` | [Wiki guide-decks.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-decks.svg) | `7b682046f50e30ac4da5915fc8153dd2650362b7` |
+| `docs/media/guide-notes.svg` | [Wiki guide-notes.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-notes.svg) | `3cad50a0de574ba1d92da364e21df0db31d1160a` |
+| `docs/media/guide-database.svg` | [Wiki guide-database.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-database.svg) | `7182688f06f09f5c4d86fd845249cce604297cf1` |
+| `docs/media/guide-forms.svg` | [Wiki guide-forms.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-forms.svg) | `f4ace4a4acbb7da5bb25e26cd9aea960656b7255` |
+| `docs/media/guide-lists.svg` | [Wiki guide-lists.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-lists.svg) | `7770015fe6158f87ad8651bfacc3b2844d3b815d` |
+| `docs/media/guide-planner.svg` | [Wiki guide-planner.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-planner.svg) | `17c8a8309acb3669d64313126bcfd9e237ecccbe` |
+| `docs/media/guide-to-do.svg` | [Wiki guide-to-do.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-to-do.svg) | `7f92168ec96c7075cf14bd9f5f5d4290e7a254f3` |
+| `docs/media/guide-workspace.svg` | [Wiki guide-workspace.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/workflows/guide-workspace.svg) | `fe31371e5b4b553c08ee9e51d50e3bc607acded3` |
+| `docs/media/brightdesk-suite-map.svg` | [Wiki brightdesk-suite-map.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/brightdesk-suite-map.svg) | `e26de2f2e4c13a61cc73f502406801c6b534efc1` |
+| `docs/media/help-workflow.svg` | [Wiki help-workflow.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/help-workflow.svg) | `9e71465e90aa9395c3c864f799edf874567d85c9` |
+| `docs/media/offline-first-privacy.svg` | [Wiki offline-first-privacy.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/assets/illustrations/offline-first-privacy.svg) | `f203fe28dd336985a818b43de598859341fd30ad` |
+| `assets/social-previews/help-site.svg` | [Wiki brightdesk-help-social.svg](https://github.com/conz20/Brightdesk-Wiki/blob/main/docs/assets/images/brightdesk-help-social.svg) | `9780eae62fe3e13cda09c0b47b774b0b1fda06aa` |
+| `assets/suite-previews/brightdesk-home.svg` | [Suite brightdesk-home.svg](https://github.com/conz20/Brightdesk-suite/blob/main/assets/product-experience/brightdesk-home.svg) | `e6fa9f057d9b9036fa6615760bdd2ca565f8a48c` |
+
 ## Other artwork checked
 
 The current `main` trees for all ten product repositories were checked for the existing workspace preview and social-banner source paths. All ten workspace previews and all ten social banners still match the source Git blob SHAs already recorded in the catalog, so those twenty files were correctly left unchanged.
@@ -56,6 +80,6 @@ These repositories have received substantial work since the previous Assets upda
 
 ## Approval and screenshot status
 
-This sync changes only source-mirrored product icons and first-party identity artwork plus their provenance documentation. It does **not** add entries to `assets/manifest.json`, change redistribution or customer-installer bundling approvals, or modify the existing approval scope of the open draft PR #27. A file being mirrored from a first-party product repository is not itself approval to redistribute it in installers.
+This sync changes source-mirrored product icons, first-party identity artwork, Help illustrations/social artwork and the Suite Home design concept, together with their provenance and documentation. It does **not** add entries to `assets/manifest.json`, change redistribution or customer-installer bundling approvals, or modify the existing approval scope of the open draft PR #27. A file being mirrored from a first-party product repository is not itself approval to redistribute it in installers.
 
 No product previews or diagrams have been reclassified as verified application screenshots. Genuine screenshots still require capture from tested running builds and exact workflow evidence as described by the repository's screenshot policy.
