@@ -147,3 +147,42 @@ These eight original SVG illustrations are approved for local bundling in Bright
 
 The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. It is one of the six identity artworks already counted in the 57 source-mirrored SVG collection. The approval does not extend to any other product or identity asset. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
 
+
+
+## Additional portfolio source artwork
+
+The following source-owned artwork is mirrored separately from the ten customer-product icons and previews. These files are useful in Help, governance and repository documentation. They are **not** approved for customer installer bundling.
+
+### Brightdesk Archives
+
+| Artwork | Preview |
+| --- | --- |
+| Archive emblem | ![Brightdesk Archives emblem](assets/source-mirrors/archives/brightdesk-archive-mark.svg) |
+| Recovery and protection model | ![Brightdesk Archives recovery and protection model; design documentation only](assets/source-mirrors/archives/brightdesk-protection-model.svg) |
+
+The recovery diagram explicitly labels the implementation as in progress. It is a design/documentation explanation, not proof that the depicted recovery features are complete.
+
+### Brightdesk Design System
+
+![Brightdesk navigation states diagram](assets/source-mirrors/design-system/navigation-states.svg)
+
+### Brightdesk Wiki Help icons
+
+These are the Wiki's own Help-site icons, kept separate from the product application's icons.
+
+| Product | Help icon |
+| --- | --- |
+| Database | ![Brightdesk Database Help icon](assets/source-mirrors/wiki/icons/database.svg) |
+| Decks | ![Brightdesk Decks Help icon](assets/source-mirrors/wiki/icons/decks.svg) |
+| Forms | ![Brightdesk Forms Help icon](assets/source-mirrors/wiki/icons/forms.svg) |
+| Lists | ![Brightdesk Lists Help icon](assets/source-mirrors/wiki/icons/lists.svg) |
+| Notes | ![Brightdesk Notes Help icon](assets/source-mirrors/wiki/icons/notes.svg) |
+| Pages | ![Brightdesk Pages Help icon](assets/source-mirrors/wiki/icons/pages.svg) |
+| Planner | ![Brightdesk Planner Help icon](assets/source-mirrors/wiki/icons/planner.svg) |
+| Sheets | ![Brightdesk Sheets Help icon](assets/source-mirrors/wiki/icons/sheets.svg) |
+| To Do | ![Brightdesk To Do Help icon](assets/source-mirrors/wiki/icons/to-do.svg) |
+| Workspace | ![Brightdesk Workspace Help icon](assets/source-mirrors/wiki/icons/workspace.svg) |
+
+[Brightdesk Help favicon](assets/source-mirrors/wiki/brightdesk-help-favicon.svg) is also mirrored from the Wiki source.
+
+For exact source paths and Git blob SHAs, see the [source artwork catalog](docs/source-asset-catalog.md#newly-mirrored-files). The complete 29-repository source inventory is recorded in that catalog.
