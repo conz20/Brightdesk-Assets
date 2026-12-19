@@ -89,8 +89,10 @@ test("README points to the 52-file gallery and distinguishes previews from scree
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /52 SVG files/);
-  assert.match(gallery, /52 SVG files/);
+  assert.match(readme, /52 source-mirrored SVGs/);
+  assert.match(gallery, /52 source-mirrored SVG files/);
+  assert.match(gallery, /60 SVG files in total/);
+  assert.match(gallery, /eight approved placeholder illustrations are listed separately/i);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
 });
