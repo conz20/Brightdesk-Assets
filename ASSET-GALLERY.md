@@ -4,6 +4,26 @@
 
 This gallery groups **71 source-mirrored SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home design concept, 10 workspace previews, 11 social banners, 19 Help/governance diagrams and 14 additional source mirrors from Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 79 SVG files in total.
 
+## The ten real app windows (20 pictures)
+
+Pictures of the apps running from source on Linux on 20 December 2026. These PNG files are separate from the SVG counts above. See the [app screen record](docs/app-screens.md).
+
+<table>
+<thead><tr><th>App</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><strong>Pages</strong></td><td><a href="assets/app-screens/pages-light.png"><img src="assets/app-screens/pages-light.png" alt="Brightdesk Pages app window, light mode" width="380"></a></td><td><a href="assets/app-screens/pages-dark.png"><img src="assets/app-screens/pages-dark.png" alt="Brightdesk Pages app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Sheets</strong></td><td><a href="assets/app-screens/sheets-light.png"><img src="assets/app-screens/sheets-light.png" alt="Brightdesk Sheets app window, light mode" width="380"></a></td><td><a href="assets/app-screens/sheets-dark.png"><img src="assets/app-screens/sheets-dark.png" alt="Brightdesk Sheets app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Decks</strong></td><td><a href="assets/app-screens/decks-light.png"><img src="assets/app-screens/decks-light.png" alt="Brightdesk Decks app window, light mode" width="380"></a></td><td><a href="assets/app-screens/decks-dark.png"><img src="assets/app-screens/decks-dark.png" alt="Brightdesk Decks app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Notes</strong></td><td><a href="assets/app-screens/notes-light.png"><img src="assets/app-screens/notes-light.png" alt="Brightdesk Notes app window, light mode" width="380"></a></td><td><a href="assets/app-screens/notes-dark.png"><img src="assets/app-screens/notes-dark.png" alt="Brightdesk Notes app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Database</strong></td><td><a href="assets/app-screens/database-light.png"><img src="assets/app-screens/database-light.png" alt="Brightdesk Database app window, light mode" width="380"></a></td><td><a href="assets/app-screens/database-dark.png"><img src="assets/app-screens/database-dark.png" alt="Brightdesk Database app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Forms</strong></td><td><a href="assets/app-screens/forms-light.png"><img src="assets/app-screens/forms-light.png" alt="Brightdesk Forms app window, light mode" width="380"></a></td><td><a href="assets/app-screens/forms-dark.png"><img src="assets/app-screens/forms-dark.png" alt="Brightdesk Forms app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Lists</strong></td><td><a href="assets/app-screens/lists-light.png"><img src="assets/app-screens/lists-light.png" alt="Brightdesk Lists app window, light mode" width="380"></a></td><td><a href="assets/app-screens/lists-dark.png"><img src="assets/app-screens/lists-dark.png" alt="Brightdesk Lists app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Planner</strong></td><td><a href="assets/app-screens/planner-light.png"><img src="assets/app-screens/planner-light.png" alt="Brightdesk Planner app window, light mode" width="380"></a></td><td><a href="assets/app-screens/planner-dark.png"><img src="assets/app-screens/planner-dark.png" alt="Brightdesk Planner app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>To Do</strong></td><td><a href="assets/app-screens/todo-light.png"><img src="assets/app-screens/todo-light.png" alt="Brightdesk To Do app window, light mode" width="380"></a></td><td><a href="assets/app-screens/todo-dark.png"><img src="assets/app-screens/todo-dark.png" alt="Brightdesk To Do app window, dark mode" width="380"></a></td></tr>
+<tr><td><strong>Workspace</strong></td><td><a href="assets/app-screens/workspace-light.png"><img src="assets/app-screens/workspace-light.png" alt="Brightdesk Workspace app window, light mode" width="380"></a></td><td><a href="assets/app-screens/workspace-dark.png"><img src="assets/app-screens/workspace-dark.png" alt="Brightdesk Workspace app window, dark mode" width="380"></a></td></tr>
+</tbody>
+</table>
+
 ## Brightdesk identity (6)
 
 <table>
