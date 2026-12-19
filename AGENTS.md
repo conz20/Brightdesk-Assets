@@ -12,7 +12,8 @@ Do not create extra customer products or introduce Outlook, OneDrive, Teams or o
 
 - Preserve the original artwork and its source history. Do not redraw, recolour, reshape, normalize, replace or silently substitute a mark or wordmark.
 - Keep the full Brightdesk Office Suite wordmark distinct from the standalone Pages/Sheets product wordmark.
-- Keep the two existing standalone mark variants distinct: the shared/Pages/Sheets/Lists/Planner version and the To Do/Workspace version.
+- Keep the Office Suite primary and secondary marks as separate source identities.
+- Keep the two standalone-product mark variants distinct: the shared Pages/Sheets/Decks/Notes/Database/Forms/Lists/Planner version and the To Do/Workspace version.
 - Do not change approved artwork based on visual preference alone. A visual change requires an explicit owner decision.
 - Do not assume that similar-looking files are duplicates. Compare exact file contents and repository history before proposing consolidation.
 - Never delete an existing asset, source copy, provenance record, notice or historical reference merely because another copy appears newer.
