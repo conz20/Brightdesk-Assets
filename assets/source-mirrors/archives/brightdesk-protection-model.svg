@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1440" viewBox="0 0 1600 1440" role="img" aria-labelledby="title desc">
+<title id="title">Brightdesk Archives — four main recovery parts and backup guide</title>
+<desc id="desc">An illustrated guide to four recovery features: Version History, Previous Versions, Safe Version and Restore a Previous Version. Previous Versions is a simple view of eligible earlier entries within the one Version History, not a separate stored list. Safe Version points to one owner-approved entry in that history. The diagram also shows twenty-eight working repositories flowing through the Pages Controller into the private archive and a separate recovery bundle, followed by the steps to preview, compare, preserve the current state and restore an earlier version as the active working version.</desc>
+<defs>
+ <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFE"/><stop offset="1" stop-color="#EAF1F7"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#214D6B"/><stop offset="1" stop-color="#142F48"/></linearGradient>
+ <filter id="shadow" x="-10%" y="-12%" width="120%" height="128%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#24445D" flood-opacity=".10"/></filter>
+ <marker id="arrow" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#557F9D"/></marker>
+ <marker id="stepArrowBlue" markerWidth="7" markerHeight="7" viewBox="0 0 7 7" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#557F9D"/></marker>
+ <marker id="stepArrowGreen" markerWidth="7" markerHeight="7" viewBox="0 0 7 7" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#23805F"/></marker>
+ <marker id="restoreReturnArrow" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#23805F"/></marker>
+ <marker id="restoreIconArrow" markerWidth="8" markerHeight="8" viewBox="0 0 8 8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#346D9D"/></marker>
+ <style>
+ text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+ .eyebrow{font-size:12px;font-weight:800;letter-spacing:1.25px}
+ .section{font-size:18px;font-weight:800;letter-spacing:1px;fill:#244B66}
+ .heading{font-size:23px;font-weight:760;fill:#18364F}
+ .body{font-size:15px;font-weight:520;fill:#526B7E}
+ .small{font-size:12px;font-weight:600;fill:#6B8092}
+ .card{fill:#FFFFFF;stroke:#D6E2EB;stroke-width:1.6}
+ .stepTitle{font-size:18px;font-weight:760;fill:#18364F}
+ .stepBody{font-size:14px;font-weight:520;fill:#526B7E}
+ </style>
+</defs>
+<rect width="1600" height="1440" fill="url(#page)"/>
+<circle cx="1510" cy="55" r="145" fill="#DCEAF4" opacity=".42"/>
+<circle cx="40" cy="1380" r="130" fill="#DCEBE8" opacity=".35"/>
+<rect width="1600" height="9" fill="#287B91"/>
+<text x="80" y="62" class="eyebrow" fill="#287B91">BRIGHTDESK · ARCHIVE SERVICES</text>
+<text x="80" y="116" font-size="40" font-weight="790" fill="#142F48">Backup, saved versions &amp; recovery</text>
+<text x="82" y="151" font-size="18" fill="#61788B">A simple visual guide to what is saved, what can be restored and how to go back.</text>
+<rect x="1240" y="49" width="280" height="44" rx="22" fill="#FFF3DF" stroke="#E9D2A9"/>
+<circle cx="1263" cy="71" r="5" fill="#C4882E"/>
+<text x="1278" y="76" font-size="12" font-weight="800" letter-spacing=".5" fill="#80591D">IMPLEMENTATION IN PROGRESS</text>
+
+<!-- Four main recovery parts: shown immediately after the title -->
+<text x="80" y="207" class="section">01 · FOUR MAIN PARTS OF RECOVERY</text>
+<g filter="url(#shadow)">
+ <rect x="80" y="230" width="345" height="360" rx="18" class="card"/>
+ <rect x="445" y="230" width="345" height="360" rx="18" class="card"/>
+ <rect x="810" y="230" width="345" height="360" rx="18" class="card"/>
+ <rect x="1175" y="230" width="345" height="360" rx="18" class="card"/>
+</g>
+
+<!-- 1. Version History -->
+<rect x="106" y="250" width="46" height="46" rx="12" fill="#EEEAFE"/>
+<g transform="translate(117 258)" fill="none" stroke="#6655A7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M10 5 V27"/>
+ <circle cx="10" cy="6" r="2.8" fill="#FFFFFF"/>
+ <circle cx="10" cy="16" r="2.8" fill="#FFFFFF"/>
+ <circle cx="10" cy="26" r="2.8" fill="#FFFFFF"/>
+ <path d="M15 6 H29 M15 16 H29 M15 26 H25"/>
+</g>
+<text x="168" y="268" class="eyebrow" fill="#65559E">THE FULL TIMELINE</text>
+<text x="106" y="329" class="heading">Version History</text>
+<text x="106" y="355" font-size="13.5" font-weight="520" fill="#526B7E">The full timeline for this</text>
+<text x="106" y="374" font-size="13.5" font-weight="520" fill="#526B7E">repository and its saved records.</text>
+<path d="M132 397 V520" stroke="#B9AFE1" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="132" cy="419" r="7" fill="#7769B1"/>
+<rect x="153" y="395" width="245" height="52" rx="9" fill="#F2EEFC" stroke="#D9D0F0"/>
+<g transform="translate(166 406)" fill="#FFFFFF" stroke="#7769B1" stroke-width="1.4" stroke-linejoin="round"><path d="M0 0 H18 L25 7 V29 H0 Z M18 0 V7 H25"/><path d="M5 13 H19 M5 20 H19" fill="none"/></g>
+<text x="199" y="416" font-size="12" font-weight="800" fill="#55478D">History Version 01</text>
+<text x="199" y="434" font-size="10.5" fill="#6B6391">One saved record · exact SHA</text>
+<circle cx="132" cy="485" r="7" fill="#7769B1"/>
+<rect x="153" y="461" width="245" height="52" rx="9" fill="#F2EEFC" stroke="#D9D0F0"/>
+<g transform="translate(166 472)" fill="#FFFFFF" stroke="#7769B1" stroke-width="1.4" stroke-linejoin="round"><path d="M0 0 H18 L25 7 V29 H0 Z M18 0 V7 H25"/><path d="M5 13 H19 M5 20 H19" fill="none"/></g>
+<text x="199" y="482" font-size="12" font-weight="800" fill="#55478D">History Version 02</text>
+<text x="199" y="500" font-size="10.5" fill="#6B6391">Another saved record · exact SHA</text>
+<text x="106" y="557" font-size="11" font-weight="700" fill="#65559E">A History Version is one timeline entry.</text>
+
+<!-- 2. Previous Versions: a simple view of eligible entries in Version History -->
+<rect x="471" y="250" width="46" height="46" rx="12" fill="#E5F3F5"/>
+<g transform="translate(482 259)" fill="none" stroke="#237B89" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M13 4 H26 L31 9 V27 H13 Z M26 4 V9 H31"/>
+ <path d="M7 9 H20 V32 H7 Z M11 16 H17 M11 21 H17"/>
+ <circle cx="27" cy="28" r="6" fill="#FFFFFF" stroke="#237B89" stroke-width="2"/>
+ <path d="M24.2 28 L26.2 30 L30 25.8" stroke-width="1.8"/>
+</g>
+<text x="533" y="268" class="eyebrow" fill="#237B89">CHOSEN CHECKPOINTS</text>
+<text x="471" y="329" font-size="22" font-weight="760" fill="#18364F">Previous Versions</text>
+<text x="471" y="355" font-size="13.5" font-weight="520" fill="#526B7E">Eligible earlier entries from</text>
+<text x="471" y="374" font-size="13.5" font-weight="520" fill="#526B7E">the Version History timeline.</text>
+<rect x="471" y="395" width="293" height="60" rx="9" fill="#EFF8F9" stroke="#BBDDE0"/>
+<g transform="translate(483 410)"><rect width="30" height="30" rx="6" fill="#D9EEF0"/><path d="M8 5 H20 L25 10 V25 H8 Z M20 5 V10 H25" fill="#FFFFFF" stroke="#237B89" stroke-width="1.4"/></g>
+<text x="525" y="419" font-size="12" font-weight="800" fill="#226D78">PREVIOUS VERSION 01</text>
+<text x="525" y="438" font-size="10.2" fill="#536A7E">Eligible restore point · exact SHA</text>
+<rect x="471" y="467" width="293" height="60" rx="9" fill="#EFF8F9" stroke="#BBDDE0"/>
+<g transform="translate(483 482)"><rect width="30" height="30" rx="6" fill="#D9EEF0"/><path d="M8 5 H20 L25 10 V25 H8 Z M20 5 V10 H25" fill="#FFFFFF" stroke="#237B89" stroke-width="1.4"/></g>
+<text x="525" y="491" font-size="12" font-weight="800" fill="#226D78">PREVIOUS VERSION 02</text>
+<text x="525" y="510" font-size="10.2" fill="#536A7E">Eligible restore point · exact SHA</text>
+<text x="471" y="557" font-size="11" font-weight="700" fill="#237B89">A view of eligible entries, not a separate list.</text>
+
+<!-- 3. Safe Version -->
+<rect x="836" y="250" width="46" height="46" rx="12" fill="#E6F4EF"/>
+<g transform="translate(848 254)" fill="none" stroke="#23805F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1 L25 7 V20 C25 30 18 36 11 40 C4 36 -3 30 -3 20 V7 Z"/><path d="M4 20 L9 25 L19 14"/></g>
+<text x="898" y="268" class="eyebrow" fill="#247A5F">PROTECTED FALLBACK</text>
+<text x="836" y="329" class="heading">Safe Version</text>
+<text x="836" y="355" font-size="13.5" font-weight="520" fill="#526B7E">One trusted fallback,</text>
+<text x="836" y="374" font-size="13.5" font-weight="520" fill="#526B7E">approved by the owner.</text>
+<rect x="836" y="395" width="293" height="132" rx="12" fill="#EFF7F2" stroke="#C6E3D4"/>
+<g transform="translate(852 416)">
+ <circle cx="50" cy="48" r="43" fill="#D9EFE3" stroke="#A8D7BE" stroke-width="2"/>
+ <path d="M50 15 L77 26 V48 C77 66 64 80 50 89 C36 80 23 66 23 48 V26 Z" fill="#FFFFFF" stroke="#23805F" stroke-width="2.4"/>
+ <path d="M36 48 L46 58 L65 39" fill="none" stroke="#23805F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="954" y="440" font-size="12" font-weight="800" fill="#247A5F">OWNER-APPROVED</text>
+<text x="954" y="465" font-size="12" fill="#526B7E">Points to one</text>
+<text x="954" y="483" font-size="12" fill="#526B7E">verified History</text>
+<text x="954" y="501" font-size="12" fill="#526B7E">entry.</text>
+<text x="836" y="557" font-size="11" font-weight="700" fill="#247A5F">Ordinary restores cannot change it.</text>
+
+<!-- 4. Restore a Previous Version -->
+<rect x="1201" y="250" width="46" height="46" rx="12" fill="#E8F0F8"/>
+<g transform="translate(1212 260)" fill="none" stroke="#346D9D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5 H24 V28 H4 Z M9 12 H19 M9 18 H19"/><path id="restoreFeatureArrow" d="M29 10 C37 15 37 25 29 30" stroke-linecap="butt" marker-end="url(#restoreIconArrow)"/></g>
+<text x="1263" y="268" class="eyebrow" fill="#346D9D">THE RESTORE ACTION</text>
+<text x="1201" y="329" font-size="20" font-weight="760" fill="#18364F">Restore a Previous Version</text>
+<text x="1201" y="355" font-size="13.5" font-weight="520" fill="#526B7E">Make a chosen earlier version</text>
+<text x="1201" y="374" font-size="13.5" font-weight="520" fill="#526B7E">active again.</text>
+<g transform="translate(1218 405)">
+ <text x="42" y="0" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6655A7">EARLIER</text>
+ <text x="224" y="0" text-anchor="middle" font-size="9.5" font-weight="800" fill="#71869A">CURRENT</text>
+ <rect x="15" y="14" width="54" height="72" rx="6" fill="#F2EEFC" stroke="#7769B1" stroke-width="2"/>
+ <path d="M26 31 H58 M26 43 H58 M26 55 H52" stroke="#7769B1" stroke-width="2" stroke-linecap="round"/>
+ <rect x="196" y="14" width="54" height="72" rx="6" fill="#FFFFFF" stroke="#9BAEBD" stroke-width="2"/>
+ <path d="M207 31 H239 M207 43 H239 M207 55 H233" stroke="#9BAEBD" stroke-width="2" stroke-linecap="round"/>
+ <path d="M224 91 C203 134 72 134 45 92" fill="none" stroke="#23805F" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M43 80 L44 94 L57 91" fill="none" stroke="#23805F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1201" y="557" font-size="11" font-weight="700" fill="#346D9D">Preview · compare · protect · restore.</text>
+
+<rect x="80" y="610" width="1440" height="50" rx="12" fill="#E8EEF5" stroke="#D7E1E9"/>
+<text x="105" y="641" font-size="13" font-weight="760" fill="#284B66">At a glance:</text>
+<text x="190" y="641" font-size="12.5" fill="#425F77">Version History = full timeline · Previous Versions = eligible earlier entries · Safe Version = protected entry · Restore = make an earlier version active.</text>
+
+<!-- Backup flow -->
+<text x="80" y="700" class="section">02 · BACK UP AND PRESERVE</text>
+<g filter="url(#shadow)">
+ <rect x="80" y="725" width="310" height="175" rx="17" class="card"/>
+ <rect x="455" y="725" width="310" height="175" rx="17" class="card"/>
+ <rect x="830" y="725" width="310" height="175" rx="17" class="card"/>
+ <rect x="1205" y="725" width="310" height="175" rx="17" class="card"/>
+</g>
+<!-- source folder illustration -->
+<g transform="translate(108 764)">
+ <path d="M0 14 L13 3 H43 L54 14 H75 V68 H0 Z" fill="#E8F1FA" stroke="#477CA6" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M13 3 V15 H75" fill="none" stroke="#477CA6" stroke-width="2.5"/>
+ <path d="M16 33 H59 M16 44 H52" stroke="#477CA6" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<text x="205" y="770" class="eyebrow" fill="#477CA6">SOURCE</text>
+<text x="205" y="808" font-size="20" font-weight="760" fill="#18364F">28 working repos</text>
+<text x="205" y="839" class="body">13 public · 15 private</text>
+<text x="108" y="877" class="small">Branches · tags · commits</text>
+<!-- backup sync illustration -->
+<g transform="translate(483 765)" stroke="#287D88" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="2" y="4" width="76" height="70" rx="10" fill="#EAF6F6"/>
+ <path d="M2 19 H78" fill="none"/>
+ <circle cx="12" cy="12" r="2" fill="#287D88" stroke="none"/><circle cx="20" cy="12" r="2" fill="#287D88" stroke="none"/><circle cx="28" cy="12" r="2" fill="#287D88" stroke="none"/>
+ <rect x="12" y="28" width="56" height="10" rx="4" fill="#FFFFFF"/>
+ <rect x="12" y="45" width="56" height="10" rx="4" fill="#FFFFFF"/>
+ <rect x="12" y="62" width="56" height="5" rx="2.5" fill="#9CCFD0" stroke="none"/>
+ <circle cx="29" cy="33" r="3" fill="#287D88" stroke="none"/><circle cx="51" cy="50" r="3" fill="#287D88" stroke="none"/>
+</g>
+<text x="565" y="770" class="eyebrow" fill="#287D88">AUTOMATION</text>
+<text x="565" y="808" font-size="22" font-weight="760" fill="#18364F">Pages Controller</text>
+<text x="565" y="839" font-size="12" font-weight="520" fill="#526B7E">Designed to back up all 28 repos</text>
+<text x="483" y="877" class="small">Designed for GitHub-hosted workflows</text>
+<!-- archive cabinet illustration -->
+<g transform="translate(858 763)">
+ <path d="M0 12 L13 2 H67 L80 12 V77 H0 Z" fill="#E9EEFA" stroke="#536FA5" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M13 2 V15 H80" fill="none" stroke="#536FA5" stroke-width="2.5"/>
+ <rect x="16" y="29" width="48" height="10" rx="4" fill="#FFFFFF" stroke="#536FA5" stroke-width="1.7"/>
+ <rect x="16" y="48" width="48" height="10" rx="4" fill="#FFFFFF" stroke="#536FA5" stroke-width="1.7"/>
+</g>
+<text x="955" y="770" class="eyebrow" fill="#536FA5">PRIMARY COPY</text>
+<text x="955" y="808" font-size="17" font-weight="760" fill="#18364F">Brightdesk Archives</text>
+<text x="955" y="839" class="body">Private Git archive</text>
+<text x="858" y="877" class="small">Stable refs · dated snapshots</text>
+<!-- bundle illustration -->
+<g transform="translate(1233 765)">
+ <rect x="0" y="8" width="70" height="66" rx="8" fill="#FFF3E3" stroke="#A8752D" stroke-width="2.5"/>
+ <path d="M35 8 V74 M0 28 H70" stroke="#A8752D" stroke-width="2.5"/>
+ <path d="M15 18 H25 M45 18 H55 M15 48 H25 M45 48 H55" stroke="#A8752D" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<text x="1320" y="770" class="eyebrow" fill="#A16F2C">SECONDARY COPY</text>
+<text x="1320" y="808" font-size="22" font-weight="760" fill="#18364F">Release Tools</text>
+<text x="1320" y="839" class="body">Private recovery bundle</text>
+<text x="1233" y="877" class="small">Archive self-recovery copy</text>
+<g fill="none" stroke="#557F9D" stroke-width="3" marker-end="url(#arrow)"><path d="M395 813 H445"/><path d="M770 813 H820"/><path d="M1145 813 H1195"/></g>
+<text x="80" y="930" class="small">The secondary copy protects the Archive itself. It is stored in the same GitHub account, not off-GitHub.</text>
+
+<!-- Previous version restore -->
+<text x="80" y="1018" class="section">03 · RESTORE A PREVIOUS VERSION</text>
+<text x="1520" y="1018" text-anchor="end" class="small">PREVIEW FIRST · CONFIRM BEFORE ANY SOURCE CHANGE</text>
+<g filter="url(#shadow)">
+ <rect x="80" y="1045" width="330" height="230" rx="17" class="card"/>
+ <rect x="450" y="1045" width="330" height="230" rx="17" class="card"/>
+ <rect x="820" y="1045" width="330" height="230" rx="17" class="card"/>
+ <rect x="1190" y="1045" width="330" height="230" rx="17" class="card"/>
+</g>
+<!-- Step 1 -->
+<circle cx="120" cy="1085" r="18" fill="#E8F0F8"/><text x="120" y="1091" text-anchor="middle" font-size="15" font-weight="800" fill="#346D9D">1</text>
+<text x="154" y="1092" class="stepTitle">Choose a version</text>
+<g transform="translate(112 1120)">
+ <rect x="0" y="0" width="52" height="65" rx="6" fill="#F2EEFC" stroke="#7769B1" stroke-width="1.8"/>
+ <path d="M12 15 H40 M12 25 H40 M12 35 H34" stroke="#7769B1" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="43" cy="55" r="8" fill="#7769B1"/><path d="M39 55 L42 58 L47 52" stroke="#FFFFFF" stroke-width="1.7" fill="none"/>
+</g>
+<text x="185" y="1144" class="stepBody">Choose an eligible earlier</text>
+<text x="185" y="1167" class="stepBody">entry, or the protected</text>
+<text x="185" y="1190" class="stepBody">Safe Version.</text>
+<text x="112" y="1240" class="small">SELECT THE OLDER SAVED STATE</text>
+
+<!-- Step 2 -->
+<circle cx="490" cy="1085" r="18" fill="#E8F0F8"/><text x="490" y="1091" text-anchor="middle" font-size="15" font-weight="800" fill="#346D9D">2</text>
+<text x="524" y="1092" class="stepTitle">Preview &amp; compare</text>
+<g transform="translate(482 1124)">
+ <rect x="0" y="0" width="48" height="57" rx="5" fill="#F2EEFC" stroke="#7769B1" stroke-width="1.8"/>
+ <rect x="64" y="0" width="48" height="57" rx="5" fill="#FFFFFF" stroke="#477CA6" stroke-width="1.8"/>
+ <path d="M10 15 H37 M10 25 H37 M74 15 H101 M74 25 H101" stroke="#7C79A7" stroke-width="1.8" stroke-linecap="round"/>
+ <path id="step2CompareArrow" d="M50 29 H62" fill="none" stroke="#557F9D" stroke-width="2.2" stroke-linecap="butt" marker-end="url(#stepArrowBlue)"/>
+</g>
+<text x="610" y="1144" class="stepBody">See the saved files</text>
+<text x="610" y="1167" class="stepBody">and what will change.</text>
+<text x="482" y="1240" class="small">NO SOURCE CHANGE YET</text>
+
+<!-- Step 3 -->
+<circle cx="860" cy="1085" r="18" fill="#E8F0F8"/><text x="860" y="1091" text-anchor="middle" font-size="15" font-weight="800" fill="#346D9D">3</text>
+<text x="894" y="1092" class="stepTitle">Confirm &amp; protect</text>
+<g transform="translate(852 1122)">
+ <rect x="0" y="0" width="50" height="58" rx="6" fill="#EFF7F2" stroke="#23805F" stroke-width="1.8"/>
+ <path d="M12 12 H31 L39 20 V47 H12 Z M31 12 V20 H39" fill="#FFFFFF" stroke="#23805F" stroke-width="1.5"/>
+ <path id="step3ProtectArrow" d="M60 29 H83" fill="none" stroke="#23805F" stroke-width="2.3" stroke-linecap="butt" marker-end="url(#stepArrowGreen)"/>
+ <rect x="92" y="9" width="46" height="40" rx="5" fill="#EFF8F9" stroke="#237B89" stroke-width="1.8"/>
+ <path d="M102 20 H128 M102 29 H128 M102 38 H122" stroke="#237B89" stroke-width="1.6"/>
+</g>
+<text x="1000" y="1144" font-size="12" font-weight="520" fill="#526B7E">Save the current</text>
+<text x="1000" y="1167" font-size="12" font-weight="520" fill="#526B7E">version as a new</text>
+<text x="1000" y="1190" font-size="12" font-weight="520" fill="#526B7E">Version History entry.</text>
+<text x="852" y="1240" class="small">KEEP THE VERSION YOU HAVE NOW</text>
+
+<!-- Step 4: explicit go-back illustration -->
+<circle cx="1230" cy="1085" r="18" fill="#E8F0F8"/><text x="1230" y="1091" text-anchor="middle" font-size="15" font-weight="800" fill="#346D9D">4</text>
+<text x="1264" y="1092" font-size="16" font-weight="760" fill="#18364F">Restore a previous version</text>
+<g transform="translate(1215 1120)">
+ <text x="70" y="3" text-anchor="middle" font-size="9" font-weight="800" fill="#6655A7">EARLIER</text>
+ <text x="245" y="3" text-anchor="middle" font-size="9" font-weight="800" fill="#71869A">CURRENT</text>
+ <rect x="43" y="12" width="54" height="60" rx="6" fill="#F2EEFC" stroke="#7769B1" stroke-width="2"/>
+ <path d="M54 29 H86 M54 41 H86 M54 53 H80" stroke="#7769B1" stroke-width="2" stroke-linecap="round"/>
+ <rect x="217" y="12" width="54" height="60" rx="6" fill="#FFFFFF" stroke="#9BAEBD" stroke-width="2"/>
+ <path d="M228 29 H260 M228 41 H260 M228 53 H254" stroke="#9BAEBD" stroke-width="2" stroke-linecap="round"/>
+ <path id="step4RestoreArrow" d="M205 42 H108" fill="none" stroke="#23805F" stroke-width="3.5" stroke-linecap="butt" marker-end="url(#restoreReturnArrow)"/>
+</g>
+<text x="1215" y="1243" class="stepBody">The earlier version</text>
+<text x="1215" y="1263" class="stepBody">becomes active again.</text>
+<g fill="none" stroke="#557F9D" stroke-width="3" marker-end="url(#arrow)"><path d="M415 1160 H445"/><path d="M785 1160 H815"/><path d="M1155 1160 H1185"/></g>
+
+<rect x="80" y="1310" width="1440" height="68" rx="15" fill="url(#dark)"/>
+<text x="110" y="1338" font-size="12" font-weight="800" letter-spacing="1.1" fill="#A9D9D7">SAFETY RULE</text>
+<text x="110" y="1360" font-size="14" font-weight="600" fill="#FFFFFF">Preserve newer work before replacement. Keep earlier snapshots. Ordinary restores never change the Safe Version.</text>
+<text x="80" y="1410" font-size="12" fill="#647A8E">STATUS: backup and restore controls are not activated. No complete 28-repository backup, verified restore point, Safe designation or source restore is claimed.</text>
+</svg>
