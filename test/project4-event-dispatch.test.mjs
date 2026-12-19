@@ -199,7 +199,7 @@ test("the central receiver retains workflow_run support for validated workflow c
 });
 
 
-test("the Assets self-forwarder uses only its repository-scoped GITHUB_TOKEN and skips fork PR code", async () => {
+test("the Assets self-forwarder uses only its repository-scoped GITHUB_TOKEN and leaves PR reviews to polling", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/brightdesk-project4-event-forwarder.yml", import.meta.url),
     "utf8"
@@ -207,11 +207,9 @@ test("the Assets self-forwarder uses only its repository-scoped GITHUB_TOKEN and
   const job = workflow.match(/  forward:\n([\s\S]*?)(?=\n  [A-Za-z0-9_-]+:\n|$)/)?.[1] || "";
   assert.match(job, /permissions:\s*\n\s+contents:\s*write/);
   assert.match(job, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
-  assert.match(job, /github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
-  assert.match(job, /github\.event_name != 'pull_request_review' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
-  assert.match(job, /github\.event_name != 'pull_request_review_comment' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
   assert.doesNotMatch(job, /secrets\./);
   assert.doesNotMatch(job, /BRIGHTDESK_PROJECT_TOKEN/);
+  assert.doesNotMatch(workflow, /^  pull_request(?:_review|_review_comment)?:/m);
 });
 
 test("the source event-forwarder covers repository activity without PR-target or recursive workflow triggers", async () => {
@@ -221,14 +219,14 @@ test("the source event-forwarder covers repository activity without PR-target or
   );
   const pushBlock = workflow.match(/  push:\n([\s\S]*?)(?=\n  [a-z_]+:|\npermissions:)/)?.[1] || "";
   assert.match(pushBlock, /branches:\s*\n\s+-\s+main/);
-  assert.match(workflow, /  pull_request:\s*\n\s+types:/);
+  assert.doesNotMatch(workflow, /^  pull_request(?:_review|_review_comment)?:/m);
   assert.match(workflow, /^  workflow_run:/m);
   assert.match(workflow, /This trigger is documented by GitHub/);
   assert.match(workflow, /  check_run:\s*\n\s+types:/);
   assert.match(workflow, /  check_suite:\s*\n\s+types:\s*\[completed\]/);
   assert.match(workflow, /  workflow_run:[\s\S]*?workflows:\s*\["\*"\][\s\S]*?types:\s*\[completed\]/);
   assert.doesNotMatch(workflow, /^  pull_request_target:/m);
-  assert.doesNotMatch(workflow, /actions:\s*write|contents:\s*write/);
+  assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
   assert.match(workflow, /permissions:\s*\n\s+contents:\s*write/);
   assert.match(workflow, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
   assert.doesNotMatch(workflow, /BRIGHTDESK_PROJECT4_DISPATCH_TOKEN|BRIGHTDESK_PROJECT_TOKEN/);
