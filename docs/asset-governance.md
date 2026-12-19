@@ -1,6 +1,6 @@
 # Brightdesk asset governance
 
-`assets/manifest.json` is the registry of approved distributable visual assets. It currently contains exactly eight approved original Brightdesk placeholder illustrations, each with individual file and rights-evidence SHA-256 records and explicit local-bundling scope for Brightdesk Suite and all ten products. No product icon, logo, preview, diagram or other artwork becomes approved merely because it is present in this repository. Add a separate registry entry only after the exact item has complete provenance, rights evidence and explicit redistribution and installer-bundling approval.
+`assets/manifest.json` is the registry of approved distributable visual assets. It currently contains eight approved original Brightdesk placeholder illustrations, with local-bundling scope for Brightdesk Suite and all ten products, plus one original Brightdesk Lists brand mark approved only for local bundling in Brightdesk Lists customer desktop installers. Each entry has individual file and rights-evidence SHA-256 records. No product icon, other logo, preview, diagram or other artwork becomes approved merely because it is present in this repository. Add a separate registry entry only after the exact item has complete provenance, rights evidence and explicit redistribution and installer-bundling approval.
 
 ## Ownership boundaries
 
