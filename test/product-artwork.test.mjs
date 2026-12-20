@@ -3,16 +3,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const products = [
-  { slug: "pages", repo: "Brightdesk-Pages", iconSha: "c4e293b083b8776b2f976dcf765f1d245ae78b0c", previewSha: "7059e0efe5b8d635d052715d311ccd0fcd6a4419", socialSha: "4cd6e7a9860ba7b866de9e4366fbc978d5980b5b" },
-  { slug: "sheets", repo: "Brightdesk-Sheets", iconSha: "066244e06f2f708debd2033a3f6fed9e46c427d0", previewSha: "c76deb22abb06741e7bda64c4a57d617cd9fe2d2", socialSha: "f504a974f08c6c778c577735ad42956fe89aafbe" },
-  { slug: "decks", repo: "Brightdesk-Decks", iconSha: "4a9843d7fc8611ab0c7b7a4cf384c6b45a40a5fa", previewSha: "9d622a5528c67d42009cd6401da4af90f20e9f5c", socialSha: "1187126d46320ea7d730610f874a0287908d87bc" },
-  { slug: "notes", repo: "Brightdesk-Notes", iconSha: "7cea09fd1d6672707e7944cdc51d36fa4cac42dc", previewSha: "5c79701e154937b185f642ea1c18d11b7730b890", socialSha: "146c295e9911d1f6ce51da013d425a0c6c301f16" },
-  { slug: "database", repo: "Brightdesk-Database", iconSha: "04064f5acedd9cb23a5b3581a9a93e3300d4af43", previewSha: "1ebaf1a54b738499ea8dc39b43cad30fa537c02b", socialSha: "272b1c46857251bc300aceea774ce3de7eac7848" },
-  { slug: "forms", repo: "Brightdesk-Forms", iconSha: "1ced45d0cfbcd78d4771ec5b62b1fd645c407f51", previewSha: "e3dcd6d0eac03ddb1bc30f5a2d09c801c35d4ffa", socialSha: "119afe8cb648f2db4339d9837a5f053facc62a76" },
-  { slug: "lists", repo: "Brightdesk-Lists", iconSha: "23235a05cef5731ebf3dcf98e256ce62e58d1804", previewSha: "249de1281bec771474e01093ecdafab7fdf95326", socialSha: "32728e09a1cb842a8055aea5eb4c7110065f4b7a" },
-  { slug: "planner", repo: "Brightdesk-Planner", iconSha: "4a585ed5dd10cb5b98e8fb1410f0d4d28479c660", previewSha: "5fa19f7943f05c0b675dd0f0b9c262f3b2995905", socialSha: "e1cde9e74f7ae769fbf743cc0ed5e9785a50f2a7" },
-  { slug: "todo", repo: "Brightdesk-To-Do", iconSha: "b6da06eb332b26398a3f89ab77a68aa4d3d99778", previewSha: "d581c01613aa5103634cd2b49096359dc9204843", socialSha: "1df3bd0c76ca626c1ed68cbd7726025517fab2f6" },
-  { slug: "workspace", repo: "Brightdesk-Workspace", iconSha: "981cfb9e01ae43a745b2aa923fe4b2197c8efd65", previewSha: "f28a19b73ee22fbc68ce4b974dd2110d3c48f6b5", socialSha: "d041b897b288a896983306cc763d00ec894ba3f5" },
+  { slug: "pages", repo: "Brightdesk-Pages", iconSha: "d48f29ead16bc5d9529577d6564d1e07ae14bdc1", previewSha: "7059e0efe5b8d635d052715d311ccd0fcd6a4419", socialSha: "4cd6e7a9860ba7b866de9e4366fbc978d5980b5b" },
+  { slug: "sheets", repo: "Brightdesk-Sheets", iconSha: "9080e7740553d190c09d02fb7bec1f838859019b", previewSha: "c76deb22abb06741e7bda64c4a57d617cd9fe2d2", socialSha: "f504a974f08c6c778c577735ad42956fe89aafbe" },
+  { slug: "decks", repo: "Brightdesk-Decks", iconSha: "0b16c15d5da5d7761d448683edff752b732e1d90", previewSha: "9d622a5528c67d42009cd6401da4af90f20e9f5c", socialSha: "1187126d46320ea7d730610f874a0287908d87bc" },
+  { slug: "notes", repo: "Brightdesk-Notes", iconSha: "985e731aecb0bd77b86a2a7b31b61d46c825c97d", previewSha: "5c79701e154937b185f642ea1c18d11b7730b890", socialSha: "146c295e9911d1f6ce51da013d425a0c6c301f16" },
+  { slug: "database", repo: "Brightdesk-Database", iconSha: "76c1f4a982af16db0a73546039c93a5b40e85efb", previewSha: "1ebaf1a54b738499ea8dc39b43cad30fa537c02b", socialSha: "272b1c46857251bc300aceea774ce3de7eac7848" },
+  { slug: "forms", repo: "Brightdesk-Forms", iconSha: "f4ed6f04bd842fa0e828ea3675ce9e19372f0a61", previewSha: "e3dcd6d0eac03ddb1bc30f5a2d09c801c35d4ffa", socialSha: "119afe8cb648f2db4339d9837a5f053facc62a76" },
+  { slug: "lists", repo: "Brightdesk-Lists", iconSha: "65516533d68c82b0bbad3316f2e05e484370623d", previewSha: "249de1281bec771474e01093ecdafab7fdf95326", socialSha: "32728e09a1cb842a8055aea5eb4c7110065f4b7a" },
+  { slug: "planner", repo: "Brightdesk-Planner", iconSha: "51d6a84f3b52064be34bc1bc265d3688e1e0201b", previewSha: "5fa19f7943f05c0b675dd0f0b9c262f3b2995905", socialSha: "e1cde9e74f7ae769fbf743cc0ed5e9785a50f2a7" },
+  { slug: "todo", repo: "Brightdesk-To-Do", iconSha: "843dc63b34cf568ad80f7eddb6b4d397a96b7d4c", previewSha: "d581c01613aa5103634cd2b49096359dc9204843", socialSha: "1df3bd0c76ca626c1ed68cbd7726025517fab2f6" },
+  { slug: "workspace", repo: "Brightdesk-Workspace", iconSha: "19cb815db61803244e05a956f1c05e9ccd4d9484", previewSha: "f28a19b73ee22fbc68ce4b974dd2110d3c48f6b5", socialSha: "d041b897b288a896983306cc763d00ec894ba3f5" },
 ];
 
 function assertSelfContainedAccessibleSvg(source, filename) {
@@ -67,7 +67,7 @@ test("all six Brightdesk identity assets remain distinct and source-traceable", 
     ["brightdesk-logo.svg", "912e04ca6b06c48269138e0831a7aa1b49175312"],
     ["brightdesk-product-logo.svg", "8a89d2c5d8b7997ebde3e38b293adec4521b1374"],
     ["brightdesk-mark.svg", "5a9f9bc0da0ad4888865e79de2a42f688f2a53d5"],
-    ["brightdesk-suite-mark.svg", "76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd"],
+    ["brightdesk-suite-mark.svg", "28ea9b7db5079b8ecdd920f41dcc368603bab6f0"],
     ["brightdesk-suite-secondary-mark.svg", "77e44ebf54fdfae670952bec2a389a647bf58ce7"],
     ["brightdesk-mark-todo-workspace.svg", "3e84734f191fab9858541d53060211d4359aa107"],
   ];
