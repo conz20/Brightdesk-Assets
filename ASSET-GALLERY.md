@@ -1,12 +1,12 @@
 # Brightdesk complete SVG asset gallery
 
-**These are Brightdesk's own source assets.** Most are exact copies from the product, Suite and Wiki repositories. 32 were redrawn here on 20 December 2026 to match the current products; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Every preview below opens the exact SVG stored in this repository.
+**These are Brightdesk's own source assets.** Most are exact copies from the product, Suite and Wiki repositories. 32 are made here, most recently on 21 December 2026 with the new product icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Every preview below opens the exact SVG stored in this repository.
 
 This gallery groups **71 first-party SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home window, 10 product windows, 11 social banners, 19 Help/governance diagrams and 14 additional source mirrors from Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 79 SVG files in total.
 
 ## The ten products (20 pictures)
 
-Pictures of the real products running from source on Linux on 20 December 2026, with sample content. These PNG files are separate from the SVG counts above. See the [product picture record](docs/app-screens.md).
+Pictures of the real products running from source on Linux on 21 December 2026, with the new icons and sample content. These PNG files are separate from the SVG counts above. See the [product picture record](docs/app-screens.md).
 
 <table>
 <thead><tr><th>Product</th><th>Light</th><th>Dark</th></tr></thead>
@@ -30,8 +30,8 @@ Pictures of the real products running from source on Linux on 20 December 2026, 
 <thead><tr><th>Asset</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
 <tr><td><strong>Brightdesk Office Suite wordmark</strong></td><td><a href="assets/branding/brightdesk-logo.svg"><img src="assets/branding/brightdesk-logo.svg" alt="Original Brightdesk Office Suite wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-logo.svg">Open SVG</a></td></tr>
-<tr><td><strong>Brightdesk standalone product wordmark (Pages and Sheets)</strong></td><td><a href="assets/branding/brightdesk-product-logo.svg"><img src="assets/branding/brightdesk-product-logo.svg" alt="Brightdesk Pages and Sheets standalone product wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-product-logo.svg">Open SVG</a></td></tr>
-<tr><td><strong>Shared standalone-product mark (Pages, Sheets, Decks, Notes, Database, Forms, Lists and Planner)</strong></td><td><a href="assets/branding/brightdesk-mark.svg"><img src="assets/branding/brightdesk-mark.svg" alt="Shared Brightdesk standalone-product mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk product wordmark (Pages and Sheets)</strong></td><td><a href="assets/branding/brightdesk-product-logo.svg"><img src="assets/branding/brightdesk-product-logo.svg" alt="Brightdesk Pages and Sheets product wordmark" width="300"></a></td><td><a href="assets/branding/brightdesk-product-logo.svg">Open SVG</a></td></tr>
+<tr><td><strong>Shared product mark (Pages, Sheets, Decks, Notes, Database, Forms, Lists and Planner)</strong></td><td><a href="assets/branding/brightdesk-mark.svg"><img src="assets/branding/brightdesk-mark.svg" alt="Shared Brightdesk product mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark.svg">Open SVG</a></td></tr>
 <tr><td><strong>Brightdesk Office Suite native application mark</strong></td><td><a href="assets/branding/brightdesk-suite-mark.svg"><img src="assets/branding/brightdesk-suite-mark.svg" alt="Brightdesk Office Suite native application mark" width="100"></a></td><td><a href="assets/branding/brightdesk-suite-mark.svg">Open SVG</a></td></tr>
 <tr><td><strong>Brightdesk Office Suite secondary mark</strong></td><td><a href="assets/branding/brightdesk-suite-secondary-mark.svg"><img src="assets/branding/brightdesk-suite-secondary-mark.svg" alt="Brightdesk Office Suite secondary brand mark" width="100"></a></td><td><a href="assets/branding/brightdesk-suite-secondary-mark.svg">Open SVG</a></td></tr>
 <tr><td><strong>Brightdesk To Do and Workspace mark variant</strong></td><td><a href="assets/branding/brightdesk-mark-todo-workspace.svg"><img src="assets/branding/brightdesk-mark-todo-workspace.svg" alt="Brightdesk To Do and Workspace alternate brand mark" width="100"></a></td><td><a href="assets/branding/brightdesk-mark-todo-workspace.svg">Open SVG</a></td></tr>
@@ -49,7 +49,7 @@ A vector drawing of the real Suite Home window. It is not a verified screenshot.
 </tbody>
 </table>
 
-## Actual product application icons (10)
+## Product icons (10)
 
 These are copied unchanged from the corresponding product repositories' icon files.
 
@@ -89,9 +89,9 @@ Vector drawings made from the real product windows, with sample content. **They 
 </tbody>
 </table>
 
-## Product and Help social banners (11)
+## Product and Wiki social banners (11)
 
-Ten banners with each product's current logo, colour and window, plus the Brightdesk Help graphic from the Wiki.
+Ten banners with each product's current logo, colour and window, plus the Brightdesk Wiki graphic.
 
 <table>
 <thead><tr><th>Product</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
@@ -106,7 +106,7 @@ Ten banners with each product's current logo, colour and window, plus the Bright
 <tr><td><strong>Planner</strong></td><td><a href="assets/social-previews/planner.svg"><img src="assets/social-previews/planner.svg" alt="Brightdesk Planner banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/planner.svg">Open Planner social banner SVG</a></td></tr>
 <tr><td><strong>To Do</strong></td><td><a href="assets/social-previews/todo.svg"><img src="assets/social-previews/todo.svg" alt="Brightdesk To Do banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/todo.svg">Open To Do social banner SVG</a></td></tr>
 <tr><td><strong>Workspace</strong></td><td><a href="assets/social-previews/workspace.svg"><img src="assets/social-previews/workspace.svg" alt="Brightdesk Workspace banner with its logo and window" width="320"></a></td><td><a href="assets/social-previews/workspace.svg">Open Workspace social banner SVG</a></td></tr>
-<tr><td><strong>Brightdesk Help</strong></td><td><a href="assets/social-previews/help-site.svg"><img src="assets/social-previews/help-site.svg" alt="Brightdesk Help site social preview graphic" width="320"></a></td><td><a href="assets/social-previews/help-site.svg">Open Brightdesk Help social SVG</a></td></tr>
+<tr><td><strong>Brightdesk Wiki</strong></td><td><a href="assets/social-previews/help-site.svg"><img src="assets/social-previews/help-site.svg" alt="Brightdesk Wiki social graphic" width="320"></a></td><td><a href="assets/social-previews/help-site.svg">Open Brightdesk Wiki social SVG</a></td></tr>
 </tbody>
 </table>
 
@@ -118,7 +118,7 @@ These are helpful illustrations for asset governance, screenshots and product he
 <thead><tr><th>Diagram</th><th>Preview — click to open</th><th>Direct file</th></tr></thead>
 <tbody>
 <tr><td><strong>Brightdesk Suite product map</strong></td><td><a href="docs/media/brightdesk-suite-map.svg"><img src="docs/media/brightdesk-suite-map.svg" alt="Brightdesk Suite product map illustration" width="320"></a></td><td><a href="docs/media/brightdesk-suite-map.svg">Open SVG</a></td></tr>
-<tr><td><strong>Brightdesk Help workflow</strong></td><td><a href="docs/media/help-workflow.svg"><img src="docs/media/help-workflow.svg" alt="Brightdesk Help workflow illustration" width="320"></a></td><td><a href="docs/media/help-workflow.svg">Open SVG</a></td></tr>
+<tr><td><strong>Brightdesk Wiki workflow</strong></td><td><a href="docs/media/help-workflow.svg"><img src="docs/media/help-workflow.svg" alt="Brightdesk Wiki workflow illustration" width="320"></a></td><td><a href="docs/media/help-workflow.svg">Open SVG</a></td></tr>
 <tr><td><strong>Brightdesk local-first privacy model</strong></td><td><a href="docs/media/offline-first-privacy.svg"><img src="docs/media/offline-first-privacy.svg" alt="Brightdesk local-first privacy model illustration" width="320"></a></td><td><a href="docs/media/offline-first-privacy.svg">Open SVG</a></td></tr>
 <tr><td><strong>Product guide — Database</strong></td><td><a href="docs/media/guide-database.svg"><img src="docs/media/guide-database.svg" alt="Product guide — Database" width="320"></a></td><td><a href="docs/media/guide-database.svg">Open SVG</a></td></tr>
 <tr><td><strong>Product guide — Decks</strong></td><td><a href="docs/media/guide-decks.svg"><img src="docs/media/guide-decks.svg" alt="Product guide — Decks" width="320"></a></td><td><a href="docs/media/guide-decks.svg">Open SVG</a></td></tr>
@@ -186,23 +186,23 @@ The recovery diagram explicitly labels the implementation as in progress. It is 
 
 ![Brightdesk navigation states diagram](assets/source-mirrors/design-system/navigation-states.svg)
 
-### Brightdesk Wiki Help icons
+### Earlier Brightdesk Wiki icons
 
-These are the Wiki's own Help-site icons, kept separate from the product application's icons.
+The Wiki used these icons until 20 December 2026. They are kept for reference only. The Wiki now uses the same [ten product icons](#product-icons-10) as the products.
 
-| Product | Help icon |
+| Product | Earlier icon |
 | --- | --- |
-| Database | ![Brightdesk Database Help icon](assets/source-mirrors/wiki/icons/database.svg) |
-| Decks | ![Brightdesk Decks Help icon](assets/source-mirrors/wiki/icons/decks.svg) |
-| Forms | ![Brightdesk Forms Help icon](assets/source-mirrors/wiki/icons/forms.svg) |
-| Lists | ![Brightdesk Lists Help icon](assets/source-mirrors/wiki/icons/lists.svg) |
-| Notes | ![Brightdesk Notes Help icon](assets/source-mirrors/wiki/icons/notes.svg) |
-| Pages | ![Brightdesk Pages Help icon](assets/source-mirrors/wiki/icons/pages.svg) |
-| Planner | ![Brightdesk Planner Help icon](assets/source-mirrors/wiki/icons/planner.svg) |
-| Sheets | ![Brightdesk Sheets Help icon](assets/source-mirrors/wiki/icons/sheets.svg) |
-| To Do | ![Brightdesk To Do Help icon](assets/source-mirrors/wiki/icons/to-do.svg) |
-| Workspace | ![Brightdesk Workspace Help icon](assets/source-mirrors/wiki/icons/workspace.svg) |
+| Database | ![Earlier Brightdesk Database Wiki icon](assets/source-mirrors/wiki/icons/database.svg) |
+| Decks | ![Earlier Brightdesk Decks Wiki icon](assets/source-mirrors/wiki/icons/decks.svg) |
+| Forms | ![Earlier Brightdesk Forms Wiki icon](assets/source-mirrors/wiki/icons/forms.svg) |
+| Lists | ![Earlier Brightdesk Lists Wiki icon](assets/source-mirrors/wiki/icons/lists.svg) |
+| Notes | ![Earlier Brightdesk Notes Wiki icon](assets/source-mirrors/wiki/icons/notes.svg) |
+| Pages | ![Earlier Brightdesk Pages Wiki icon](assets/source-mirrors/wiki/icons/pages.svg) |
+| Planner | ![Earlier Brightdesk Planner Wiki icon](assets/source-mirrors/wiki/icons/planner.svg) |
+| Sheets | ![Earlier Brightdesk Sheets Wiki icon](assets/source-mirrors/wiki/icons/sheets.svg) |
+| To Do | ![Earlier Brightdesk To Do Wiki icon](assets/source-mirrors/wiki/icons/to-do.svg) |
+| Workspace | ![Earlier Brightdesk Workspace Wiki icon](assets/source-mirrors/wiki/icons/workspace.svg) |
 
-[Brightdesk Help favicon](assets/source-mirrors/wiki/brightdesk-help-favicon.svg) is also mirrored from the Wiki source.
+[Brightdesk Wiki favicon](assets/source-mirrors/wiki/brightdesk-help-favicon.svg) is also mirrored from the Wiki source.
 
 For exact source paths and Git blob SHAs, see the [source artwork catalog](docs/source-asset-catalog.md#newly-mirrored-files). The complete 29-repository source inventory is recorded in that catalog.

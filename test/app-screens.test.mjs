@@ -53,3 +53,18 @@ test("banners, the Suite map and the guides use each product's own colour", asyn
     assert.ok(map.includes(`stop-color="${colour}"`), slug + " logo on the Suite map");
   }
 });
+
+test("every window, banner and guide shows the current product icon", async () => {
+  const shapes = text => [...text.matchAll(/ d="([^"]{30,})"/g)].map(match => match[1]);
+  const map = await read("docs/media/brightdesk-suite-map.svg");
+  for (const slug of slugs) {
+    const icon = shapes(await read(`assets/product-icons/${slug}.svg`));
+    assert.ok(icon.length > 0, slug + " icon must have shapes to compare");
+    const files = [`assets/product-previews/${slug}.svg`, `assets/social-previews/${slug}.svg`, `docs/media/guide-${slug === "todo" ? "to-do" : slug}.svg`];
+    for (const file of files) {
+      const text = await read(file);
+      for (const shape of icon) assert.ok(text.includes(shape), file + " must show the current icon");
+    }
+    for (const shape of icon) assert.ok(map.includes(shape), slug + " must have its current icon on the Suite map");
+  }
+});

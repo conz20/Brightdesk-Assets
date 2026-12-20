@@ -15,7 +15,7 @@ This repository supports Brightdesk Suite and its ten approved customer products
 
 ## The ten Brightdesk products
 
-These show the real product windows as they were on 20 December 2026, filled with sample content. Select one to see it full size.
+These show the real product windows as they were on 21 December 2026, with the new icons and sample content. Select one to see it full size.
 
 <table>
 <tbody>
@@ -94,20 +94,20 @@ The real Suite Home window, showing all ten products before any is installed.
 
 | Collection | Current contents |
 | --- | --- |
-| **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and standalone-product wordmarks, Suite native marks, the shared standalone-product mark and the To Do/Workspace mark variant. |
+| **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and product wordmarks, Suite native marks, the shared product mark and the To Do/Workspace mark variant. |
 | **Suite Home window** | Vector drawing of the real Suite Home window. |
-| **Product application icons** | The actual product icon SVGs copied unchanged from all ten product repositories. |
+| **Product icons** | The ten product icons the owner chose on 20 December 2026. |
 | **Product pictures** | Twenty pictures of the ten real products running from source, in light and dark mode, with sample content. See the [record](docs/app-screens.md). |
 | **Product windows** | Ten vector drawings made from the same running products. |
-| **Product social banners** | Ten banners with each product's current logo, colour and window, plus the separate Brightdesk Help site social graphic. |
-| **Help and governance diagrams** | Ten product guides and a Suite map in the current product colours and logos, two more Help diagrams, and six asset-library, offline-delivery and screenshot-evidence diagrams. |
+| **Product social banners** | Ten banners with each product's current logo, colour and window, plus the separate Brightdesk Wiki social graphic. |
+| **Wiki and governance diagrams** | Ten product guides and a Suite map in the current product colours and icons, two more Wiki diagrams, and six asset-library, offline-delivery and screenshot-evidence diagrams. |
 | **Verified product screenshots** | Not yet available. Genuine screenshots must be captured from tested running builds and tied to the exact workflow evidence. |
 
 ## Browse the artwork
 
 The [complete SVG asset gallery](ASSET-GALLERY.md) displays identity, product icons, Suite Home, product windows, social banners and documentation diagrams in one place.
 
-The [source asset catalog](docs/source-asset-catalog.md) records each mirrored image's source repository, original path and source Git blob SHA. On **20 December 2026**, the ten product icons and the Office Suite icon were redrawn in the finish the owner chose; on 19 December 2026, the ten product-guide illustrations were replaced byte-for-byte with current Wiki `main` versions; three new Help diagrams, a Help social graphic and the current Suite Home concept were added with exact provenance. On **20 December 2026**, 32 files were redrawn to match the current products; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. See the [19 December source-sync record](docs/source-sync-2026-12-19.md). This provenance refresh does not add installer redistribution approval. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
+The [source asset catalog](docs/source-asset-catalog.md) records where each file came from, with its exact Git blob SHA. The ten product icons and the Office Suite icon were redrawn on **20 December 2026** in the finish the owner chose. The 32 windows, banners, guides and the Suite map were made again on **21 December 2026** to show those icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Earlier changes are in the [19 December source-sync record](docs/source-sync-2026-12-19.md). None of this adds installer approval. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
 
 The [logo and brand asset location register](docs/logo-location-register.md) was refreshed on **19 December 2026** against the current Suite and ten product `main` branches. The 29 November audit is preserved in [the historical register archive](docs/archive/logo-location-register-2026-11-29.md).
 
@@ -121,12 +121,12 @@ See [the screenshot coverage plan](docs/media/screenshot-coverage-plan.svg), [ev
 
 ## Supporting documentation SVGs
 
-The following 19 SVGs are original Help, workflow and governance diagrams. They are documentation illustrations, not screenshots of running product builds.
+The following 19 SVGs are original Wiki, workflow and governance diagrams. They are documentation illustrations, not screenshots of running product builds.
 
 | Diagram | File |
 | --- | --- |
 | Brightdesk Suite product map | [docs/media/brightdesk-suite-map.svg](docs/media/brightdesk-suite-map.svg) |
-| Brightdesk Help workflow | [docs/media/help-workflow.svg](docs/media/help-workflow.svg) |
+| Brightdesk Wiki workflow | [docs/media/help-workflow.svg](docs/media/help-workflow.svg) |
 | Brightdesk local-first privacy model | [docs/media/offline-first-privacy.svg](docs/media/offline-first-privacy.svg) |
 | Asset approval pipeline | [docs/media/asset-approval-pipeline.svg](docs/media/asset-approval-pipeline.svg) |
 | Asset library blueprint | [docs/media/asset-library-blueprint.svg](docs/media/asset-library-blueprint.svg) |
@@ -154,7 +154,7 @@ The following 19 SVGs are original Help, workflow and governance diagrams. They 
 - The ten product icons and the remaining five identity files have source provenance but no customer-installer redistribution approval. The Lists mark is approved only for Brightdesk Lists installers; see its [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
 - The older first-party rights proposal [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27) was closed as superseded. Its ten product-icon approvals refer to older file hashes and do not authorise the refreshed icons. The unchanged Lists mark approval is recorded separately; no icon approval is inferred.
 - The source-mirror and documentation refresh was merged through [PR #91](https://github.com/conz20/Brightdesk-Assets/pull/91). This separate rights update registers only the unchanged Lists brand mark; the ten refreshed product icons remain unapproved for installer distribution.
-- Placeholder illustrations and product workspace previews are not verified application screenshots.
+- Placeholder illustrations, product windows and product pictures are not verified screenshots.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
 
@@ -191,8 +191,6 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 
 The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. This approval does not extend to Notes, the Suite, other products or any product icon. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
 
-
-
 ## Development runtime
 
 Brightdesk Assets uses Node.js **26.15.1 LTS** for catalogue, provenance and asset-verification checks. The security-fixed version is pinned in the local version selectors, package manifest and GitHub-hosted quality workflow.
@@ -201,6 +199,6 @@ Brightdesk Assets uses Node.js **26.15.1 LTS** for catalogue, provenance and ass
 
 **Project #4 board reconciliation is active as at 20 December 2026.** The protected-main monitor's latest verified scheduled run [#50459719847](https://github.com/conz20/Brightdesk-Assets/actions/runs/50459719847) checked all 29 approved Brightdesk repositories, applied 22 board changes and reported zero failed operations. It used the protected-main board credential and did not need the cross-repository dispatch secret. The configured ten-minute GitHub schedule is best-effort; observed run history has multi-hour gaps, so it is not a guaranteed ten-minute service interval.
 
-The Assets self-forwarder is being updated in PR #96 to use its repository-scoped `GITHUB_TOKEN` for self-dispatch, with only `contents: write` in that sender job. The separate dispatch secret is only needed for optional event notifications from the other 28 source repositories. The polling monitor continues to reconcile the full allowlist without those event notifications.
+Since [PR #96](https://github.com/conz20/Brightdesk-Assets/pull/96), merged on 20 December 2026, the Assets self-forwarder uses its repository-scoped `GITHUB_TOKEN` for self-dispatch, with only `contents: write` in that sender job. The separate dispatch secret is only needed for optional event notifications from the other 28 source repositories. The polling monitor continues to reconcile the full allowlist without those event notifications.
 
-The remaining 27 source-forwarder PRs are still open drafts. Assets PR #96 removes the separate dispatch-secret dependency for Assets self-events; Pages PR #310 remains a draft for optional cross-repository event acceleration. See [the current Project #4 delivery record](docs/PROJECT4_EVENT_DELIVERY.md) for the PR list, operating model and run evidence. The older 8 December README operations report is preserved in [the archive](docs/archive/README-project4-operations-2026-12-08.md).
+The other source-forwarder changes are optional and were still drafts on 20 December 2026. See [the current Project #4 delivery record](docs/PROJECT4_EVENT_DELIVERY.md) for the PR list, operating model and run evidence. The older 8 December README operations report is preserved in [the archive](docs/archive/README-project4-operations-2026-12-08.md).

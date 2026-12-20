@@ -1,16 +1,16 @@
 # Product guide and Help illustration provenance
 
-**Last refreshed:** 20 December 2026
+**Last refreshed:** 21 December 2026
 
 ## Purpose and boundary
 
-This record tracks ten current Brightdesk product-guide illustrations and three additional Brightdesk Help diagrams that began as copies from the official Brightdesk-Wiki repository. Each product-guide illustration explains a simple three-step workflow for one of the ten approved customer products.
+This record tracks ten current Brightdesk product-guide illustrations and three additional Brightdesk Wiki diagrams that began as copies from the official Brightdesk-Wiki repository. Each product-guide illustration explains a simple three-step workflow for one of the ten approved customer products.
 
 These SVGs are **documentation illustrations only**. They are not screenshots from running applications, verified UI captures, proof of feature implementation, or distributable customer product assets. They are not listed in `assets/manifest.json`. Genuine screenshots require a tested live build and exact source/workflow provenance as defined in [asset governance](asset-governance.md).
 
-## Redrawn on 20 December 2026
+## Made here since 20 December 2026
 
-The ten product guides and the Suite map now use the current product logos and colours. Their drawings and words are the same. They now start here and are copied to the Wiki. The Wiki copies leave out the logo in the corner, because the public Help site allows only simple drawings without gradients. The table below records the Wiki versions they came from. Their current fingerprints are in the [artwork record](app-screens.md#redrawn-artwork).
+The ten product guides and the Suite map use the product colours and, since 21 December 2026, the new product icons. Their drawings and words are the same as the originals. They start here and are copied to the Wiki. The Wiki copies leave out the logo in the corner, because the public Wiki allows only simple drawings without gradients. The table below records the Wiki versions they came from. Their current fingerprints are in the [artwork record](app-screens.md#redrawn-artwork).
 
 ## Original source
 
@@ -41,10 +41,10 @@ The ten product guides and the Suite map now use the current product logos and c
 | Diagram | Current source file | Source blob | Shared library file |
 | --- | --- | --- | --- |
 | Brightdesk Suite map | `assets/illustrations/brightdesk-suite-map.svg` | `e26de2f2e4c13a61cc73f502406801c6b534efc1` | `docs/media/brightdesk-suite-map.svg` |
-| Help workflow | `assets/illustrations/help-workflow.svg` | `9e71465e90aa9395c3c864f799edf874567d85c9` | `docs/media/help-workflow.svg` |
+| Wiki workflow | `assets/illustrations/help-workflow.svg` | `5d189f0cef83f2d55fb80446f1373da9715dc0eb` | `docs/media/help-workflow.svg` |
 | Local-first privacy model | `assets/illustrations/offline-first-privacy.svg` | `f203fe28dd336985a818b43de598859341fd30ad` | `docs/media/offline-first-privacy.svg` |
 
-The separate Help site social graphic is mirrored at `assets/social-previews/help-site.svg` from `docs/assets/images/brightdesk-help-social.svg` (source blob `9780eae62fe3e13cda09c0b47b774b0b1fda06aa`). It is Help website social artwork, not one of the ten product social banners.
+The separate Wiki social graphic is mirrored at `assets/social-previews/help-site.svg` from `docs/assets/images/brightdesk-help-social.svg` (source blob `afa81832a2f6b1872804c34791c4f137082d627e`). Both it and the Wiki workflow were refreshed on 21 December 2026 from Wiki commit `1e66d49ebcb8085845aa5ed7dab8d83738511fc9`, which carries the Brightdesk Wiki name. It is Wiki social artwork, not one of the ten product social banners.
 
 ## Validation at import
 
@@ -53,7 +53,7 @@ All ten updated product guides and the three added Help diagrams are validated b
 ## Approval status
 
 - Documentation-only illustrations: yes.
-- Original Brightdesk Help diagrams based on their current source repository and provenance: yes.
+- Original Brightdesk Wiki diagrams based on their current source repository and provenance: yes.
 - Verified product screenshots: no.
 - Approved distributable manifest entries: no.
 - Customer runtime bundle assets: no.
