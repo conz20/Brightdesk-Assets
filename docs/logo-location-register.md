@@ -13,7 +13,7 @@ This is a source-location and provenance register. It is not a trademark opinion
 | Brightdesk Office Suite wordmark (historical mirror) | `assets/branding/brightdesk-logo.svg` | [Brightdesk-Pages/assets/brand/brightdesk-logo.svg at the 14 November source commit](https://github.com/conz20/Brightdesk-Pages/blob/5f2236e55d1ecdf88e9e673bd60946cd8dd7eef2/assets/brand/brightdesk-logo.svg) | `912e04ca6b06c48269138e0831a7aa1b49175312` |
 | Standalone Pages/Sheets product wordmark | `assets/branding/brightdesk-product-logo.svg` | Current [Pages](https://github.com/conz20/Brightdesk-Pages/blob/main/assets/brand/brightdesk-logo.svg) and [Sheets](https://github.com/conz20/Brightdesk-Sheets/blob/main/assets/brand/brightdesk-logo.svg) source files; byte-identical | `8a89d2c5d8b7997ebde3e38b293adec4521b1374` |
 | Shared standalone-product mark (Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner) | `assets/branding/brightdesk-mark.svg` | [Brightdesk-Pages/src/assets/brand/brightdesk-mark.svg](https://github.com/conz20/Brightdesk-Pages/blob/main/src/assets/brand/brightdesk-mark.svg); current matching source copies checked in the other seven named product repositories | `5a9f9bc0da0ad4888865e79de2a42f688f2a53d5` |
-| Office Suite native application mark | `assets/branding/brightdesk-suite-mark.svg` | [Brightdesk-suite/src/assets/brand/brightdesk-suite-mark.svg](https://github.com/conz20/Brightdesk-suite/blob/main/src/assets/brand/brightdesk-suite-mark.svg) | `76020bd9dafbd6bfdbb1a1d7463494d1cef22fcd` |
+| Office Suite native application mark | `assets/branding/brightdesk-suite-mark.svg` | [Brightdesk-suite/src/assets/brand/brightdesk-suite-mark.svg](https://github.com/conz20/Brightdesk-suite/blob/main/src/assets/brand/brightdesk-suite-mark.svg) | `28ea9b7db5079b8ecdd920f41dcc368603bab6f0` |
 | Office Suite secondary mark | `assets/branding/brightdesk-suite-secondary-mark.svg` | [Brightdesk-suite/src/assets/brand/brightdesk-mark.svg](https://github.com/conz20/Brightdesk-suite/blob/main/src/assets/brand/brightdesk-mark.svg) | `77e44ebf54fdfae670952bec2a389a647bf58ce7` |
 | To Do/Workspace standalone-product mark variant | `assets/branding/brightdesk-mark-todo-workspace.svg` | [Brightdesk-To-Do/assets/branding/mark.svg](https://github.com/conz20/Brightdesk-To-Do/blob/main/assets/branding/mark.svg) and [Brightdesk-Workspace/assets/branding/mark.svg](https://github.com/conz20/Brightdesk-Workspace/blob/main/assets/branding/mark.svg); byte-identical | `3e84734f191fab9858541d53060211d4359aa107` |
 
@@ -21,7 +21,7 @@ The Office Suite wordmark and the standalone Pages/Sheets product wordmark are d
 
 ## Ten product icons
 
-The canonical product icon artwork is mirrored under `assets/product-icons/`. Each file was refreshed from the corresponding product repository's current `main` branch on 19 December 2026. Its exact source Git blob SHA is recorded in [the source asset catalogue](source-asset-catalog.md). The Suite mark is not a product icon, and no product icon replaces the corporate Brightdesk mark.
+The canonical product icon artwork is mirrored under `assets/product-icons/`. Each file was replaced with the new icon the owner chose on 20 December 2026, and is identical to the file in the product repository. Its exact source Git blob SHA is recorded in [the source asset catalogue](source-asset-catalog.md). The Suite mark is not a product icon, and no product icon replaces the corporate Brightdesk mark.
 
 | Product | Canonical source path | Assets library file |
 | --- | --- | --- |

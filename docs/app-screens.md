@@ -42,7 +42,7 @@ On 20 December 2026 the owner asked for the README artwork to match the current 
 - **Windows:** vector drawings made from the same running products as the light pictures above. Soft shadows and the Decks rulers are left out, because they could only be stored as embedded photos. Suite Home is from `conz20/Brightdesk-suite` commit `7b3dbc7a7e38729ee4595f6800c773d229a06637`.
 - **Banners:** each product's logo, its colour from the Brightdesk visual standard, and its window.
 - **Suite map and guides:** the same drawings and words as before, now with the current logos and product colours.
-- **Logos:** the files in `assets/product-icons/` and `assets/branding/` are placed unchanged. No logo was redrawn.
+- **Logos:** the files in `assets/product-icons/` and `assets/branding/` were placed unchanged. The product icons were redrawn later the same day, so the pictures, windows, banners, Suite map and guides still show the earlier icons until they are made again.
 
 | Artwork | File | Git blob SHA | Replaced version |
 | --- | --- | --- | --- |
