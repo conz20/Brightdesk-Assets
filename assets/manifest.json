@@ -286,25 +286,25 @@
       "path": "assets/branding/brightdesk-mark.svg",
       "kind": "brand",
       "classification": "artwork",
-      "description": "Original Brightdesk Lists brand mark approved for local bundling in Brightdesk Lists customer desktop installers only.",
+      "description": "Brightdesk Lists brand mark, redrawn to match the new Suite icon, approved for local bundling in Brightdesk Lists customer desktop installers only.",
       "altText": "Brightdesk Lists brand mark.",
       "products": [
         "lists"
       ],
       "source": {
         "type": "original",
-        "creator": "Conz, Brightdesk project owner; author and committer of the first-add source commit.",
-        "reference": "https://github.com/conz20/Brightdesk-Lists/blob/f49e439ab1b422690ea3967d5ff1a9977a272cde/assets/branding/mark.svg"
+        "creator": "Conz, Brightdesk project owner; redrawn version approved by the owner on 2026-12-21.",
+        "reference": "https://github.com/conz20/Brightdesk-Lists/blob/8f12dfded8959212dd80ff2e5f658a08a6905ac1/assets/branding/mark.svg"
       },
       "rights": {
-        "name": "Brightdesk project-owner rights and bundling approval (2026-11-30)",
+        "name": "Brightdesk project-owner rights and bundling approval (2026-12-21)",
         "evidencePath": "docs/rights/lists-brand-mark-rights.md",
-        "evidenceSha256": "73d9bd6ea68d3d3fa79e5ea8a18507448c1a2d1705163bb6e230244355772876",
+        "evidenceSha256": "c9bdc08ec3665bc1c85d76b281139383d443fe59a620db2cc1bd75d11792c18b",
         "redistribution": "approved",
         "bundleAllowed": true,
         "attributionRequired": false
       },
-      "sha256": "09417e3c862b73487556d285c76d023f0821b566c9ab12f9c14b700fb7cb0689"
+      "sha256": "bbc23ec3aac2fba5af12078662fd881615bfd007f2a8759777849ace76034efc"
     },
     {
       "id": "pages-product-icon",

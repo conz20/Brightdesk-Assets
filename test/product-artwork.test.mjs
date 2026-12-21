@@ -59,17 +59,17 @@ test("the Pages and Sheets standalone-product wordmark is mirrored separately fr
   assertSelfContainedAccessibleSvg(productLogo, "standalone Pages/Sheets product wordmark");
   assert.notEqual(productLogo, suiteLogo, "standalone product lockup must remain distinct from the Office Suite wordmark");
   assert.ok(catalog.includes("assets/branding/brightdesk-product-logo.svg"), "standalone product wordmark path must be documented");
-  assert.ok(catalog.includes("8a89d2c5d8b7997ebde3e38b293adec4521b1374"), "standalone product wordmark source blob must be documented");
+  assert.ok(catalog.includes("bb22a303ca57a1da68f421e4281373c234fe4fbf"), "standalone product wordmark source blob must be documented");
 });
 
 test("all six Brightdesk identity assets remain distinct and source-traceable", async () => {
   const assets = [
-    ["brightdesk-logo.svg", "912e04ca6b06c48269138e0831a7aa1b49175312"],
-    ["brightdesk-product-logo.svg", "8a89d2c5d8b7997ebde3e38b293adec4521b1374"],
-    ["brightdesk-mark.svg", "5a9f9bc0da0ad4888865e79de2a42f688f2a53d5"],
+    ["brightdesk-logo.svg", "2a79fb24c24d07d08cce24ee577cd086cb366bfc"],
+    ["brightdesk-product-logo.svg", "bb22a303ca57a1da68f421e4281373c234fe4fbf"],
+    ["brightdesk-mark.svg", "24c72ae085eed38fe4fdd8ffd36f7ac8b79286d5"],
     ["brightdesk-suite-mark.svg", "28ea9b7db5079b8ecdd920f41dcc368603bab6f0"],
-    ["brightdesk-suite-secondary-mark.svg", "77e44ebf54fdfae670952bec2a389a647bf58ce7"],
-    ["brightdesk-mark-todo-workspace.svg", "3e84734f191fab9858541d53060211d4359aa107"],
+    ["brightdesk-suite-secondary-mark.svg", "24c72ae085eed38fe4fdd8ffd36f7ac8b79286d5"],
+    ["brightdesk-mark-todo-workspace.svg", "bf9a5f305c1b35cda2927082faf6feb9d3b8d06d"],
   ];
   const catalogue = await readFile(new URL("../docs/source-asset-catalog.md", import.meta.url), "utf8");
   const contents = [];
@@ -96,7 +96,7 @@ test("Suite Home window and Wiki social artwork are source-traceable", async () 
   assertSelfContainedAccessibleSvg(suiteHome, "Brightdesk Suite Home window");
   assertSelfContainedAccessibleSvg(helpSocial, "Brightdesk Wiki social graphic");
   assert.ok(catalogue.includes("c6d66f9749a7744db166ade29c509595143a1061"), "Suite Home source blob must be recorded");
-  assert.ok(catalogue.includes("afa81832a2f6b1872804c34791c4f137082d627e"), "Wiki social source blob must be recorded");
+  assert.ok(catalogue.includes("d388fbb552f93829a53ee5df29cf934a433bd2f6"), "Wiki social source blob must be recorded");
   assert.ok(readme.includes("assets/suite-previews/brightdesk-home.svg"), "README must show the Suite Home");
   assert.ok(gallery.includes("assets/social-previews/help-site.svg"), "Gallery must show Wiki social artwork");
 });
