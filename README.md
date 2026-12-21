@@ -107,7 +107,7 @@ The real Suite Home window, showing all ten products before any is installed.
 
 The [complete SVG asset gallery](ASSET-GALLERY.md) displays identity, product icons, Suite Home, product windows, social banners and documentation diagrams in one place.
 
-The [source asset catalog](docs/source-asset-catalog.md) records where each file came from, with its exact Git blob SHA. The ten product icons and the Office Suite icon were redrawn on **20 December 2026** in the finish the owner chose. The 32 windows, banners, guides and the Suite map were made again on **21 December 2026** to show those icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Earlier changes are in the [19 December source-sync record](docs/source-sync-2026-12-19.md). None of this adds installer approval. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
+The [source asset catalog](docs/source-asset-catalog.md) records where each file came from, with its exact Git blob SHA. The ten product icons and the Office Suite icon were redrawn on **20 December 2026** in the finish the owner chose. The 32 windows, banners, guides and the Suite map were made again on **21 December 2026** to show those icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Earlier changes are in the [19 December source-sync record](docs/source-sync-2026-12-19.md). The icons were then approved for customer installers on **21 December 2026** ([icon rights record](docs/rights/product-icons-2026-12-21-rights.md)); the windows, banners, guides and pictures are not. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
 
 The [logo and brand asset location register](docs/logo-location-register.md) was refreshed on **19 December 2026** against the current Suite and ten product `main` branches. The 29 November audit is preserved in [the historical register archive](docs/archive/logo-location-register-2026-11-29.md).
 
@@ -149,11 +149,13 @@ The following 19 SVGs are original Wiki, workflow and governance diagrams. They 
 
 **Reviewed: 20 December 2026.**
 
-- `assets/manifest.json` is the distribution approval registry. It contains eight approved Brightdesk placeholder illustrations and one separately approved Brightdesk Lists brand mark, each with stable IDs, SHA-256 values, provenance and rights evidence.
+- `assets/manifest.json` is the distribution approval registry. It contains eight approved Brightdesk placeholder illustrations, one separately approved Brightdesk Lists brand mark, and the ten product icons and Office Suite icon approved on 21 December 2026, each with stable IDs, SHA-256 values, provenance and rights evidence.
 - These eight placeholders are approved for local bundling in Brightdesk Suite and all ten Brightdesk products. Their approval basis and limitations are recorded in [the rights record](docs/rights/placeholder-artwork-rights.md).
-- The ten product icons and the remaining five identity files have source provenance but no customer-installer redistribution approval. The Lists mark is approved only for Brightdesk Lists installers; see its [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
-- The older first-party rights proposal [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27) was closed as superseded. Its ten product-icon approvals refer to older file hashes and do not authorise the refreshed icons. The unchanged Lists mark approval is recorded separately; no icon approval is inferred.
-- The source-mirror and documentation refresh was merged through [PR #91](https://github.com/conz20/Brightdesk-Assets/pull/91). This separate rights update registers only the unchanged Lists brand mark; the ten refreshed product icons remain unapproved for installer distribution.
+- The ten product icons and the Office Suite icon (`assets/branding/brightdesk-suite-mark.svg`) were approved by the owner on 21 December 2026 for local bundling in customer desktop installers; see the [icon rights record](docs/rights/product-icons-2026-12-21-rights.md). Wordmarks and the other identity files have source provenance but no installer approval.
+- Each product's ten Windows, macOS and Linux installer icon files are copied exactly into `assets/installer-icons/` and approved for that product's installers only; see the [installer icon record](docs/rights/installer-icons-2026-12-21-rights.md).
+- Each product's ten Windows, macOS and Linux installer icon files are copied exactly into `assets/installer-icons/` and approved for that product's installers only; see the [installer icon record](docs/rights/installer-icons-2026-12-21-rights.md). The Lists mark is approved only for Brightdesk Lists installers; see its [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
+- The older first-party rights proposal [PR #27](https://github.com/conz20/Brightdesk-Assets/pull/27) was closed as superseded. Its ten product-icon approvals refer to older file hashes and do not authorise the refreshed icons. The current icons are approved only through the [icon rights record](docs/rights/product-icons-2026-12-21-rights.md).
+- The source-mirror and documentation refresh was merged through [PR #91](https://github.com/conz20/Brightdesk-Assets/pull/91). That rights update registered only the unchanged Lists brand mark; the current product icons were approved later, on 21 December 2026.
 - Placeholder illustrations, product windows and product pictures are not verified screenshots.
 
 Read [asset governance](docs/asset-governance.md) and the [asset manifest schema](schemas/asset-manifest.schema.json) before approving or packaging any file.
@@ -189,7 +191,7 @@ See the [placeholder artwork register](docs/placeholder-artwork.md) and [rights 
 
 ## Approved Lists brand mark
 
-The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. This approval does not extend to Notes, the Suite, other products or any product icon. See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
+The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) is approved for local bundling in Brightdesk Lists customer desktop installers only. This approval does not extend to Notes, the Suite or other products. The product icons have their own [icon rights record](docs/rights/product-icons-2026-12-21-rights.md). See the [exact-file rights record](docs/rights/lists-brand-mark-rights.md).
 
 ## Development runtime
 
