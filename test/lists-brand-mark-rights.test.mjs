@@ -10,7 +10,7 @@ const manifest = JSON.parse(await readFile(
 const mark = manifest.assets.find((asset) => asset.id === "lists-brand-mark");
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-test("only the unchanged Brightdesk Lists mark is newly approved for product branding", async () => {
+test("only the redrawn Brightdesk Lists mark is approved for product branding", async () => {
   assert.ok(mark, "the Lists brand mark is registered");
   assert.equal(mark.path, "assets/branding/brightdesk-mark.svg");
   assert.equal(mark.kind, "brand");
@@ -19,10 +19,10 @@ test("only the unchanged Brightdesk Lists mark is newly approved for product bra
   assert.equal(mark.rights.redistribution, "approved");
   assert.equal(mark.rights.bundleAllowed, true);
   assert.equal(mark.rights.attributionRequired, false);
-  assert.equal(mark.sha256, "09417e3c862b73487556d285c76d023f0821b566c9ab12f9c14b700fb7cb0689");
+  assert.equal(mark.sha256, "bbc23ec3aac2fba5af12078662fd881615bfd007f2a8759777849ace76034efc");
   assert.equal(
     mark.source.reference,
-    "https://github.com/conz20/Brightdesk-Lists/blob/f49e439ab1b422690ea3967d5ff1a9977a272cde/assets/branding/mark.svg"
+    "https://github.com/conz20/Brightdesk-Lists/blob/8f12dfded8959212dd80ff2e5f658a08a6905ac1/assets/branding/mark.svg"
   );
 });
 

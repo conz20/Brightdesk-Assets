@@ -44,7 +44,7 @@ The ten product guides and the Suite map use the product colours and, since 21 D
 | Wiki workflow | `assets/illustrations/help-workflow.svg` | `5d189f0cef83f2d55fb80446f1373da9715dc0eb` | `docs/media/help-workflow.svg` |
 | Local-first privacy model | `assets/illustrations/offline-first-privacy.svg` | `f203fe28dd336985a818b43de598859341fd30ad` | `docs/media/offline-first-privacy.svg` |
 
-The separate Wiki social graphic is mirrored at `assets/social-previews/help-site.svg` from `docs/assets/images/brightdesk-help-social.svg` (source blob `afa81832a2f6b1872804c34791c4f137082d627e`). Both it and the Wiki workflow were refreshed on 21 December 2026 from Wiki commit `1e66d49ebcb8085845aa5ed7dab8d83738511fc9`, which carries the Brightdesk Wiki name. It is Wiki social artwork, not one of the ten product social banners.
+The separate Wiki social graphic is mirrored at `assets/social-previews/help-site.svg` from `docs/assets/images/brightdesk-help-social.svg` (source blob `d388fbb552f93829a53ee5df29cf934a433bd2f6`). Both it and the Wiki workflow were refreshed on 21 December 2026 from Wiki commit `1e66d49ebcb8085845aa5ed7dab8d83738511fc9`, which carries the Brightdesk Wiki name. It is Wiki social artwork, not one of the ten product social banners.
 
 ## Validation at import
 
