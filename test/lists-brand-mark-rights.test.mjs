@@ -37,8 +37,10 @@ test("the Lists mark file and its exact-scope rights record match the manifest d
   assert.match(rightsText, /does not extend to Brightdesk Notes, other products, the Brightdesk Suite, any product icon/);
 });
 
-test("the approved manifest retains eight placeholders and does not silently approve refreshed product icons", () => {
+test("the approved manifest retains eight placeholders and approves product icons only through their own record", () => {
   assert.equal(manifest.assets.filter((asset) => asset.id.startsWith("placeholder-")).length, 8);
-  assert.equal(manifest.assets.length, 9);
-  assert.equal(manifest.assets.filter((asset) => asset.path.startsWith("assets/product-icons/")).length, 0);
+  assert.equal(manifest.assets.length, 20);
+  const icons = manifest.assets.filter((asset) => asset.path.startsWith("assets/product-icons/"));
+  assert.equal(icons.length, 10);
+  for (const icon of icons) assert.equal(icon.rights.evidencePath, "docs/rights/product-icons-2026-12-21-rights.md");
 });
