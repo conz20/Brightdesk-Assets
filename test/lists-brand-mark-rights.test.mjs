@@ -39,7 +39,7 @@ test("the Lists mark file and its exact-scope rights record match the manifest d
 
 test("the approved manifest retains eight placeholders and approves product icons only through their own record", () => {
   assert.equal(manifest.assets.filter((asset) => asset.id.startsWith("placeholder-")).length, 8);
-  assert.equal(manifest.assets.length, 20);
+  assert.equal(manifest.assets.length, 120);
   const icons = manifest.assets.filter((asset) => asset.path.startsWith("assets/product-icons/"));
   assert.equal(icons.length, 10);
   for (const icon of icons) assert.equal(icon.rights.evidencePath, "docs/rights/product-icons-2026-12-21-rights.md");
