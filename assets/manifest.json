@@ -305,6 +305,291 @@
         "attributionRequired": false
       },
       "sha256": "09417e3c862b73487556d285c76d023f0821b566c9ab12f9c14b700fb7cb0689"
+    },
+    {
+      "id": "pages-product-icon",
+      "path": "assets/product-icons/pages.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Pages icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Pages icon.",
+      "products": [
+        "pages",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/pages.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "39b024bf8e86f084f3347c064afd0ef2786d494854f50fa4336f299f238efcf0"
+    },
+    {
+      "id": "sheets-product-icon",
+      "path": "assets/product-icons/sheets.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Sheets icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Sheets icon.",
+      "products": [
+        "sheets",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/sheets.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "d3f4fe770a8147909cc68b44dbb5e27185019347f0ab9df6059b0ce7a86462ee"
+    },
+    {
+      "id": "decks-product-icon",
+      "path": "assets/product-icons/decks.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Decks icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Decks icon.",
+      "products": [
+        "decks",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/decks.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "61582ad6de7f5652d26bbb50988ea2c59f9c6ecf65b208283436ec4933a108b0"
+    },
+    {
+      "id": "notes-product-icon",
+      "path": "assets/product-icons/notes.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Notes icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Notes icon.",
+      "products": [
+        "notes",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/notes.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "dcd436fc61557e9c263e49e55031332d7871be261ac3f01c39d0b3ec348e2646"
+    },
+    {
+      "id": "database-product-icon",
+      "path": "assets/product-icons/database.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Database icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Database icon.",
+      "products": [
+        "database",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/database.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "a5ca303fc73cc06048f5102eda5b95cf435cd048279dd280df0c3fb07ca0a217"
+    },
+    {
+      "id": "forms-product-icon",
+      "path": "assets/product-icons/forms.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Forms icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Forms icon.",
+      "products": [
+        "forms",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/forms.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "3bb0d449bb2d2d1bbb00084f53ae2edaa1efff44ff506c29099e03d8e49a3aca"
+    },
+    {
+      "id": "lists-product-icon",
+      "path": "assets/product-icons/lists.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Lists icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Lists icon.",
+      "products": [
+        "lists",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/lists.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "aa66736e10555821fd544e94ebc78c24d1fc57bfdcf663546a2e5c518e09a12d"
+    },
+    {
+      "id": "planner-product-icon",
+      "path": "assets/product-icons/planner.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Planner icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Planner icon.",
+      "products": [
+        "planner",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/planner.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "8dbf0e0ca75887848addd4be967ad5b9e4d9efdb8fb1b7f84f5eda3610bbda98"
+    },
+    {
+      "id": "todo-product-icon",
+      "path": "assets/product-icons/todo.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk To Do icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk To Do icon.",
+      "products": [
+        "todo",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/todo.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "3b364d9a827198f4ce166ea5280273eda6b913fe33cbeabd908a6a2a3ea921b1"
+    },
+    {
+      "id": "workspace-product-icon",
+      "path": "assets/product-icons/workspace.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Workspace icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Workspace icon.",
+      "products": [
+        "workspace",
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/product-icons/workspace.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "ff11171959cbb8fb93e5d9a9d50c95c86d5acd6e26b7d746e7c8ce685eb948f0"
+    },
+    {
+      "id": "suite-icon",
+      "path": "assets/branding/brightdesk-suite-mark.svg",
+      "kind": "brand",
+      "classification": "artwork",
+      "description": "Brightdesk Office Suite icon, approved by the project owner on 2026-12-21 for local bundling in customer desktop installers.",
+      "altText": "Brightdesk Office Suite icon.",
+      "products": [
+        "suite"
+      ],
+      "source": {
+        "type": "generated",
+        "creator": "Drawn with an AI assistant at the direction of the Brightdesk project owner, who chose the design on 2026-12-20.",
+        "reference": "https://github.com/conz20/Brightdesk-Assets/blob/e2fe19882537c1c7736b1a35dbeacc05ebcc7f37/assets/branding/brightdesk-suite-mark.svg"
+      },
+      "rights": {
+        "name": "Brightdesk project-owner rights confirmation and bundling approval (2026-12-21)",
+        "evidencePath": "docs/rights/product-icons-2026-12-21-rights.md",
+        "evidenceSha256": "ec96ce35ed12f2339b8dafe4d286604be1fe0bdb3ff9b0e2e456255c2c61fbaf",
+        "redistribution": "approved",
+        "bundleAllowed": true,
+        "attributionRequired": false
+      },
+      "sha256": "ae603bfcb29cc68e8a831ef3d58623c10300f5317246519d4c8dac7a57b263c2"
     }
   ]
 }
