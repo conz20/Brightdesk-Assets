@@ -11,7 +11,7 @@ const products = [
   { slug: "forms", repo: "Brightdesk-Forms", iconSha: "f4ed6f04bd842fa0e828ea3675ce9e19372f0a61", previewSha: "c0a1fc0f6650821ada6ebb06b07df15b16bef067", socialSha: "f815600ae65fd7c4bdf04809872bda5015082cb9" },
   { slug: "lists", repo: "Brightdesk-Lists", iconSha: "65516533d68c82b0bbad3316f2e05e484370623d", previewSha: "02c3bcdbffd1e1e3c9ba23a9f76397a20237d561", socialSha: "51d8b0cc459a6d3c21aeebbf575c57f7d39ae559" },
   { slug: "planner", repo: "Brightdesk-Planner", iconSha: "51d6a84f3b52064be34bc1bc265d3688e1e0201b", previewSha: "18e5fbd02295c2c748d832237e0011d7dcdff881", socialSha: "80ec642783cf019c01fcecb7272ba72cd50e0792" },
-  { slug: "todo", repo: "Brightdesk-To-Do", iconSha: "843dc63b34cf568ad80f7eddb6b4d397a96b7d4c", previewSha: "7df69b86ecf1239d98119b7a9ac969d54121d11d", socialSha: "b0ac1873eb781317a595ff7f982cce0fbfa4567d" },
+  { slug: "todo", repo: "Brightdesk-To-Do", iconSha: "843dc63b34cf568ad80f7eddb6b4d397a96b7d4c", previewSha: "6604517f6508b434c1ecb877e3dd78010ad50d55", socialSha: "fefce61170880fcc09bbd6350372895c8eae9a18" },
   { slug: "workspace", repo: "Brightdesk-Workspace", iconSha: "19cb815db61803244e05a956f1c05e9ccd4d9484", previewSha: "609f48cea9888ab3ddb330c5d67d8bbb0397acd7", socialSha: "6e7f865e10adf948bcc31e1a5867d23a1c58a526" },
 ];
 
@@ -95,7 +95,7 @@ test("Suite Home window and Wiki social artwork are source-traceable", async () 
 
   assertSelfContainedAccessibleSvg(suiteHome, "Brightdesk Suite Home window");
   assertSelfContainedAccessibleSvg(helpSocial, "Brightdesk Wiki social graphic");
-  assert.ok(catalogue.includes("c6d66f9749a7744db166ade29c509595143a1061"), "Suite Home source blob must be recorded");
+  assert.ok(catalogue.includes("66f8bb300bdf873f342e8e330a3f134656643b6e"), "Suite Home source blob must be recorded");
   assert.ok(catalogue.includes("d388fbb552f93829a53ee5df29cf934a433bd2f6"), "Wiki social source blob must be recorded");
   assert.ok(readme.includes("assets/suite-previews/brightdesk-home.svg"), "README must show the Suite Home");
   assert.ok(gallery.includes("assets/social-previews/help-site.svg"), "Gallery must show Wiki social artwork");
