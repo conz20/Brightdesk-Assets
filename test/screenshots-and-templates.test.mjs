@@ -45,8 +45,6 @@ test("every template copy is recorded by exact hash, and every recorded file is 
   assert.deepEqual(listed, files, "the record and the folder must list the same files");
 });
 
-// Pages, Sheets and Decks have light template pictures only; the other seven also have dark ones.
-const withDarkPictures = ["notes", "database", "forms", "lists", "planner", "todo", "workspace"];
 
 test("every product's templates include its template list, the gallery and its pictures", async () => {
   const files = await filesUnder("assets/templates/");
@@ -55,7 +53,7 @@ test("every product's templates include its template list, the gallery and its p
     assert.ok(own.some(path => /\/src\/[a-z-]+-(templates|ready-pages)\.js$/.test(path)), slug + " template list");
     assert.ok(own.includes(`assets/templates/${slug}/src/frame/template-gallery.js`), slug + " gallery");
     const pictures = own.filter(path => path.includes("/src/template-pictures/"));
-    assert.equal(pictures.some(path => path.endsWith("-dark.webp")), withDarkPictures.includes(slug), slug + " dark template pictures");
+    assert.ok(pictures.some(path => path.endsWith("-dark.webp")), slug + " dark template pictures");
     assert.ok(pictures.some(path => !path.includes("-dark")), slug + " light template pictures");
   }
 });

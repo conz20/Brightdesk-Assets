@@ -1,254 +1,454 @@
 # Product templates
 
-An exact copy of every template in the ten products, kept so no template is ever lost, for example if a product has to be reinstalled. For each product this holds the template list (what each template is called and what it makes), every template picture (light, and dark too for Notes, Database, Forms, Lists, Planner, To Do and Workspace), the shared template gallery and the scripts that take the template pictures. Each file keeps the same path it has in the product, under `assets/templates/<product>/`, so it can be copied straight back.
+An exact copy of every template in the ten products, kept so no template is ever lost, for example if a product has to be reinstalled. For each product this holds the template list (what each template is called and what it makes), every template picture (light and dark), the shared template gallery and the scripts that take the template pictures. Each file keeps the same path it has in the product, under `assets/templates/<product>/`, so it can be copied straight back.
 
 To restore a product's templates, copy its folder's `src` and `scripts` back into the product repository, then check each file against the SHA-256 below. These copies are a safety record. They are not approved for customer packaging; each product ships its own templates.
 
 ## Pages
 
-Copied from `conz20/Brightdesk-Pages` at commit `94b020f34bfb62db54985441faf0a658b89b3e69` (branch `main`). 42 template pictures, the template list (`src/pages-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Pages` at commit `192c4929122db0c14f61e4cb9f9c68775c07006d` (branch `main`). 83 template pictures, the template list (`src/pages-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
-| `assets/templates/pages/scripts/take-template-pictures.js` | `76a03804610f88ac25caced5840e6bf76a0f92a5cbab73857d4f9e63faadc4ce` |
+| `assets/templates/pages/scripts/take-template-pictures.js` | `5e180d08b758dd0b7fc713cf52e083173e944aab30df5818243b34d66505d2c8` |
 | `assets/templates/pages/scripts/template-fingerprints.js` | `529346768649f0b6fe179cba6a1cbff29b53b2aff98d8558924155d2166a40ae` |
 | `assets/templates/pages/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
-| `assets/templates/pages/scripts/template-picture-settings.js` | `474fd2780dacd4113b4dce43bf6ac84dde8457f5174ffffacc3bbceee2eacd87` |
-| `assets/templates/pages/src/frame/template-gallery.js` | `2d3169139e87cb3aff61dab2fa37461a666daee0593e1030a99337a9e5ba3102` |
+| `assets/templates/pages/scripts/template-picture-settings.js` | `103b3bb6106d1aadb261ac75faa16d673361bfb9baf919f8d27dcf5657140e70` |
+| `assets/templates/pages/src/frame/template-gallery.js` | `13dc2b91d41791e6c531e9f9b839f6726cdc8a9e34e6b000e2376c9e4dd9b562` |
 | `assets/templates/pages/src/pages-templates.js` | `c9149f0e429e7593fc377a6aee5ac7f08bdbc67b1a9274cf36c61b0ea5c11d50` |
+| `assets/templates/pages/src/template-pictures/address-labels-dark.webp` | `5fa4b00f37bf5eee5167ac2f5475022a2bd3f60c0a04e861bfcdb7ee8b49bd1e` |
 | `assets/templates/pages/src/template-pictures/address-labels.webp` | `71833150b7abcf72e511d307a1538ea1ab73a48b886379e31f04973f498b1dab` |
+| `assets/templates/pages/src/template-pictures/blank-dark.webp` | `692c6766123fecd5f4baf281ed5c8a9329a5b39d679b98b4ff345845989cdd28` |
 | `assets/templates/pages/src/template-pictures/blank.webp` | `b13e5e06713d74bf1af9686833ee1fdb2aa2522f369c2cef8a34cb941fab6ebd` |
+| `assets/templates/pages/src/template-pictures/brochure-dark.webp` | `2b62427939d4603b45bdfb97a8ae2ce2e2a1f7655483c41245c8d82799a9a681` |
 | `assets/templates/pages/src/template-pictures/brochure.webp` | `6515a106bbd5fb7db75312c80cca20da8055852908465e43bd1369689927e004` |
+| `assets/templates/pages/src/template-pictures/business-cards-dark.webp` | `56e767b7a076b1bf7113c9b257b918184da692003c4f527689e71b4374b4ff8e` |
 | `assets/templates/pages/src/template-pictures/business-cards.webp` | `c3887510f38fe247173e6af1ee042e035c4ef617fa3b73435fd30f9e20f1f667` |
+| `assets/templates/pages/src/template-pictures/business-letter-dark.webp` | `a3a6d922d5c83ccac1b38981494eec4d57f55b50250b9477b118a014b86a4017` |
 | `assets/templates/pages/src/template-pictures/business-letter.webp` | `d8d17027b769229b13828181b658ad864bf17c16bc82ec3e3b4199eb556b914b` |
+| `assets/templates/pages/src/template-pictures/business-report-2-dark.webp` | `83f42adfcfd0c8d38c385a4c9529ea6948400629b38490d131c9cf39cae8bae3` |
 | `assets/templates/pages/src/template-pictures/business-report-2.webp` | `3ed8f9a4d434017ece941b1f217f32379e70460008e9829c102da12727d37da6` |
+| `assets/templates/pages/src/template-pictures/business-report-3-dark.webp` | `cbbb8a24ba02f62be0c7ccc58198e41817817851d336e4779b560d0c4a6d11ab` |
 | `assets/templates/pages/src/template-pictures/business-report-3.webp` | `73a2c609b6f49e6015a2b2f8f5e73d0135ff0f093dcce9d58dad5ea35f3e9cd2` |
+| `assets/templates/pages/src/template-pictures/business-report-dark.webp` | `0a523a50690a4bb25e40024ec0605b0881e95294b032c03172084929729f528c` |
 | `assets/templates/pages/src/template-pictures/business-report.webp` | `3ddaee6d6cba3449b9f9459a3c936cf24cb01f4358a4fe6b65dacb2d384071ea` |
+| `assets/templates/pages/src/template-pictures/certificate-dark.webp` | `b247cb05ec5d43d4c5e4bd900eeed6875e1f69d6d57840580c794884263ceb0b` |
 | `assets/templates/pages/src/template-pictures/certificate.webp` | `26cee0f5bbc3a9d60f7a0c9c47d1b1722487b62d14dc9187b646fc2528fff297` |
+| `assets/templates/pages/src/template-pictures/classic-resume-dark.webp` | `ad1d5f004ebf50f3ff04990824ac766667b6a6041fdeda9c154f155141472ef3` |
 | `assets/templates/pages/src/template-pictures/classic-resume.webp` | `6658072a385dacee3efe054aa73c72e227e0ab33d710b23f4ce589faa68f9aec` |
+| `assets/templates/pages/src/template-pictures/cover-letter-dark.webp` | `bef7fcd2daf4bd2d9f47e41b4082a70bfc1edfd9556709392a3d82fb4d2da645` |
 | `assets/templates/pages/src/template-pictures/cover-letter.webp` | `201c66ae5b680fc7bd8e54a57ced1905aefbd0d6682d034742b4d7f27c67b6e5` |
+| `assets/templates/pages/src/template-pictures/creative-resume-dark.webp` | `590f4a175cc244be27aca5f3988a8d39c58dbd16722146981d3e6dbff68c6176` |
 | `assets/templates/pages/src/template-pictures/creative-resume.webp` | `796d54bb2be2572f1946f2263cf3a0bbb996d384957b1ced1f12d9d0b37d1213` |
+| `assets/templates/pages/src/template-pictures/essay-2-dark.webp` | `b37fde6a91858efc3a70b991f583593bebe747cf6a43356228cb3d7cd2dbdd91` |
 | `assets/templates/pages/src/template-pictures/essay-2.webp` | `0b6dc1c789975486b4554c27e759a60d27ec6fe467ad18510982638d38b12d3f` |
+| `assets/templates/pages/src/template-pictures/essay-dark.webp` | `c4d902ecbb6fdbf7a838b3073f2276e41c600499caa192c8d4fcaf65e4955b49` |
 | `assets/templates/pages/src/template-pictures/essay.webp` | `3b47badf7e717d99992473be4432d45cd246be7de3b766f3b7b49fbeed1f4d24` |
+| `assets/templates/pages/src/template-pictures/event-flyer-dark.webp` | `ab4cfa91d55cb62308dc170c03e33a2f4767ac7b4e68efe5583fe105d8dfebb5` |
 | `assets/templates/pages/src/template-pictures/event-flyer.webp` | `0596e98cda9ed2d471c17ec9c08b9a366fc9dddf06ff3a9b83338671c51328cf` |
+| `assets/templates/pages/src/template-pictures/handbook-2-dark.webp` | `36b1c78ba772454fbdde3f3da418af6ec2dda6a94be75e425a64e57300fd7208` |
 | `assets/templates/pages/src/template-pictures/handbook-2.webp` | `b6abe80302602f8ea4def12409ad28e333f9f072034eebe141317b39f37267fd` |
+| `assets/templates/pages/src/template-pictures/handbook-dark.webp` | `932922543b38e22c391f432ec0c094454fa261c3693075eed9f7125fff55002e` |
 | `assets/templates/pages/src/template-pictures/handbook.webp` | `c19f001396194b32b197107258989146e115a26350742977851eef461946cadd` |
 | `assets/templates/pages/src/template-pictures/index.json` | `6380b61a845ce5e4d341eaaf9c14bf0ca970491b0c53039fdf056efc54523ec2` |
+| `assets/templates/pages/src/template-pictures/invitation-dark.webp` | `def5dd94c203dfbf44a946b33bac9202c4cd2e3f72e6b7c9a0aea1bafeb24798` |
 | `assets/templates/pages/src/template-pictures/invitation.webp` | `7bef641f32c639838705ec53bb3ebf958e785fb1e72fa600510a71d50b39fc88` |
+| `assets/templates/pages/src/template-pictures/invoice-dark.webp` | `97f872444a4f5c973419f45f6a2a5631e1b421c81d002ad43059c46a5ab8d60b` |
 | `assets/templates/pages/src/template-pictures/invoice.webp` | `0a7116d2a68f408e34c216faa270c4a5b2026d88432c48354c7250bdea0e6912` |
+| `assets/templates/pages/src/template-pictures/lesson-plan-dark.webp` | `2fc3388b02e5171c269a25f3b1f7698932375d09bfc99ae2b5a2f677d180cd98` |
 | `assets/templates/pages/src/template-pictures/lesson-plan.webp` | `76cd042f1fe3c0fc4212b5802dab92172fb2064ad6154556f1eaba3e307feb4d` |
+| `assets/templates/pages/src/template-pictures/meeting-agenda-dark.webp` | `fe07c7067a14f12b654ab245208b14a04c2e0df044c70f58141d5b3a5eb88527` |
 | `assets/templates/pages/src/template-pictures/meeting-agenda.webp` | `00eee80ae382f2784a0ad4ffae6e256af61c665b0d8d6c81058e9b5e23dc7abf` |
+| `assets/templates/pages/src/template-pictures/meeting-minutes-dark.webp` | `d6fe2cbdfaea6dd26225414469b3ac461fba57351207633ab545fd5fd8e40c35` |
 | `assets/templates/pages/src/template-pictures/meeting-minutes.webp` | `a48ab5e855cbff36fae46c7c4cc58bf152d03cd63629559970d1934880d858e4` |
+| `assets/templates/pages/src/template-pictures/memo-dark.webp` | `fd2dd56931492a1a17a53d9d796cc216f15c3c06a1916a455ce053809719ff69` |
 | `assets/templates/pages/src/template-pictures/memo.webp` | `7cf8515e6b1ca6a137284470062ed9be8eac6fb49985bbcf52233eadf1d4d3f3` |
+| `assets/templates/pages/src/template-pictures/menu-dark.webp` | `a1db90edf4f1888835772158282e120f1aa4ec01f5349323731a9dab9ef24551` |
 | `assets/templates/pages/src/template-pictures/menu.webp` | `2dbb175b1b57b62b973a08e067032d41f43dc3c7e881a596f55f96bd8f5bb873` |
+| `assets/templates/pages/src/template-pictures/modern-resume-dark.webp` | `5afa014dfb1c4c48b3b8b58a00a9d791fbf35dea0e1d3a8c9f3e4d2b40c5db4c` |
 | `assets/templates/pages/src/template-pictures/modern-resume.webp` | `806ab86a32528921798dd54b0485e294be2fd08668abb44a5108a98539f81cf4` |
+| `assets/templates/pages/src/template-pictures/month-calendar-dark.webp` | `b3d133c291418df535ba413f6e2670729cb1b5f6c2aa411330e2587f6ddf3570` |
 | `assets/templates/pages/src/template-pictures/month-calendar.webp` | `12c8b29535247d847afa92032f211d4c589b860de9f82ea6f098971134f54454` |
+| `assets/templates/pages/src/template-pictures/newsletter-dark.webp` | `72dd4752adac5cf1bc697a72a12db1f698e18373d2b621c7a424f7ff5c62e41a` |
 | `assets/templates/pages/src/template-pictures/newsletter.webp` | `395c3f1e29758746cd8c3943e026e09cc1214a49192dc26398cc73ed0e87e1b7` |
+| `assets/templates/pages/src/template-pictures/press-release-dark.webp` | `e32f205fbaafaf46e57f40e42ba884514046ac2de1555fa66120487cb3065c0a` |
 | `assets/templates/pages/src/template-pictures/press-release.webp` | `e1edc05f84b0f01c4e7c9cf11430fd963b4dbf78b430489c84f076a8dc06eeb1` |
+| `assets/templates/pages/src/template-pictures/project-proposal-2-dark.webp` | `8f9208bb634e4db3d7f574e5d4dafa4029efb8bab18de4e56e87a8f10830a531` |
 | `assets/templates/pages/src/template-pictures/project-proposal-2.webp` | `9aabaebce38c8eb6b4b7d8f9baf2a8a3a9c0c2e007160dbd05cb92cb82cfa090` |
+| `assets/templates/pages/src/template-pictures/project-proposal-dark.webp` | `da73d4b31d358c31ce601e34113c26ad1bd3a3dea0ea898ff233b24b9bad10a8` |
 | `assets/templates/pages/src/template-pictures/project-proposal.webp` | `82a83ddc0b554ee9479b845cf227ca4eb06fac8811a95f18f0f420e2a75aee95` |
+| `assets/templates/pages/src/template-pictures/quote-dark.webp` | `81b7925abe5241165f5ef6cdb4f480193aa85367483a1c94517cc540137e084a` |
 | `assets/templates/pages/src/template-pictures/quote.webp` | `e8524463569a0b895f76bc1f00b4b1821c8fd4fbbd117b888ab68baa0dbacf9b` |
+| `assets/templates/pages/src/template-pictures/receipt-dark.webp` | `597665b26069951a4040a6d6958952ec1a98bdbb6810bac3ebffc267a1fb1dba` |
 | `assets/templates/pages/src/template-pictures/receipt.webp` | `d5224df12cd731bc498b6424b834ce31b19416ec9bfcbf8300af809f04716c1e` |
+| `assets/templates/pages/src/template-pictures/recipe-dark.webp` | `5f1695401fcd1c1ed761a2a446cfa4b337f89cd1af7c969661fbcb77d050ef7c` |
 | `assets/templates/pages/src/template-pictures/recipe.webp` | `f31c31c79905736f083fb1b95023abb4ee86355632f8032273a734db54232349` |
+| `assets/templates/pages/src/template-pictures/research-paper-dark.webp` | `0bed75cd4a831a7b2803cc3bb7d4890754872a9e0851cbd2f47c74d04358941d` |
 | `assets/templates/pages/src/template-pictures/research-paper.webp` | `6fc9ca1fa7434fd2bbeff0467171e6431a92e8b4ed753e26f4f34198b46a556b` |
+| `assets/templates/pages/src/template-pictures/simple-letter-dark.webp` | `5aad5caa71999323266b3ca6b419d0b31362d790d4b4a3f73affa082eead2e4c` |
 | `assets/templates/pages/src/template-pictures/simple-letter.webp` | `1f6a7cf8253b14af5213dfa99b3e7e8af67cb8e65c9c2d64e4fbe4c652e185fd` |
+| `assets/templates/pages/src/template-pictures/simple-report-dark.webp` | `bc0d274506fe04c8e9d71697644e116c346580cddd27d67f387fe5544f7b27c4` |
 | `assets/templates/pages/src/template-pictures/simple-report.webp` | `3473ee67c68a2b162c3c47788d82a5844323808a825afe45c1ddc90f342904ee` |
+| `assets/templates/pages/src/template-pictures/simple-resume-dark.webp` | `204102e07c9d5b0f6567dd126b9f5fa1b9f02e2a0a7a638d3653c189fc41f13e` |
 | `assets/templates/pages/src/template-pictures/simple-resume.webp` | `dafa1888cd0bdb6dfa84b127ff7c09f12225a6889f7172afe9e06c489a6745fd` |
+| `assets/templates/pages/src/template-pictures/studio-handbook-2-dark.webp` | `6af49dec9b20f86aa0151bfc57632b8115b856bfa58afc1ad23f38e1e3a14961` |
 | `assets/templates/pages/src/template-pictures/studio-handbook-2.webp` | `6fd92f6251ee3701dbe6ad9129ff7cfd537c676e5db486f691af8098b61152c7` |
+| `assets/templates/pages/src/template-pictures/studio-handbook-dark.webp` | `c9b1fc744c0424b2015370c9b32e627463de0ff8b074d417af0603ecdbb5d47c` |
 | `assets/templates/pages/src/template-pictures/studio-handbook.webp` | `d12b320885335b11addc5d449ea4226769330f954b1525ec50dc7d30365de35b` |
+| `assets/templates/pages/src/template-pictures/thank-you-card-dark.webp` | `e5c2aa2fed38d495708eecf212f6fe999c0966ddf0fc24069d5d3934f7c71706` |
 | `assets/templates/pages/src/template-pictures/thank-you-card.webp` | `aa296ad24e5030728b40015aea2c78c48fbe3f6a5d5ff01e856ec25bde8f64cc` |
+| `assets/templates/pages/src/template-pictures/weekly-planner-dark.webp` | `68d8707b63e9ddbdc924d14b51ba1f9222c01002dfc15de2ad3aedc9e7c9fb66` |
 | `assets/templates/pages/src/template-pictures/weekly-planner.webp` | `ca2ec307f7a6340d30fc74132bd8b173a8ffaa1e18e7eca433248783f95da259` |
 
 ## Sheets
 
-Copied from `conz20/Brightdesk-Sheets` at commit `4c6114e2af3f976cc01bbbcfcf3fc38590e2538f` (branch `main`). 26 template pictures, the template list (`src/sheets-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Sheets` at commit `afaf645938e113e5d07649e11333f926ef8f4c8a` (branch `main`). 51 template pictures, the template list (`src/sheets-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
 | `assets/templates/sheets/scripts/take-template-pictures.js` | `76a03804610f88ac25caced5840e6bf76a0f92a5cbab73857d4f9e63faadc4ce` |
 | `assets/templates/sheets/scripts/template-fingerprints.js` | `c3ecb92ab150f5fcea5c8daf4786dd01ee182b575f12621b5e0a1a27e7149345` |
 | `assets/templates/sheets/scripts/template-notice.js` | `faa2adf133b2f86d9d933707f58e66df090357bc0e9e0c9b3642224a80d293b0` |
-| `assets/templates/sheets/scripts/template-picture-settings.js` | `6bce639ac12f524fe8349d7be9c72b80310ddeb773059e0797aa9af689b6a210` |
-| `assets/templates/sheets/src/frame/template-gallery.js` | `d3a4cbc35767f197c320704b2c3edd03ca16675bfc09e37f0af0bb26f4e801cd` |
+| `assets/templates/sheets/scripts/template-picture-settings.js` | `d52889ec3b66ce94baa2de827360ac9b8291aaab72a1efa42ba4e947daebbc22` |
+| `assets/templates/sheets/src/frame/template-gallery.js` | `5a2e7a0d22bef8de230ccd520d6e5e93d4434cca78fbcd6790d63a278bdda4ae` |
 | `assets/templates/sheets/src/sheets-templates.js` | `1a1411ee3a2fdd5f23c680311fdea12c61c7ce5ef3b9185b7adacb43b4f62825` |
+| `assets/templates/sheets/src/template-pictures/attendance-dark.webp` | `e7c33f3bc7f02393de0e226091e84b6fb39c580817279c0615ae1111e72c875a` |
 | `assets/templates/sheets/src/template-pictures/attendance.webp` | `d3b41b11bdfa012cbcad9621ee0533bfde160d8aaa75ccb9c1c63e53154732a7` |
+| `assets/templates/sheets/src/template-pictures/blank-dark.webp` | `1b6207e76be0feed14d625819e4036c144d51e57590e17a5d084aebbbe1dda50` |
 | `assets/templates/sheets/src/template-pictures/blank.webp` | `fd4bbd4bfc9c94ec289d9707401b99888d7b57c33520983c94a0b0fb98c579f6` |
+| `assets/templates/sheets/src/template-pictures/calendar-dark.webp` | `91a788a0c75b8026fd04b6ac901f297951b842c7f3137dcda0e88fdf4113e927` |
 | `assets/templates/sheets/src/template-pictures/calendar.webp` | `a521b2fd1a30983a0dbcf8d41ca5f0e993a577b6905a6f3599c5bfbfa43ff064` |
+| `assets/templates/sheets/src/template-pictures/class-schedule-dark.webp` | `905badd518fd85f746258433a9cec9b2163e1f0c976f71b0c05b2db54cdd9b21` |
 | `assets/templates/sheets/src/template-pictures/class-schedule.webp` | `a1543c9f4d21d02960decbe6debd1c83e364cee76cc66c67e93e2646320e7b4a` |
+| `assets/templates/sheets/src/template-pictures/event-budget-dark.webp` | `4d4c357318dddb1b32efc272d2d70c32756f22315ef10307b9c726571c6ffa9c` |
 | `assets/templates/sheets/src/template-pictures/event-budget.webp` | `3f2c18dc4c7f17cd6d7f56406167c9ee16d46e5f46c68e9eaf117628bc1ead28` |
+| `assets/templates/sheets/src/template-pictures/expense-tracker-dark.webp` | `0a25e5cf86a646fc6823e073342700fae67e648ed54694924478d805a36caa0d` |
 | `assets/templates/sheets/src/template-pictures/expense-tracker.webp` | `b91300d6c2028461d850942e3f019212e3147c470af1fdfed94b051c340d7442` |
+| `assets/templates/sheets/src/template-pictures/grade-book-dark.webp` | `6e40d2e5a4061b261c788afccd47762b74e31a3f2b88c0c53ec66aaf008e045a` |
 | `assets/templates/sheets/src/template-pictures/grade-book.webp` | `77cab774d794534e6bb76ab860b667cb14f919bde6f943b3df443b6f29dd0288` |
+| `assets/templates/sheets/src/template-pictures/gradebook-letters-dark.webp` | `6c052d0ccc49e621fe1c151e4ec21b4fe6daf1f1236b4e543e12928298a342be` |
 | `assets/templates/sheets/src/template-pictures/gradebook-letters.webp` | `b5f0074d5ddbb51e66a724023e1919cf4d1665e049185fe1f1d14f06aa1f9610` |
+| `assets/templates/sheets/src/template-pictures/habit-tracker-dark.webp` | `df5e1e65c5f319500d86ba91610a48ec79169c72bc5194bcb9dc61f1b041efe1` |
 | `assets/templates/sheets/src/template-pictures/habit-tracker.webp` | `f16d3177e11cd7d2b9242e01f650028d98e71b858a96c673a54a66588a25f9bb` |
+| `assets/templates/sheets/src/template-pictures/household-budget-dark.webp` | `7371a874b8d3807abdeb525ebd2382e4a55c1c3f44b64e7dfc2b1d253c44c840` |
 | `assets/templates/sheets/src/template-pictures/household-budget.webp` | `ad8c87c7829ad93f58de1fb657acdebc4f23775c069a36934038afc724c6198c` |
 | `assets/templates/sheets/src/template-pictures/index.json` | `2cea641370e80b8e27304e87aae08b4f15e0e75867acc0f3cba06d53a4f9dac5` |
+| `assets/templates/sheets/src/template-pictures/invoice-dark.webp` | `5f8ed88cc299c6506f669e75ab62586b4e2e6baf5efe11379a987177b23c9ea6` |
 | `assets/templates/sheets/src/template-pictures/invoice.webp` | `bc40a6bbf87edead53469b68148f6c788d637334409e024734807f6852fd7ff5` |
+| `assets/templates/sheets/src/template-pictures/kpi-dashboard-dark.webp` | `2ccbee10c49d474a588250cae5f7c7efbb6ba9fdf1254daa8677c7ce4dc283b6` |
 | `assets/templates/sheets/src/template-pictures/kpi-dashboard.webp` | `87b02b0b6dad33f7739bbd43652a5188085cc0509ad74343129715a401af9873` |
+| `assets/templates/sheets/src/template-pictures/loan-calculator-dark.webp` | `1d7231a0260e5fba3b5314f82fe2feb9c6db307ad47cf10c3e166df765bb5051` |
 | `assets/templates/sheets/src/template-pictures/loan-calculator.webp` | `b1919d51311c91874ddd88c30ef696ec0e78b9f5c39c5bdb064827b8f943d433` |
+| `assets/templates/sheets/src/template-pictures/meal-planner-dark.webp` | `e9e51142445114a0cd979562cea57786f5d77d81be99a7210cbc34b28e3fd479` |
 | `assets/templates/sheets/src/template-pictures/meal-planner.webp` | `b90a4606d82a52c618927eb45934697530eaf81d33fc72216a2198456b660cff` |
+| `assets/templates/sheets/src/template-pictures/mileage-log-dark.webp` | `b1d5241e5b234449bbb90d141dca3d177dccd8c6b7e323126052dd7556accf35` |
 | `assets/templates/sheets/src/template-pictures/mileage-log.webp` | `428410a997f8289913fcabf3d171cf64fa181a37e428f7c7eac666e61120f1d6` |
+| `assets/templates/sheets/src/template-pictures/monthly-budget-dark.webp` | `ff1a0e8e9a2e8e0dec2db85dbdd99e6cf75448a6ab660d14f04ca8ee2dff8ef8` |
 | `assets/templates/sheets/src/template-pictures/monthly-budget.webp` | `f1aeae36e649c00eafd4c4b5dab60ba8c54f03efb2e559cd1b52156c31ac3338` |
+| `assets/templates/sheets/src/template-pictures/profit-and-loss-dark.webp` | `5c9e93ee8488f65105bde636ba14bf38bab7cf0e8ba2acd9a02b5dd95793ba73` |
 | `assets/templates/sheets/src/template-pictures/profit-and-loss.webp` | `59149b605e2b0bf0b3e060ed8c40e0c9715387240c32057537574e9388e31aea` |
+| `assets/templates/sheets/src/template-pictures/project-timeline-dark.webp` | `a8118bab1afacad0034fd1567be75e584878322eff3fbb456de3391957accc98` |
 | `assets/templates/sheets/src/template-pictures/project-timeline.webp` | `78a19002905e6595408d8fcf43ce28d9d45dbe8ffb0ca47877ab0f8841554124` |
+| `assets/templates/sheets/src/template-pictures/sales-dashboard-dark.webp` | `61369ba5ffd6806ce5a4d6a97e1d669cd82501ca5921729604ac5aa94d6b97d8` |
 | `assets/templates/sheets/src/template-pictures/sales-dashboard.webp` | `54b14555e8d6f21015dfd311624681920fce50697fc2c942e51e2bc2cad713d6` |
+| `assets/templates/sheets/src/template-pictures/sales-report-dark.webp` | `3eb58fde2034b4e27571685974ceac5cb132737513c91a8cb2e82c34c3317598` |
 | `assets/templates/sheets/src/template-pictures/sales-report.webp` | `a4ed6876156bb3fec3f469ab761aea3eaf733dc3eb9e3454d731b48742e85741` |
+| `assets/templates/sheets/src/template-pictures/savings-goal-dark.webp` | `62b7f3f8a956b80dab6e56ae48d331d8b368aca2e7d093a261a8ccdd9946e462` |
 | `assets/templates/sheets/src/template-pictures/savings-goal.webp` | `044c124f3936d9aa633e6a1936b7fe74697cd55d37d3f39f7b022ffd6c16295b` |
+| `assets/templates/sheets/src/template-pictures/stock-list-dark.webp` | `e8c860f9859dfa37088738bfdc0564c7db642aa5d7bdf80e98a12c0e78b7bafb` |
 | `assets/templates/sheets/src/template-pictures/stock-list.webp` | `815b5356b32e25d36c0e2f0631a6ce059cae0c19400d6d2e1b7f2266d247835b` |
+| `assets/templates/sheets/src/template-pictures/team-roster-dark.webp` | `0b6b5fa49da641aaf5941f7551d935d9a184ed39394d9862fded781fcfd49190` |
 | `assets/templates/sheets/src/template-pictures/team-roster.webp` | `d07c17c4e835b95ca2f3ef31be6846770ada12fcbca9856455dc86077c3f67a7` |
+| `assets/templates/sheets/src/template-pictures/timesheet-dark.webp` | `598ad0995d3b24805d85627dafe424ace46a1bae318855d5ab7169418c78aafb` |
 | `assets/templates/sheets/src/template-pictures/timesheet.webp` | `8038d2dd7ce90c6938f763be1f04912700a3d84da4f698a542364afea4d471e0` |
+| `assets/templates/sheets/src/template-pictures/to-do-list-dark.webp` | `1629137f4b46ec34b46b8a4e155fd38c6a237193ca3bd902ae4e2279cfe2d7f0` |
 | `assets/templates/sheets/src/template-pictures/to-do-list.webp` | `ffb7d99aa193180ab183e1d853559350e87fc5123d795502ca077424a9409df6` |
 
 ## Decks
 
-Copied from `conz20/Brightdesk-Decks` at commit `6316d0f76eb4d9debb315d6e9cd60c3b7995c5d2` (branch `main`). 135 template pictures, the template list (`src/decks-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536259425d88` (branch `main`). 269 template pictures, the template list (`src/decks-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
 | `assets/templates/decks/scripts/take-template-pictures.js` | `76a03804610f88ac25caced5840e6bf76a0f92a5cbab73857d4f9e63faadc4ce` |
-| `assets/templates/decks/scripts/template-fingerprints.js` | `87b283d232f06be8fec2d1d3043c9b6c850993f6605896bd98f3f850d1afe8bd` |
+| `assets/templates/decks/scripts/template-fingerprints.js` | `e1c2e9936546e66d0a32974fea4592b545f1ee062589a6223a5c9fbe0b380cf7` |
 | `assets/templates/decks/scripts/template-notice.js` | `79d02da13ad9a70702bdeba96dafe5958f8a70e8a4c873617585f4908076f35f` |
-| `assets/templates/decks/scripts/template-picture-settings.js` | `cd4c3adac0e31ad3810b052c4204fd04ed63ec7ee25a04c41825ae58c1a7837b` |
-| `assets/templates/decks/src/decks-templates.js` | `69325e36a0a38bebe819ece8e564257e89d83775de44e173c53ba9738d64ece4` |
-| `assets/templates/decks/src/frame/template-gallery.js` | `d3a4cbc35767f197c320704b2c3edd03ca16675bfc09e37f0af0bb26f4e801cd` |
+| `assets/templates/decks/scripts/template-picture-settings.js` | `12d40116b9bdae96bd1bf52185da1bf44ff31129b143dab99f944c3f342fcf38` |
+| `assets/templates/decks/src/decks-templates.js` | `332100e4b0cc0718503b934a56c146674a22f6a726c217bb0bfc3d41eb0e18fc` |
+| `assets/templates/decks/src/frame/template-gallery.js` | `5a2e7a0d22bef8de230ccd520d6e5e93d4434cca78fbcd6790d63a278bdda4ae` |
+| `assets/templates/decks/src/template-pictures/annual-report-2-dark.webp` | `366f460baacbdf2cf5383bed0b20b3b95bf21e94c96b1d21fc9dac137594ae64` |
 | `assets/templates/decks/src/template-pictures/annual-report-2.webp` | `763c4b361ebfa3acea5f9196fdeeddde116fb03d3bede9caee024b668448af1c` |
+| `assets/templates/decks/src/template-pictures/annual-report-3-dark.webp` | `57efd01b48b3f7495a6094f8e5eb16a2d1a57f715ae7935093d0498c1e2cda89` |
 | `assets/templates/decks/src/template-pictures/annual-report-3.webp` | `0c43887d2710c278c4baa5c8a8df1ee6eb83c128ecabc2c839dbebfedfa49128` |
+| `assets/templates/decks/src/template-pictures/annual-report-4-dark.webp` | `50c0dc29584f4b1eeac15f42c06a264e45fc26d577ea0c174a0908ebea9c5acf` |
 | `assets/templates/decks/src/template-pictures/annual-report-4.webp` | `bac36be87d8f68b2ec8ef5ad25ca80c1f2354f0517dd559702734cfa895bbef8` |
+| `assets/templates/decks/src/template-pictures/annual-report-5-dark.webp` | `52029ebb8997d6c00e9c02a6f85b4f1da0d3494e1bb710c8ca26deed3ff5f0b7` |
 | `assets/templates/decks/src/template-pictures/annual-report-5.webp` | `2b25b3ae9232c3c02cf60d8efba4ce4feb70fa2f5ab56d1172bf6b344baa8b3c` |
+| `assets/templates/decks/src/template-pictures/annual-report-6-dark.webp` | `c3a08ede52a1a1d8831370c7f2a0a7451e1ab6d4e19a2c630027138c6b002a18` |
 | `assets/templates/decks/src/template-pictures/annual-report-6.webp` | `125e4be1f5ebf893f01258a55d5ecf6ff911d6504ec2d7175c658009b9d01a53` |
+| `assets/templates/decks/src/template-pictures/annual-report-7-dark.webp` | `a4f9b4e6b70e30b69fa0dca783ebeffdff2c9851d4c13a50b3d86188edf195da` |
 | `assets/templates/decks/src/template-pictures/annual-report-7.webp` | `120c27c6bf7ef612acdfe14ba1ad62e99ab8ed31d723fc21b36ed01e9bf01314` |
+| `assets/templates/decks/src/template-pictures/annual-report-8-dark.webp` | `b498a84c9dfac7c4bf75c4f64ce94966d071294c6bf36afe90a8fc31886a1bd1` |
 | `assets/templates/decks/src/template-pictures/annual-report-8.webp` | `b498a84c9dfac7c4bf75c4f64ce94966d071294c6bf36afe90a8fc31886a1bd1` |
+| `assets/templates/decks/src/template-pictures/annual-report-dark.webp` | `3a47efa7de42c3981f27d4f013f657db9c73d8ac02c132dce7a7fa30ad202982` |
 | `assets/templates/decks/src/template-pictures/annual-report.webp` | `3a47efa7de42c3981f27d4f013f657db9c73d8ac02c132dce7a7fa30ad202982` |
+| `assets/templates/decks/src/template-pictures/blank-dark.webp` | `6b3a7b73e6689d1692d0afeeb27fa27efaef0187e318fca8ef9a0976682043a8` |
 | `assets/templates/decks/src/template-pictures/blank.webp` | `85149a9da8e9c1f1a4f517bafc9635a3b93eb4afdcdb9a4ea38c4833db744e4e` |
+| `assets/templates/decks/src/template-pictures/business-pitch-2-dark.webp` | `5db86f95e60ac0039d4703ef7727577f3258c5453dd743fb142d5b5f5c4c41fc` |
 | `assets/templates/decks/src/template-pictures/business-pitch-2.webp` | `a42cfab6a133718cd6fabb4338752f984cf35bbc5bd406cc0f8c3578ad283520` |
+| `assets/templates/decks/src/template-pictures/business-pitch-3-dark.webp` | `f85e47b685a7b4c3a410f065d444f40f8d7a910bc7d55ed570b73ea7ace26faa` |
 | `assets/templates/decks/src/template-pictures/business-pitch-3.webp` | `f3b3d87277453ed31e139e482461263a42e934460aaa862536af7dee0e7f4567` |
+| `assets/templates/decks/src/template-pictures/business-pitch-4-dark.webp` | `b9c8f882ac00e3eac7a5ee77796ed517b725126cdcfce64b2eb7d0c0ca38a22e` |
 | `assets/templates/decks/src/template-pictures/business-pitch-4.webp` | `492ffc710e425b7651d7ad20f04de82a6c0d598cefa00c4e0dfbadd00d4137aa` |
+| `assets/templates/decks/src/template-pictures/business-pitch-5-dark.webp` | `49235c5f5f5687e9ea6d3df8470ac20f3f16c4507b7b3e871bbe62bba9af6bbe` |
 | `assets/templates/decks/src/template-pictures/business-pitch-5.webp` | `81084d418aef9592a395bdb39d71d4e966e77b779fd851a0d99895dd830b698c` |
+| `assets/templates/decks/src/template-pictures/business-pitch-6-dark.webp` | `a570d8bc63b8a7e485821c47a8925bbf4f5430db4e83c62f49aef3ed51ad5f0a` |
 | `assets/templates/decks/src/template-pictures/business-pitch-6.webp` | `90fcf1e0546ab400e61d33d42bccf572b2e714f35009b2419c7040dd7b9d9927` |
+| `assets/templates/decks/src/template-pictures/business-pitch-7-dark.webp` | `abb75ac28a673b90f89a1622cbb7c2cb97996cffe93a0bbd6868bb1ef811aeca` |
 | `assets/templates/decks/src/template-pictures/business-pitch-7.webp` | `abb75ac28a673b90f89a1622cbb7c2cb97996cffe93a0bbd6868bb1ef811aeca` |
+| `assets/templates/decks/src/template-pictures/business-pitch-dark.webp` | `c378b27b638225d5d41e8b889135e346ba572c6810a19085d00d0d9ec4e841c3` |
 | `assets/templates/decks/src/template-pictures/business-pitch.webp` | `c378b27b638225d5d41e8b889135e346ba572c6810a19085d00d0d9ec4e841c3` |
+| `assets/templates/decks/src/template-pictures/celebration-2-dark.webp` | `4e276937989166b4d87434d99c4978b1addbed7bbeec5cea2494779c061153b9` |
 | `assets/templates/decks/src/template-pictures/celebration-2.webp` | `aee2b8761d8315d70f17b31d607db9139549576c07d655e5a47c35be0c7a8df7` |
+| `assets/templates/decks/src/template-pictures/celebration-3-dark.webp` | `d16f0e9e4a1630f7616424dba8c610f72b03f8c617356c3a54cd62c3174384a2` |
 | `assets/templates/decks/src/template-pictures/celebration-3.webp` | `a1e25135ea287c7658e174f105ee38af4916ac473f7ccee34f1212a286cf6dd5` |
+| `assets/templates/decks/src/template-pictures/celebration-4-dark.webp` | `df4f3d505ae1a61f2187c13e7bd9febe2cc9ca75ceb4df01e498bcc9b30bc2fd` |
 | `assets/templates/decks/src/template-pictures/celebration-4.webp` | `769067f3aaa6b442aa1d7cc0a5c4c2b65b8ad4f946df82fdf09fc6a693c83cdd` |
+| `assets/templates/decks/src/template-pictures/celebration-5-dark.webp` | `9a6abd01a07a068e9d1adc7cc6a4a71a3696ad99282e1797ca11139171eeb6a3` |
 | `assets/templates/decks/src/template-pictures/celebration-5.webp` | `9a6abd01a07a068e9d1adc7cc6a4a71a3696ad99282e1797ca11139171eeb6a3` |
+| `assets/templates/decks/src/template-pictures/celebration-6-dark.webp` | `2b31cefe33f3a833b3fab2a3e550f80f0f7f15c0c62e7e588ea35dbc05e31505` |
 | `assets/templates/decks/src/template-pictures/celebration-6.webp` | `2b31cefe33f3a833b3fab2a3e550f80f0f7f15c0c62e7e588ea35dbc05e31505` |
+| `assets/templates/decks/src/template-pictures/celebration-dark.webp` | `0e9642e60f39f6a9bb196ab4ff298cfc79e4cb7d664212c40540c6053e6343a5` |
 | `assets/templates/decks/src/template-pictures/celebration.webp` | `0e9642e60f39f6a9bb196ab4ff298cfc79e4cb7d664212c40540c6053e6343a5` |
+| `assets/templates/decks/src/template-pictures/company-profile-2-dark.webp` | `12131c3b16cdd642f9fcfddc7c0dfb4418569714ab4949b8748373ab56a70b67` |
 | `assets/templates/decks/src/template-pictures/company-profile-2.webp` | `cecd78bcc7fd2b62a74a4080368cb6758d85b1df22726e6dea814f6e01ffbbc6` |
+| `assets/templates/decks/src/template-pictures/company-profile-3-dark.webp` | `dd4a2800e5e2d1d4b100c709a7326593d1aca2740aebab1a26af8d02fe47e5fe` |
 | `assets/templates/decks/src/template-pictures/company-profile-3.webp` | `50efef8326f9981d476078a12416c13fc71360b62cc485b1e769998207f0fb72` |
+| `assets/templates/decks/src/template-pictures/company-profile-4-dark.webp` | `4ce6533acce71056c384490e7a84c33643acd745b82ee1078376b8359bce5a4a` |
 | `assets/templates/decks/src/template-pictures/company-profile-4.webp` | `29827c21ed0576482d4b33d707934d268ef895a4325800dd93deae6e767a0e26` |
+| `assets/templates/decks/src/template-pictures/company-profile-5-dark.webp` | `aefea3ebddfa7e2935909da3c50d1af8c140d11e52e3883f831c7c91ed77a7cb` |
 | `assets/templates/decks/src/template-pictures/company-profile-5.webp` | `02f5522f227e1c5de161fcb943dfa58641c555c0dfe9a1954838f6753ccaeba5` |
+| `assets/templates/decks/src/template-pictures/company-profile-6-dark.webp` | `ef96176862ec669dc4e6ac7fbedb9bd46aede27a4893f1d636d19388909acc82` |
 | `assets/templates/decks/src/template-pictures/company-profile-6.webp` | `ef96176862ec669dc4e6ac7fbedb9bd46aede27a4893f1d636d19388909acc82` |
+| `assets/templates/decks/src/template-pictures/company-profile-dark.webp` | `862f07ff5ed2d423a0cca84b8b317edf24c4a3504a408838fb08e7cc1290ad32` |
 | `assets/templates/decks/src/template-pictures/company-profile.webp` | `862f07ff5ed2d423a0cca84b8b317edf24c4a3504a408838fb08e7cc1290ad32` |
+| `assets/templates/decks/src/template-pictures/evening-talk-2-dark.webp` | `6f1af11ee6a900f41c64b8bca9e9c3dc509dfa4947904ceff47fc736589b8d4b` |
 | `assets/templates/decks/src/template-pictures/evening-talk-2.webp` | `6f1af11ee6a900f41c64b8bca9e9c3dc509dfa4947904ceff47fc736589b8d4b` |
+| `assets/templates/decks/src/template-pictures/evening-talk-3-dark.webp` | `b4a4fe6fea0cdbcd499c0718cdc415a4ee0e436dbe54380c184e20a1df8c168d` |
 | `assets/templates/decks/src/template-pictures/evening-talk-3.webp` | `b4a4fe6fea0cdbcd499c0718cdc415a4ee0e436dbe54380c184e20a1df8c168d` |
+| `assets/templates/decks/src/template-pictures/evening-talk-4-dark.webp` | `9ed64c48ee78da116c7953f53c5923bb5ccecda932a6d795e08272fdaf709829` |
 | `assets/templates/decks/src/template-pictures/evening-talk-4.webp` | `9ed64c48ee78da116c7953f53c5923bb5ccecda932a6d795e08272fdaf709829` |
+| `assets/templates/decks/src/template-pictures/evening-talk-5-dark.webp` | `21b37e63ddab2c60fc3831600263588e8c415800231dcc57a179dd132db4f662` |
 | `assets/templates/decks/src/template-pictures/evening-talk-5.webp` | `21b37e63ddab2c60fc3831600263588e8c415800231dcc57a179dd132db4f662` |
+| `assets/templates/decks/src/template-pictures/evening-talk-dark.webp` | `d4faa9b09e56af688dff400f88b3b8ac7dad4b3475dd4f24113fc7afcc497ac9` |
 | `assets/templates/decks/src/template-pictures/evening-talk.webp` | `d4faa9b09e56af688dff400f88b3b8ac7dad4b3475dd4f24113fc7afcc497ac9` |
+| `assets/templates/decks/src/template-pictures/field-notes-2-dark.webp` | `b1bc228ee90cc4a0fa2b5fbaa4f6bcfdcecced42bb5c301f9382bdc1e97a0486` |
 | `assets/templates/decks/src/template-pictures/field-notes-2.webp` | `b5ff0f331c61203d450c8277cb38fb2011be5f9f3f9dddaf897ecb894d6d4af2` |
+| `assets/templates/decks/src/template-pictures/field-notes-3-dark.webp` | `f1b19ce281aa5d46be123fefbb01f31943caad4c7b4204c0970dd292c31c2d66` |
 | `assets/templates/decks/src/template-pictures/field-notes-3.webp` | `f1b19ce281aa5d46be123fefbb01f31943caad4c7b4204c0970dd292c31c2d66` |
+| `assets/templates/decks/src/template-pictures/field-notes-4-dark.webp` | `e26211a62e84aeb9da8e9c3d803076072c358a48e32b12bd8f81392c6ea29dca` |
 | `assets/templates/decks/src/template-pictures/field-notes-4.webp` | `caf687a2292e25f8339416054b1ac309a58a404d98113fa1c6b539e80cce57f3` |
+| `assets/templates/decks/src/template-pictures/field-notes-5-dark.webp` | `25f9e41ce0d70f3ba1db1323cb10687075380966abd78bd881dc82b4ffd3dc6d` |
 | `assets/templates/decks/src/template-pictures/field-notes-5.webp` | `e08e8782423e44ac2618e1e846498d8666a48add5eac45061751fd80fd14a32c` |
+| `assets/templates/decks/src/template-pictures/field-notes-dark.webp` | `16507a695e5d107303bf236e9e7a7d957cb607e12bab97c28e80a994471dc656` |
 | `assets/templates/decks/src/template-pictures/field-notes.webp` | `16507a695e5d107303bf236e9e7a7d957cb607e12bab97c28e80a994471dc656` |
-| `assets/templates/decks/src/template-pictures/index.json` | `8733e4cba9364afc555d32606570e717a73a5783d6fd1936060f5722d558bf28` |
+| `assets/templates/decks/src/template-pictures/index.json` | `4c225bef23bba28b8c01ae79c173023455fd00bb4c13c61db668f5b9ecf220a1` |
+| `assets/templates/decks/src/template-pictures/infographic-2-dark.webp` | `439ef8b8bfb2cf4610e7c3b1c728e663d2154a7fc089e3eee4e215a5af5bae75` |
 | `assets/templates/decks/src/template-pictures/infographic-2.webp` | `035df17a66624c94a028c68e563a1db49bc97046acf631a6b0918c7a84678bef` |
+| `assets/templates/decks/src/template-pictures/infographic-3-dark.webp` | `2bf24aa495f70b268caf30120000cb867b4386c674ec0da5df59ce99496af8ab` |
 | `assets/templates/decks/src/template-pictures/infographic-3.webp` | `9c0123fd8740d593cca3d7fc50d8147969c9bcde8dab8ee27479d447d286598f` |
+| `assets/templates/decks/src/template-pictures/infographic-4-dark.webp` | `5ac2c17ca255821e7c8c8e9bee6aeba919e21a72187776060186b22260e261c3` |
 | `assets/templates/decks/src/template-pictures/infographic-4.webp` | `bb7c2edf4e446fdbcaea1d3e35f28fc6fbc732fd00a303d70a26d5b59b35c33f` |
+| `assets/templates/decks/src/template-pictures/infographic-5-dark.webp` | `9cad562ec44f5faa0a78d268be035625bb9d248e14e191b68fb09fe58115732c` |
 | `assets/templates/decks/src/template-pictures/infographic-5.webp` | `9cad562ec44f5faa0a78d268be035625bb9d248e14e191b68fb09fe58115732c` |
+| `assets/templates/decks/src/template-pictures/infographic-dark.webp` | `395988cafdc70d56cc5c1ab730cc5e418ae355585fb3e165f9b788ab31082a72` |
 | `assets/templates/decks/src/template-pictures/infographic.webp` | `395988cafdc70d56cc5c1ab730cc5e418ae355585fb3e165f9b788ab31082a72` |
+| `assets/templates/decks/src/template-pictures/marketing-plan-2-dark.webp` | `636cf204b7ec4b53e1b241247008f3c98321be2fd9848604fb2339352ff4b2cd` |
 | `assets/templates/decks/src/template-pictures/marketing-plan-2.webp` | `6d13a0acb85565f7f32311f7d059c124be00cedfa0c079f4ee4b982ff4d2edb5` |
+| `assets/templates/decks/src/template-pictures/marketing-plan-3-dark.webp` | `5af8ce1e08f6cb1ff0b9feef8aba72445230cc46666499ef522454443532f9e8` |
 | `assets/templates/decks/src/template-pictures/marketing-plan-3.webp` | `5af8ce1e08f6cb1ff0b9feef8aba72445230cc46666499ef522454443532f9e8` |
+| `assets/templates/decks/src/template-pictures/marketing-plan-4-dark.webp` | `0771c60ae2c7b8f453ac2f551ca9ab56ca3a8d11f9fe8dd2271bf0359b5c6a02` |
 | `assets/templates/decks/src/template-pictures/marketing-plan-4.webp` | `ab13d507e2776256134e44bdc41fc5659fe3fdc48c243fd7e7c8f8d75618f4b2` |
+| `assets/templates/decks/src/template-pictures/marketing-plan-5-dark.webp` | `d0d190268906b042d44e9914da22b91ee00ff0771dd981c08f0ee4a5654bce22` |
 | `assets/templates/decks/src/template-pictures/marketing-plan-5.webp` | `dc83f2316bd76883ad59e72ebcb2d0aee057aea7010225ea5c2ee1579548d022` |
+| `assets/templates/decks/src/template-pictures/marketing-plan-6-dark.webp` | `05d6fd9c61c8c5ca0f694faa8fd82e269f04bd31a50e468a70a2bf3cd8e3a746` |
 | `assets/templates/decks/src/template-pictures/marketing-plan-6.webp` | `3c3eb361434d3d3212522155d4180fd9642ecd02523b6624c99e1a9b5807c3cf` |
+| `assets/templates/decks/src/template-pictures/marketing-plan-dark.webp` | `7809fd8e58c9a12021fd370e0a7cdc32485fa9e434e5907f0a1da391be171a1c` |
 | `assets/templates/decks/src/template-pictures/marketing-plan.webp` | `fe84e2bb0663d75804ed8707b492cae3c43443137c1518d7c410c55b43e3c2d8` |
+| `assets/templates/decks/src/template-pictures/one-promise-2-dark.webp` | `e7c6878f6b1cf1aa9b3e349273d1ea20736d1f76249fa4b819104525465a0459` |
 | `assets/templates/decks/src/template-pictures/one-promise-2.webp` | `aecd944451227befc8089b8ed2e76724e4b209ab95ea589fce3de60896bb5de9` |
+| `assets/templates/decks/src/template-pictures/one-promise-3-dark.webp` | `2395a8f0fb5592820007476bc2c56acb99192d61a8784af01de580e4f340cee7` |
 | `assets/templates/decks/src/template-pictures/one-promise-3.webp` | `2395a8f0fb5592820007476bc2c56acb99192d61a8784af01de580e4f340cee7` |
+| `assets/templates/decks/src/template-pictures/one-promise-4-dark.webp` | `fd59c2e133908411093a1d9c01b1f39c7ded068424f8c2b653ae4b9d65888502` |
 | `assets/templates/decks/src/template-pictures/one-promise-4.webp` | `0245f52db4c4bd1241100a3acad59e76ce4649627949bdf4124d276e84ed5d9c` |
+| `assets/templates/decks/src/template-pictures/one-promise-5-dark.webp` | `dab3cb2ac64a63d727fb41d9911ca340209423943c68b8f576796c7c851651b9` |
 | `assets/templates/decks/src/template-pictures/one-promise-5.webp` | `dab3cb2ac64a63d727fb41d9911ca340209423943c68b8f576796c7c851651b9` |
+| `assets/templates/decks/src/template-pictures/one-promise-dark.webp` | `dc0a4a5df95c45048e290229b5497a3d6bf8b5004796a8434c476513f6ecfedd` |
 | `assets/templates/decks/src/template-pictures/one-promise.webp` | `dc0a4a5df95c45048e290229b5497a3d6bf8b5004796a8434c476513f6ecfedd` |
+| `assets/templates/decks/src/template-pictures/portfolio-2-dark.webp` | `54c8163004989c04aceda5b71549d1988d8d892cfd16deaff2f65e2f75b24b8b` |
 | `assets/templates/decks/src/template-pictures/portfolio-2.webp` | `59fa26caaf973655acedf093156dfc5b5e097f2831075d4d83e9d4b8fee95f0c` |
+| `assets/templates/decks/src/template-pictures/portfolio-3-dark.webp` | `7ab4918eb7f69eeb74fcb2b292f906700c197494a549e1cdb8ff00f396b85c9b` |
 | `assets/templates/decks/src/template-pictures/portfolio-3.webp` | `155821c49f4a4b7dee12dbb2fb78bc5a6c64beead9e401adc0168b0983bfbb1f` |
+| `assets/templates/decks/src/template-pictures/portfolio-4-dark.webp` | `c98773b68f10d4aba300bcb1df87d6bbcecf2e6ce127791a1f430bd474bc0eea` |
 | `assets/templates/decks/src/template-pictures/portfolio-4.webp` | `766307b8840aa6f02ee27fb637753df4a94520150a5b176106ebf80dda17af68` |
+| `assets/templates/decks/src/template-pictures/portfolio-5-dark.webp` | `032ee0810800d61a32b4f66b33b1bf1ce9ce1c734c35afc210866f09b72f02b9` |
 | `assets/templates/decks/src/template-pictures/portfolio-5.webp` | `cc96a4efbb6e9b6ee7a342f232236f2842003adf9fb02a86e3fc963a3194376d` |
+| `assets/templates/decks/src/template-pictures/portfolio-6-dark.webp` | `a0c4105c3eb46bacfb47a47afb06e8227d701c5a3eb2a4c0993ed4c588df22d6` |
 | `assets/templates/decks/src/template-pictures/portfolio-6.webp` | `a0c4105c3eb46bacfb47a47afb06e8227d701c5a3eb2a4c0993ed4c588df22d6` |
+| `assets/templates/decks/src/template-pictures/portfolio-dark.webp` | `b2a11c2bc3d0f1096cd182ced586a9e0e3cfaae8bc363928cf9cd7e41630820a` |
 | `assets/templates/decks/src/template-pictures/portfolio.webp` | `5395ef365c1eeb1551daeb6815173fb7524791efaa899d3c15788701fbfd5506` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-2-dark.webp` | `c8b3bb6780b4ffabe33554c329d01bf1cc757f696a928e504448a493c2098168` |
 | `assets/templates/decks/src/template-pictures/project-kickoff-2.webp` | `ee4053bc6d0e135155fac748426ffac0d6e1a09be29f07859fc87b8dabc16a47` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-3-dark.webp` | `0d1e5f7e0849ac5c572c4f58ac7a73a2a07a781e980a2928fd0319763aabd92c` |
 | `assets/templates/decks/src/template-pictures/project-kickoff-3.webp` | `eec55db26e53c264ed20cac16b4fb361b95b14d647a8fdaef0304be823876194` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-4-dark.webp` | `6f4a75efe643918efbac19e309e45595a63b9efee9fc67916c037048302b9c73` |
 | `assets/templates/decks/src/template-pictures/project-kickoff-4.webp` | `dca9eb78baf44118fe799cc0ace6e0f2900a1c601409be341f81fdc4d33607e2` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-5-dark.webp` | `fe3c1e16ad178c47bca13513c5517ff984ef91f1ae6b80bc46bf5a5bf39d3c15` |
 | `assets/templates/decks/src/template-pictures/project-kickoff-5.webp` | `e1292c6f37fde46e53b758a6f3ad8aad8df1ce14292d1110a77930006a8698b1` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-6-dark.webp` | `b61c4b23ff8c60d6e807a7cf60ce85d6f0ebc2af83b71ed132f80ebb58f3ccfa` |
 | `assets/templates/decks/src/template-pictures/project-kickoff-6.webp` | `778ede2dc7538461740439b581db08ea2de26fd53fbb2e4e2dbe60c264b79807` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-7-dark.webp` | `93b334cb7e32f6003ce4bc0b1bc8980542e3bb27bc971929aefe1b311afc1f53` |
 | `assets/templates/decks/src/template-pictures/project-kickoff-7.webp` | `93b334cb7e32f6003ce4bc0b1bc8980542e3bb27bc971929aefe1b311afc1f53` |
+| `assets/templates/decks/src/template-pictures/project-kickoff-dark.webp` | `217ba11ef87d059a48056d1654b1b8080b157b255647e2d1f8ae0200b47af657` |
 | `assets/templates/decks/src/template-pictures/project-kickoff.webp` | `217ba11ef87d059a48056d1654b1b8080b157b255647e2d1f8ae0200b47af657` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-2-dark.webp` | `5be637533d84a64a74dfe2d33aaca32705526942383c22fac7b964cefbdde91f` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-2.webp` | `00501b781cef4e4c6736c98b5141b737e27478137720955cdf312afc53a9f70d` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-3-dark.webp` | `b8bda01e0926004460b4e40b71d21b5907b956a8d78d57cbe8f66a2103eee03c` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-3.webp` | `c79922c3a0ff6a940c5b3f3697f3b59ffcc23b1d5fc797c6b895a403678cadcd` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-4-dark.webp` | `3a8d35eba28db2742da702ee04913a84977fb819c5beaddbab9a19acbc250453` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-4.webp` | `4fcfd36c81186e0bab15c014e776a294e9bb774504dc75cae3d8ed6711257e48` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-5-dark.webp` | `faea94957725c84ae7343c6e6c9f638f517131fd5816ee4fb3f799fd54989846` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-5.webp` | `3477bbd279fa3db4d70affb879946b8f87c5d1078ef59bea373af28a8f8ef686` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-6-dark.webp` | `df293d0906348461b42ef8a530e04a54dc4485405d42ac05774c5342e54b975b` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-6.webp` | `4bbf4eefd095d3be58887ac645331fedf3c79eb45bd2e2aaab9fd018fe18b155` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-dark.webp` | `ba8770f3f6ab0b815ad807b041b27f6c352b6ea2937c52013244c656d84196a4` |
 | `assets/templates/decks/src/template-pictures/quarterly-review.webp` | `8e3cffca7519ab5a7ca5dd18103b1e2f44993fa8ab83e59242c2157c91ee4fd3` |
+| `assets/templates/decks/src/template-pictures/report-aloud-2-dark.webp` | `6ab17e04207b24dd18c164d13e1964bcd5e4b554e95b53665125e956582d1187` |
 | `assets/templates/decks/src/template-pictures/report-aloud-2.webp` | `b162bc153d7cbf01da2a6954218e5986706b442f8f448e85a8aae7d3e2a8fb2f` |
+| `assets/templates/decks/src/template-pictures/report-aloud-3-dark.webp` | `147699773cf5468e6f6efcc5387b82648f3f82bf4e34594b309a9e785045da2f` |
 | `assets/templates/decks/src/template-pictures/report-aloud-3.webp` | `ba494292fb5c140d97e79e4689868caed098675c6fa38b53fef9404feeec20e9` |
+| `assets/templates/decks/src/template-pictures/report-aloud-4-dark.webp` | `7b0675730a40de7c2dab5a2fc6416be614058b0ec9832a3a99a19574919daaa4` |
 | `assets/templates/decks/src/template-pictures/report-aloud-4.webp` | `2f893f70d7b55444a2c561888ac61805c4eabb4a071c3540f653b7b02023e4dc` |
+| `assets/templates/decks/src/template-pictures/report-aloud-5-dark.webp` | `1ac1fd894332b7093852875b6140da6c40e82cb555a03a878c12ecca5ae11c67` |
 | `assets/templates/decks/src/template-pictures/report-aloud-5.webp` | `1ac1fd894332b7093852875b6140da6c40e82cb555a03a878c12ecca5ae11c67` |
+| `assets/templates/decks/src/template-pictures/report-aloud-dark.webp` | `5f1041df1876c63dffdd045f5c21137d41d325830902edac404400ff19857d1e` |
 | `assets/templates/decks/src/template-pictures/report-aloud.webp` | `5f1041df1876c63dffdd045f5c21137d41d325830902edac404400ff19857d1e` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-2-dark.webp` | `2df84599ad2e91f10506cabff33d068f3e3140e07171e6769de4f39e27b97ba3` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-2.webp` | `2935162b84021fa06dc8f9ea62927b704bdeacdc7c827eaee08289902d411458` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-3-dark.webp` | `8de1c43b3cae28809c4d11d371cbb22ce735abdcdbf4c7c75b0aed10f502c933` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-3.webp` | `abdade6aa6066e745c0c543773ad6c86031f82fe3210a29eb8bcedc88543846f` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-4-dark.webp` | `51f8850308b81beae03b682c6debede00933c0d738dde2298c89e38546ff26b5` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-4.webp` | `cd28fbcfc60eb4f59b1d6f814915d1e0462c421f7b38012d7bc110a2089b4ada` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-5-dark.webp` | `9936f88ee040c5401cfd30134ba0620c6c04439428066d7d1e8e87cde14c9280` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-5.webp` | `91ac062b855ec4e51042fcfbcc1d7d7dc2f4020488bdc0449e6e6abe55046fd8` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-6-dark.webp` | `ca6ba757ed7835b90c488da241b783248452aa39bd0a49393ce25c21221743cf` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-6.webp` | `ca6ba757ed7835b90c488da241b783248452aa39bd0a49393ce25c21221743cf` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-7-dark.webp` | `011834fb420bcf23a4be682df756ff6264e367906966d1b4cd4684e9036358d3` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-7.webp` | `011834fb420bcf23a4be682df756ff6264e367906966d1b4cd4684e9036358d3` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-dark.webp` | `acde8db9e5dfccb6589f0811cb68a1b4acc8ea587848beaf52084c9eea50f9b7` |
 | `assets/templates/decks/src/template-pictures/sales-proposal.webp` | `2b050dfed7c26eca7bb07227065f56eb801c5daaa30db149a1b7c8f925dc62bd` |
+| `assets/templates/decks/src/template-pictures/science-project-2-dark.webp` | `40afd832849a566f8eac7ea65843a4dd6e6f8d3b9d535f51deea293e71b337ce` |
 | `assets/templates/decks/src/template-pictures/science-project-2.webp` | `e130722f7e32df5d933397507b97b18b05b0a8992f4a071a8e8cc97007054a8c` |
+| `assets/templates/decks/src/template-pictures/science-project-3-dark.webp` | `cc1c14e8c945bc826d64c378b19bbf30b595b5f1a54c8d6de9222f5984dccf41` |
 | `assets/templates/decks/src/template-pictures/science-project-3.webp` | `a8ef261b7970bf2e12693521a585728f7a70687b513b24f7a6911685eb39bbf3` |
+| `assets/templates/decks/src/template-pictures/science-project-4-dark.webp` | `2099196c08f4642c3061c34ec6f93487c7d7a91da7c0c37fe6893bf3528fc977` |
 | `assets/templates/decks/src/template-pictures/science-project-4.webp` | `6a412e43368a8ed4cce7fa0daea48c9eecc89640d32f479fe24e2bbcf528ffa2` |
+| `assets/templates/decks/src/template-pictures/science-project-5-dark.webp` | `176b35c28ac487aa04ecb228166615c9c5e641b45c2761f021be184d695011b7` |
 | `assets/templates/decks/src/template-pictures/science-project-5.webp` | `7ee3e7226add72bb56210b718d69f22b02388f91c8c09737c30826d2e2529121` |
+| `assets/templates/decks/src/template-pictures/science-project-6-dark.webp` | `8476d98a825f1b4e436517822395b5402e6208d5074c071234d1a888c969cb93` |
 | `assets/templates/decks/src/template-pictures/science-project-6.webp` | `8476d98a825f1b4e436517822395b5402e6208d5074c071234d1a888c969cb93` |
+| `assets/templates/decks/src/template-pictures/science-project-dark.webp` | `78c7adec2093735016e1da3cd28b41eeecc99ebc2ed7d30890714e60071d2a57` |
 | `assets/templates/decks/src/template-pictures/science-project.webp` | `78c7adec2093735016e1da3cd28b41eeecc99ebc2ed7d30890714e60071d2a57` |
+| `assets/templates/decks/src/template-pictures/short-lesson-2-dark.webp` | `70d5edee525fbe046cd2c7ca7bf8dfdcbe7f6f23628885034de0e662718dd4cb` |
 | `assets/templates/decks/src/template-pictures/short-lesson-2.webp` | `d361d5b080432eada9fa313b6c284850b9f4afb2b9202cd332241cbdfee5d111` |
+| `assets/templates/decks/src/template-pictures/short-lesson-3-dark.webp` | `0ee1edb00a4b6486f4a89f5ec345729ed84a977812deec3314e400e011eed35c` |
 | `assets/templates/decks/src/template-pictures/short-lesson-3.webp` | `0ee1edb00a4b6486f4a89f5ec345729ed84a977812deec3314e400e011eed35c` |
+| `assets/templates/decks/src/template-pictures/short-lesson-4-dark.webp` | `35e5a719192d134e1db7c30742ffaeb1e0b99a5a709532cfad964ea2696bbe07` |
 | `assets/templates/decks/src/template-pictures/short-lesson-4.webp` | `1097ad702e9f393f2a7c02987e2d3036d3df724c2076609df9f1684497bebcef` |
+| `assets/templates/decks/src/template-pictures/short-lesson-5-dark.webp` | `3ff3522919517f92c44e8f28086736325a627da0ffa0e274aa1ce1bc650bcaa5` |
 | `assets/templates/decks/src/template-pictures/short-lesson-5.webp` | `3ff3522919517f92c44e8f28086736325a627da0ffa0e274aa1ce1bc650bcaa5` |
+| `assets/templates/decks/src/template-pictures/short-lesson-dark.webp` | `4cd32a8e0dccab82c6315f807bdd64bcd45ae3baf83b9bb75d87208dbf747365` |
 | `assets/templates/decks/src/template-pictures/short-lesson.webp` | `4cd32a8e0dccab82c6315f807bdd64bcd45ae3baf83b9bb75d87208dbf747365` |
+| `assets/templates/decks/src/template-pictures/team-update-2-dark.webp` | `af5b5868cf866c817473ed6450ce93959b4531fe162aec3ad24f595ced765d2b` |
 | `assets/templates/decks/src/template-pictures/team-update-2.webp` | `b98bb1059a45a1897a2807874bbc4719d1876cbdebaef789523a3de39a6a2a7e` |
+| `assets/templates/decks/src/template-pictures/team-update-3-dark.webp` | `c2e462b2e038234baf16d8e9eee48a197f930f1953d3dcf6f029f79d5a87f25f` |
 | `assets/templates/decks/src/template-pictures/team-update-3.webp` | `afdf19cfe45cd1b930d816a96f625180551a3d1aa602b4f79533af4a3eda081a` |
+| `assets/templates/decks/src/template-pictures/team-update-4-dark.webp` | `447348cd1ecf90ee13946d46321c241c2ebfed636620f6fe7d9679e2206bdd25` |
 | `assets/templates/decks/src/template-pictures/team-update-4.webp` | `a33f4d49dc4b90a00b4055a410188b0627c7f535470c07e96c08572915a0c587` |
+| `assets/templates/decks/src/template-pictures/team-update-5-dark.webp` | `23d809be942ec9a2ce67f369d8323d0cc8dc8c8efe6f8d9a318bc11819c22a07` |
 | `assets/templates/decks/src/template-pictures/team-update-5.webp` | `628528a7492de1f5cba5213e4fc95cdc3872bfb5a1bdcb5b85a8c1f64c23aa5a` |
+| `assets/templates/decks/src/template-pictures/team-update-6-dark.webp` | `ab976ee950f8228fa73e0a46abe6f8b9ebd959ee44f53547ae3303b8d0dcb30d` |
 | `assets/templates/decks/src/template-pictures/team-update-6.webp` | `6a89dfed2945034f4a9c91090ba62a1172e90b7fa57f8fc493ee8d3ccacd9db5` |
+| `assets/templates/decks/src/template-pictures/team-update-dark.webp` | `1aa6baebc4d956b3634233757bf2e869b66a6c3b1aea258b64b764b116eab770` |
 | `assets/templates/decks/src/template-pictures/team-update.webp` | `1ebbb07f7520828efa6a213172b00717031d3fa3b342059f1ae802c9ffe43025` |
+| `assets/templates/decks/src/template-pictures/training-course-2-dark.webp` | `99ee0b122af2db93a289c150dcc578395ef025fb4a2406f7914e31b136a78d19` |
 | `assets/templates/decks/src/template-pictures/training-course-2.webp` | `83121cb2f7427bf71adb5647b7006229a933d5d3ff4910ff42055754d5eaad10` |
+| `assets/templates/decks/src/template-pictures/training-course-3-dark.webp` | `3e9ba9bcf3be60fc291fd13002cf42e81a11393be3ee01ebd8fac27d75150e5d` |
 | `assets/templates/decks/src/template-pictures/training-course-3.webp` | `adec262ba16f0ee8aa7068563938cce18bf38e7419412d3423b9670226f5be9a` |
+| `assets/templates/decks/src/template-pictures/training-course-4-dark.webp` | `87c4487673a777b96904b4ec53abdf382053974ac952c3ff31b38dfdac18fcbc` |
 | `assets/templates/decks/src/template-pictures/training-course-4.webp` | `dfc8f926f57a3afa85b13981d603488675709e752c6f8446a08933ec391f874a` |
+| `assets/templates/decks/src/template-pictures/training-course-5-dark.webp` | `33fb8e67e69ec16c7bfa694ab560e39f52c1df81d4d3408bc7bc34e8d9eb1f12` |
 | `assets/templates/decks/src/template-pictures/training-course-5.webp` | `131649251b8063e4ffee0764ebff7aab10fd440a13ad5458d4cb47b14cb79b18` |
+| `assets/templates/decks/src/template-pictures/training-course-6-dark.webp` | `4a54d025359364da41cd55c403326e9b52d135bda5d8061d40cc3439fe2e92f6` |
 | `assets/templates/decks/src/template-pictures/training-course-6.webp` | `83f349399412edcf80b9cfdfb3cd375aecba76893165d62a7287194952e8f3fb` |
+| `assets/templates/decks/src/template-pictures/training-course-7-dark.webp` | `dcab99b6e468a234725e00073e5dbb9430d8ffa28ae7b0771a609c15f4cc50d3` |
 | `assets/templates/decks/src/template-pictures/training-course-7.webp` | `dcab99b6e468a234725e00073e5dbb9430d8ffa28ae7b0771a609c15f4cc50d3` |
+| `assets/templates/decks/src/template-pictures/training-course-dark.webp` | `652f31824702822d56752997d7ed63f4693b81ea03fd8e190d154e84ebad5153` |
 | `assets/templates/decks/src/template-pictures/training-course.webp` | `6776a97f3d85739b95f7c3b842e5e6370b3f4d7baa89f6ac1654b741a7225f6b` |
+| `assets/templates/decks/src/template-pictures/travel-story-2-dark.webp` | `6bc784abab33b3a5c72dcbf55152a946ca0ce11443cd79b4b0552189fd7a81f1` |
 | `assets/templates/decks/src/template-pictures/travel-story-2.webp` | `6098ba5c1a378e9833e7079850abc4637121e01852221afba0a9acd996bd84db` |
+| `assets/templates/decks/src/template-pictures/travel-story-3-dark.webp` | `bf628ee7a2d06274416ca0bfffa5fbf3d7a8b7d0a2f5a1a6b8d80c5515a192ed` |
 | `assets/templates/decks/src/template-pictures/travel-story-3.webp` | `bf0f8e70a88528054b92b290bc02e6227988170802e7f48e7e06c8252e6730a4` |
+| `assets/templates/decks/src/template-pictures/travel-story-4-dark.webp` | `39bcb06ffd1f549b769a960e375ba7e696802c8f1922b4cbbdf0ae5b34623c6b` |
 | `assets/templates/decks/src/template-pictures/travel-story-4.webp` | `5adb9e21e15ea0455cde3a68df0d3d99b38b83e9db187136225eb1d9a1cdcdad` |
+| `assets/templates/decks/src/template-pictures/travel-story-5-dark.webp` | `06caf1b052f3defcba3832a618dc36beceb589144319622d6b8c86233ac3ca62` |
 | `assets/templates/decks/src/template-pictures/travel-story-5.webp` | `516291895adec5f7979f867977c74188ecfa414c7b5e1b3839acc8bac99e0504` |
+| `assets/templates/decks/src/template-pictures/travel-story-6-dark.webp` | `10aba7deec4a08c58db803c16214e9db62df93a301a954ca2716ebd43ef934d9` |
 | `assets/templates/decks/src/template-pictures/travel-story-6.webp` | `a6be0beee99eadaf630f601601511e3adbc57dbf809c72c35295a491281d0d6c` |
+| `assets/templates/decks/src/template-pictures/travel-story-7-dark.webp` | `d6645ef51eab76bd5c3c2f410b5275f06a0111b5ea413b55797865418c1fbbeb` |
 | `assets/templates/decks/src/template-pictures/travel-story-7.webp` | `d6645ef51eab76bd5c3c2f410b5275f06a0111b5ea413b55797865418c1fbbeb` |
+| `assets/templates/decks/src/template-pictures/travel-story-dark.webp` | `cc3e244ecea9be571baf983b5ec13bc1a9170e0dbae45fe2b2fe77bbbb3bee8b` |
 | `assets/templates/decks/src/template-pictures/travel-story.webp` | `cc3e244ecea9be571baf983b5ec13bc1a9170e0dbae45fe2b2fe77bbbb3bee8b` |
+| `assets/templates/decks/src/template-pictures/weekly-briefing-2-dark.webp` | `451a4f5f602752f23e5b0761db2b02c393764522c1254ec2baf05a709f9588f9` |
 | `assets/templates/decks/src/template-pictures/weekly-briefing-2.webp` | `b01c0621d91cc0b099e7c7b575de280d4950986b00acfa6cc5caaffdbff05a96` |
+| `assets/templates/decks/src/template-pictures/weekly-briefing-3-dark.webp` | `9540201c2d1be1517486ced57dff0a427082a88737734e21eaa8642de067ab3a` |
 | `assets/templates/decks/src/template-pictures/weekly-briefing-3.webp` | `9540201c2d1be1517486ced57dff0a427082a88737734e21eaa8642de067ab3a` |
+| `assets/templates/decks/src/template-pictures/weekly-briefing-4-dark.webp` | `ccb67eee60813000011b744ae687f4193e8672b26d47f0c9fcb7a1de1debdb08` |
 | `assets/templates/decks/src/template-pictures/weekly-briefing-4.webp` | `e2a2c291eb1966933fda864f33cbe7c1cb15430cf9f29ce89165e7d62a7983f5` |
+| `assets/templates/decks/src/template-pictures/weekly-briefing-5-dark.webp` | `0e37f3399962b3ddaa1bfb428841a3aad52e747fa0bc198c7a1e139108434c19` |
 | `assets/templates/decks/src/template-pictures/weekly-briefing-5.webp` | `0e37f3399962b3ddaa1bfb428841a3aad52e747fa0bc198c7a1e139108434c19` |
+| `assets/templates/decks/src/template-pictures/weekly-briefing-dark.webp` | `1b482a4dc3d2f674e4b8e72ea483c0d080716b13b298b946efa378bda3beb11b` |
 | `assets/templates/decks/src/template-pictures/weekly-briefing.webp` | `1b482a4dc3d2f674e4b8e72ea483c0d080716b13b298b946efa378bda3beb11b` |
+| `assets/templates/decks/src/template-pictures/workshop-2-dark.webp` | `f3d020b5490f685de899a1632fad217d45801afb506f9316af1d55394079917f` |
 | `assets/templates/decks/src/template-pictures/workshop-2.webp` | `dd4064e85b16da0602bedc53ddc401202892b139b0f7c942388b08fde0f88a50` |
+| `assets/templates/decks/src/template-pictures/workshop-3-dark.webp` | `9c4613e4bc2f0f6b4fce43a783a0786151a92ceee3c4eec043138d9998623051` |
 | `assets/templates/decks/src/template-pictures/workshop-3.webp` | `3f72568f2b6797b889c94b1c4f4e3b0544a548dff8da97bdc45ea521028817ff` |
+| `assets/templates/decks/src/template-pictures/workshop-4-dark.webp` | `8a555b54b32edcde453601bbf9d41020cf2eabafe5a200b8aa9536aeedf9c708` |
 | `assets/templates/decks/src/template-pictures/workshop-4.webp` | `b0e121e8cf9fffc0f5d24c9ad020be6642a5c9d89853906414b5ae7cacb18ffc` |
+| `assets/templates/decks/src/template-pictures/workshop-5-dark.webp` | `6ec4f5092aee86346f2e34929ffc5ee33e7079dd00f3f8dc3eee2561f5f8caf5` |
 | `assets/templates/decks/src/template-pictures/workshop-5.webp` | `cb6a6816779b473ce514d2c551c923d5ee256c51557d483ff4b6d29e4d21dd5a` |
+| `assets/templates/decks/src/template-pictures/workshop-6-dark.webp` | `0b8b418747875353ac811e9439a34071c9c33f945d6e4aea41eee91bf95aba2c` |
 | `assets/templates/decks/src/template-pictures/workshop-6.webp` | `405415339c47fb178326863748b2fd52900bd817218e2cb22637f406c019cdcb` |
+| `assets/templates/decks/src/template-pictures/workshop-7-dark.webp` | `5f1584328ec2f0fee9f5b668c8e4953ba0f737e5c8a42cab3c317c47047aebaa` |
 | `assets/templates/decks/src/template-pictures/workshop-7.webp` | `5f1584328ec2f0fee9f5b668c8e4953ba0f737e5c8a42cab3c317c47047aebaa` |
+| `assets/templates/decks/src/template-pictures/workshop-dark.webp` | `ece016ebd2e6e452ecf09a70189e6e4c1fe7de9c1f9ce339fd0284816bcda25f` |
 | `assets/templates/decks/src/template-pictures/workshop.webp` | `ece016ebd2e6e452ecf09a70189e6e4c1fe7de9c1f9ce339fd0284816bcda25f` |
+| `assets/templates/decks/src/template-pictures/year-calendar-2-dark.webp` | `45e88ed68d73233e6bb8409540e2ba6aa70897d327b4df0380913a9a2745a801` |
 | `assets/templates/decks/src/template-pictures/year-calendar-2.webp` | `13f5eb788b55717947ece29e8d5e2d2f34efdee866a2bc492491295ee07481a3` |
+| `assets/templates/decks/src/template-pictures/year-calendar-3-dark.webp` | `03eb778ee734d7675630a42059843948ef8d4992a33e21ed77a42e2ae5b91396` |
 | `assets/templates/decks/src/template-pictures/year-calendar-3.webp` | `4cab6bd4906a32ede36b6cae1b0faa6ea164ffc49cd80869794ba1fedea474c9` |
+| `assets/templates/decks/src/template-pictures/year-calendar-4-dark.webp` | `f178243ff174597f2adea02ab926504a4ceac9e5ca62f9d309e93bc691b8931e` |
 | `assets/templates/decks/src/template-pictures/year-calendar-4.webp` | `ed9d2e731cc158f12ef544a7ac29ebf75f88209641dcf2e3be960905f715adb5` |
+| `assets/templates/decks/src/template-pictures/year-calendar-5-dark.webp` | `6b5b755390b765e3e5bc2e1fb6e82ed492f5ddbce0c4ddfb0ec5058c31608700` |
 | `assets/templates/decks/src/template-pictures/year-calendar-5.webp` | `e0eaadce860dd8876bf766eb19cfb23ea94c8398e937e44960152372a518996a` |
+| `assets/templates/decks/src/template-pictures/year-calendar-6-dark.webp` | `ad6890d6b81b76c955721cfaf0469867181030bd5d216f06abf93b961d403a86` |
 | `assets/templates/decks/src/template-pictures/year-calendar-6.webp` | `5bf4667f3ce1b6d4b89a7411c7e789f202b2117ce37028723a177754aad212bc` |
+| `assets/templates/decks/src/template-pictures/year-calendar-dark.webp` | `c9100f62ba491d4eaec31755366911be7b19c4b1f4e93a9a46967489d3db9bac` |
 | `assets/templates/decks/src/template-pictures/year-calendar.webp` | `c9100f62ba491d4eaec31755366911be7b19c4b1f4e93a9a46967489d3db9bac` |
 
 ## Notes
 
-Copied from `conz20/Brightdesk-Notes` at commit `b2a547bcf52e01f46c09781c434516fc8e6ec906` (branch `main`). 55 template pictures, the template list (`src/notes-page-templates.js`, `src/notes-ready-pages.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Notes` at commit `6346563adee44b4f6a72a2d7634d2bbd0e44c98f` (branch `main`). 55 template pictures, the template list (`src/notes-page-templates.js`, `src/notes-ready-pages.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -256,7 +456,7 @@ Copied from `conz20/Brightdesk-Notes` at commit `b2a547bcf52e01f46c09781c434516f
 | `assets/templates/notes/scripts/template-fingerprints.js` | `0ebe7b3d23c5ee335b0d3f075fa6fcd2d8c751d88d5a0227ea49b645a7e99fb2` |
 | `assets/templates/notes/scripts/template-notice.js` | `79d02da13ad9a70702bdeba96dafe5958f8a70e8a4c873617585f4908076f35f` |
 | `assets/templates/notes/scripts/template-picture-settings.js` | `cfdb54114c211d6c00bb3803012a3c01cfe6c440a752e398804699dd6089810a` |
-| `assets/templates/notes/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/notes/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
 | `assets/templates/notes/src/notes-page-templates.js` | `4a980e17c4739b6883258f1474f86c439e8544bbca4948e59a79ab2094d62795` |
 | `assets/templates/notes/src/notes-ready-pages.js` | `decb3a87e8ff43250b010fda829b7b6c76de2aa3333f563fc3b0561983a2cac9` |
 | `assets/templates/notes/src/template-pictures/blank-dark.webp` | `c19ed2608521a78be31bd2c64877f99f025c88c626eb4fd704bddde809b5000b` |
@@ -317,7 +517,7 @@ Copied from `conz20/Brightdesk-Notes` at commit `b2a547bcf52e01f46c09781c434516f
 
 ## Database
 
-Copied from `conz20/Brightdesk-Database` at commit `682270e0c56ad3c64439c49336da2f950b098717` (branch `main`). 45 template pictures, the template list (`src/database-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Database` at commit `72933fc109484ea20a20a84cf415c4f9f5a2cf46` (branch `main`). 45 template pictures, the template list (`src/database-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -326,7 +526,7 @@ Copied from `conz20/Brightdesk-Database` at commit `682270e0c56ad3c64439c49336da
 | `assets/templates/database/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/database/scripts/template-picture-settings.js` | `cd8ddca5d2be420bb07636a99ec7f50d5a73338d5c12624a37b7ff58ac46c8a6` |
 | `assets/templates/database/src/database-templates.js` | `4cd2e703d50fc1d7137d328f1617c0cc9a23adc919be5c426636a71f048f2753` |
-| `assets/templates/database/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/database/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
 | `assets/templates/database/src/template-pictures/assets-dark.webp` | `ad69a1e47159348a973304f93713abc1060966a9edfb7e38bf190d0eb9c5006d` |
 | `assets/templates/database/src/template-pictures/assets.webp` | `a4eb9a2ef2a3c7caf835195b3e3b8e37e706e33018b0662e05838d1355101b63` |
 | `assets/templates/database/src/template-pictures/blank-dark.webp` | `8677d24e7fbc57eb343f58ab7a2f897847bdfcd2cd92efae02dbcb58dfc6e390` |
@@ -375,7 +575,7 @@ Copied from `conz20/Brightdesk-Database` at commit `682270e0c56ad3c64439c49336da
 
 ## Forms
 
-Copied from `conz20/Brightdesk-Forms` at commit `92770324f676f4af73a464d28789b9f23311d7b9` (branch `main`). 37 template pictures, the template list (`src/forms-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Forms` at commit `eb283c993e94c1e7d218322de5ac5486c5afff8d` (branch `main`). 37 template pictures, the template list (`src/forms-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -384,7 +584,7 @@ Copied from `conz20/Brightdesk-Forms` at commit `92770324f676f4af73a464d28789b9f
 | `assets/templates/forms/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/forms/scripts/template-picture-settings.js` | `6f404029853f80047cfd948f416710b4e2189c66951246f656a0e453b849a5e0` |
 | `assets/templates/forms/src/forms-templates.js` | `f72e616947dc4e01484b5ff1a98b31d7493f3ee178d4c72cfdc9fe435a429a1c` |
-| `assets/templates/forms/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/forms/src/frame/template-gallery.js` | `1d33291ed1326afd041de1b49527c2aeb15d25a669f93bbe1ba25dc92cfc3a43` |
 | `assets/templates/forms/src/template-pictures/after-event-dark.webp` | `2e2e0ea293a3cdbdbbe14d0007e6f4781f45adbccc37881e1f8f2b4666481dee` |
 | `assets/templates/forms/src/template-pictures/after-event.webp` | `5f335331c114ce1f7499e03888308c643c7a303de127566c9fc79d30af4e23c2` |
 | `assets/templates/forms/src/template-pictures/application-dark.webp` | `a19b89ed8ba4d6f5ad6816ae472f39411c0fb564fcfbe67868689a9a0662d16b` |
@@ -425,7 +625,7 @@ Copied from `conz20/Brightdesk-Forms` at commit `92770324f676f4af73a464d28789b9f
 
 ## Lists
 
-Copied from `conz20/Brightdesk-Lists` at commit `87c6ba86903bcae8abcd1abac5301fe8f47a34d9` (branch `main`). 37 template pictures, the template list (`src/lists-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Lists` at commit `fa641941ac80a2763d2de0ce3e4ac2fc7634d77a` (branch `main`). 37 template pictures, the template list (`src/lists-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -433,7 +633,7 @@ Copied from `conz20/Brightdesk-Lists` at commit `87c6ba86903bcae8abcd1abac5301fe
 | `assets/templates/lists/scripts/template-fingerprints.js` | `590d8c34d4c4a1fed3b15f92d49429b37cc9d28f563e98b22069d6faa8bf17a1` |
 | `assets/templates/lists/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/lists/scripts/template-picture-settings.js` | `60eddf3548dfde8567290ba5b96a07d7adf09bc19fd7be52013dccf970231856` |
-| `assets/templates/lists/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/lists/src/frame/template-gallery.js` | `1d33291ed1326afd041de1b49527c2aeb15d25a669f93bbe1ba25dc92cfc3a43` |
 | `assets/templates/lists/src/lists-templates.js` | `863a78103df75a9bd9616a3aa2ff35576bbc7475d7537140826fc22862698fbe` |
 | `assets/templates/lists/src/template-pictures/blank-dark.webp` | `7ec04f61e49465bd7410a296b07e6c79b02139a031ef055821bb93fcdb772b96` |
 | `assets/templates/lists/src/template-pictures/blank.webp` | `b75736e257c7b63ed0e04c130dbdc857334e04e9fde7746c8bff2a54c907e109` |
@@ -475,7 +675,7 @@ Copied from `conz20/Brightdesk-Lists` at commit `87c6ba86903bcae8abcd1abac5301fe
 
 ## Planner
 
-Copied from `conz20/Brightdesk-Planner` at commit `85ad87e99ba5a094366c1aefa5d948da63a01c5c` (branch `main`). 37 template pictures, the template list (`src/planner-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Planner` at commit `36bf8c430a1c6290148ffd325ea538eecf81611e` (branch `main`). 37 template pictures, the template list (`src/planner-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -483,7 +683,7 @@ Copied from `conz20/Brightdesk-Planner` at commit `85ad87e99ba5a094366c1aefa5d94
 | `assets/templates/planner/scripts/template-fingerprints.js` | `bb164b53f3bf534456904e40a6ab6c3887ea190c181d857f56b52b20b0cd2445` |
 | `assets/templates/planner/scripts/template-notice.js` | `79d02da13ad9a70702bdeba96dafe5958f8a70e8a4c873617585f4908076f35f` |
 | `assets/templates/planner/scripts/template-picture-settings.js` | `0d9d54238a52b9f7771d9a7bb062be5ebc5dd93752ad50254577808bb6cd1fad` |
-| `assets/templates/planner/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/planner/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
 | `assets/templates/planner/src/planner-templates.js` | `027fae447ddca780347c0bbfb0f0902a1f0925180fc78364e29217b6d4e84840` |
 | `assets/templates/planner/src/template-pictures/blank-dark.webp` | `779b32d9d54a022391fee68d8225aec0b852c23054d85b7d532e81c4fe4fc939` |
 | `assets/templates/planner/src/template-pictures/blank.webp` | `7b0d7b1c7576a58b4e4f5f81d6a04c781e964cf3dce1b095e92de56919e8812c` |
@@ -525,7 +725,7 @@ Copied from `conz20/Brightdesk-Planner` at commit `85ad87e99ba5a094366c1aefa5d94
 
 ## To Do
 
-Copied from `conz20/Brightdesk-To-Do` at commit `7644c9b8cac60c9ba7c95d596e944e8c08bd2741` (branch `main`). 33 template pictures, the template list (`src/todo-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-To-Do` at commit `9c895dffb1cccf9a63e4ac19e5094bb6613d9205` (branch `main`). 33 template pictures, the template list (`src/todo-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -533,7 +733,7 @@ Copied from `conz20/Brightdesk-To-Do` at commit `7644c9b8cac60c9ba7c95d596e944e8
 | `assets/templates/todo/scripts/template-fingerprints.js` | `8889c86c51dfe44e64049836eb45967aad68ca13fcc34a680b0c783219543cc2` |
 | `assets/templates/todo/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/todo/scripts/template-picture-settings.js` | `2883697a937f663988023ed537f46528a4f9138d4cf093dd6f1152771c0a02e9` |
-| `assets/templates/todo/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/todo/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
 | `assets/templates/todo/src/template-pictures/blank-dark.webp` | `c8b039fdcb5a901aec3f514d04aff30bcdd8ab461bcb8d056b983b270c7554c9` |
 | `assets/templates/todo/src/template-pictures/blank.webp` | `84d1b35d40dd00e1bdb0ae1549bea31ccb78e938b6fe7603b598357d36d308fa` |
 | `assets/templates/todo/src/template-pictures/camping-dark.webp` | `eafe312d45b7791413985632cce52d3f730240fba5fcf395d5b44ee01447777e` |
@@ -571,7 +771,7 @@ Copied from `conz20/Brightdesk-To-Do` at commit `7644c9b8cac60c9ba7c95d596e944e8
 
 ## Workspace
 
-Copied from `conz20/Brightdesk-Workspace` at commit `f897a1f7e5dc9237871797e8f25dd624544ef922` (branch `main`). 35 template pictures, the template list (`src/workspace-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Workspace` at commit `5a3b99146ecbf19c6af3e26d6909b4401d3b31ed` (branch `main`). 35 template pictures, the template list (`src/workspace-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -579,7 +779,7 @@ Copied from `conz20/Brightdesk-Workspace` at commit `f897a1f7e5dc9237871797e8f25
 | `assets/templates/workspace/scripts/template-fingerprints.js` | `0de336eb4eeed3790f3a718e525fcdb5fe57398f1fc9b876a4fea381b8a74989` |
 | `assets/templates/workspace/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/workspace/scripts/template-picture-settings.js` | `b65d883d2a15b372e1ba441690abb91aa56f2f8205bddc03665d7448195e4dbf` |
-| `assets/templates/workspace/src/frame/template-gallery.js` | `e19d0f2f38749e4ce2cdadebb5dfad14392ce3625a294553623845cf8bbc931b` |
+| `assets/templates/workspace/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
 | `assets/templates/workspace/src/template-pictures/blank-dark.webp` | `c32646b1049eca7f4048466ca28704aa4bb79f7bf51d8dfc8cf001c6d3d931bd` |
 | `assets/templates/workspace/src/template-pictures/blank.webp` | `3b2ccd0f938ede562d3f30745386c515ebb5915e2ada148f3ff3e6a7d279d8f3` |
 | `assets/templates/workspace/src/template-pictures/brainstorm-dark.webp` | `056822176048eb5d1ce35bca162918917bf1325d1b3238749e14ddcd655fbe83` |
