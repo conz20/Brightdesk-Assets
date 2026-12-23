@@ -99,7 +99,7 @@ The real Suite Home window, showing all ten products before any is installed.
 | **Product icons** | The ten product icons the owner chose on 20 December 2026. |
 | **Product pictures** | Twenty pictures of the ten real products running from source, in light and dark mode, with sample content. See the [record](docs/app-screens.md). |
 | **Product screenshots** | Eighty screenshots of the ten products from 23 December 2026: each one's Home page, all templates, a template preview and new work made from it, in light and dark. Taken from source on Linux. See the [record](docs/screenshots.md). |
-| **Product templates** | An exact copy of every template in the ten products: each template list, every template picture (light, plus dark for seven of the ten), the template gallery and the scripts that take the pictures, so no template is lost if a product is reinstalled. See the [record and restore steps](docs/templates.md). |
+| **Product templates** | An exact copy of every template in the ten products: each template list, every template picture (light and dark), the template gallery and the scripts that take the pictures, so no template is lost if a product is reinstalled. See the [record and restore steps](docs/templates.md). |
 | **Product windows** | Ten vector drawings made from the same running products. |
 | **Product social banners** | Ten banners with each product's current logo, colour and window, plus the separate Brightdesk Wiki social graphic. |
 | **Wiki and governance diagrams** | Ten product guides and a Suite map in the current product colours and icons, two more Wiki diagrams, and six asset-library, offline-delivery and screenshot-evidence diagrams. |
