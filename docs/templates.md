@@ -1,12 +1,12 @@
 # Product templates
 
-An exact copy of every template in the ten products, kept so no template is ever lost, for example if a product has to be reinstalled. For each product this holds the template list (what each template is called and what it makes), every template picture (light and dark), the shared template gallery and the scripts that take the template pictures. Each file keeps the same path it has in the product, under `assets/templates/<product>/`, so it can be copied straight back.
+An exact copy of every template in the ten products, kept so no template is ever lost, for example if a product has to be reinstalled. For each product this holds the template list (what each template is called and what it makes), every template picture (light, and dark too for Notes, Database, Forms, Lists, Planner, To Do and Workspace), the shared template gallery and the scripts that take the template pictures. Each file keeps the same path it has in the product, under `assets/templates/<product>/`, so it can be copied straight back.
 
 To restore a product's templates, copy its folder's `src` and `scripts` back into the product repository, then check each file against the SHA-256 below. These copies are a safety record. They are not approved for customer packaging; each product ships its own templates.
 
 ## Pages
 
-Copied from `conz20/Brightdesk-Pages` at commit `192c4929122db0c14f61e4cb9f9c68775c07006d` (branch `main`). 83 template pictures, the template list (`src/pages-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Pages` at commit `59a497b8255f77b8d8155178df52638c674a3e49` (branch `main`). 83 template pictures, the template list (`src/pages-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -14,7 +14,7 @@ Copied from `conz20/Brightdesk-Pages` at commit `192c4929122db0c14f61e4cb9f9c687
 | `assets/templates/pages/scripts/template-fingerprints.js` | `529346768649f0b6fe179cba6a1cbff29b53b2aff98d8558924155d2166a40ae` |
 | `assets/templates/pages/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/pages/scripts/template-picture-settings.js` | `103b3bb6106d1aadb261ac75faa16d673361bfb9baf919f8d27dcf5657140e70` |
-| `assets/templates/pages/src/frame/template-gallery.js` | `13dc2b91d41791e6c531e9f9b839f6726cdc8a9e34e6b000e2376c9e4dd9b562` |
+| `assets/templates/pages/src/frame/template-gallery.js` | `b69d80f388f7f767acb13263c33d876af332e2543ab845b53903fa107f7aad37` |
 | `assets/templates/pages/src/pages-templates.js` | `c9149f0e429e7593fc377a6aee5ac7f08bdbc67b1a9274cf36c61b0ea5c11d50` |
 | `assets/templates/pages/src/template-pictures/address-labels-dark.webp` | `5fa4b00f37bf5eee5167ac2f5475022a2bd3f60c0a04e861bfcdb7ee8b49bd1e` |
 | `assets/templates/pages/src/template-pictures/address-labels.webp` | `71833150b7abcf72e511d307a1538ea1ab73a48b886379e31f04973f498b1dab` |
@@ -102,16 +102,16 @@ Copied from `conz20/Brightdesk-Pages` at commit `192c4929122db0c14f61e4cb9f9c687
 
 ## Sheets
 
-Copied from `conz20/Brightdesk-Sheets` at commit `afaf645938e113e5d07649e11333f926ef8f4c8a` (branch `main`). 51 template pictures, the template list (`src/sheets-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Sheets` at commit `28ab0361bf0ad9da022223efe453a06a52f6aa72` (branch `main`). 51 template pictures, the template list (`src/sheets-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
 | `assets/templates/sheets/scripts/take-template-pictures.js` | `76a03804610f88ac25caced5840e6bf76a0f92a5cbab73857d4f9e63faadc4ce` |
-| `assets/templates/sheets/scripts/template-fingerprints.js` | `c3ecb92ab150f5fcea5c8daf4786dd01ee182b575f12621b5e0a1a27e7149345` |
+| `assets/templates/sheets/scripts/template-fingerprints.js` | `b03be48716a892d94b862479f558cac8801dc402cc8b2a70e8624d0462436a50` |
 | `assets/templates/sheets/scripts/template-notice.js` | `faa2adf133b2f86d9d933707f58e66df090357bc0e9e0c9b3642224a80d293b0` |
 | `assets/templates/sheets/scripts/template-picture-settings.js` | `d52889ec3b66ce94baa2de827360ac9b8291aaab72a1efa42ba4e947daebbc22` |
-| `assets/templates/sheets/src/frame/template-gallery.js` | `5a2e7a0d22bef8de230ccd520d6e5e93d4434cca78fbcd6790d63a278bdda4ae` |
-| `assets/templates/sheets/src/sheets-templates.js` | `1a1411ee3a2fdd5f23c680311fdea12c61c7ce5ef3b9185b7adacb43b4f62825` |
+| `assets/templates/sheets/src/frame/template-gallery.js` | `409b2bbdcaded9654d80794b5ff96379ab6e7f607e9c44a25313c5579db2a087` |
+| `assets/templates/sheets/src/sheets-templates.js` | `b586dd85451c2af5cfb48ed35292d16ff91242059da9da421adc0de127b576a8` |
 | `assets/templates/sheets/src/template-pictures/attendance-dark.webp` | `e7c33f3bc7f02393de0e226091e84b6fb39c580817279c0615ae1111e72c875a` |
 | `assets/templates/sheets/src/template-pictures/attendance.webp` | `d3b41b11bdfa012cbcad9621ee0533bfde160d8aaa75ccb9c1c63e53154732a7` |
 | `assets/templates/sheets/src/template-pictures/blank-dark.webp` | `1b6207e76be0feed14d625819e4036c144d51e57590e17a5d084aebbbe1dda50` |
@@ -166,7 +166,7 @@ Copied from `conz20/Brightdesk-Sheets` at commit `afaf645938e113e5d07649e11333f9
 
 ## Decks
 
-Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536259425d88` (branch `main`). 269 template pictures, the template list (`src/decks-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Decks` at commit `2dc46047c5503cce7a5366d8f6e1bb81c7c7977a` (branch `main`). 269 template pictures, the template list (`src/decks-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -174,8 +174,8 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/scripts/template-fingerprints.js` | `e1c2e9936546e66d0a32974fea4592b545f1ee062589a6223a5c9fbe0b380cf7` |
 | `assets/templates/decks/scripts/template-notice.js` | `79d02da13ad9a70702bdeba96dafe5958f8a70e8a4c873617585f4908076f35f` |
 | `assets/templates/decks/scripts/template-picture-settings.js` | `12d40116b9bdae96bd1bf52185da1bf44ff31129b143dab99f944c3f342fcf38` |
-| `assets/templates/decks/src/decks-templates.js` | `332100e4b0cc0718503b934a56c146674a22f6a726c217bb0bfc3d41eb0e18fc` |
-| `assets/templates/decks/src/frame/template-gallery.js` | `5a2e7a0d22bef8de230ccd520d6e5e93d4434cca78fbcd6790d63a278bdda4ae` |
+| `assets/templates/decks/src/decks-templates.js` | `623c18debf146a3cbb062c12cc27e57d9c5d556f2173d45af5bd01e46558b7b1` |
+| `assets/templates/decks/src/frame/template-gallery.js` | `409b2bbdcaded9654d80794b5ff96379ab6e7f607e9c44a25313c5579db2a087` |
 | `assets/templates/decks/src/template-pictures/annual-report-2-dark.webp` | `366f460baacbdf2cf5383bed0b20b3b95bf21e94c96b1d21fc9dac137594ae64` |
 | `assets/templates/decks/src/template-pictures/annual-report-2.webp` | `763c4b361ebfa3acea5f9196fdeeddde116fb03d3bede9caee024b668448af1c` |
 | `assets/templates/decks/src/template-pictures/annual-report-3-dark.webp` | `57efd01b48b3f7495a6094f8e5eb16a2d1a57f715ae7935093d0498c1e2cda89` |
@@ -184,7 +184,7 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/annual-report-4.webp` | `bac36be87d8f68b2ec8ef5ad25ca80c1f2354f0517dd559702734cfa895bbef8` |
 | `assets/templates/decks/src/template-pictures/annual-report-5-dark.webp` | `52029ebb8997d6c00e9c02a6f85b4f1da0d3494e1bb710c8ca26deed3ff5f0b7` |
 | `assets/templates/decks/src/template-pictures/annual-report-5.webp` | `2b25b3ae9232c3c02cf60d8efba4ce4feb70fa2f5ab56d1172bf6b344baa8b3c` |
-| `assets/templates/decks/src/template-pictures/annual-report-6-dark.webp` | `c3a08ede52a1a1d8831370c7f2a0a7451e1ab6d4e19a2c630027138c6b002a18` |
+| `assets/templates/decks/src/template-pictures/annual-report-6-dark.webp` | `fc0b19086ebeea0c2f64ad1fa5252a21ff404c7a9a38e7600d2935a8027bddeb` |
 | `assets/templates/decks/src/template-pictures/annual-report-6.webp` | `125e4be1f5ebf893f01258a55d5ecf6ff911d6504ec2d7175c658009b9d01a53` |
 | `assets/templates/decks/src/template-pictures/annual-report-7-dark.webp` | `a4f9b4e6b70e30b69fa0dca783ebeffdff2c9851d4c13a50b3d86188edf195da` |
 | `assets/templates/decks/src/template-pictures/annual-report-7.webp` | `120c27c6bf7ef612acdfe14ba1ad62e99ab8ed31d723fc21b36ed01e9bf01314` |
@@ -252,7 +252,7 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/field-notes-5.webp` | `e08e8782423e44ac2618e1e846498d8666a48add5eac45061751fd80fd14a32c` |
 | `assets/templates/decks/src/template-pictures/field-notes-dark.webp` | `16507a695e5d107303bf236e9e7a7d957cb607e12bab97c28e80a994471dc656` |
 | `assets/templates/decks/src/template-pictures/field-notes.webp` | `16507a695e5d107303bf236e9e7a7d957cb607e12bab97c28e80a994471dc656` |
-| `assets/templates/decks/src/template-pictures/index.json` | `4c225bef23bba28b8c01ae79c173023455fd00bb4c13c61db668f5b9ecf220a1` |
+| `assets/templates/decks/src/template-pictures/index.json` | `1f3d811a204e6fef62f02fda1c66a850269357915bbee7b6067c708730830d64` |
 | `assets/templates/decks/src/template-pictures/infographic-2-dark.webp` | `439ef8b8bfb2cf4610e7c3b1c728e663d2154a7fc089e3eee4e215a5af5bae75` |
 | `assets/templates/decks/src/template-pictures/infographic-2.webp` | `035df17a66624c94a028c68e563a1db49bc97046acf631a6b0918c7a84678bef` |
 | `assets/templates/decks/src/template-pictures/infographic-3-dark.webp` | `2bf24aa495f70b268caf30120000cb867b4386c674ec0da5df59ce99496af8ab` |
@@ -315,7 +315,7 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/quarterly-review-2.webp` | `00501b781cef4e4c6736c98b5141b737e27478137720955cdf312afc53a9f70d` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-3-dark.webp` | `b8bda01e0926004460b4e40b71d21b5907b956a8d78d57cbe8f66a2103eee03c` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-3.webp` | `c79922c3a0ff6a940c5b3f3697f3b59ffcc23b1d5fc797c6b895a403678cadcd` |
-| `assets/templates/decks/src/template-pictures/quarterly-review-4-dark.webp` | `3a8d35eba28db2742da702ee04913a84977fb819c5beaddbab9a19acbc250453` |
+| `assets/templates/decks/src/template-pictures/quarterly-review-4-dark.webp` | `83596dd838cf3fd4172b75a8a7da03269150db2a231e8640d543aef9ca11be3f` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-4.webp` | `4fcfd36c81186e0bab15c014e776a294e9bb774504dc75cae3d8ed6711257e48` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-5-dark.webp` | `faea94957725c84ae7343c6e6c9f638f517131fd5816ee4fb3f799fd54989846` |
 | `assets/templates/decks/src/template-pictures/quarterly-review-5.webp` | `3477bbd279fa3db4d70affb879946b8f87c5d1078ef59bea373af28a8f8ef686` |
@@ -337,7 +337,7 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/sales-proposal-2.webp` | `2935162b84021fa06dc8f9ea62927b704bdeacdc7c827eaee08289902d411458` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-3-dark.webp` | `8de1c43b3cae28809c4d11d371cbb22ce735abdcdbf4c7c75b0aed10f502c933` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-3.webp` | `abdade6aa6066e745c0c543773ad6c86031f82fe3210a29eb8bcedc88543846f` |
-| `assets/templates/decks/src/template-pictures/sales-proposal-4-dark.webp` | `51f8850308b81beae03b682c6debede00933c0d738dde2298c89e38546ff26b5` |
+| `assets/templates/decks/src/template-pictures/sales-proposal-4-dark.webp` | `b5ccb9fedee77b08821502d39caf63064b11016eff9161d24f5fed7e9fe2fad7` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-4.webp` | `cd28fbcfc60eb4f59b1d6f814915d1e0462c421f7b38012d7bc110a2089b4ada` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-5-dark.webp` | `9936f88ee040c5401cfd30134ba0620c6c04439428066d7d1e8e87cde14c9280` |
 | `assets/templates/decks/src/template-pictures/sales-proposal-5.webp` | `91ac062b855ec4e51042fcfbcc1d7d7dc2f4020488bdc0449e6e6abe55046fd8` |
@@ -383,7 +383,7 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/team-update.webp` | `1ebbb07f7520828efa6a213172b00717031d3fa3b342059f1ae802c9ffe43025` |
 | `assets/templates/decks/src/template-pictures/training-course-2-dark.webp` | `99ee0b122af2db93a289c150dcc578395ef025fb4a2406f7914e31b136a78d19` |
 | `assets/templates/decks/src/template-pictures/training-course-2.webp` | `83121cb2f7427bf71adb5647b7006229a933d5d3ff4910ff42055754d5eaad10` |
-| `assets/templates/decks/src/template-pictures/training-course-3-dark.webp` | `3e9ba9bcf3be60fc291fd13002cf42e81a11393be3ee01ebd8fac27d75150e5d` |
+| `assets/templates/decks/src/template-pictures/training-course-3-dark.webp` | `d771ac367957755d2e8808edf38faefdadc685d4fb602839696581e378a7d2fd` |
 | `assets/templates/decks/src/template-pictures/training-course-3.webp` | `adec262ba16f0ee8aa7068563938cce18bf38e7419412d3423b9670226f5be9a` |
 | `assets/templates/decks/src/template-pictures/training-course-4-dark.webp` | `87c4487673a777b96904b4ec53abdf382053974ac952c3ff31b38dfdac18fcbc` |
 | `assets/templates/decks/src/template-pictures/training-course-4.webp` | `dfc8f926f57a3afa85b13981d603488675709e752c6f8446a08933ec391f874a` |
@@ -427,7 +427,7 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/workshop-4.webp` | `b0e121e8cf9fffc0f5d24c9ad020be6642a5c9d89853906414b5ae7cacb18ffc` |
 | `assets/templates/decks/src/template-pictures/workshop-5-dark.webp` | `6ec4f5092aee86346f2e34929ffc5ee33e7079dd00f3f8dc3eee2561f5f8caf5` |
 | `assets/templates/decks/src/template-pictures/workshop-5.webp` | `cb6a6816779b473ce514d2c551c923d5ee256c51557d483ff4b6d29e4d21dd5a` |
-| `assets/templates/decks/src/template-pictures/workshop-6-dark.webp` | `0b8b418747875353ac811e9439a34071c9c33f945d6e4aea41eee91bf95aba2c` |
+| `assets/templates/decks/src/template-pictures/workshop-6-dark.webp` | `a626ae696640929e0218ac003f13c6817292054e2f0a39ab56587b73d2c0cd6a` |
 | `assets/templates/decks/src/template-pictures/workshop-6.webp` | `405415339c47fb178326863748b2fd52900bd817218e2cb22637f406c019cdcb` |
 | `assets/templates/decks/src/template-pictures/workshop-7-dark.webp` | `5f1584328ec2f0fee9f5b668c8e4953ba0f737e5c8a42cab3c317c47047aebaa` |
 | `assets/templates/decks/src/template-pictures/workshop-7.webp` | `5f1584328ec2f0fee9f5b668c8e4953ba0f737e5c8a42cab3c317c47047aebaa` |
@@ -441,14 +441,14 @@ Copied from `conz20/Brightdesk-Decks` at commit `9d2c5523386349c8ba3ed664681b536
 | `assets/templates/decks/src/template-pictures/year-calendar-4.webp` | `ed9d2e731cc158f12ef544a7ac29ebf75f88209641dcf2e3be960905f715adb5` |
 | `assets/templates/decks/src/template-pictures/year-calendar-5-dark.webp` | `6b5b755390b765e3e5bc2e1fb6e82ed492f5ddbce0c4ddfb0ec5058c31608700` |
 | `assets/templates/decks/src/template-pictures/year-calendar-5.webp` | `e0eaadce860dd8876bf766eb19cfb23ea94c8398e937e44960152372a518996a` |
-| `assets/templates/decks/src/template-pictures/year-calendar-6-dark.webp` | `ad6890d6b81b76c955721cfaf0469867181030bd5d216f06abf93b961d403a86` |
+| `assets/templates/decks/src/template-pictures/year-calendar-6-dark.webp` | `12d7d1e6581451aee44066a4778eea37445e5a6b8fdf89a803406683af102930` |
 | `assets/templates/decks/src/template-pictures/year-calendar-6.webp` | `5bf4667f3ce1b6d4b89a7411c7e789f202b2117ce37028723a177754aad212bc` |
 | `assets/templates/decks/src/template-pictures/year-calendar-dark.webp` | `c9100f62ba491d4eaec31755366911be7b19c4b1f4e93a9a46967489d3db9bac` |
 | `assets/templates/decks/src/template-pictures/year-calendar.webp` | `c9100f62ba491d4eaec31755366911be7b19c4b1f4e93a9a46967489d3db9bac` |
 
 ## Notes
 
-Copied from `conz20/Brightdesk-Notes` at commit `6346563adee44b4f6a72a2d7634d2bbd0e44c98f` (branch `main`). 55 template pictures, the template list (`src/notes-page-templates.js`, `src/notes-ready-pages.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Notes` at commit `101a647e2d650e66782b74ef15b8b22e6a9770b0` (branch `main`). 55 template pictures, the template list (`src/notes-page-templates.js`, `src/notes-ready-pages.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -456,7 +456,7 @@ Copied from `conz20/Brightdesk-Notes` at commit `6346563adee44b4f6a72a2d7634d2bb
 | `assets/templates/notes/scripts/template-fingerprints.js` | `0ebe7b3d23c5ee335b0d3f075fa6fcd2d8c751d88d5a0227ea49b645a7e99fb2` |
 | `assets/templates/notes/scripts/template-notice.js` | `79d02da13ad9a70702bdeba96dafe5958f8a70e8a4c873617585f4908076f35f` |
 | `assets/templates/notes/scripts/template-picture-settings.js` | `cfdb54114c211d6c00bb3803012a3c01cfe6c440a752e398804699dd6089810a` |
-| `assets/templates/notes/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
+| `assets/templates/notes/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/notes/src/notes-page-templates.js` | `4a980e17c4739b6883258f1474f86c439e8544bbca4948e59a79ab2094d62795` |
 | `assets/templates/notes/src/notes-ready-pages.js` | `decb3a87e8ff43250b010fda829b7b6c76de2aa3333f563fc3b0561983a2cac9` |
 | `assets/templates/notes/src/template-pictures/blank-dark.webp` | `c19ed2608521a78be31bd2c64877f99f025c88c626eb4fd704bddde809b5000b` |
@@ -517,7 +517,7 @@ Copied from `conz20/Brightdesk-Notes` at commit `6346563adee44b4f6a72a2d7634d2bb
 
 ## Database
 
-Copied from `conz20/Brightdesk-Database` at commit `72933fc109484ea20a20a84cf415c4f9f5a2cf46` (branch `main`). 45 template pictures, the template list (`src/database-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Database` at commit `aa3385c847f39d24b92092f651bfcbf72ff1c6b9` (branch `main`). 45 template pictures, the template list (`src/database-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -526,7 +526,7 @@ Copied from `conz20/Brightdesk-Database` at commit `72933fc109484ea20a20a84cf415
 | `assets/templates/database/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/database/scripts/template-picture-settings.js` | `cd8ddca5d2be420bb07636a99ec7f50d5a73338d5c12624a37b7ff58ac46c8a6` |
 | `assets/templates/database/src/database-templates.js` | `4cd2e703d50fc1d7137d328f1617c0cc9a23adc919be5c426636a71f048f2753` |
-| `assets/templates/database/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
+| `assets/templates/database/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/database/src/template-pictures/assets-dark.webp` | `ad69a1e47159348a973304f93713abc1060966a9edfb7e38bf190d0eb9c5006d` |
 | `assets/templates/database/src/template-pictures/assets.webp` | `a4eb9a2ef2a3c7caf835195b3e3b8e37e706e33018b0662e05838d1355101b63` |
 | `assets/templates/database/src/template-pictures/blank-dark.webp` | `8677d24e7fbc57eb343f58ab7a2f897847bdfcd2cd92efae02dbcb58dfc6e390` |
@@ -575,7 +575,7 @@ Copied from `conz20/Brightdesk-Database` at commit `72933fc109484ea20a20a84cf415
 
 ## Forms
 
-Copied from `conz20/Brightdesk-Forms` at commit `eb283c993e94c1e7d218322de5ac5486c5afff8d` (branch `main`). 37 template pictures, the template list (`src/forms-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Forms` at commit `347ef77c405bb0a592e28d1c22faa923eb9562ed` (branch `main`). 37 template pictures, the template list (`src/forms-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -584,7 +584,7 @@ Copied from `conz20/Brightdesk-Forms` at commit `eb283c993e94c1e7d218322de5ac548
 | `assets/templates/forms/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/forms/scripts/template-picture-settings.js` | `6f404029853f80047cfd948f416710b4e2189c66951246f656a0e453b849a5e0` |
 | `assets/templates/forms/src/forms-templates.js` | `f72e616947dc4e01484b5ff1a98b31d7493f3ee178d4c72cfdc9fe435a429a1c` |
-| `assets/templates/forms/src/frame/template-gallery.js` | `1d33291ed1326afd041de1b49527c2aeb15d25a669f93bbe1ba25dc92cfc3a43` |
+| `assets/templates/forms/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/forms/src/template-pictures/after-event-dark.webp` | `2e2e0ea293a3cdbdbbe14d0007e6f4781f45adbccc37881e1f8f2b4666481dee` |
 | `assets/templates/forms/src/template-pictures/after-event.webp` | `5f335331c114ce1f7499e03888308c643c7a303de127566c9fc79d30af4e23c2` |
 | `assets/templates/forms/src/template-pictures/application-dark.webp` | `a19b89ed8ba4d6f5ad6816ae472f39411c0fb564fcfbe67868689a9a0662d16b` |
@@ -625,7 +625,7 @@ Copied from `conz20/Brightdesk-Forms` at commit `eb283c993e94c1e7d218322de5ac548
 
 ## Lists
 
-Copied from `conz20/Brightdesk-Lists` at commit `fa641941ac80a2763d2de0ce3e4ac2fc7634d77a` (branch `main`). 37 template pictures, the template list (`src/lists-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Lists` at commit `c7b63666a605c16212350b7b65bd1b94cf0dbfb7` (branch `main`). 37 template pictures, the template list (`src/lists-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -633,7 +633,7 @@ Copied from `conz20/Brightdesk-Lists` at commit `fa641941ac80a2763d2de0ce3e4ac2f
 | `assets/templates/lists/scripts/template-fingerprints.js` | `590d8c34d4c4a1fed3b15f92d49429b37cc9d28f563e98b22069d6faa8bf17a1` |
 | `assets/templates/lists/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/lists/scripts/template-picture-settings.js` | `60eddf3548dfde8567290ba5b96a07d7adf09bc19fd7be52013dccf970231856` |
-| `assets/templates/lists/src/frame/template-gallery.js` | `1d33291ed1326afd041de1b49527c2aeb15d25a669f93bbe1ba25dc92cfc3a43` |
+| `assets/templates/lists/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/lists/src/lists-templates.js` | `863a78103df75a9bd9616a3aa2ff35576bbc7475d7537140826fc22862698fbe` |
 | `assets/templates/lists/src/template-pictures/blank-dark.webp` | `7ec04f61e49465bd7410a296b07e6c79b02139a031ef055821bb93fcdb772b96` |
 | `assets/templates/lists/src/template-pictures/blank.webp` | `b75736e257c7b63ed0e04c130dbdc857334e04e9fde7746c8bff2a54c907e109` |
@@ -675,7 +675,7 @@ Copied from `conz20/Brightdesk-Lists` at commit `fa641941ac80a2763d2de0ce3e4ac2f
 
 ## Planner
 
-Copied from `conz20/Brightdesk-Planner` at commit `36bf8c430a1c6290148ffd325ea538eecf81611e` (branch `main`). 37 template pictures, the template list (`src/planner-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Planner` at commit `8ff6b0d9ce05d7e7731544f77c8c8a1acad680f4` (branch `main`). 37 template pictures, the template list (`src/planner-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -683,7 +683,7 @@ Copied from `conz20/Brightdesk-Planner` at commit `36bf8c430a1c6290148ffd325ea53
 | `assets/templates/planner/scripts/template-fingerprints.js` | `bb164b53f3bf534456904e40a6ab6c3887ea190c181d857f56b52b20b0cd2445` |
 | `assets/templates/planner/scripts/template-notice.js` | `79d02da13ad9a70702bdeba96dafe5958f8a70e8a4c873617585f4908076f35f` |
 | `assets/templates/planner/scripts/template-picture-settings.js` | `0d9d54238a52b9f7771d9a7bb062be5ebc5dd93752ad50254577808bb6cd1fad` |
-| `assets/templates/planner/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
+| `assets/templates/planner/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/planner/src/planner-templates.js` | `027fae447ddca780347c0bbfb0f0902a1f0925180fc78364e29217b6d4e84840` |
 | `assets/templates/planner/src/template-pictures/blank-dark.webp` | `779b32d9d54a022391fee68d8225aec0b852c23054d85b7d532e81c4fe4fc939` |
 | `assets/templates/planner/src/template-pictures/blank.webp` | `7b0d7b1c7576a58b4e4f5f81d6a04c781e964cf3dce1b095e92de56919e8812c` |
@@ -725,7 +725,7 @@ Copied from `conz20/Brightdesk-Planner` at commit `36bf8c430a1c6290148ffd325ea53
 
 ## To Do
 
-Copied from `conz20/Brightdesk-To-Do` at commit `9c895dffb1cccf9a63e4ac19e5094bb6613d9205` (branch `main`). 33 template pictures, the template list (`src/todo-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-To-Do` at commit `553307005c204e041a688c14e914f645b67ed397` (branch `main`). 33 template pictures, the template list (`src/todo-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -733,7 +733,7 @@ Copied from `conz20/Brightdesk-To-Do` at commit `9c895dffb1cccf9a63e4ac19e5094bb
 | `assets/templates/todo/scripts/template-fingerprints.js` | `8889c86c51dfe44e64049836eb45967aad68ca13fcc34a680b0c783219543cc2` |
 | `assets/templates/todo/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/todo/scripts/template-picture-settings.js` | `2883697a937f663988023ed537f46528a4f9138d4cf093dd6f1152771c0a02e9` |
-| `assets/templates/todo/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
+| `assets/templates/todo/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/todo/src/template-pictures/blank-dark.webp` | `c8b039fdcb5a901aec3f514d04aff30bcdd8ab461bcb8d056b983b270c7554c9` |
 | `assets/templates/todo/src/template-pictures/blank.webp` | `84d1b35d40dd00e1bdb0ae1549bea31ccb78e938b6fe7603b598357d36d308fa` |
 | `assets/templates/todo/src/template-pictures/camping-dark.webp` | `eafe312d45b7791413985632cce52d3f730240fba5fcf395d5b44ee01447777e` |
@@ -767,11 +767,11 @@ Copied from `conz20/Brightdesk-To-Do` at commit `9c895dffb1cccf9a63e4ac19e5094bb
 | `assets/templates/todo/src/template-pictures/wedding.webp` | `5de948c25e98da22dc4771359d0f25cc17d8252d8ebbb413be2505f1c7798132` |
 | `assets/templates/todo/src/template-pictures/workday-dark.webp` | `8be0dd799dc95b65d41673c0279738af50072fc8b49a10c20d7475908029cd7e` |
 | `assets/templates/todo/src/template-pictures/workday.webp` | `4b9c3c6d9bb1b3773b846c2f993ba76e1c6e051df92ee2ccc22893d095de0bc6` |
-| `assets/templates/todo/src/todo-templates.js` | `6f0d1599c0a478ff0c4e507808bb497ec2248b0d5c11b336090b7fbdcdc10f4e` |
+| `assets/templates/todo/src/todo-templates.js` | `fc79b50652d251c91f6e89fa450db1a498d641fc5f09fb545a6f609e370a16e1` |
 
 ## Workspace
 
-Copied from `conz20/Brightdesk-Workspace` at commit `5a3b99146ecbf19c6af3e26d6909b4401d3b31ed` (branch `main`). 35 template pictures, the template list (`src/workspace-templates.js`), the template gallery and the four scripts that take the template pictures.
+Copied from `conz20/Brightdesk-Workspace` at commit `4869728c5170f320dec6393bbc4a16faba2a3080` (branch `main`). 35 template pictures, the template list (`src/workspace-templates.js`), the template gallery and the four scripts that take the template pictures.
 
 | File | SHA-256 |
 | --- | --- |
@@ -779,7 +779,7 @@ Copied from `conz20/Brightdesk-Workspace` at commit `5a3b99146ecbf19c6af3e26d690
 | `assets/templates/workspace/scripts/template-fingerprints.js` | `0de336eb4eeed3790f3a718e525fcdb5fe57398f1fc9b876a4fea381b8a74989` |
 | `assets/templates/workspace/scripts/template-notice.js` | `652aa4dfb57fdce0b2f99509abc528fef2af488bb6390d3f2c96149aec355b32` |
 | `assets/templates/workspace/scripts/template-picture-settings.js` | `b65d883d2a15b372e1ba441690abb91aa56f2f8205bddc03665d7448195e4dbf` |
-| `assets/templates/workspace/src/frame/template-gallery.js` | `c6e2735e504a9a560abe1f6f87031a8a76ed837ccbdf8bb5194cc6211c74b488` |
+| `assets/templates/workspace/src/frame/template-gallery.js` | `b9cb06b5e3130edcd6058f222d8fecf1ed6a7cf3ed46b53efc9132260bcbc524` |
 | `assets/templates/workspace/src/template-pictures/blank-dark.webp` | `c32646b1049eca7f4048466ca28704aa4bb79f7bf51d8dfc8cf001c6d3d931bd` |
 | `assets/templates/workspace/src/template-pictures/blank.webp` | `3b2ccd0f938ede562d3f30745386c515ebb5915e2ada148f3ff3e6a7d279d8f3` |
 | `assets/templates/workspace/src/template-pictures/brainstorm-dark.webp` | `056822176048eb5d1ce35bca162918917bf1325d1b3238749e14ddcd655fbe83` |
@@ -815,4 +815,4 @@ Copied from `conz20/Brightdesk-Workspace` at commit `5a3b99146ecbf19c6af3e26d690
 | `assets/templates/workspace/src/template-pictures/team-goals.webp` | `9f36ea15b704d54730c2e3583008f49a25c17f9c59eec1c6a157251479a37eb3` |
 | `assets/templates/workspace/src/template-pictures/trip-dark.webp` | `650efe23529b8eeeb2a8da07daafb99f22a96f0d38d8d5b7b100fe7221587fb5` |
 | `assets/templates/workspace/src/template-pictures/trip.webp` | `cbbb5e726a40441907a39a9714689b109cae9aaec59677183d2f812ec725b59a` |
-| `assets/templates/workspace/src/workspace-templates.js` | `455e08c9bdcb8c9a86b5ba9ad92976f0a7a324ea309dca2d77f274174a39b767` |
+| `assets/templates/workspace/src/workspace-templates.js` | `4c38e15cc0989bc04e03c5426a4c4462a8db450eaeeb371529ec8fa4e615b369` |
