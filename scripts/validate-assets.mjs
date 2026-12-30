@@ -73,16 +73,16 @@ function contentMatches(filePath, bytes) {
 function unsafeSvgReason(source) {
   const checks = [
     [/<!DOCTYPE|<!ENTITY/i, 'DTD and entity declarations are not allowed'],
-    [/<\\s*script\\b/i, 'script elements are not allowed'],
-    [/<\\s*foreignObject\\b/i, 'foreignObject elements are not allowed'],
-    [/\\son[a-z]+\\s*=/i, 'event-handler attributes are not allowed'],
-    [/(?:href|xlink:href)\\s*=\\s*["']\\s*(?:https?:|ftp:|file:|javascript:|data:|\\/\\/)/i, 'external or executable href values are not allowed'],
-    [/@import|url\\(\\s*["']?\\s*(?:https?:|ftp:|file:|javascript:|data:|\\/\\/)/i, 'external CSS resources are not allowed'],
-    [/javascript\\s*:/i, 'javascript URLs are not allowed']
+    [/<\s*script\b/i, 'script elements are not allowed'],
+    [/<\s*foreignObject\b/i, 'foreignObject elements are not allowed'],
+    [/\son[a-z]+\s*=/i, 'event-handler attributes are not allowed'],
+    [/(?:href|xlink:href)\s*=\s*["']\s*(?:https?:|ftp:|file:|javascript:|data:|\/\/)/i, 'external or executable href values are not allowed'],
+    [/@import|url\(\s*["']?\s*(?:https?:|ftp:|file:|javascript:|data:|\/\/)/i, 'external CSS resources are not allowed'],
+    [/javascript\s*:/i, 'javascript URLs are not allowed']
   ];
   for (const [pattern, reason] of checks) if (pattern.test(source)) return reason;
-  if (!/^\\s*(?:<\\?xml[^>]*>\\s*)?<svg(?:\\s|\\/?\>)/i.test(source)) return 'file does not begin with an SVG root element';
-  if (!/<\\/svg\\s*>\\s*$/i.test(source) && !/<svg\\b[^>]*\\/>\\s*$/i.test(source)) {
+  if (!/^\s*(?:<\?xml[^>]*>\s*)?<svg(?:\s|\/?>)/i.test(source)) return 'file does not begin with an SVG root element';
+  if (!/<\/svg\s*>\s*$/i.test(source) && !/<svg\b[^>]*\/>\s*$/i.test(source)) {
     return 'SVG root element is not closed at end of file';
   }
   return null;
