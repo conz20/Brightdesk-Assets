@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const NODE_VERSION = 'v26.14.0';
+const NODE_VERSION = 'v26.15.1';
 
 export const PRIVATE_NODE_PROJECTS = Object.freeze([
   Object.freeze({

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const EXPECTED_SHA = 'dbb6adecdcf8b8f93086c89712d4eeba3c46daed';
-const NODE_VERSION = 'v26.14.0';
+const NODE_VERSION = 'v26.15.1';
 const PYTHON_VERSION = 'Python 3.15.2';
 
 export const ARCHIVE_COMMANDS = Object.freeze([
@@ -133,8 +133,8 @@ export function createPrivateArchivesValidator({
     }
     if (nodeVersion !== NODE_VERSION) throw new Error('archives:node-runtime-mismatch');
     if (pythonVersion !== PYTHON_VERSION) throw new Error('archives:python-runtime-mismatch');
-    if (readVersion(path.join(rootDirectory, '.node-version')) !== '26.14.0'
-        || readVersion(path.join(rootDirectory, '.nvmrc')) !== '26.14.0'
+    if (readVersion(path.join(rootDirectory, '.node-version')) !== '26.15.1'
+        || readVersion(path.join(rootDirectory, '.nvmrc')) !== '26.15.1'
         || readVersion(path.join(rootDirectory, '.python-version')) !== '3.15.2') {
       throw new Error('archives:selector-mismatch');
     }

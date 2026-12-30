@@ -56,11 +56,11 @@ try {
 
     $script:currentStage = 'runtime-check'
     $nodeVersion = (& node --version).Trim()
-    if ($nodeVersion -ne 'v26.14.0') {
+    if ($nodeVersion -ne 'v26.15.1') {
         throw 'Node.js runtime does not match the issue-triage branch pin.'
     }
     Write-Output "Validated exact private issue-triage commit: $actualSha."
-    Write-Output 'Issue-triage runtime check passed: Node.js v26.14.0.'
+    Write-Output 'Issue-triage runtime check passed: Node.js v26.15.1.'
 
     $npmCommand = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
     Invoke-PrivateStage -Name 'dependency-install' -Executable $npmCommand -Arguments @('ci', '--ignore-scripts', '--no-audit', '--no-fund')

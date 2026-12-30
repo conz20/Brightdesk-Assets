@@ -31,8 +31,8 @@ const HUNSPELL_BUILD_SCRIPT = [
 function makeValidator(overrides = {}) {
   const calls = [];
   const files = new Map([
-    ['/runner/private-engine/.node-version', '26.14.0'],
-    ['/runner/private-engine/.nvmrc', '26.14.0'],
+    ['/runner/private-engine/.node-version', '26.15.1'],
+    ['/runner/private-engine/.nvmrc', '26.15.1'],
     ['/runner/private-engine/Cargo.lock', '# test lockfile\\n'],
     ['/runner/private-engine/crates/brightdesk-language-engine/build.rs', HUNSPELL_BUILD_SCRIPT],
     ['/runner/private-engine/crates/brightdesk-language-engine/src/lib.rs', 'pub const HUNSPELL_VERSION: &str = "1.7.6";'],
@@ -42,7 +42,7 @@ function makeValidator(overrides = {}) {
       '/* pinned Hunspell source fixture */'
     ]),
     ['/runner/private-engine/scripts/verify-build-prerequisites.js', [
-      "const EXPECTED_NODE = '26.14.0';",
+      "const EXPECTED_NODE = '26.15.1';",
       "const EXPECTED_RUST = '1.100.1';",
       "const EXPECTED_HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';",
       "if (process.versions.node !== EXPECTED_NODE)",
@@ -57,7 +57,7 @@ function makeValidator(overrides = {}) {
   const readHead = (root, target) => target ? HUNSPELL : HEAD;
   const validator = createPrivateEngineValidator({
     rootDirectory: '/runner/private-engine',
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     rustcVersion: 'rustc 1.100.1 (test)',
     cargoVersion: 'cargo 1.100.1 (test)',
     readHead,

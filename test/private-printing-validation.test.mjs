@@ -13,14 +13,14 @@ const SHA = '5880f069fbfeb1f482f87395d731e68c8587db61';
 function makeValidator(platform = 'linux', overrides = {}) {
   const calls = [];
   const files = new Map([
-    ['/runner/private-printing/.node-version', '26.14.0'],
+    ['/runner/private-printing/.node-version', '26.15.1'],
     ['/runner/private-printing/.swift-version', '6.4.3'],
     ['/runner/private-printing/.powershell-version', '7.7.0'],
     ['/runner/private-printing/native/macos/ipp-printer-discovery.swift', 'import Foundation\\n'],
     ['/runner/private-printing/native/windows/ipp-printer-discovery.cpp', '#include <windows.h>\\n'],
     ['/runner/private-printing/.github/workflows/quality.yml', 'node-version-file: .node-version\\n'],
     ['/runner/private-printing/package.json', JSON.stringify({
-      engines: { node: '26.14.0' },
+      engines: { node: '26.15.1' },
       scripts: {
         test: 'node --test',
         'build:macos-discovery': 'bash tools/build-macos-printer-discovery.sh',
@@ -31,7 +31,7 @@ function makeValidator(platform = 'linux', overrides = {}) {
   const validator = createPrivatePrintingValidator({
     rootDirectory: '/runner/private-printing',
     platform,
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     readHead: () => SHA,
     readFileContents: file => files.get(String(file).split(String.fromCharCode(92)).join('/')) ?? '',
     readToolVersion: tool => tool === 'swift'
@@ -168,7 +168,7 @@ test('fails closed when the Windows C++ compiler is unavailable', () => {
 test('fails closed when package scripts drift from the pinned PowerShell helper', () => {
   const wrongScript = makeValidator('linux');
   wrongScript.files.set('/runner/private-printing/package.json', JSON.stringify({
-    engines: { node: '26.14.0' },
+    engines: { node: '26.15.1' },
     scripts: {
       test: 'node --test',
       'build:macos-discovery': 'bash tools/build-macos-printer-discovery.sh',

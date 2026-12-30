@@ -92,7 +92,7 @@ test('all workflow actions use reviewed immutable release SHAs', () => {
 test('private validation checks exact revisions and versions, then runs locked tests', () => {
   assert.ok(validator.includes(expectedSha));
   assert.match(validator, /rev-parse HEAD/);
-  assert.match(validator, /v26\.14\.0/);
+  assert.match(validator, /v26\.15\.1/);
   assert.match(validator, /Python 3\.15\.2/);
   assert.match(validator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
   assert.match(validator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
@@ -194,11 +194,11 @@ const dashboardValidator = readFileSync(
   'utf8'
 );
 
-test('dashboard PR #18 checkout is pinned and uses Node 26.14.0 on all three platforms', () => {
+test('dashboard PR #18 checkout is pinned and uses Node 26.15.1 on all three platforms', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedDashboardSha));
   assert.match(workflow, /path:\s*private-developer-tools-pr18/);
   assert.match(workflow, /BRIGHTDESK_EXPECTED_DASHBOARD_SHA:\s*/);
-  assert.match(workflow, /node-version:\s*26\.14\.0/);
+  assert.match(workflow, /node-version:\s*26\.15\.1/);
   assert.match(workflow, /run:\s*\.\/scripts\/validate-private-developer-tools-pr18\.ps1/);
   assert.match(workflow, /id:\s*dashboard-pr18-checkout/);
   assert.match(workflow, /id:\s*dashboard-pr18-node/);
@@ -210,7 +210,7 @@ test('dashboard PR #18 checkout is pinned and uses Node 26.14.0 on all three pla
 test('dashboard PR #18 validator runs locked install, runtime, syntax and tests without exposing output', () => {
   assert.ok(dashboardValidator.includes(expectedDashboardSha));
   assert.match(dashboardValidator, /git rev-parse HEAD/);
-  assert.match(dashboardValidator, /v26\.14\.0/);
+  assert.match(dashboardValidator, /v26\.15\.1/);
   assert.match(dashboardValidator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
   assert.match(dashboardValidator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);
   assert.match(dashboardValidator, /npmCommand[\s\S]*?run[\s\S]*?check/);
@@ -244,13 +244,13 @@ test('Codex skill PR #20 is pinned to the reconciled exact head on all three pla
   assert.match(codexSkillValidator, /brightdesk-release-readiness/);
 });
 
-test('issue-triage PR #21 is pinned and runs the Node 26.14.0 checks on all three platforms', () => {
+test('issue-triage PR #21 is pinned and runs the Node 26.15.1 checks on all three platforms', () => {
   assert.match(workflow, new RegExp('ref:\\s*' + expectedIssueTriageSha));
   assert.match(workflow, /BRIGHTDESK_EXPECTED_ISSUE_SHA:\s*/);
   assert.match(workflow, /validate-private-developer-tools-pr21\.ps1/);
-  assert.match(workflow, /node-version:\s*26\.14\.0/);
+  assert.match(workflow, /node-version:\s*26\.15\.1/);
   assert.ok(issueTriageValidator.includes(expectedIssueTriageSha));
-  assert.match(issueTriageValidator, /v26\.14\.0/);
+  assert.match(issueTriageValidator, /v26\.15\.1/);
   assert.match(issueTriageValidator, /git rev-parse HEAD/);
   assert.match(issueTriageValidator, /npmCommand[\s\S]*?ci[\s\S]*?--ignore-scripts[\s\S]*?--no-audit[\s\S]*?--no-fund/);
   assert.match(issueTriageValidator, /npmCommand[\s\S]*?run[\s\S]*?check:node/);

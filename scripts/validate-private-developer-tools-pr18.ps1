@@ -56,11 +56,11 @@ try {
 
     $script:currentStage = 'runtime-check'
     $nodeVersion = (& node --version).Trim()
-    if ($nodeVersion -ne 'v26.14.0') {
+    if ($nodeVersion -ne 'v26.15.1') {
         throw 'Node.js runtime does not match the dashboard branch pin.'
     }
     Write-Output "Validated exact private dashboard commit: $actualSha."
-    Write-Output 'Dashboard runtime check passed: Node.js v26.14.0.'
+    Write-Output 'Dashboard runtime check passed: Node.js v26.15.1.'
 
     $npmCommand = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
     Invoke-PrivateStage -Name 'dependency-install' -Executable $npmCommand -Arguments @(

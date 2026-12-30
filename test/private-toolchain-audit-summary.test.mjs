@@ -41,7 +41,7 @@ function makeReport(overrides = {}) {
     checkCount: 2,
     mismatchCount: index === 0 ? 1 : 0,
     unknownCount: 0,
-    checks: index === 0 ? [{ id: 'node-engine', expected: '26.14.0', actual: '24.22.2', path: 'package.json' }] : []
+    checks: index === 0 ? [{ id: 'node-engine', expected: '26.15.1', actual: '24.22.2', path: 'package.json' }] : []
   }));
   return {
     schemaVersion: 1,
@@ -69,7 +69,7 @@ test('summarizes exact 29-repository audit without exposing paths or version val
   assert.match(output, /Repositories: 29\/29 read successfully/);
   assert.match(output, /conz20\/Brightdesk-AI: mismatch/);
   assert.match(output, /Check types: node-engine/);
-  assert.doesNotMatch(output, /package\.json|24\.22\.2|26\.14\.0/);
+  assert.doesNotMatch(output, /package\.json|24\.22\.2|26\.15\.1/);
 });
 
 test('shows only allowlisted warning categories for unavailable repositories', () => {

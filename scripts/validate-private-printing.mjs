@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { formatSafePrivateTestSummary, summarizeTapOutput } from './summarize-private-test-output.mjs';
 
 export const PRINTING_EXPECTED_SHA = '5880f069fbfeb1f482f87395d731e68c8587db61';
-const NODE_VERSION = 'v26.14.0';
+const NODE_VERSION = 'v26.15.1';
 const SWIFT_VERSION = '6.4.3';
 const POWERSHELL_VERSION = '7.7.0';
 
@@ -231,7 +231,7 @@ export function createPrivatePrintingValidator({
     const nodeSelector = readFileContents(path.join(rootDirectory, '.node-version')).trim();
     const swiftSelector = readFileContents(path.join(rootDirectory, '.swift-version')).trim();
     const powershellSelector = readFileContents(path.join(rootDirectory, '.powershell-version')).trim();
-    if (nodeSelector !== '26.14.0') throw new Error('printing:node-selector-mismatch');
+    if (nodeSelector !== '26.15.1') throw new Error('printing:node-selector-mismatch');
     if (swiftSelector !== SWIFT_VERSION) throw new Error('printing:swift-selector-mismatch');
     if (powershellSelector !== POWERSHELL_VERSION) throw new Error('printing:powershell-selector-mismatch');
 
@@ -242,7 +242,7 @@ export function createPrivatePrintingValidator({
     } catch {
       throw new Error('printing:package-manifest-invalid');
     }
-    if (packageJson.engines?.node !== '26.14.0') {
+    if (packageJson.engines?.node !== '26.15.1') {
       throw new Error('printing:node-engine-mismatch');
     }
     if (typeof packageJson.scripts?.test !== 'string' || !packageJson.scripts.test.includes('--test')) {

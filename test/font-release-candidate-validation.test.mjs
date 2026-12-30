@@ -61,7 +61,7 @@ test('private checkout is pinned to the reviewed Fonts PR head without persisted
 
 test('validator checks the exact revision, approved Node version and only pinned release submodules', () => {
   assert.ok(validator.includes("['rev-parse', 'HEAD']"));
-  assert.ok(validator.includes("'v26.14.0'"));
+  assert.ok(validator.includes("'v26.15.1'"));
   for (const source of ['vendor/google-fonts', 'vendor/microsoft-cascadia-code', 'vendor/microsoft-skeena']) {
     assert.ok(validator.includes(source), 'missing pinned 0.1.0 source: ' + source);
   }
