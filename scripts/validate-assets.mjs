@@ -70,6 +70,24 @@ function contentMatches(filePath, bytes) {
   }
 }
 
+function unsafeSvgReason(source) {
+  const checks = [
+    [/<!DOCTYPE|<!ENTITY/i, 'DTD and entity declarations are not allowed'],
+    [/<\\s*script\\b/i, 'script elements are not allowed'],
+    [/<\\s*foreignObject\\b/i, 'foreignObject elements are not allowed'],
+    [/\\son[a-z]+\\s*=/i, 'event-handler attributes are not allowed'],
+    [/(?:href|xlink:href)\\s*=\\s*["']\\s*(?:https?:|ftp:|file:|javascript:|data:|\\/\\/)/i, 'external or executable href values are not allowed'],
+    [/@import|url\\(\\s*["']?\\s*(?:https?:|ftp:|file:|javascript:|data:|\\/\\/)/i, 'external CSS resources are not allowed'],
+    [/javascript\\s*:/i, 'javascript URLs are not allowed']
+  ];
+  for (const [pattern, reason] of checks) if (pattern.test(source)) return reason;
+  if (!/^\\s*(?:<\\?xml[^>]*>\\s*)?<svg(?:\\s|\\/?\>)/i.test(source)) return 'file does not begin with an SVG root element';
+  if (!/<\\/svg\\s*>\\s*$/i.test(source) && !/<svg\\b[^>]*\\/>\\s*$/i.test(source)) {
+    return 'SVG root element is not closed at end of file';
+  }
+  return null;
+}
+
 async function safeFile(rootDir, relativePath, openAsset = open) {
   if (!nonEmpty(relativePath) || !/^[A-Za-z0-9¹²³][A-Za-z0-9¹²³._/-]*$/.test(relativePath) || path.posix.isAbsolute(relativePath)) {
     return { error: 'unsafe relative path' };
@@ -243,6 +261,11 @@ export async function validateManifest(manifest, options = {}) {
         assetDigests.add(actual);
         if (actual !== asset.sha256.toLowerCase()) errors.push(prefix + ' SHA-256 mismatch for ' + asset.path);
         if (!contentMatches(asset.path, file.bytes)) errors.push(prefix + ' file content does not match the declared format: ' + asset.path);
+        if (path.posix.extname(asset.path).toLowerCase() === '.svg') {
+          const svg = new TextDecoder('utf-8', { fatal: true }).decode(file.bytes);
+          const reason = unsafeSvgReason(svg);
+          if (reason) errors.push(prefix + ' unsafe SVG: ' + reason);
+        }
         if (digests.has(actual)) errors.push(prefix + ' has duplicate asset content (SHA-256 ' + actual + '); reuse one manifest entry for shared assets');
         digests.add(actual);
       }
