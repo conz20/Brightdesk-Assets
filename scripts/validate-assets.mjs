@@ -71,6 +71,7 @@ function contentMatches(filePath, bytes) {
 }
 
 function unsafeSvgReason(source) {
+  source = source.replace(/^\uFEFF/, '');
   const checks = [
     [/<!DOCTYPE|<!ENTITY/i, 'DTD and entity declarations are not allowed'],
     [/<\s*script\b/i, 'script elements are not allowed'],
