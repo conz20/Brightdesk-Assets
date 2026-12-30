@@ -209,7 +209,7 @@ try {
         throw 'Private checkout SHA mismatch.'
     }
     $nodeVersion = (& node --version 2>$null | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.14.0') {
+    if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.15.1') {
         throw 'Node.js runtime mismatch.'
     }
     $pythonVersion = (& python --version 2>&1 | Out-String).Trim()

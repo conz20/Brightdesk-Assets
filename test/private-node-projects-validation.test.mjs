@@ -25,7 +25,7 @@ test('validates exact private Node project revisions with their reviewed quality
   const calls = [];
   const validator = createPrivateNodeProjectsValidator({
     rootDirectory: '/runner/work',
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     readHead: directory => HEADS[checkoutName(directory)],
     runCommand: (directory, command, args) => {
       calls.push({ directory, command, args });
@@ -94,7 +94,7 @@ test('fails closed when a private checkout is not the exact reviewed commit', ()
   const calls = [];
   const validator = createPrivateNodeProjectsValidator({
     rootDirectory: '/runner/work',
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     readHead: () => '0'.repeat(40),
     runCommand: () => { calls.push('command'); return 0; }
   });
@@ -120,7 +120,7 @@ test('stops at the first failed private validation command and reports only a st
   let count = 0;
   const validator = createPrivateNodeProjectsValidator({
     rootDirectory: '/runner/work',
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     readHead: directory => HEADS[checkoutName(directory)],
     runCommand: () => (++count === 3 ? 1 : 0)
   });

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const EXPECTED_HEAD = 'b3707fe5c3990f3e91d89e25df44eadd01591e72';
 const EXPECTED_HUNSPELL = '15faca15532b34db3106d50f162e5edc2503d6d6';
-const NODE_VERSION = 'v26.14.0';
+const NODE_VERSION = 'v26.15.1';
 const RUST_VERSION = '1.100.1';
 const HUNSPELL_VERSION = '1.7.6';
 const HUNSPELL_SOURCES = Object.freeze([
@@ -166,8 +166,8 @@ export function createPrivateEngineValidator({
         || !String(actualCargoVersion).startsWith('cargo ' + RUST_VERSION + ' ')) {
       throw new Error('engine:rust-runtime-mismatch');
     }
-    if (readFileContents(path.join(rootDirectory, '.node-version')) !== '26.14.0'
-        || readFileContents(path.join(rootDirectory, '.nvmrc')) !== '26.14.0'
+    if (readFileContents(path.join(rootDirectory, '.node-version')) !== '26.15.1'
+        || readFileContents(path.join(rootDirectory, '.nvmrc')) !== '26.15.1'
         || !readFileContents(path.join(rootDirectory, 'rust-toolchain.toml')).includes('channel = "1.100.1"')
         || readHead(rootDirectory, 'vendor/hunspell') !== EXPECTED_HUNSPELL) {
       throw new Error('engine:selector-or-submodule-mismatch');
@@ -188,7 +188,7 @@ export function createPrivateEngineValidator({
       path.join(rootDirectory, 'scripts', 'verify-build-prerequisites.js')
     );
     const prerequisiteContract = [
-      "const EXPECTED_NODE = '26.14.0';",
+      "const EXPECTED_NODE = '26.15.1';",
       "const EXPECTED_RUST = '1.100.1';",
       "const EXPECTED_HUNSPELL = '" + EXPECTED_HUNSPELL + "';",
       'process.versions.node !== EXPECTED_NODE',

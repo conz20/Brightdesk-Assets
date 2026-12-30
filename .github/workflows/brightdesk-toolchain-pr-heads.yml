@@ -57,10 +57,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 26.14.0
+      - name: Set up Node.js 26.15.1
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           package-manager-cache: false
 
       - name: Test the public validation harness
@@ -96,11 +96,11 @@ jobs:
           [[ "$actual_sha" == "$EXPECTED_SHA" ]] || { echo "Exact source revision check failed."; exit 1; }
           [[ "$(tr -d '\r\n' < private-source/.powershell-version)" == "7.7.0" ]] || { echo "PowerShell selector check failed."; exit 1; }
           [[ -f private-source/package.json && -f private-source/package-lock.json ]] || { echo "Node package or lockfile is missing."; exit 1; }
-          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.14.0") process.exit(1);'
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("private-source/package.json","utf8")); if(p.engines?.node!=="26.15.1") process.exit(1);'
           if [[ -f private-source/rust-toolchain.toml ]]; then
             grep -Eq 'channel[[:space:]]*=[[:space:]]*"?1\.100\.1"?([[:space:]]|$)' private-source/rust-toolchain.toml || { echo "Rust toolchain selector does not match 1.100.1."; exit 1; }
           fi
-          echo "Exact revision, Node.js 26.14.0, and PowerShell 7.7.0 selectors verified."
+          echo "Exact revision, Node.js 26.15.1, and PowerShell 7.7.0 selectors verified."
 
       - name: Set up Rust 1.100.1
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned Rust toolchain action

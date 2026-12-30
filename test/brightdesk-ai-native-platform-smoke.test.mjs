@@ -46,7 +46,7 @@ test("private AI source uses a temporary read-only token and masked exact-SHA ch
 });
 
 test("all three platforms use pinned Node and Rust toolchains and build native Node-API", () => {
-  assert.match(workflow, /node-version: "26\.14\.0"/);
+  assert.match(workflow, /node-version: "26\.15\.1"/);
   assert.match(workflow, /toolchain: 1\.100\.1/);
   assert.match(workflow, /cargo fmt --manifest-path rust\/Cargo\.toml --all -- --check/);
   assert.match(workflow, /cargo clippy --manifest-path rust\/Cargo\.toml --workspace --all-targets --locked -- -D warnings/);

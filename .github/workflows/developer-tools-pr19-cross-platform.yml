@@ -28,10 +28,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 26.14.0
+      - name: Set up Node.js 26.15.1
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           package-manager-cache: false
 
       - name: Check Printing validator and test syntax
@@ -66,7 +66,7 @@ jobs:
             Brightdesk-Workspace
           permission-contents: read
 
-      # Reconciled PRs #18, #20 and #21 are also pinned to exact heads and validated with Node.js 26.14.0.
+      # Reconciled PRs #18, #20 and #21 are also pinned to exact heads and validated with Node.js 26.15.1.
 # Refreshed 7 December 2026 to pin the current exact PR #19 head.
       - name: Check out the exact private Developer Tools revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
@@ -327,7 +327,7 @@ jobs:
           set -euo pipefail
           expected_sha="5714853bda4de1d7dda3c2956c71a171659116c7"
           [[ "$(git rev-parse HEAD)" == "$expected_sha" ]] || { printf '%s\n' 'Notes PR #51 checkout SHA mismatch.'; exit 1; }
-          [[ "$(node --version)" == "v26.14.0" ]] || { printf '%s\n' 'Notes Node.js 26.14.0 runtime mismatch.'; exit 1; }
+          [[ "$(node --version)" == "v26.15.1" ]] || { printf '%s\n' 'Notes Node.js 26.15.1 runtime mismatch.'; exit 1; }
           run_private_stage() {
             stage="$1"
             shift
@@ -556,7 +556,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(node --version)" = "v26.14.0"
+          test "$(node --version)" = "v26.15.1"
           npm run verify:licenses >/dev/null 2>&1
           test "$(rustc --version | awk '{print $2}')" = "1.100.1"
 
@@ -627,7 +627,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(node --version)" = "v26.14.0"
+          test "$(node --version)" = "v26.15.1"
           npm run verify:licenses >/dev/null 2>&1
           test "$(rustc --version | awk '{print $2}')" = "1.100.1"
 
@@ -815,12 +815,12 @@ jobs:
           audit_status=$?
           set -e
           node scripts/summarize-private-toolchain-audit.mjs "$audit_report" "$audit_status"
-      - name: Set up Node.js 26.14.0 for dashboard PR #18
+      - name: Set up Node.js 26.15.1 for dashboard PR #18
         if: always() && steps.dashboard-pr18-checkout.outcome == 'success'
         id: dashboard-pr18-node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           package-manager-cache: false
 
       - name: Validate dashboard PR #18 without publishing private diagnostics
@@ -837,12 +837,12 @@ jobs:
           BRIGHTDESK_EXPECTED_SKILL_SHA: e1603afbad4e0e525ae6d65333d40087ab1c76bc
         run: ./scripts/validate-private-developer-tools-pr20.ps1
 
-      - name: Set up Node.js 26.14.0 for issue-triage PR #21
+      - name: Set up Node.js 26.15.1 for issue-triage PR #21
         if: always() && steps.issue-pr21-checkout.outcome == 'success'
         id: issue-pr21-node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           package-manager-cache: false
 
       - name: Validate issue-triage PR #21 without publishing private diagnostics
@@ -868,10 +868,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 26.14.0
+      - name: Set up Node.js 26.15.1
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # pinned setup-node
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           package-manager-cache: false
 
       - name: Check Printing validator and test syntax
@@ -907,11 +907,11 @@ jobs:
           set -euo pipefail
           cd private-printing
           test "$(git rev-parse HEAD)" = "5880f069fbfeb1f482f87395d731e68c8587db61"
-          test "$(node --version)" = "v26.14.0"
-          test "$(tr -d '\r\n' < .node-version)" = "26.14.0"
+          test "$(node --version)" = "v26.15.1"
+          test "$(tr -d '\r\n' < .node-version)" = "26.15.1"
           test "$(tr -d '\r\n' < .swift-version)" = "6.4.3"
           test "$(tr -d '\r\n' < .powershell-version)" = "7.7.0"
-          test "$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).engines.node")" = "26.14.0"
+          test "$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).engines.node")" = "26.15.1"
           echo "Exact Printing revision and runtime selectors verified."
 
       - name: Locate failing Printing test group on Windows without exposing private output

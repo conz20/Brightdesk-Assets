@@ -23,14 +23,14 @@ test('public validation workflow and private checkout validator use the same cur
 function createValidator(overrides = {}) {
   const calls = [];
   const readValues = new Map([
-    [path.join('/runner/private-archives', '.node-version'), '26.14.0'],
-    [path.join('/runner/private-archives', '.nvmrc'), '26.14.0'],
+    [path.join('/runner/private-archives', '.node-version'), '26.15.1'],
+    [path.join('/runner/private-archives', '.nvmrc'), '26.15.1'],
     [path.join('/runner/private-archives', '.python-version'), '3.15.2']
   ]);
   const validator = createPrivateArchivesValidator({
     rootDirectory: '/runner/private-archives',
     commitSha: SHA,
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     pythonVersion: 'Python 3.15.2',
     readHead: () => SHA,
     readVersion: file => readValues.get(file) ?? '',
@@ -71,7 +71,7 @@ test('fails closed when the Archives checkout is not the exact reviewed commit',
   const validator = createPrivateArchivesValidator({
     rootDirectory: '/runner/private-archives',
     commitSha: SHA,
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     pythonVersion: 'Python 3.15.2',
     readHead: () => '0'.repeat(40),
     readVersion: () => '',
@@ -92,7 +92,7 @@ test('fails closed when any local version selector differs', () => {
   const bad = createPrivateArchivesValidator({
     rootDirectory: '/runner/private-archives',
     commitSha: SHA,
-    nodeVersion: 'v26.14.0',
+    nodeVersion: 'v26.15.1',
     pythonVersion: 'Python 3.15.2',
     readHead: () => SHA,
     readVersion: file => readValues.get(file) ?? '',
