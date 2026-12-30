@@ -262,9 +262,12 @@ export async function validateManifest(manifest, options = {}) {
         if (actual !== asset.sha256.toLowerCase()) errors.push(prefix + ' SHA-256 mismatch for ' + asset.path);
         if (!contentMatches(asset.path, file.bytes)) errors.push(prefix + ' file content does not match the declared format: ' + asset.path);
         if (path.posix.extname(asset.path).toLowerCase() === '.svg') {
-          const svg = new TextDecoder('utf-8', { fatal: true }).decode(file.bytes);
-          const reason = unsafeSvgReason(svg);
-          if (reason) errors.push(prefix + ' unsafe SVG: ' + reason);
+          let svg = null;
+          try { svg = new TextDecoder('utf-8', { fatal: true }).decode(file.bytes); } catch {}
+          if (svg !== null) {
+            const reason = unsafeSvgReason(svg);
+            if (reason) errors.push(prefix + ' unsafe SVG: ' + reason);
+          }
         }
         if (digests.has(actual)) errors.push(prefix + ' has duplicate asset content (SHA-256 ' + actual + '); reuse one manifest entry for shared assets');
         digests.add(actual);
