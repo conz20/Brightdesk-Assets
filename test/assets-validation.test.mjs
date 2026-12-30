@@ -502,3 +502,24 @@ test('accepts UTF-8 BOM and trailing whitespace around a valid SVG document', as
 
   assert.equal(result.valid, true, result.errors.join('\n'));
 });
+
+
+test('rejects namespace-qualified active elements and XML-entity encoded executable URLs', async (t) => {
+  const cases = [
+    ['namespace-qualified script', '<svg xmlns="http://www.w3.org/2000/svg"><svg:script xmlns:svg="http://www.w3.org/2000/svg">alert(1)</svg:script></svg>', 'script elements are not allowed'],
+    ['entity-encoded JavaScript URL', '<svg xmlns="http://www.w3.org/2000/svg"><a href="java&#x73;cript&#58;alert(1)"><text>open</text></a></svg>', 'external or executable href values are not allowed'],
+    ['relative CSS resource', '<svg xmlns="http://www.w3.org/2000/svg"><rect style="fill:url(/external-resource.svg#paint)"/></svg>', 'external CSS resources are not allowed'],
+    ['entity-encoded external CSS resource', '<svg xmlns="http://www.w3.org/2000/svg"><rect style="fill:url(&#x2f;external-resource.svg#paint)"/></svg>', 'external CSS resources are not allowed']
+  ];
+
+  for (const [name, svg, expected] of cases) {
+    const f = await fixture(t);
+    const bytes = Buffer.from(svg);
+    await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), bytes);
+    f.record.sha256 = digest(bytes);
+    const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+    assert.equal(result.valid, false, 'validator accepted SVG containing ' + name);
+    assert.ok(result.errors.some((message) => message.includes(expected)), 'validator did not explain ' + name + ': ' + result.errors.join('\n'));
+  }
+});
