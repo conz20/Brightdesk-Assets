@@ -490,3 +490,15 @@ test('rejects SVG files whose root element is not closed', async (t) => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((message) => message.includes('SVG root element is not closed at end of file')));
 });
+
+
+test('accepts UTF-8 BOM and trailing whitespace around a valid SVG document', async (t) => {
+  const f = await fixture(t);
+  const svg = Buffer.from('\uFEFF<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>\n  \t');
+  await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), svg);
+  f.record.sha256 = digest(svg);
+
+  const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+  assert.equal(result.valid, true, result.errors.join('\n'));
+});
