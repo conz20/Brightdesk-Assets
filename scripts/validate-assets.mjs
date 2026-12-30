@@ -70,6 +70,49 @@ function contentMatches(filePath, bytes) {
   }
 }
 
+function decodeXmlReferences(value) {
+  return value.replace(/&(#x[0-9a-f]+|#[0-9]+|amp|lt|gt|quot|apos);/gi, (match, reference) => {
+    if (reference[0] !== '#') {
+      return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[reference.toLowerCase()];
+    }
+    const codePoint = reference[1].toLowerCase() === 'x'
+      ? Number.parseInt(reference.slice(2), 16)
+      : Number.parseInt(reference.slice(1), 10);
+    if (!Number.isInteger(codePoint) || codePoint < 0 || codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)) return '\uFFFD';
+    return String.fromCodePoint(codePoint);
+  });
+}
+
+function hasUnsafeCssResource(source) {
+  for (const match of source.matchAll(/url\s*\(([^)]*)\)/gi)) {
+    const raw = match[1].trim();
+    const reference = raw.replace(/^(['"])([\s\S]*)\1$/, '$2').trim();
+    if (!/^#[A-Za-z_][A-Za-z0-9_.:-]*$/.test(reference)) return true;
+  }
+  return false;
+}
+
+function unsafeSvgReason(source) {
+  source = decodeXmlReferences(source.replace(/^\uFEFF/, ''));
+  const checks = [
+    [/<!DOCTYPE|<!ENTITY/i, 'DTD and entity declarations are not allowed'],
+    [/<\s*(?:[A-Za-z_][\w.-]*:)?script\b/i, 'script elements are not allowed'],
+    [/<\s*(?:[A-Za-z_][\w.-]*:)?foreignObject\b/i, 'foreignObject elements are not allowed'],
+    [/\s(?:[A-Za-z_][\w.-]*:)?on[a-z]+\s*=/i, 'event-handler attributes are not allowed'],
+    [/(?:[A-Za-z_][\w.-]*:)?href\s*=\s*["']\s*(?:https?:|ftp:|file:|javascript:|data:|\/\/)/i, 'external or executable href values are not allowed'],
+    [/@import/i, 'external CSS resources are not allowed'],
+    [/javascript\s*:/i, 'javascript URLs are not allowed']
+  ];
+  for (const [pattern, reason] of checks) if (pattern.test(source)) return reason;
+  if (hasUnsafeCssResource(source)) return 'external CSS resources are not allowed';
+  if (!/^\s*(?:<\?xml[^>]*>\s*)?<svg(?:\s|\/?>)/i.test(source)) return 'file does not begin with an SVG root element';
+  if (!/<\/svg\s*>\s*$/i.test(source) && !/<svg\b[^>]*\/>\s*$/i.test(source)) {
+    return 'SVG root element is not closed at end of file';
+  }
+  return null;
+}
+
 async function safeFile(rootDir, relativePath, openAsset = open) {
   if (!nonEmpty(relativePath) || !/^[A-Za-z0-9¹²³][A-Za-z0-9¹²³._/-]*$/.test(relativePath) || path.posix.isAbsolute(relativePath)) {
     return { error: 'unsafe relative path' };
@@ -243,6 +286,14 @@ export async function validateManifest(manifest, options = {}) {
         assetDigests.add(actual);
         if (actual !== asset.sha256.toLowerCase()) errors.push(prefix + ' SHA-256 mismatch for ' + asset.path);
         if (!contentMatches(asset.path, file.bytes)) errors.push(prefix + ' file content does not match the declared format: ' + asset.path);
+        if (path.posix.extname(asset.path).toLowerCase() === '.svg') {
+          let svg = null;
+          try { svg = new TextDecoder('utf-8', { fatal: true }).decode(file.bytes); } catch {}
+          if (svg !== null) {
+            const reason = unsafeSvgReason(svg);
+            if (reason) errors.push(prefix + ' unsafe SVG: ' + reason);
+          }
+        }
         if (digests.has(actual)) errors.push(prefix + ' has duplicate asset content (SHA-256 ' + actual + '); reuse one manifest entry for shared assets');
         digests.add(actual);
       }

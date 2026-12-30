@@ -440,3 +440,86 @@ test('JSON Schema rejects path components ending in a period or space', async ()
     assert.equal(pathPattern.test(relativePath), false, 'schema accepted non-portable path: ' + relativePath);
   }
 });
+
+
+test('rejects active SVG content in governed asset files', async (t) => {
+  const cases = [
+    ['script element', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', 'script elements are not allowed'],
+    ['event handler', '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>', 'event-handler attributes are not allowed'],
+    ['external href', '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/pixel.png"/></svg>', 'external or executable href values are not allowed'],
+    ['external stylesheet', '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url("https://example.com/unsafe.css");</style></svg>', 'external CSS resources are not allowed'],
+    ['foreign object', '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject width="10" height="10"/></svg>', 'foreignObject elements are not allowed'],
+    ['DTD declaration', '<!DOCTYPE svg><svg xmlns="http://www.w3.org/2000/svg"></svg>', 'DTD and entity declarations are not allowed'],
+    ['JavaScript URL', '<svg xmlns="http://www.w3.org/2000/svg"><a href="javascript:alert(1)"><text>open</text></a></svg>', 'external or executable href values are not allowed'],
+    ['protocol-relative URL', '<svg xmlns="http://www.w3.org/2000/svg"><image href="//example.com/pixel.png"/></svg>', 'external or executable href values are not allowed']
+  ];
+
+  for (const [name, svg, expected] of cases) {
+    const f = await fixture(t);
+    const bytes = Buffer.from(svg);
+    await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), bytes);
+    f.record.sha256 = digest(bytes);
+
+    const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+    assert.equal(result.valid, false, 'validator accepted SVG containing ' + name);
+    assert.ok(result.errors.some((message) => message.includes(expected)), 'validator did not explain ' + name + ': ' + result.errors.join('\n'));
+  }
+});
+
+test('accepts safe SVG fragment references and self-closing empty SVG files', async (t) => {
+  const f = await fixture(t);
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="paint"><stop offset="0" stop-color="#fff"/></linearGradient></defs><rect width="10" height="10" fill="url(#paint)"/></svg>');
+  await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), svg);
+  f.record.sha256 = digest(svg);
+
+  const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+  assert.equal(result.valid, true, result.errors.join('\n'));
+  assert.equal(result.checkedAssets, 1);
+});
+
+test('rejects SVG files whose root element is not closed', async (t) => {
+  const f = await fixture(t);
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/>');
+  await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), svg);
+  f.record.sha256 = digest(svg);
+
+  const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((message) => message.includes('SVG root element is not closed at end of file')));
+});
+
+
+test('accepts UTF-8 BOM and trailing whitespace around a valid SVG document', async (t) => {
+  const f = await fixture(t);
+  const svg = Buffer.from('\uFEFF<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>\n  \t');
+  await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), svg);
+  f.record.sha256 = digest(svg);
+
+  const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+  assert.equal(result.valid, true, result.errors.join('\n'));
+});
+
+
+test('rejects namespace-qualified active elements and XML-entity encoded executable URLs', async (t) => {
+  const cases = [
+    ['namespace-qualified script', '<svg xmlns="http://www.w3.org/2000/svg"><svg:script xmlns:svg="http://www.w3.org/2000/svg">alert(1)</svg:script></svg>', 'script elements are not allowed'],
+    ['entity-encoded JavaScript URL', '<svg xmlns="http://www.w3.org/2000/svg"><a href="java&#x73;cript&#58;alert(1)"><text>open</text></a></svg>', 'external or executable href values are not allowed'],
+    ['relative CSS resource', '<svg xmlns="http://www.w3.org/2000/svg"><rect style="fill:url(/external-resource.svg#paint)"/></svg>', 'external CSS resources are not allowed'],
+    ['entity-encoded external CSS resource', '<svg xmlns="http://www.w3.org/2000/svg"><rect style="fill:url(&#x2f;external-resource.svg#paint)"/></svg>', 'external CSS resources are not allowed']
+  ];
+
+  for (const [name, svg, expected] of cases) {
+    const f = await fixture(t);
+    const bytes = Buffer.from(svg);
+    await writeFile(path.join(f.rootDir, 'assets', 'logo.svg'), bytes);
+    f.record.sha256 = digest(bytes);
+    const result = await validateManifest(f.manifest, { rootDir: f.rootDir });
+
+    assert.equal(result.valid, false, 'validator accepted SVG containing ' + name);
+    assert.ok(result.errors.some((message) => message.includes(expected)), 'validator did not explain ' + name + ': ' + result.errors.join('\n'));
+  }
+});

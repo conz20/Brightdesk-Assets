@@ -184,6 +184,8 @@ npm test
 npm run validate
 ```
 
+The manifest validator also rejects active or remotely loaded SVG content, including script elements, event-handler attributes, `foreignObject`, DTD/entity declarations, executable or external links, and external CSS resources. Local fragment references such as `url(#gradient)` remain valid. Existing artwork and manifest records are unchanged by this validation rule.
+
 
 ## Approved placeholder artwork
 
