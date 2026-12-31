@@ -76,12 +76,35 @@ jobs:
         with:
           python-version-file: archives/.python-version
 
-      - name: Check Git LFS availability and source syntax
+      - name: Check Git LFS availability and current Archive script syntax
         working-directory: archives
         run: |
           git lfs version
-          bash -n scripts/brightdesk-archive/sync.sh
-          node --check scripts/brightdesk-archive/append-version-history.js
+          node --check scripts/brightdesk-archive/recover.js
+          node --check scripts/brightdesk-archive/recovery-engine.js
+          node --check scripts/brightdesk-archive/version-control.js
+
+      - name: Set up the approved Rust version
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # Rust 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+
+      - name: Check Recovery Engine formatting
+        working-directory: archives/recovery-engine
+        run: cargo fmt --check
+
+      - name: Lint Recovery Engine
+        working-directory: archives/recovery-engine
+        run: cargo clippy --all-targets --locked
+
+      - name: Test Recovery Engine
+        working-directory: archives/recovery-engine
+        run: cargo test --locked
+
+      - name: Build Recovery Engine
+        working-directory: archives/recovery-engine
+        run: cargo build --release --locked
 
       - name: Preserve the Archive CommonJS test scope
         working-directory: archives
@@ -89,20 +112,11 @@ jobs:
         run: |
           printf '%s\n' '{"type":"commonjs"}' > package.json
 
-      - name: Run Archive mirror, history and version-control regression tests
+      - name: Run Archive version-control and Recovery Engine adapter tests
         working-directory: archives
-        shell: bash
-        run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/archive-node-tests.tap"
-          if node --test --test-reporter=tap tests/brightdesk-archive-sync.test.js tests/brightdesk-archive-history.test.js tests/brightdesk-archive-version-control.test.js > "$log" 2>&1; then
-            passed="$(sed -n 's/^# pass //p' "$log" | tail -n 1)"
-            failed="$(sed -n 's/^# fail //p' "$log" | tail -n 1)"
-            echo "Archive Node regression tests passed: ${passed:-unknown}; failed: ${failed:-unknown}."
-          else
-            echo "Archive Node regression tests failed. Private test details are withheld."
-            exit 1
-          fi
+        env:
+          REQUIRE_RECOVERY_ENGINE: "true"
+        run: node --test tests/brightdesk-recovery-engine.test.js tests/brightdesk-archive-version-control.test.js
 
       - name: Run Archive artwork and portfolio regression tests
         working-directory: archives
