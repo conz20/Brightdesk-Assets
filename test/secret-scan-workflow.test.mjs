@@ -16,7 +16,10 @@ test("secret scanning covers full Git history without persisting or validating c
   assert.ok(workflow.includes("fetch-depth: 0"));
   assert.ok(workflow.includes("persist-credentials: false"));
   assert.ok(workflow.includes("BETTERLEAKS_BIN=$binary"));
-  assert.ok(workflow.includes('"$BETTERLEAKS_BIN" git . --redact --ignore-file .betterleaksignore'));
+  assert.ok(workflow.includes('"$BETTERLEAKS_BIN" git . --redact --ignore-file .betterleaksignore --output "$report"'));
+  assert.ok(workflow.includes(".findings[]?"));
+  assert.ok(workflow.includes(".match.fingerprint"));
+  assert.ok(workflow.includes("exit \"$scan_status\""));
   const ignore = readFileSync(new URL("../.betterleaksignore", import.meta.url), "utf8");
   assert.ok(ignore.includes("04dc00eb70f6a8d03970ab83fe6aa3aba89a9d370d08026cbbf83efc2df1ad9e"));
   assert.match(ignore, /synthetic negative-test fixture/);
