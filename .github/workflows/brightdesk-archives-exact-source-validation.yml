@@ -61,14 +61,14 @@ jobs:
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$EXPECTED_SOURCE_SHA" ]] || { echo "Archives exact-head checkout mismatch."; exit 1; }
-          [[ "$(cat .node-version)" == "26.15.1" ]] || { echo "Archive Node version file mismatch."; exit 1; }
+          [[ "$(cat .node-version)" == "26.14.0" ]] || { echo "Archive Node version file mismatch."; exit 1; }
           [[ "$(cat .python-version)" == "3.15.2" ]] || { echo "Archive Python version file mismatch."; exit 1; }
           echo "Exact Archives source revision and runtime pins verified."
 
       - name: Set up approved Node.js 26.15.1
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 26.15.1
+          node-version: 26.14.0
           package-manager-cache: false
 
       - name: Set up approved Python 3.15.2
