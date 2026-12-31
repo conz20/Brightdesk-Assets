@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - automation/archive-pr44-public-validation-20261208
+      - automation/archive-pr60-public-validation-20261231
 
 permissions:
   contents: read
