@@ -109,7 +109,7 @@ jobs:
 
       - name: Audit Recovery Engine dependencies
         working-directory: archives/recovery-engine
-        run: "$CARGO_MACHETE_BIN" --with-metadata .
+        run: $CARGO_MACHETE_BIN --with-metadata .
 
       - name: Check Recovery Engine formatting
         working-directory: archives/recovery-engine
