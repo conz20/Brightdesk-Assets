@@ -22,7 +22,7 @@ test("secret scanning covers full Git history without persisting or validating c
   assert.ok(workflow.includes("exit \"$scan_status\""));
   const ignore = readFileSync(new URL("../.betterleaksignore", import.meta.url), "utf8");
   assert.ok(ignore.includes("2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b"));
-  assert.match(ignore, /synthetic negative-test fixture/);
+  assert.match(ignore, /synthetic negative-test password/);
   assert.ok(!workflow.includes("--offline"));
   assert.ok(!workflow.includes("--validate"));
   assert.ok(!workflow.includes("--analyze"));
