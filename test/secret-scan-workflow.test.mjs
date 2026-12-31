@@ -11,6 +11,8 @@ test("Betterleaks is pinned to the official binary release and SHA-256 digest", 
 });
 
 test("secret scanning covers full Git history without persisting or validating credentials", () => {
+  assert.ok(workflow.includes("pull_request:"));
+  assert.ok(workflow.includes("branches: [main, security/betterleaks-history-scan]"));
   assert.ok(workflow.includes("fetch-depth: 0"));
   assert.ok(workflow.includes("persist-credentials: false"));
   assert.ok(workflow.includes("BETTERLEAKS_BIN=$binary"));
