@@ -1,0 +1,4 @@
+# Exact synthetic negative-test fixture in test/assets-validation.test.mjs.
+# It is a deliberately fake credential-bearing workflow URL used to verify rejection;
+# it is not an active credential. Ignore only these exact bytes.
+04dc00eb70f6a8d03970ab83fe6aa3aba89a9d370d08026cbbf83efc2df1ad9e
