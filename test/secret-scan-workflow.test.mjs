@@ -16,7 +16,11 @@ test("secret scanning covers full Git history without persisting or validating c
   assert.ok(workflow.includes("fetch-depth: 0"));
   assert.ok(workflow.includes("persist-credentials: false"));
   assert.ok(workflow.includes("BETTERLEAKS_BIN=$binary"));
-  assert.ok(workflow.includes('"$BETTERLEAKS_BIN" git . --redact --offline'));
+  assert.ok(workflow.includes('"$BETTERLEAKS_BIN" git . --redact'));
+  assert.ok(!workflow.includes("--offline"));
+  assert.ok(!workflow.includes("--validate"));
+  assert.ok(!workflow.includes("--analyze"));
+  assert.ok(!workflow.includes("betterleaks revoke"));
   assert.ok(workflow.includes("contents: read"));
   assert.ok(!workflow.includes("--validate"));
   assert.ok(!workflow.includes("--analyze"));
