@@ -90,6 +90,27 @@ jobs:
           toolchain: 1.100.1
           components: clippy, rustfmt
 
+      - name: Install checksum-verified cargo-machete 0.10.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/cargo-machete-v0.10.1-x86_64-unknown-linux-musl.tar.gz"
+          curl --proto '=https' --tlsv1.2 --retry 5 --retry-connrefused --location --fail --silent --show-error \
+            https://github.com/bnjbvr/cargo-machete/releases/download/v0.10.1/cargo-machete-v0.10.1-x86_64-unknown-linux-musl.tar.gz \
+            --output "$archive"
+          echo "785d381985140ffa172246d82089adeb7f2eb9c774d961c48f77a4494023afb5  $archive" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/cargo-machete"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/cargo-machete"
+          binary="$(find "$RUNNER_TEMP/cargo-machete" -type f -name cargo-machete -print -quit)"
+          test -n "$binary"
+          chmod +x "$binary"
+          "$binary" --version | grep -F '0.10.1'
+          echo "CARGO_MACHETE_BIN=$binary" >> "$GITHUB_ENV"
+
+      - name: Audit Recovery Engine dependencies
+        working-directory: archives/recovery-engine
+        run: "$CARGO_MACHETE_BIN" --with-metadata .
+
       - name: Check Recovery Engine formatting
         working-directory: archives/recovery-engine
         run: cargo fmt --check
