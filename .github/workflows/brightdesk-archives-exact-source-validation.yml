@@ -61,17 +61,17 @@ jobs:
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           [[ "$actual" == "$EXPECTED_SOURCE_SHA" ]] || { echo "Archives exact-head checkout mismatch."; exit 1; }
-          [[ "$(cat .node-version)" == "26.14.0" ]] || { echo "Archive Node version file mismatch."; exit 1; }
-          [[ "$(cat .python-version)" == "3.15.2" ]] || { echo "Archive Python version file mismatch."; exit 1; }
+          [[ "$(cat .node-version)" == "26.15.1" ]] || { echo "Archive Node version file mismatch."; exit 1; }
+          [[ "$(cat .python-version)" == "3.15.3" ]] || { echo "Archive Python version file mismatch."; exit 1; }
           echo "Exact Archives source revision and runtime pins verified."
 
-      - name: Set up approved Node.js 26.14.0
+      - name: Set up approved Node.js 26.15.1
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           package-manager-cache: false
 
-      - name: Set up approved Python 3.15.2
+      - name: Set up approved Python 3.15.3
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
         with:
           python-version-file: archives/.python-version
@@ -85,9 +85,9 @@ jobs:
           node --check scripts/brightdesk-archive/version-control.js
 
       - name: Set up the approved Rust version
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # Rust 1.100.1
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # Rust 1.101.0
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           components: clippy, rustfmt
 
       - name: Install checksum-verified cargo-machete 0.10.1
