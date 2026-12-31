@@ -175,6 +175,10 @@ Use original Brightdesk branding and artwork. Do not copy Microsoft or Adobe log
 
 Customer products must bundle approved assets locally. Do not add runtime network fetching, external asset hosting, telemetry, cloud content or a Brightdesk-Services dependency.
 
+## Secret protection
+
+The separate `.github/workflows/secret-scan.yml` job scans complete reachable Git history with Betterleaks 2.0.3. It downloads the official binary over HTTPS, verifies its SHA-256 before execution, and uses `--redact --offline` so findings are masked and credentials are not validated or analysed. The job uses read-only repository permissions and a checkout that does not persist GitHub credentials. Scanning does not revoke credentials or upload reports.
+
 ## Validation
 
 Use Node.js **26.15.1 LTS**. No runtime dependencies are required.
