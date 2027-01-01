@@ -11,7 +11,7 @@ For the portfolio-level division of responsibility around local media, backgroun
 
 This repository supports Brightdesk Suite and its ten approved customer products. It is engineering infrastructure, not a customer product, runtime asset server or CDN. Product builds must bundle approved files locally.
 
-**See the artwork below:** all ten product windows and logos. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **71 first-party SVGs** across product artwork, Help media and portfolio support diagrams. The [29-repository source coverage register](docs/source-asset-catalog.md#portfolio-wide-source-coverage--20-december-2026) records provenance, newly mirrored Archives/Design-System/Wiki artwork, and assets intentionally retained in their owner repositories.
+**See the artwork below:** all ten product windows and logos. [Open the complete SVG asset gallery](ASSET-GALLERY.md) to browse **77 first-party SVGs** across product artwork, Help media and portfolio support diagrams. The [29-repository source coverage register](docs/source-asset-catalog.md#portfolio-wide-source-coverage--20-december-2026) records provenance, newly mirrored Archives/Design-System/Wiki artwork, and assets intentionally retained in their owner repositories.
 
 ## The ten Brightdesk products
 

@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<title id="title">Brightdesk Suite Home with a narrow vertical icon-and-label navigation rail</title>
+<desc id="desc">Brightdesk Suite Home at 1600 by 900. A narrow, full-height solid deep-navy navigation rail sits at the far left. Home, Apps and Files are three vertically stacked destinations, each with its original icon above its label; Home is selected. The main area shows all ten product cards (Ten original desktop products) and Notifications and Settings controls. Four products are shown as installed, as an example.</desc>
+<rect width="1600" height="900" fill="#F4F6FA"/>
+<rect x="0" y="0" width="76" height="900" fill="#14233F"/>
+<g id="sidebar-home">
+<rect x="8" y="12" width="60" height="64" rx="9" fill="#293E65"/>
+<rect x="0" y="30" width="3" height="28" rx="1.5" fill="#A9B8FF"/>
+<svg data-icon="line" x="26" y="22.67" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg>
+<text x="22.22" y="62.67" font-size="11" font-weight="650" textLength="31.56" fill="#FFFFFF">Home</text>
+</g>
+<g id="sidebar-applications">
+<svg data-icon="line" x="26" y="94.67" id="apps-launcher-icon" width="24" height="24" viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="18" y="3" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="3" y="18" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/><rect x="18" y="18" width="11" height="11" rx="2.5" fill="none" stroke="#C9D6ED" stroke-width="1.8"/></svg>
+<text x="23.88" y="134.67" font-size="11" font-weight="650" textLength="28.25" fill="#C4CFE2">Apps</text>
+</g>
+<g id="sidebar-files">
+<svg data-icon="line" x="26" y="166.67" id="files-folder-documents-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9D6ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path data-role="document-stack" d="M7 8V4.2A1.2 1.2 0 0 1 8.2 3h6.4L18 6.4V17H7z"/><path d="M14.5 3.2v3.5H18M9.5 9.5h6M9.5 12.5h6"/><path d="M3 9h5l1.8 2H21v8.2a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 19.2z"/><path d="M3 9V7.3A1.3 1.3 0 0 1 4.3 6H7"/></svg>
+<text x="25.42" y="206.67" font-size="11" font-weight="650" textLength="25.14" fill="#C4CFE2">Files</text>
+</g>
+<path d="M108 113.59h1452" stroke="#E0E6EF"/>
+<text x="108" y="47" font-size="11" font-weight="700" textLength="121.5" fill="#5F6E85">YOUR WORKSPACE</text>
+<text x="108" y="90" font-size="34" font-weight="680" textLength="156" fill="#1B2941">Your apps</text>
+<g id="notifications-bell">
+<rect x="1474.5" y="48.05" width="37" height="37" rx="18.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="1484" y="57.55" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#53627B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+  <path d="M10 21h4"/>
+</svg>
+</g>
+<g id="settings-cogwheel">
+<rect x="1522.5" y="48.05" width="37" height="37" rx="18.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<svg data-icon="line" x="1532" y="57.55" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#53627B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/>
+  <path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.45-1.12-1.8-3.12-1.72.7a7.7 7.7 0 0 0-2.6-1.5L14.45 3h-4.9l-.28 2.46a7.7 7.7 0 0 0-2.6 1.5l-1.72-.7-1.8 3.12L4.6 10.5a7.7 7.7 0 0 0 0 3l-1.45 1.12 1.8 3.12 1.72-.7a7.7 7.7 0 0 0 2.6 1.5L9.55 21h4.9l.28-2.46a7.7 7.7 0 0 0 2.6-1.5l1.72.7 1.8-3.12L19.4 13.5Z"/>
+</svg>
+</g>
+<text x="108" y="159.09" font-size="20" font-weight="700" textLength="133.22" fill="#1B2941">Your products</text>
+<text x="108" y="184.09" font-size="13.5" font-weight="400" textLength="387.38" fill="#5F6E85">Ten focused tools, connected by one Brightdesk experience.</text>
+<g id="card-pages" aria-label="Brightdesk Pages">
+<rect x="108" y="212.02" width="277.59" height="271.58" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="108.5" y="208.52" width="276.59" height="270.58" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="127" y="230.02" width="64" height="64" rx="17" fill="#DEE1F9"/>
+<svg x="132" y="235.02" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s1-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#7D90FF"/><stop offset=".58" stop-color="#4650D0"/><stop offset="1" stop-color="#3639B8"/></linearGradient><linearGradient id="s1-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s1-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2F4FF"/></linearGradient><linearGradient id="s1-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7286FF"/><stop offset="1" stop-color="#4650D0"/></linearGradient><radialGradient id="s1-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s1-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#1E1F65" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s1-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s1-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s1-r)" stroke-width="3"/>
+<g filter="url(#s1-d)"><path d="M74 50H138L174 86V190a16 16 0 0 1-16 16H74a16 16 0 0 1-16-16V66a16 16 0 0 1 16-16Z" fill="url(#s1-p)"/><path d="M138 50V74a12 12 0 0 0 12 12H174Z" fill="#DDE3FF"/><rect x="78" y="104" width="62" height="11" rx="5.5" fill="#6373EF"/><rect x="78" y="130" width="76" height="9" rx="4.5" fill="#BBC5FF"/><rect x="78" y="150" width="62" height="9" rx="4.5" fill="#BBC5FF"/><rect x="78" y="170" width="46" height="9" rx="4.5" fill="#BBC5FF"/><g transform="translate(169 152) rotate(38)"><path d="M-15-62a11 11 0 0 1 11-11h8a11 11 0 0 1 11 11V34L0 62-15 34Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13" stroke-linejoin="round"/><path d="M-15-62a11 11 0 0 1 11-11h8a11 11 0 0 1 11 11V34L0 62-15 34Z" fill="url(#s1-b)"/><path d="M-15-46H15V-34H-15Z" fill="#FFFFFF" opacity=".38"/><path d="M-15 34H15L0 62Z" fill="#FFFFFF" opacity=".88"/></g></g>
+</svg>
+<text x="202" y="244.02" font-size="15" font-weight="700" textLength="125.28" fill="#1B2941">Brightdesk Pages</text>
+<text x="202" y="263.77" font-size="12" font-weight="400" textLength="131.19" fill="#5F6E85">Documents and writing</text>
+<rect x="202.5" y="276.06" width="58.77" height="23" rx="11.5" fill="#EBF6EF" stroke="#C5E2D1"/>
+<circle cx="213" cy="287.56" r="3" fill="#1F6B43"/>
+<text x="221" y="291.56" font-size="11" font-weight="700" textLength="32.77" fill="#1F6B43">In use</text>
+<svg data-icon="line" x="345.09" y="233.52" width="19" height="19" viewBox="0 0 24 24" fill="none">
+  <circle cx="5" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="12" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="19" cy="12" r="1.5" fill="#53627B"/>
+</svg>
+<text x="127" y="345.31" font-size="13" font-weight="400" textLength="224.03" fill="#4D5D75">Create letters, reports and formatted</text>
+<text x="127" y="365.45" font-size="13" font-weight="400" textLength="72.25" fill="#4D5D75">documents.</text>
+<path d="M127 383.09h239.59" stroke="#E0E6EF"/>
+<text x="127" y="407.59" font-size="12" font-weight="400" textLength="71.38" fill="#5F6E85">Version 0.1.0</text>
+<rect x="127" y="418.59" width="239.59" height="38" rx="7" fill="#4650D0"/>
+<text x="229.77" y="442.59" font-size="13" font-weight="650" textLength="34.06" fill="#FFFFFF">Open</text>
+</g>
+<g id="card-sheets" aria-label="Brightdesk Sheets">
+<rect x="401.59" y="212.02" width="277.59" height="271.58" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="402.09" y="208.52" width="276.59" height="270.58" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="420.59" y="230.02" width="64" height="64" rx="17" fill="#DCF0E4"/>
+<svg x="425.59" y="235.02" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s2-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#58A977"/><stop offset=".58" stop-color="#12703F"/><stop offset="1" stop-color="#005A2F"/></linearGradient><linearGradient id="s2-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s2-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EDF9F1"/></linearGradient><linearGradient id="s2-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#49A16B"/><stop offset="1" stop-color="#12703F"/></linearGradient><radialGradient id="s2-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s2-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#00321A" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s2-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s2-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s2-r)" stroke-width="3"/>
+<g filter="url(#s2-d)"><rect x="50" y="56" width="156" height="144" rx="20" fill="url(#s2-p)"/><path d="M50 90V76a20 20 0 0 1 20 -20H186a20 20 0 0 1 20 20V90Z" fill="#CFEFD9"/><rect x="64" y="102" width="28" height="24" rx="6" fill="#CFEFD9"/><rect x="98" y="102" width="28" height="24" rx="6" fill="#CFEFD9"/><rect x="132" y="102" width="28" height="24" rx="6" fill="#A8D2B8"/><rect x="166" y="102" width="28" height="24" rx="6" fill="#CFEFD9"/><rect x="64" y="132" width="28" height="24" rx="6" fill="#CFEFD9"/><rect x="98" y="132" width="28" height="24" rx="6" fill="#A8D2B8"/><rect x="132" y="132" width="28" height="24" rx="6" fill="#A8D2B8"/><rect x="166" y="132" width="28" height="24" rx="6" fill="#CFEFD9"/><rect x="64" y="162" width="28" height="24" rx="6" fill="#CFEFD9"/><rect x="98" y="162" width="28" height="24" rx="6" fill="#A8D2B8"/><rect x="132" y="162" width="28" height="24" rx="6" fill="#A8D2B8"/><rect x="166" y="162" width="28" height="24" rx="6" fill="#A8D2B8"/><path d="M72 174L108 144 134 156 182 106" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 174L108 144 134 156 182 106" fill="none" stroke="#12703F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="182" cy="106" r="12" fill="#12703F"/></g>
+</svg>
+<text x="495.59" y="244.02" font-size="15" font-weight="700" textLength="130.84" fill="#1B2941">Brightdesk Sheets</text>
+<text x="495.59" y="263.77" font-size="12" font-weight="400" textLength="130.88" fill="#5F6E85">Spreadsheets and data</text>
+<rect x="496.09" y="276.06" width="73.02" height="23" rx="11.5" fill="#EBF6EF" stroke="#C5E2D1"/>
+<circle cx="506.59" cy="287.56" r="3" fill="#1F6B43"/>
+<text x="514.59" y="291.56" font-size="11" font-weight="700" textLength="47.02" fill="#1F6B43">Installed</text>
+<svg data-icon="line" x="638.69" y="233.52" width="19" height="19" viewBox="0 0 24 24" fill="none">
+  <circle cx="5" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="12" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="19" cy="12" r="1.5" fill="#53627B"/>
+</svg>
+<text x="420.59" y="345.31" font-size="13" font-weight="400" textLength="186.84" fill="#4D5D75">Work with tables, calculations,</text>
+<text x="420.59" y="365.45" font-size="13" font-weight="400" textLength="114.59" fill="#4D5D75">formulas and data.</text>
+<path d="M420.59 383.09h239.59" stroke="#E0E6EF"/>
+<text x="420.59" y="407.59" font-size="12" font-weight="400" textLength="71.38" fill="#5F6E85">Version 0.1.0</text>
+<rect x="420.59" y="418.59" width="239.59" height="38" rx="7" fill="#12703F"/>
+<text x="523.36" y="442.59" font-size="13" font-weight="650" textLength="34.06" fill="#FFFFFF">Open</text>
+</g>
+<g id="card-slides" aria-label="Brightdesk Decks">
+<rect x="695.19" y="212.02" width="277.61" height="271.58" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="695.69" y="208.52" width="276.61" height="270.58" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="714.19" y="230.02" width="64" height="64" rx="17" fill="#FBE6D4"/>
+<svg x="719.19" y="235.02" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s3-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ED854E"/><stop offset=".58" stop-color="#B24A00"/><stop offset="1" stop-color="#933D03"/></linearGradient><linearGradient id="s3-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s3-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF2EA"/></linearGradient><linearGradient id="s3-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#EB7A3F"/><stop offset="1" stop-color="#B24A00"/></linearGradient><radialGradient id="s3-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s3-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#512202" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s3-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s3-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s3-r)" stroke-width="3"/>
+<g filter="url(#s3-d)"><rect x="66" y="50" width="124" height="90" rx="16" fill="#F9BFA0"/><rect x="44" y="70" width="168" height="118" rx="20" fill="url(#s3-p)"/><rect x="64" y="90" width="62" height="10" rx="5" fill="#D76929"/><rect x="64" y="144" width="14" height="24" rx="5" fill="#FFDCC9"/><rect x="84" y="130" width="14" height="38" rx="5" fill="#F5BFA3"/><rect x="104" y="114" width="14" height="54" rx="5" fill="#D76929"/><circle cx="172" cy="162" r="42" fill="#FFFFFF"/><circle cx="172" cy="162" r="35" fill="url(#s3-b)"/><path d="M162 146.500v31a3.500 3.500 0 0 0 5.400 2.900l23-15.500a3.500 3.500 0 0 0 0-5.800l-23-15.500a3.500 3.500 0 0 0-5.400 2.900Z" fill="#FFFFFF"/></g>
+</svg>
+<text x="789.19" y="244.02" font-size="15" font-weight="700" textLength="125.92" fill="#1B2941">Brightdesk Decks</text>
+<text x="789.19" y="263.77" font-size="12" font-weight="400" textLength="102.13" fill="#5F6E85">Presentations and</text>
+<text x="789.19" y="280.56" font-size="12" font-weight="400" textLength="32.83" fill="#5F6E85">slides</text>
+<rect x="789.69" y="292.86" width="95.11" height="23" rx="11.5" fill="#EEF3FB" stroke="#D5DFEF"/>
+<circle cx="800.19" cy="304.36" r="3" fill="#435C86"/>
+<text x="808.19" y="308.36" font-size="11" font-weight="700" textLength="69.11" fill="#435C86">Not installed</text>
+<text x="714.19" y="345.31" font-size="13" font-weight="400" textLength="232.63" fill="#4D5D75">Build, design and present slide decks.</text>
+<path d="M714.19 383.09h239.61" stroke="#E0E6EF"/>
+<rect x="714.19" y="418.59" width="239.61" height="38" rx="7" fill="#B24A00"/>
+<text x="814.77" y="442.59" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</g>
+<g id="card-notes" aria-label="Brightdesk Notes">
+<rect x="988.8" y="212.02" width="277.59" height="271.58" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="989.3" y="208.52" width="276.59" height="270.58" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="1007.8" y="230.02" width="64" height="64" rx="17" fill="#D3E9F0"/>
+<svg x="1012.8" y="235.02" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s4-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#539DB9"/><stop offset=".58" stop-color="#0B6480"/><stop offset="1" stop-color="#004F67"/></linearGradient><linearGradient id="s4-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s4-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECF8FD"/></linearGradient><linearGradient id="s4-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4494B3"/><stop offset="1" stop-color="#0B6480"/></linearGradient><radialGradient id="s4-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s4-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#002B39" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s4-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s4-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s4-r)" stroke-width="3"/>
+<g filter="url(#s4-d)"><path d="M50 78a14 14 0 0 1 14-14C92 63 114 68 128 82V200C112 188 90 184 64 184a14 14 0 0 1-14-14Z" fill="url(#s4-p)"/><path d="M206 78a14 14 0 0 0-14-14C164 63 142 68 128 82V200C144 188 166 184 192 184a14 14 0 0 0 14-14Z" fill="#CDECF9"/><path d="M128 82V200" stroke="#A5CCDB" stroke-width="5"/><path d="M68 98Q90 98 110 106" fill="none" stroke="#3083A1" stroke-width="9" stroke-linecap="round"/><path d="M68 120Q90 120 110 128" fill="none" stroke="#A5CCDB" stroke-width="9" stroke-linecap="round"/><path d="M68 142Q90 142 110 150" fill="none" stroke="#A5CCDB" stroke-width="9" stroke-linecap="round"/><path d="M156 54h30a4 4 0 0 1 4 4v72a3 3 0 0 1-4.900 2.300L171 120l-14.100 12.300A3 3 0 0 1 152 130V58a4 4 0 0 1 4-4Z" fill="url(#s4-b)"/></g>
+</svg>
+<text x="1082.8" y="244.02" font-size="15" font-weight="700" textLength="123.53" fill="#1B2941">Brightdesk Notes</text>
+<text x="1082.8" y="263.77" font-size="12" font-weight="400" textLength="121.06" fill="#5F6E85">Notes and notebooks</text>
+<rect x="1083.3" y="276.06" width="73.02" height="23" rx="11.5" fill="#EBF6EF" stroke="#C5E2D1"/>
+<circle cx="1093.8" cy="287.56" r="3" fill="#1F6B43"/>
+<text x="1101.8" y="291.56" font-size="11" font-weight="700" textLength="47.02" fill="#1F6B43">Installed</text>
+<svg data-icon="line" x="1225.89" y="233.52" width="19" height="19" viewBox="0 0 24 24" fill="none">
+  <circle cx="5" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="12" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="19" cy="12" r="1.5" fill="#53627B"/>
+</svg>
+<text x="1007.8" y="345.31" font-size="13" font-weight="400" textLength="222.42" fill="#4D5D75">Capture notes, pages, sections, lists</text>
+<text x="1007.8" y="365.45" font-size="13" font-weight="400" textLength="63.33" fill="#4D5D75">and ideas.</text>
+<path d="M1007.8 383.09h239.59" stroke="#E0E6EF"/>
+<text x="1007.8" y="407.59" font-size="12" font-weight="400" textLength="71.38" fill="#5F6E85">Version 0.1.0</text>
+<rect x="1007.8" y="418.59" width="239.59" height="38" rx="7" fill="#0B6480"/>
+<text x="1110.56" y="442.59" font-size="13" font-weight="650" textLength="34.06" fill="#FFFFFF">Open</text>
+</g>
+<g id="card-database" aria-label="Brightdesk Database">
+<rect x="1282.39" y="212.02" width="277.61" height="271.58" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="1282.89" y="208.52" width="276.61" height="270.58" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="1301.39" y="230.02" width="64" height="64" rx="17" fill="#EEDFF8"/>
+<svg x="1306.39" y="235.02" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s5-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#AC6FE2"/><stop offset=".58" stop-color="#7433A8"/><stop offset="1" stop-color="#601A91"/></linearGradient><linearGradient id="s5-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s5-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6EFFD"/></linearGradient><linearGradient id="s5-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#A563E0"/><stop offset="1" stop-color="#7433A8"/></linearGradient><radialGradient id="s5-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s5-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#350E50" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s5-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s5-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s5-r)" stroke-width="3"/>
+<g filter="url(#s5-d)"><path d="M62 162v22c0 13 29.500 24 66 24s66-11 66-24v-22Z" fill="url(#s5-p)"/><ellipse cx="128" cy="162" rx="66" ry="24" fill="#E6D4FA"/><circle cx="86" cy="190" r="6" fill="#9452CC"/><path d="M106 194.5Q129 197.5 152 194.2" fill="none" stroke="#D4B4F0" stroke-width="7" stroke-linecap="round"/><path d="M62 119v22c0 13 29.500 24 66 24s66-11 66-24v-22Z" fill="url(#s5-p)"/><ellipse cx="128" cy="119" rx="66" ry="24" fill="#E6D4FA"/><circle cx="86" cy="147" r="6" fill="#9452CC"/><path d="M106 151.5Q129 154.5 152 151.2" fill="none" stroke="#D4B4F0" stroke-width="7" stroke-linecap="round"/><path d="M62 76v22c0 13 29.500 24 66 24s66-11 66-24v-22Z" fill="url(#s5-p)"/><ellipse cx="128" cy="76" rx="66" ry="24" fill="#E6D4FA"/><ellipse cx="128" cy="76" rx="44" ry="13" fill="#D4B4F0"/><circle cx="86" cy="104" r="6" fill="#9452CC"/><path d="M106 108.5Q129 111.5 152 108.2" fill="none" stroke="#D4B4F0" stroke-width="7" stroke-linecap="round"/></g>
+</svg>
+<text x="1376.39" y="244.02" font-size="15" font-weight="700" textLength="77.88" fill="#1B2941">Brightdesk</text>
+<text x="1376.39" y="262.77" font-size="15" font-weight="700" textLength="67.88" fill="#1B2941">Database</text>
+<text x="1376.39" y="282.52" font-size="12" font-weight="400" textLength="123.8" fill="#5F6E85">Tables and databases</text>
+<rect x="1376.89" y="294.81" width="95.11" height="23" rx="11.5" fill="#EEF3FB" stroke="#D5DFEF"/>
+<circle cx="1387.39" cy="306.31" r="3" fill="#435C86"/>
+<text x="1395.39" y="310.31" font-size="11" font-weight="700" textLength="69.11" fill="#435C86">Not installed</text>
+<text x="1301.39" y="345.31" font-size="13" font-weight="400" textLength="201.39" fill="#4D5D75">Create local tables, define fields,</text>
+<text x="1301.39" y="365.45" font-size="13" font-weight="400" textLength="203.88" fill="#4D5D75">manage records and export data.</text>
+<path d="M1301.39 383.09h239.61" stroke="#E0E6EF"/>
+<rect x="1301.39" y="418.59" width="239.61" height="38" rx="7" fill="#7433A8"/>
+<text x="1401.97" y="442.59" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</g>
+<g id="card-forms" aria-label="Brightdesk Forms">
+<rect x="108" y="499.59" width="277.59" height="291.72" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="108.5" y="496.09" width="276.59" height="290.72" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="127" y="517.59" width="64" height="64" rx="17" fill="#FADFDC"/>
+<svg x="132" y="522.59" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s6-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ED766C"/><stop offset=".58" stop-color="#B13A33"/><stop offset="1" stop-color="#99221F"/></linearGradient><linearGradient id="s6-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s6-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF1EF"/></linearGradient><linearGradient id="s6-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#EB6A5F"/><stop offset="1" stop-color="#B13A33"/></linearGradient><radialGradient id="s6-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s6-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#541311" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s6-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s6-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s6-r)" stroke-width="3"/>
+<g filter="url(#s6-d)"><path d="M82 46H154L190 82V194a16 16 0 0 1-16 16H82a16 16 0 0 1-16-16V62a16 16 0 0 1 16-16Z" fill="url(#s6-p)"/><path d="M154 46V70a12 12 0 0 0 12 12H190Z" fill="#FFD9D4"/><rect x="86" y="74" width="48" height="11" rx="5.5" fill="#D75950"/><rect x="86" y="102" width="24" height="24" rx="7" fill="url(#s6-b)"/><path d="M90.5 114.5l5.04 5.04 8.96 -10.08" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="122" y="109.0" width="48" height="10" rx="5" fill="#F5B7B2"/><rect x="88.500" y="136.5" width="19" height="19" rx="5" fill="none" stroke="#F5B7B2" stroke-width="5"/><rect x="122" y="141.0" width="36" height="10" rx="5" fill="#F5B7B2"/><rect x="86" y="170" width="84" height="22" rx="11" fill="url(#s6-b)"/></g>
+</svg>
+<text x="202" y="531.59" font-size="15" font-weight="700" textLength="126.11" fill="#1B2941">Brightdesk Forms</text>
+<text x="202" y="551.34" font-size="12" font-weight="400" textLength="111.23" fill="#5F6E85">Forms, surveys and</text>
+<text x="202" y="568.14" font-size="12" font-weight="400" textLength="43.77" fill="#5F6E85">quizzes</text>
+<rect x="202.5" y="580.44" width="95.11" height="23" rx="11.5" fill="#EEF3FB" stroke="#D5DFEF"/>
+<circle cx="213" cy="591.94" r="3" fill="#435C86"/>
+<text x="221" y="595.94" font-size="11" font-weight="700" textLength="69.11" fill="#435C86">Not installed</text>
+<text x="127" y="632.89" font-size="13" font-weight="400" textLength="217.11" fill="#4D5D75">Create forms, surveys, quizzes and</text>
+<text x="127" y="653.03" font-size="13" font-weight="400" textLength="154.59" fill="#4D5D75">collect responses locally.</text>
+<path d="M127 690.81h239.59" stroke="#E0E6EF"/>
+<rect x="127" y="726.31" width="239.59" height="38" rx="7" fill="#B13A33"/>
+<text x="227.56" y="750.31" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</g>
+<g id="card-lists" aria-label="Brightdesk Lists">
+<rect x="401.59" y="499.59" width="277.59" height="291.72" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="402.09" y="496.09" width="276.59" height="290.72" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="420.59" y="517.59" width="64" height="64" rx="17" fill="#D4EEEB"/>
+<svg x="425.59" y="522.59" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s7-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#539E96"/><stop offset=".58" stop-color="#0A665E"/><stop offset="1" stop-color="#04514A"/></linearGradient><linearGradient id="s7-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s7-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBF9F7"/></linearGradient><linearGradient id="s7-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#44968D"/><stop offset="1" stop-color="#0A665E"/></linearGradient><radialGradient id="s7-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s7-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#022D29" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s7-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s7-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s7-r)" stroke-width="3"/>
+<g filter="url(#s7-d)"><rect x="54" y="50" width="148" height="156" rx="22" fill="url(#s7-p)"/><path d="M75 84l7.92 7.92 14.08 -15.84" fill="none" stroke="#30857D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="114" y="79" width="66" height="10" rx="5" fill="#A5CDC8"/><path d="M75 128l7.92 7.92 14.08 -15.84" fill="none" stroke="#30857D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="114" y="123" width="50" height="10" rx="5" fill="#A5CDC8"/><path d="M75 172l7.92 7.92 14.08 -15.84" fill="none" stroke="#30857D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="114" y="167" width="60" height="10" rx="5" fill="#A5CDC8"/></g>
+</svg>
+<text x="495.59" y="531.59" font-size="15" font-weight="700" textLength="114.95" fill="#1B2941">Brightdesk Lists</text>
+<text x="495.59" y="551.34" font-size="12" font-weight="400" textLength="110" fill="#5F6E85">Structured lists and</text>
+<text x="495.59" y="568.14" font-size="12" font-weight="400" textLength="45.98" fill="#5F6E85">tracking</text>
+<rect x="496.09" y="580.44" width="95.11" height="23" rx="11.5" fill="#EEF3FB" stroke="#D5DFEF"/>
+<circle cx="506.59" cy="591.94" r="3" fill="#435C86"/>
+<text x="514.59" y="595.94" font-size="11" font-weight="700" textLength="69.11" fill="#435C86">Not installed</text>
+<text x="420.59" y="632.89" font-size="13" font-weight="400" textLength="222.94" fill="#4D5D75">Track projects, inventories, contacts</text>
+<text x="420.59" y="653.03" font-size="13" font-weight="400" textLength="126.27" fill="#4D5D75">and custom records.</text>
+<path d="M420.59 690.81h239.59" stroke="#E0E6EF"/>
+<rect x="420.59" y="726.31" width="239.59" height="38" rx="7" fill="#0A665E"/>
+<text x="521.16" y="750.31" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</g>
+<g id="card-planner" aria-label="Brightdesk Planner">
+<rect x="695.19" y="499.59" width="277.61" height="291.72" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="695.69" y="496.09" width="276.61" height="290.72" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="714.19" y="517.59" width="64" height="64" rx="17" fill="#DFE7FB"/>
+<svg x="719.19" y="522.59" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s8-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#628DFB"/><stop offset=".58" stop-color="#2B52C0"/><stop offset="1" stop-color="#1A3CA9"/></linearGradient><linearGradient id="s8-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s8-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EFF4FF"/></linearGradient><linearGradient id="s8-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5483FB"/><stop offset="1" stop-color="#2B52C0"/></linearGradient><radialGradient id="s8-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s8-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0E215D" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s8-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s8-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s8-r)" stroke-width="3"/>
+<g filter="url(#s8-d)"><rect x="52" y="60" width="152" height="146" rx="22" fill="url(#s8-p)"/><path d="M52 102V82a22 22 0 0 1 22-22H182a22 22 0 0 1 22 22V102Z" fill="url(#s8-b)"/><path d="M90 48V74" stroke="#2B52C0" stroke-width="20" stroke-linecap="round"/><path d="M90 48V74" stroke="#D5E2FF" stroke-width="11" stroke-linecap="round"/><path d="M166 48V74" stroke="#2B52C0" stroke-width="20" stroke-linecap="round"/><path d="M166 48V74" stroke="#D5E2FF" stroke-width="11" stroke-linecap="round"/><rect x="69" y="116" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="101" y="116" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="133" y="116" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="165" y="116" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="69" y="144" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="101" y="144" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="132" y="143" width="24" height="22" rx="7" fill="#4672E6"/><rect x="165" y="144" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="69" y="172" width="54" height="20" rx="7" fill="#ADC3FD"/><rect x="133" y="172" width="22" height="20" rx="6" fill="#D5E2FF"/><rect x="165" y="172" width="22" height="20" rx="6" fill="#D5E2FF"/></g>
+</svg>
+<text x="789.19" y="531.59" font-size="15" font-weight="700" textLength="77.88" fill="#1B2941">Brightdesk</text>
+<text x="789.19" y="550.34" font-size="15" font-weight="700" textLength="54.83" fill="#1B2941">Planner</text>
+<text x="789.19" y="570.09" font-size="12" font-weight="400" textLength="88.64" fill="#5F6E85">Plans and tasks</text>
+<rect x="789.69" y="582.39" width="95.11" height="23" rx="11.5" fill="#EEF3FB" stroke="#D5DFEF"/>
+<circle cx="800.19" cy="593.89" r="3" fill="#435C86"/>
+<text x="808.19" y="597.89" font-size="11" font-weight="700" textLength="69.11" fill="#435C86">Not installed</text>
+<text x="714.19" y="632.89" font-size="13" font-weight="400" textLength="213.94" fill="#4D5D75">Organise tasks into plans, buckets,</text>
+<text x="714.19" y="653.03" font-size="13" font-weight="400" textLength="181.44" fill="#4D5D75">priorities and progress views.</text>
+<path d="M714.19 690.81h239.61" stroke="#E0E6EF"/>
+<rect x="714.19" y="726.31" width="239.61" height="38" rx="7" fill="#2B52C0"/>
+<text x="814.77" y="750.31" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</g>
+<g id="card-todo" aria-label="Brightdesk To Do">
+<rect x="988.8" y="499.59" width="277.59" height="291.72" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="989.3" y="496.09" width="276.59" height="290.72" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="1007.8" y="517.59" width="64" height="64" rx="17" fill="#DFF0D8"/>
+<svg x="1012.8" y="522.59" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s9-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#69A75A"/><stop offset=".58" stop-color="#2F6E1D"/><stop offset="1" stop-color="#195A00"/></linearGradient><linearGradient id="s9-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s9-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F0F9EE"/></linearGradient><linearGradient id="s9-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5C9F4C"/><stop offset="1" stop-color="#2F6E1D"/></linearGradient><radialGradient id="s9-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s9-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#0E3200" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s9-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s9-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s9-r)" stroke-width="3"/>
+<g filter="url(#s9-d)"><rect x="48" y="62" width="144" height="144" rx="22" fill="url(#s9-p)"/><circle cx="80" cy="96" r="10" fill="none" stroke="#4C8E3C" stroke-width="6"/><rect x="104" y="91" width="34" height="10" rx="5" fill="#B1D1A9"/><circle cx="80" cy="134" r="10" fill="none" stroke="#B1D1A9" stroke-width="6"/><rect x="104" y="129" width="78" height="10" rx="5" fill="#B1D1A9"/><circle cx="80" cy="172" r="10" fill="none" stroke="#B1D1A9" stroke-width="6"/><rect x="104" y="167" width="58" height="10" rx="5" fill="#B1D1A9"/><circle cx="180" cy="80" r="43" fill="#FFFFFF"/><circle cx="180" cy="80" r="36" fill="url(#s9-b)"/><path d="M163 82l10.8 10.8 19.2 -21.6" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+<text x="1082.8" y="531.59" font-size="15" font-weight="700" textLength="121.84" fill="#1B2941">Brightdesk To Do</text>
+<text x="1082.8" y="551.34" font-size="12" font-weight="400" textLength="82.73" fill="#5F6E85">Personal tasks</text>
+<rect x="1083.3" y="563.64" width="73.02" height="23" rx="11.5" fill="#EBF6EF" stroke="#C5E2D1"/>
+<circle cx="1093.8" cy="575.14" r="3" fill="#1F6B43"/>
+<text x="1101.8" y="579.14" font-size="11" font-weight="700" textLength="47.02" fill="#1F6B43">Installed</text>
+<svg data-icon="line" x="1225.89" y="521.09" width="19" height="19" viewBox="0 0 24 24" fill="none">
+  <circle cx="5" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="12" cy="12" r="1.5" fill="#53627B"/>
+  <circle cx="19" cy="12" r="1.5" fill="#53627B"/>
+</svg>
+<text x="1007.8" y="632.89" font-size="13" font-weight="400" textLength="237.3" fill="#4D5D75">Manage personal tasks, due dates and</text>
+<text x="1007.8" y="653.03" font-size="13" font-weight="400" textLength="90.42" fill="#4D5D75">daily priorities.</text>
+<path d="M1007.8 690.81h239.59" stroke="#E0E6EF"/>
+<text x="1007.8" y="715.31" font-size="12" font-weight="400" textLength="71.38" fill="#5F6E85">Version 0.1.0</text>
+<rect x="1007.8" y="726.31" width="239.59" height="38" rx="7" fill="#2F6E1D"/>
+<text x="1110.56" y="750.31" font-size="13" font-weight="650" textLength="34.06" fill="#FFFFFF">Open</text>
+</g>
+<g id="card-loop" aria-label="Brightdesk Workspace">
+<rect x="1282.39" y="499.59" width="277.61" height="291.72" rx="16" fill="#14233F" opacity="0.05"/>
+<rect x="1282.89" y="496.09" width="276.61" height="290.72" rx="15.5" fill="#FFFFFF" stroke="#E0E6EF"/>
+<rect x="1301.39" y="517.59" width="64" height="64" rx="17" fill="#E6E5F7"/>
+<svg x="1306.39" y="522.59" width="54" height="54" viewBox="0 0 256 256">
+<defs><linearGradient id="s10-bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#908FF2"/><stop offset=".58" stop-color="#5A55B8"/><stop offset="1" stop-color="#4840A1"/></linearGradient><linearGradient id="s10-r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="s10-p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2F2FF"/></linearGradient><linearGradient id="s10-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8685F1"/><stop offset="1" stop-color="#5A55B8"/></linearGradient><radialGradient id="s10-l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="s10-d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#282359" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s10-bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#s10-l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#s10-r)" stroke-width="3"/>
+<g filter="url(#s10-d)"><rect x="46" y="96" width="92" height="104" rx="18" fill="#C2C3FA"/><rect x="64" y="52" width="144" height="108" rx="20" fill="url(#s10-p)"/><path d="M64 80V72a20 20 0 0 1 20 -20H188a20 20 0 0 1 20 20V80Z" fill="#DCDDFE"/><circle cx="82" cy="66" r="4.500" fill="#7774DD"/><circle cx="96" cy="66" r="4.500" fill="#7774DD"/><circle cx="110" cy="66" r="4.500" fill="#7774DD"/><rect x="80" y="94" width="40" height="50" rx="8" fill="#C5C4F8"/><rect x="132" y="96" width="58" height="10" rx="5" fill="#7774DD"/><rect x="109" y="115" width="106" height="94" rx="25" fill="#FFFFFF"/><rect x="116" y="122" width="92" height="80" rx="18" fill="url(#s10-b)"/><rect x="132" y="138" width="22" height="22" rx="6" fill="#FFFFFF"/><g opacity=".92"><rect x="164" y="144" width="30" height="9" rx="4.5" fill="#FFFFFF"/></g><g opacity=".55"><rect x="132" y="174" width="60" height="9" rx="4.5" fill="#FFFFFF"/></g></g>
+</svg>
+<text x="1376.39" y="531.59" font-size="15" font-weight="700" textLength="77.88" fill="#1B2941">Brightdesk</text>
+<text x="1376.39" y="550.34" font-size="15" font-weight="700" textLength="81.73" fill="#1B2941">Workspace</text>
+<text x="1376.39" y="570.09" font-size="12" font-weight="400" textLength="112.06" fill="#5F6E85">Project workspaces</text>
+<rect x="1376.89" y="582.39" width="95.11" height="23" rx="11.5" fill="#EEF3FB" stroke="#D5DFEF"/>
+<circle cx="1387.39" cy="593.89" r="3" fill="#435C86"/>
+<text x="1395.39" y="597.89" font-size="11" font-weight="700" textLength="69.11" fill="#435C86">Not installed</text>
+<text x="1301.39" y="632.89" font-size="13" font-weight="400" textLength="212" fill="#4D5D75">Bring notes, checklists and project</text>
+<text x="1301.39" y="653.03" font-size="13" font-weight="400" textLength="178.44" fill="#4D5D75">material together in one local</text>
+<text x="1301.39" y="673.17" font-size="13" font-weight="400" textLength="71.44" fill="#4D5D75">workspace.</text>
+<path d="M1301.39 690.81h239.61" stroke="#E0E6EF"/>
+<rect x="1301.39" y="726.31" width="239.61" height="38" rx="7" fill="#5A55B8"/>
+<text x="1401.97" y="750.31" font-size="13" font-weight="650" textLength="38.45" fill="#FFFFFF">Install</text>
+</g>
+</svg>

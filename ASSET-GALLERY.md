@@ -2,7 +2,7 @@
 
 **These are Brightdesk's own source assets.** Most are exact copies from the product, Suite and Wiki repositories. 32 are made here, most recently on 21 December 2026 with the new product icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Every preview below opens the exact SVG stored in this repository.
 
-This gallery groups **71 first-party SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home window, 10 product windows, 11 social banners, 19 Help/governance diagrams and 14 additional source mirrors from Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 79 SVG files in total.
+This gallery groups **77 first-party SVG files**: 6 identity artworks, 10 product application icons, 1 Suite Home window, 10 product windows, 11 social banners, 19 Help/governance diagrams and 20 additional source mirrors from Brightdesk Office Suite, Brightdesk Archives, Brightdesk Design System and Brightdesk Wiki. The eight approved placeholder illustrations are listed separately at the end of this gallery; the repository therefore contains 85 SVG files in total.
 
 ## The ten products (20 pictures)
 
@@ -172,6 +172,19 @@ The original [Brightdesk Lists brand mark](assets/branding/brightdesk-mark.svg) 
 ## Additional portfolio source artwork
 
 The following source-owned artwork is mirrored separately from the ten customer-product icons and previews. These files are useful in Help, governance and repository documentation. They are **not** approved for customer installer bundling.
+
+### Brightdesk Office Suite windows
+
+These are the Suite's own drawings of its windows, mirrored on 2 January 2027. They are **not verified screenshots**.
+
+| Window | Preview |
+| --- | --- |
+| Apps page | ![Brightdesk Office Suite apps page drawing](assets/source-mirrors/suite/brightdesk-apps.svg) |
+| Files page | ![Brightdesk Office Suite files page drawing](assets/source-mirrors/suite/brightdesk-files.svg) |
+| Home | ![Brightdesk Office Suite home drawing](assets/source-mirrors/suite/brightdesk-home.svg) |
+| Home, dark | ![Brightdesk Office Suite home, dark drawing](assets/source-mirrors/suite/brightdesk-home-dark.svg) |
+| Home window | ![Brightdesk Office Suite home window drawing](assets/source-mirrors/suite/brightdesk-home-window.svg) |
+| Settings page | ![Brightdesk Office Suite settings page drawing](assets/source-mirrors/suite/brightdesk-settings.svg) |
 
 ### Brightdesk Archives
 
