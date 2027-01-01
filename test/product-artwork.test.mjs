@@ -101,13 +101,13 @@ test("Suite Home window and Wiki social artwork are source-traceable", async () 
   assert.ok(gallery.includes("assets/social-previews/help-site.svg"), "Gallery must show Wiki social artwork");
 });
 
-test("README points to the 71-file gallery and distinguishes artwork from verified screenshots", async () => {
+test("README points to the 77-file gallery and distinguishes artwork from verified screenshots", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const gallery = await readFile(new URL("../ASSET-GALLERY.md", import.meta.url), "utf8");
   assert.match(readme, /\[Open the complete SVG asset gallery\]\(ASSET-GALLERY\.md\)/);
-  assert.match(readme, /71 first-party SVGs/);
-  assert.match(gallery, /71 first-party SVG files/);
-  assert.match(gallery, /79 SVG files in total/);
+  assert.match(readme, /77 first-party SVGs/);
+  assert.match(gallery, /77 first-party SVG files/);
+  assert.match(gallery, /85 SVG files in total/);
   assert.match(gallery, /eight approved placeholder illustrations are listed separately/i);
   assert.match(gallery, /not verified screenshots/i);
   assert.match(gallery, /Source-mirrored asset catalog/);
