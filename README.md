@@ -84,32 +84,48 @@ These show the real product windows as they were on 21 December 2026, with the n
 
 They show version 0.1.0 running from source on Linux. They do not show Windows or Mac, or prove that a feature works. The [product picture and artwork record](docs/app-screens.md) lists the exact source of each one.
 
-## Brightdesk Suite Home
+## Brightdesk Office Suite windows
 
-The real Suite Home window, showing all ten products before any is installed.
+The Suite's own drawings of its windows, as its README shows them since 1 January 2027 (Voice taken out). They are drawings, **not verified screenshots**. Copied unchanged from Brightdesk-suite on 2 January 2027 ([sync record](docs/source-sync-2027-01-02.md)).
 
-<p align="center"><a href="assets/suite-previews/brightdesk-home.svg"><img src="assets/suite-previews/brightdesk-home.svg" alt="Brightdesk Suite Home window with all ten products" width="100%"></a></p>
+<table>
+<tr>
+<td width="50%" align="center"><a href="assets/source-mirrors/suite/brightdesk-home.svg"><img src="assets/source-mirrors/suite/brightdesk-home.svg" alt="Brightdesk Office Suite Home drawing, light" width="420"></a><br>Home, light</td>
+<td width="50%" align="center"><a href="assets/source-mirrors/suite/brightdesk-home-dark.svg"><img src="assets/source-mirrors/suite/brightdesk-home-dark.svg" alt="Brightdesk Office Suite Home drawing, dark" width="420"></a><br>Home, dark</td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="assets/source-mirrors/suite/brightdesk-apps.svg"><img src="assets/source-mirrors/suite/brightdesk-apps.svg" alt="Brightdesk Office Suite Apps page drawing" width="420"></a><br>Apps page</td>
+<td width="50%" align="center"><a href="assets/source-mirrors/suite/brightdesk-files.svg"><img src="assets/source-mirrors/suite/brightdesk-files.svg" alt="Brightdesk Office Suite Files page drawing" width="420"></a><br>Files page</td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="assets/source-mirrors/suite/brightdesk-settings.svg"><img src="assets/source-mirrors/suite/brightdesk-settings.svg" alt="Brightdesk Office Suite Settings page drawing" width="420"></a><br>Settings page</td>
+<td width="50%" align="center"><a href="assets/source-mirrors/suite/brightdesk-home-window.svg"><img src="assets/source-mirrors/suite/brightdesk-home-window.svg" alt="Brightdesk Office Suite Home window drawing" width="420"></a><br>Home window</td>
+</tr>
+</table>
+
+The library's earlier [Suite Home drawing from 21 December 2026](assets/suite-previews/brightdesk-home.svg) is kept for reference.
 
 ## What is in the library
 
 | Collection | Current contents |
 | --- | --- |
 | **Brightdesk identity** | Six distinct first-party identity artworks: Office Suite and product wordmarks, Suite native marks, the shared product mark and the To Do/Workspace mark variant. |
-| **Suite Home window** | Vector drawing of the real Suite Home window. |
+| **Suite windows** | Six drawings of the Suite's Home (light and dark), Apps, Files, Settings and Home window, copied from the Suite on 2 January 2027, plus the earlier Suite Home drawing from 21 December 2026. |
 | **Product icons** | The ten product icons the owner chose on 20 December 2026. |
 | **Product pictures** | Twenty pictures of the ten real products running from source, in light and dark mode, with sample content. See the [record](docs/app-screens.md). |
 | **Product screenshots** | Eighty screenshots of the ten products from 23 December 2026: each one's Home page, all templates, a template preview and new work made from it, in light and dark. Taken from source on Linux. See the [record](docs/screenshots.md). |
 | **Product templates** | An exact copy of every template in the ten products: each template list, every template picture (light and dark), the template gallery and the scripts that take the pictures, so no template is lost if a product is reinstalled. See the [record and restore steps](docs/templates.md). |
 | **Product windows** | Ten vector drawings made from the same running products. |
+| **Mac installer window backgrounds** | The background of the macOS installer window for the Suite and all ten products, at normal and double size (22 pictures), copied on 2 January 2027. Not approved for customer installers here; the product repositories remain their source. |
 | **Product social banners** | Ten banners with each product's current logo, colour and window, plus the separate Brightdesk Wiki social graphic. |
 | **Wiki and governance diagrams** | Ten product guides and a Suite map in the current product colours and icons, two more Wiki diagrams, and six asset-library, offline-delivery and screenshot-evidence diagrams. |
 | **Verified product screenshots** | Not yet available. Genuine screenshots must be captured from tested running builds and tied to the exact workflow evidence. |
 
 ## Browse the artwork
 
-The [complete SVG asset gallery](ASSET-GALLERY.md) displays identity, product icons, Suite Home, product windows, social banners and documentation diagrams in one place.
+The [complete SVG asset gallery](ASSET-GALLERY.md) displays identity, product icons, Suite Home, the Suite windows, product windows, social banners and documentation diagrams in one place.
 
-The [source asset catalog](docs/source-asset-catalog.md) records where each file came from, with its exact Git blob SHA. The ten product icons and the Office Suite icon were redrawn on **20 December 2026** in the finish the owner chose. The 32 windows, banners, guides and the Suite map were made again on **21 December 2026** to show those icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. Earlier changes are in the [19 December source-sync record](docs/source-sync-2026-12-19.md). The icons were then approved for customer installers on **21 December 2026** ([icon rights record](docs/rights/product-icons-2026-12-21-rights.md)); the windows, banners, guides and pictures are not. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
+The [source asset catalog](docs/source-asset-catalog.md) records where each file came from, with its exact Git blob SHA. The ten product icons and the Office Suite icon were redrawn on **20 December 2026** in the finish the owner chose. The 32 windows, banners, guides and the Suite map were made again on **21 December 2026** to show those icons; the [artwork record](docs/app-screens.md#redrawn-artwork) lists them. On **2 January 2027** the Suite windows, the Mac installer window backgrounds and the Archives emblem were brought up to date ([2 January source-sync record](docs/source-sync-2027-01-02.md)). Earlier changes are in the [19 December source-sync record](docs/source-sync-2026-12-19.md). The icons were then approved for customer installers on **21 December 2026** ([icon rights record](docs/rights/product-icons-2026-12-21-rights.md)); the windows, banners, guides and pictures are not. Fonts, local font-preview infrastructure and voice code remain in their own source-of-truth repositories.
 
 The [logo and brand asset location register](docs/logo-location-register.md) was refreshed on **19 December 2026** against the current Suite and ten product `main` branches. The 29 November audit is preserved in [the historical register archive](docs/archive/logo-location-register-2026-11-29.md).
 
